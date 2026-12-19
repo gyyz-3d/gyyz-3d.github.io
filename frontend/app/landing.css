@@ -1,0 +1,196 @@
+@layer site-app {
+  .landing {
+    --ink: #173f39;
+    min-block-size: 100svh;
+    color: var(--ink);
+    background: linear-gradient(#e3eee6, #fff6df 55%, #ffedcd);
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    overflow: clip;
+    text-align: center;
+  }
+
+  .landing header,
+  .landing footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(1rem, 3vh, 2.5rem) 5vw;
+    gap: 1rem;
+    text-align: start;
+  }
+
+  .landing header strong,
+  .landing header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: inherit;
+  }
+
+  .landing header strong {
+    font:
+      bold clamp(1rem, 1.6vw, 1.4rem)/1.18 Georgia,
+      "Songti SC",
+      serif;
+  }
+  .landing header svg {
+    flex: none;
+  }
+  .landing header a {
+    font-size: 0.9rem;
+    min-height: 44px;
+    border: 1px solid #204c3c55;
+    border-radius: 2rem;
+    padding-inline: 1rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .landing header a:hover {
+    background: #ffffff85;
+  }
+  .landing header a:focus-visible,
+  .landing .viewer-trigger:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .landing section {
+    position: relative;
+    margin: auto;
+    padding: 1.6rem 1rem 1rem;
+  }
+  .landing section p {
+    color: #38594f;
+    margin: 0;
+  }
+  .landing section p:first-child {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    font-size: 0.86rem;
+    font-weight: 650;
+    letter-spacing: 0.2em;
+    color: #94401f;
+  }
+
+  .landing section p:first-child::before,
+  .landing section p:first-child::after {
+    content: "";
+    background: currentColor;
+    inline-size: clamp(1rem, 3vw, 3rem);
+    block-size: 1px;
+  }
+
+  .landing h1 {
+    color: var(--ink);
+    font:
+      bold clamp(3rem, min(8vw, 11vh), 7.6rem)/1.18 Georgia,
+      "Songti SC",
+      "Noto Serif CJK SC",
+      serif;
+    margin: 0.16em 0;
+    text-wrap: balance;
+  }
+
+  .landing h1:lang(zh) {
+    letter-spacing: 0.1em;
+    padding-left: 0.1em;
+  }
+  .landing .viewer-trigger {
+    margin: 1.6rem auto 0;
+    min-block-size: 3.25rem;
+    padding-inline: 1.8rem;
+    color: #fffdf5;
+    background: #ab431e;
+    border-radius: 2rem;
+    box-shadow: 0 5px 0 #813415;
+  }
+  .landing .viewer-trigger:hover {
+    background: #923614;
+  }
+  .landing .viewer-trigger:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #813415;
+  }
+  .landing header strong:lang(en) {
+    text-wrap: balance;
+  }
+
+  .landing::after {
+    content: "";
+    grid-row: 3;
+    height: clamp(15rem, min(50svh, 39vw), 44rem);
+    margin-top: max(-2.5rem, -3vw);
+    background: url("/guanshanhu.svg") center bottom / max(100%, 46.16rem) 100%
+      no-repeat;
+    pointer-events: none;
+  }
+  .landing footer {
+    grid-row: 4;
+    background: #1d4b3d;
+    color: #fcf3d9;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    padding-block: 1rem 1.4rem;
+  }
+  .landing footer span:last-child {
+    text-align: end;
+    opacity: 0.8;
+  }
+  @media (min-width: 641px) and (max-height: 760px) {
+    .landing header,
+    .landing footer {
+      padding-block: 0.75rem;
+    }
+    .landing section {
+      padding-block: 0.5rem 1rem;
+    }
+  }
+  @media (max-width: 640px) {
+    .landing::after {
+      height: min(37svh, 25rem);
+      background-size: min(123svh, 76.92rem) 100%;
+      margin-top: 0;
+    }
+    .landing h1:lang(en) {
+      font-size: clamp(2.25rem, 11vw, 3rem);
+    }
+    .landing header strong:lang(en) {
+      font-size: 0.875rem;
+    }
+    .landing header a {
+      padding-inline: 0.7rem;
+    }
+    .landing section {
+      padding-top: 0.5rem;
+    }
+    .landing footer {
+      font-size: 0.75rem;
+    }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    .landing {
+      grid-template-rows: auto auto 1fr auto;
+    }
+    .landing header,
+    .landing footer {
+      padding-block: 0.5rem;
+    }
+    .landing section {
+      padding-block: 0.25rem 1rem;
+    }
+    .landing h1 {
+      font-size: 2.4rem;
+    }
+    .landing .viewer-trigger {
+      margin-top: 0.5rem;
+    }
+
+    .landing::after {
+      height: 8rem;
+    }
+  }
+}

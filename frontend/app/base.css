@@ -1,0 +1,33 @@
+@import "./layers.css";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "../src/themes/site/site.css";
+@import "@astryxdesign/theme-stone/fonts.css";
+@import "./viewer.css";
+@import "./landing.css";
+
+@layer site-app {
+  :root { color-scheme: light dark; }
+  html,
+  body {
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    line-height: 1.65;
+  }
+
+  :lang(zh-Hans) {
+    line-height: 1.75;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

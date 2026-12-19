@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 520" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="hill" x2="0" y2="1">
+      <stop stop-color="#82aca3"/><stop offset="1" stop-color="#d9dbb2"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#264c51"/><stop offset="1" stop-color="#629295"/>
+    </linearGradient>
+    <g id="tree">
+      <path fill="currentColor" d="M-48-31q-51-5-46-51-17-34 16-58-2-40 34-42 22-47 61-21 41-11 49 29 36 11 24 57 32 29 6 54-1 38-41 38-28 22-60 0-19 15-43-6"/>
+      <path fill="#fff1a6" opacity=".26" d="M-94-82q-17-34 16-58-2-40 34-42 22-47 61-21 41-11 49 29-29-11-51 18-28-7-39 22-29-7-32 22-24 2-38 30"/>
+      <path fill="#183d36" opacity=".27" d="M-48-31q-41-8-46-51 23 22 54 8 22 18 52-2 15 5 31-17 24 6 47-24 32 29 6 54-1 38-41 38-28 22-60 0-19 15-43-6"/>
+      <path stroke="#273e34" stroke-width="5" stroke-linecap="round" d="M0 18v-148M0-55l-56-54m56 41 49-61M0-85l-28-63"/>
+      <path stroke="#273e34" stroke-width="2.5" d="M-34-86l-3-42m64 26 35-9m-73 3-32-15m43 20 28-54"/>
+    </g>
+    <pattern id="windows" width="64" height="39" patternUnits="userSpaceOnUse">
+      <path fill="#d88856" d="M0 0h64v39H0z"/>
+      <path fill="#a95236" d="M0 0h64v6H0zM4 5h56v26H4z"/>
+      <path fill="url(#glass)" d="M7 8h53v23H7z"/>
+      <path stroke="#c8d9c5" stroke-width="1.5" d="M7 8h53v23H7zM7 17h53m-39-9v23m13-23v23M47 8v23"/>
+      <path stroke="#ffe9c2" stroke-width="2" d="M4 32h58"/>
+    </pattern>
+    <g id="wing">
+      <path fill="url(#windows)" d="M-376 0h313v195h-313z"/>
+      <path fill="#b6603f" d="M-393 0h20v196h-20zM-212 0h16v195h-16zM-136 38h41v157h-41zM-74 40h11v155h-11z"/>
+      <path fill="#eca469" d="M-132 38h38v157h-38z"/>
+      <path fill="#fff2c5" d="M-119 52h9v8h-9zm0 19h9v8h-9zm0 19h9v8h-9zm0 19h9v8h-9z"/>
+      <path fill="#394f4a" d="M-395 0l28-12h223V0z"/>
+      <path stroke="#fff4d5" stroke-width="5" d="M-398 0h245"/>
+    </g>
+    <g id="grove">
+      <use xlink:href="#tree" transform="translate(360 400) scale(.8)" color="#41745a"/>
+      <use xlink:href="#tree" transform="translate(438 400) scale(1.06 1.18)" color="#daa043"/>
+      <use xlink:href="#tree" transform="translate(530 405) scale(.65 .82)" color="#42644a"/>
+      <use xlink:href="#tree" transform="translate(613 413) scale(.45 .51)" color="#729248"/>
+      <use xlink:href="#tree" transform="translate(300 410) scale(1.18 1.52)" color="#306755"/>
+      <use xlink:href="#tree" transform="translate(200 425) scale(1.25 1.66)" color="#d3743b"/>
+      <use xlink:href="#tree" transform="translate(42 460) scale(1.58 1.86)" color="#1c5249"/>
+      <path fill="#51783e" d="M0 370q110-35 213 9t215 14 245 23L0 466z"/>
+      <path fill="#253f32" d="M0 399q62-26 137-10t119 17 118 4 236 24L0 520z"/>
+      <path fill="#ce6c36" d="M0 465q112-40 166-26t128 8 94 13L0 520z"/>
+      <path fill="#263f32" d="M0 520q224-50 332-45l212-14 115 59z"/>
+      <path fill="#628149" d="M0 520l400-41 274 13-15 28z"/>
+    </g>
+    <g id="bird" stroke="#345a54" stroke-width="3" stroke-linecap="round"><path d="M-16-3Q-8-3 0 4q4-10 17-12"/></g>
+  </defs>
+  <circle cx="1110" cy="112" r="78" fill="#edb253"/>
+  <path fill="#fffcde" d="M1010 98h180q-12-5-29-5-30-22-61-6-52-5-90 11M220 84h279q-36-8-63-6-34-27-92-10-28-8-63 8z"/>
+  <path fill="#aac4b3" d="M0 170Q110 45 200 92t110 27q81-41 151 20t193 29 213 26q71-87 177-54 48 4 92-18 75 27 165-29 120-70 299 48v286H0z"/>
+  <path fill="url(#hill)" d="M0 113q119 63 238 46t191 15q74-38 149-6 157 63 282 44t218-38q117-43 202-35t160-24q80-24 160-23v345H0z"/>
+  <use xlink:href="#bird" transform="translate(492 63)"/><use xlink:href="#bird" transform="translate(534 36) scale(.73)"/><use xlink:href="#bird" transform="translate(559 64) scale(.5)"/>
+  <g transform="translate(800 195)">
+    <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+    <path fill="url(#windows)" d="M-95 0H95v196H-95z"/>
+    <path fill="#e29561" d="M-198 0h396v7h-396zM-138 37h276v9h-276zM-72 76H72v9H-72z"/>
+    <path fill="#324e4d" d="M-219-2l75-20h288l75 20z"/>
+    <path stroke="#fcdfae" stroke-width="5" d="M-220-2h440"/>
+    <text fill="#b54632" text-anchor="middle" font-family="serif" letter-spacing="12" font-size="21" font-weight="bold" x="5" y="-17">贵阳第一中学</text>
+    <path fill="#293e37" d="M-63 118H63v80H-63z"/>
+    <path fill="#587254" d="M-45 138H45v57H-45z"/>
+    <path fill="#ffd999" d="M-67 109H67v4H-67z"/>
+    <path fill="#772f23" d="M-67 113H67v9H-67z"/>
+    <path fill="#ebe0c0" d="M-87 184h174l43 33h-260z"/>
+    <path stroke="#b4a27f" stroke-width="2" d="M-96 192H96m-202 7H106m-221 7H115"/>
+  </g>
+  <path fill="#e8cf99" d="M0 410h1600v110H0z"/>
+  <path fill="#fae8c6" d="M645 410h310l409 110H236z"/>
+  <path stroke="#ceb485" stroke-width="2" d="M604 430h392M462 468h676M730 410 561 520m309-110 169 110"/>
+  <g stroke="#867559" stroke-width="3"><path d="M770 421V202m60 219V202m-30 219V107"/></g>
+  <path fill="#c53926" d="M800 107q-27 13-59-4v33q32 17 59 4z"/>
+  <path fill="#fffcea" d="M770 202l-37 4v26l37-4zm60 0-37 4v26l37-4z"/>
+  <use xlink:href="#grove"/><use xlink:href="#grove" transform="translate(1600) scale(-1 1)"/>
+  <path fill="#538980" d="M549 422h502l42 22H507z"/>
+  <path fill="#374f43" d="M507 444h586v8H507zM767 422l-20-17h106l-20 17zM790 408v-39h20v39z"/>
+  <path stroke="#fffbe1" stroke-width="3" d="M590 426q42-99 84 0m252 0q42-99 84 0M731 425q25-161 63-88m75 88q-25-161-63-88"/>
+  <g fill="#79613c">
+    <path d="M795 378q-67-6-29-65l9 2q-2 18 23 36zm10 0q67-6 29-65l-9 2q2 18-23 36z"/>
+    <path d="M778 329q23 37 44 0l-18 49h-10z"/>
+  </g>
+  <g fill="#f6c461"><circle cx="793" cy="339" r="6"/><circle cx="806" cy="335" r="7"/><circle cx="798" cy="350" r="6"/><path d="M751 400h98v6h-98zm20-17h58v6h-58z"/></g>
+  <path fill="#8b432e" d="M610 426h124l-44 47H460zm380 0H866l44 47h230z"/>
+  <path fill="#648544" d="M0 520l431-74 274 20-37 54zm1600 0-431-74-274 20 37 54z"/>
+  <path fill="#1d4b3d" d="M0 520v-41q48-44 168-31t160-4 126 9q57-23 130 18t83 49zm1600 0v-41q-48-44-168-31t-160-4-126 9q-57-23-130 18t-83 49z"/>
+</svg>

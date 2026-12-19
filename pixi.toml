@@ -1,0 +1,19 @@
+[workspace]
+name = "gyyz-3d"
+channels = ["conda-forge", "https://prefix.dev/github-releases"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.13.*"
+bun = { version = "==1.4.5", channel = "https://prefix.dev/github-releases" }
+
+[tasks]
+setup = { cmd = "bun install --frozen-lockfile", cwd = "frontend" }
+dev = { cmd = "bun run dev", cwd = "frontend" }
+render = "python -B 3d-render/build.py"
+poster = { cmd = "bun run poster", cwd = "frontend" }
+build = { cmd = "bun run build", cwd = "frontend" }
+test = { cmd = "bun test", cwd = "frontend" }
+check = { cmd = "bun run typecheck && bun run lint && bun test", cwd = "frontend" }
+browser = { cmd = "bun --bun x playwright install chromium", cwd = "frontend" }
+e2e = { cmd = "bun run test:export", cwd = "frontend" }
