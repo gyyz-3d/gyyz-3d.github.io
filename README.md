@@ -2,6 +2,8 @@
 
 从南明门到丫丫湖，浏览 5 个分区、22 个地标。中文首页位于 `/`，英文首页位于 `/en/`。本项目是校园示意模型，建筑尺度、地形和部分细节为近似值。图文依据与存疑处见[参考资料](docs/guanshanhu/references.md)。
 
+「首页」和「校园漫游」使用独立路由。可直接分享中文 `/tour/` 或英文 `/en/tour/`。切换语言会打开对应页面。主题默认跟随系统，手动切换后保存在当前浏览器。深色模式调整网页、地图背景和控件，保留秋色模型的原有光照。
+
 ## 本地启动
 
 仓库使用 [Pixi](https://pixi.sh/) 统一管理 Python 3.13 和 [Bun 1.4.5](https://prefix.dev/channels/github-releases/packages/bun)。`pixi.lock` 包含 Apple Silicon macOS 和 Linux x64 两个平台。Bun 在 `frontend/` 中使用独立的 `bun.lock`。
@@ -18,7 +20,7 @@ pixi run dev
 
 ## 代码与资源
 
-- [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。首页检测浏览器功能。两种图形接口均不可用或缺少必要功能时，进入中英文兼容性提示页，可重新检测或查看静态全景。
+- [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。进入校园漫游页时检测浏览器功能。两种图形接口均不可用或缺少必要功能时，进入中英文兼容性提示页，可重新检测或查看静态全景。
 - [3d-render/](3d-render/README.md) 是使用 Python 标准库的离线建模程序。坐标、生成步骤和各建筑对应的模块见目录说明。
 - [frontend/public/campus-preview/](frontend/public/campus-preview/) 包含一份全景、四份分区近景和一张透明海报。详见[资源映射](docs/assets.md)和[导览交互说明](frontend/src/scenes/SPEC.md)。
 
@@ -58,4 +60,4 @@ pixi run e2e
 
 该命令先构建静态站点，再通过临时本地服务器运行 Playwright。已有最新导出时，可在 `frontend/` 运行 `bun run test:e2e` 跳过构建。
 
-正常导览使用 Chromium 默认的图形能力，覆盖英文桌面点击、中文手机触控、分区与地标跳转、按需加载、近景重试和返回。另模拟图形能力不可用或缺少必要浏览器功能，检查中英文提示页、重新检测及静态全景。
+正常导览使用 Chromium 默认的图形能力，覆盖独立页直达、主题切换、刷新、后退、英文桌面键盘与点击、中文手机触控、分区与地标跳转、按需加载、近景重试和返回。另模拟图形能力不可用或缺少必要浏览器功能，检查中英文提示页、重新检测及静态全景。

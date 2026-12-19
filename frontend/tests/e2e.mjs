@@ -30,22 +30,25 @@ async function check(browser, baseURL, name, options, run) {
 function tour({ path, launch, area, first, nearby, model, touch = false, retry = false }) {
   return async (page, expectAssets) => {
     const activate = (locator) => touch ? locator.tap() : locator.click();
-    const dialog = page.locator("dialog.viewer-dialog[open]");
-    const button = (selector) => activate(dialog.locator("button" + selector));
+    const viewer = page.locator("main.tour");
+    const button = (selector) => activate(viewer.locator("button" + selector));
     const at = async (view, detail = "idle") => {
-      await dialog.locator(
+      await viewer.locator(
         `.viewer-body[data-status="ready"][data-view="${view}"][data-detail-status="${detail}"] .viewer-stage:not([data-moving])`,
       ).waitFor();
     };
 
     await page.goto(path);
-    const trigger = page.getByRole("button", { name: launch });
+    const trigger = page.getByRole("link", { name: launch });
     await trigger.waitFor();
     expectAssets();
-    await activate(trigger);
+    if (touch) await activate(trigger);
+    else await trigger.press("Enter");
+    await page.waitForURL(path + "tour/");
+    await page.locator('nav [aria-current="page"][href="' + path + 'tour/"]').waitFor();
     await at("overview");
-    await dialog.locator("canvas").waitFor();
-    assert.equal(await dialog.locator("button[data-pin]:visible").count(), 5);
+    await viewer.locator("canvas").waitFor();
+    assert.equal(await viewer.locator("button[data-pin]:visible").count(), 5);
     expectAssets(...overview);
 
     await button(`[data-pin="${area}"]`);
@@ -71,10 +74,10 @@ function tour({ path, launch, area, first, nearby, model, touch = false, retry =
     await at("overview");
     expectAssets(...overview, model, ...(retry ? [model] : []));
 
-    if (touch) await button(".viewer-close");
-    else await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
-    await page.locator(".viewer-trigger:focus").waitFor();
+    if (touch) await activate(page.locator('header nav a[href="/"]'));
+    else await page.goBack();
+    await page.waitForURL(path);
+    await trigger.waitFor();
   };
 }
 
@@ -95,22 +98,25 @@ async function unsupported(page, expectAssets) {
     assert.equal(await page.locator(".viewer-trigger").count(), 0);
     expectAssets();
   };
-  await page.goto("/", { waitUntil: "commit" });
+  await page.goto("/");
+  await page.locator(".viewer-trigger").waitFor();
+  expectAssets();
+  await page.goto("/tour/", { waitUntil: "commit" });
   await help("/", "当前浏览器无法开启 3D 导览");
   await link("English").click();
   await help("/en/", "3D is unavailable in this browser");
-  await page.goto("/en/", { waitUntil: "commit" });
+  await page.goto("/en/tour/", { waitUntil: "commit" });
   await help("/en/", "3D is unavailable in this browser");
   await page.evaluate(() => sessionStorage.setItem("restore-graphics", "1"));
   await link("Check again").click();
-  await page.waitForURL("/en/");
-  await page.getByRole("button", { name: "Explore in 3D" }).waitFor();
-  expectAssets();
+  await page.waitForURL("/en/tour/");
+  await page.locator('[data-status="ready"] canvas').waitFor();
+  expectAssets(...overview);
 }
 
 async function staticImage(page, expectAssets) {
   await page.addInitScript(() => { window.ResizeObserver = undefined; });
-  await page.goto("/", { waitUntil: "commit" });
+  await page.goto("/tour/", { waitUntil: "commit" });
   await page.waitForURL("/unsupported/");
   const image = page.getByRole("link", { name: "查看静态全景" });
   await image.waitFor();
@@ -121,10 +127,36 @@ async function staticImage(page, expectAssets) {
   expectAssets(poster);
 }
 
+async function navigation(page) {
+  const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  await page.goto("/");
+  assert.equal(await scheme(), "dark");
+  await page.getByRole("button", { name: "切换浅色模式" }).click();
+  assert.equal(await scheme(), "light");
+  await page.goto("/tour/");
+  const canvas = page.locator('[data-status="ready"] canvas');
+  await canvas.waitFor();
+  assert.equal(await scheme(), "light");
+  await page.getByRole("button", { name: "切换深色模式" }).click();
+  await page.reload();
+  await canvas.waitFor();
+  assert.equal(await scheme(), "dark");
+  await page.getByRole("link", { name: "English" }).click();
+  await page.waitForURL("/en/tour/");
+  await canvas.waitFor();
+  for (const [width, height] of [[320, 640], [740, 360]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
+    const box = await canvas.boundingBox();
+    assert.ok(box.width > 180 && box.height > 100 && box.y + box.height <= height);
+  }
+}
+
 const { server, base } = await serve();
 try {
   const browser = await chromium.launch();
   try {
+    await check(browser, base, "theme and direct navigation", { colorScheme: "dark" }, navigation);
     await check(browser, base, "unsupported browser and retry", {}, unsupported);
     await check(browser, base, "missing browser API and static panorama", {}, staticImage);
     await check(browser, base, "desktop tour and detail retry", {

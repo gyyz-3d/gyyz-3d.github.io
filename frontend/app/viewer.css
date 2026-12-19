@@ -1,20 +1,34 @@
-/* Guiyang 3D viewer: the Astryx Dialog supplies the frame, header, close
-   button, backdrop and full-screen sheet; these rules lay out the canvas stage
-   and its overlaid controls. Astryx tokens only. */
 @layer site-app {
-  /* A fixed stage height on desktop (the standard dialog otherwise sizes to content). */
-  .viewer-dialog[data-variant="standard"] {
-    block-size: min(54rem, 94dvh);
+  .tour-page {
+    display: grid;
+    grid-template-rows: auto minmax(0,1fr);
+    height: 100vh;
+    height: 100dvh;
+    background: var(--color-background-surface);
   }
-
-  .viewer-dialog > * {
+  .tour {
     container: campus / inline-size;
-    block-size: 100%;
+    min-height: 0;
+  }
+  .viewer-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: .5rem 1rem;
+    font-size: .8rem;
+    color: var(--color-text-secondary);
+    border-top: 1px solid var(--color-border);
+  }
+  @media (max-width: 40rem), (max-height: 32rem) {
+    .viewer-foot { display: none; }
+  }
+  .viewer-stage {
+    background: radial-gradient(ellipse, light-dark(#fff9ea,#283f40), light-dark(#dae8e1,#0d1d22));
   }
 
   .viewer-content {
+    height: 100%;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     min-block-size: 0;
     padding: 0;
   }
@@ -556,18 +570,8 @@
     }
   }
 
-  /* Let large type reflow in a narrow sheet, keeping controls on screen. */
+  /* Let large type reflow in a narrow viewport, keeping controls on screen. */
   @container campus (width < 18rem) {
-    .viewer-dialog .astryx-dialog-header {
-      padding: var(--spacing-1);
-      gap: var(--spacing-1);
-    }
-
-    .viewer-dialog .astryx-dialog-header .astryx-heading {
-      font-size: 0.8125rem;
-      line-height: 1.2;
-    }
-
     .viewer-keys {
       display: none;
     }
@@ -590,28 +594,8 @@
 
   @media (max-height: 32rem) and (min-width: 35rem) {
     @container campus (width < 34rem) {
-      .viewer-dialog .astryx-dialog-header {
-        min-block-size: var(--size-element-lg);
-        align-items: center;
-        padding: 0 var(--spacing-1);
-        gap: var(--spacing-1);
-      }
-
-      .viewer-dialog .astryx-dialog-header .astryx-heading {
-        font-size: 0.8125rem;
-        line-height: 1.2;
-      }
-
       .viewer-controls {
         min-block-size: var(--size-element-lg);
-      }
-
-      .viewer-dialog .astryx-dialog-header-end-content,
-      .viewer-dialog .astryx-dialog-header-title-block,
-      .viewer-controls .astryx-section,
-      .viewer-foot > *,
-      .viewer-places {
-        padding-block: 0;
       }
 
       .viewer-place {
