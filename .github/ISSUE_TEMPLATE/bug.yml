@@ -1,24 +1,24 @@
-name: 程序故障
-description: 报告加载、交互或显示异常。
+name: 程序故障 / Bug Report
+description: 报告加载、交互或显示异常。 Report loading, interaction or display problems.
 body:
   - type: input
     id: environment
     attributes:
-      label: 设备和浏览器
+      label: 设备和浏览器 / Device and Browser
       placeholder: iPhone 15, iOS 18, Safari
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 复现步骤
-      description: 从页面地址或分区开始。
+      label: 复现步骤 / Steps to Reproduce
+      description: 从页面地址或分区开始。 Start with the page URL or campus area.
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: 预期与实际结果
-      description: 可附截图或报错，请遮挡个人信息。
+      label: 预期与实际结果 / Expected and Actual Results
+      description: 可附截图或报错，请遮挡个人信息。 You can attach screenshots or error messages. Hide personal information.
     validations:
       required: true
