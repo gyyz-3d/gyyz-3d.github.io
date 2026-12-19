@@ -1,56 +1,57 @@
-# Repository Guidelines
+# 仓库开发规范
 
-## Project Structure & Module Organization
+## 项目结构
 
-- `frontend/app/` contains Next.js routes and styles. Keep the Chinese tour at `/tour/` and its English counterpart at `/en/tour/` in sync.
-- `frontend/src/ui/` contains React components. In `frontend/src/scenes/`, edit `guiyang-campus.ts` for landmarks and camera poses, and `campus-navigation.ts` for nearby destinations.
-- `3d-render/` generates the models in `frontend/public/campus-preview/`. Consult [the generator guide](3d-render/README.md) to locate a building and [the asset map](docs/assets.md) to identify its detail file. Five navigation areas share four detail files.
+- `frontend/app/` 存放 Next.js 路由和样式。中文漫游页 `/tour/` 与英文漫游页 `/en/tour/` 的功能需保持一致。
+- `frontend/src/ui/` 存放 React 组件。在 `frontend/src/scenes/` 中，地标和镜头参数由 `guiyang-campus.ts` 定义，附近目的地由 `campus-navigation.ts` 管理。
+- `3d-render/` 生成 `frontend/public/campus-preview/` 中的模型。通过[建模指南](3d-render/README.md)定位建筑模块，通过[资源映射](docs/assets.md)查找对应的近景文件。五个分区共用四个近景文件。
 
-## Build, Test, and Development Commands
+## 本地开发
 
-Run commands from the repository root. Start with `pixi install --locked`, then `pixi run setup` to install frontend dependencies from the Bun lockfile.
+在仓库根目录依次执行 `pixi install --locked` 和 `pixi run setup`，按锁文件安装环境和前端依赖。
 
-| Command | Purpose |
+| 命令 | 用途 |
 | --- | --- |
-| `pixi run dev` | Start the local development server. |
-| `pixi run check` | Run strict TypeScript checks, ESLint, and Bun unit tests. |
-| `pixi run build` | Export the static site to `frontend/out/`. |
-| `pixi run browser` | Install Chromium before running E2E tests or generating the poster. |
-| `pixi run e2e` | Build and exercise the export with Playwright. |
-| `pixi run verify-assets` | Compare the latest export with the six tracked campus assets. |
+| `pixi run dev` | 启动本地开发服务器 |
+| `pixi run check` | 执行 TypeScript 严格类型检查、ESLint 和 Bun 单元测试 |
+| `pixi run build` | 导出静态站点到 `frontend/out/` |
+| `pixi run browser` | 在首次端到端测试或生成海报前安装 Chromium |
+| `pixi run e2e` | 构建并用 Playwright 测试静态站点 |
+| `pixi run verify-assets` | 对比最新导出与仓库中的六份校园资源 |
 
-After geometry changes, run `pixi run render`. Refresh the poster with `pixi run poster` if the overview changes. Commit updated assets alongside their generator changes.
+修改模型几何后执行 `pixi run render`。全景发生变化时用 `pixi run poster` 更新海报。生成器和对应资源一并提交。
 
-## Coding Style & Naming Conventions
+## 代码与测试
 
-Use two spaces, double quotes, and semicolons in TypeScript. Use PascalCase for components, camelCase for functions, and kebab-case for files such as `site-header.tsx`. Use four spaces and snake_case in Python. Follow [the frontend instructions](frontend/AGENTS.md) before editing Next.js code.
+TypeScript 使用两空格缩进、双引号和分号。组件用 PascalCase，函数用 camelCase，文件名用 kebab-case，如 `site-header.tsx`。Python 使用四空格缩进和 snake_case。修改 Next.js 代码前阅读[前端说明](frontend/AGENTS.md)。
 
-## Testing Guidelines
+Bun 单元测试放在 `frontend/tests/*.test.js`，通过 `pixi run test` 执行，覆盖受影响的路由、镜头过渡和资源预算。交互测试写入 `frontend/tests/e2e.mjs`，确保首页不请求模型，选择地标后才下载近景。
 
-Place Bun tests in `frontend/tests/*.test.js` and run them with `pixi run test`. Cover changed routes, camera transitions, and asset budgets. Extend `frontend/tests/e2e.mjs` for user interactions. Verify that home pages request no models and that detail downloads start only after landmark selection.
+## 提交信息
 
-## Commit Messages
+手写提交、压缩合并提交和 PR 标题遵循[约定式提交](https://www.conventionalcommits.org/zh-hans/v1.0.0/)，统一使用 `type(scope): 中文摘要`。
 
-Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for authored commits and squash merges. Write the subject in English as `type(scope): description`.
+- 类型和作用域保留小写英文。类型可选 `feat`、`fix`、`docs`、`style`、`refactor`、`perf`、`test`、`build`、`ci`、`chore`、`revert`。
+- 作用域简短明确，如 `frontend`、`tour`、`viewer`、`models`、`e2e`、`actions`、`pages`。全仓库变更可省略作用域。
+- 使用半角冒号和一个空格。摘要用中文动词开头，完整标题不超过 72 个字符，末尾不加句号。专有名词、路径和代码标识保留原文。
+- 每次提交聚焦一个主题。需要补充背景时，空一行后用中文说明原因和影响。破坏性变更在冒号前加 `!`，并用 `BREAKING CHANGE:` 标记中文迁移说明。
 
-- Choose one lowercase type from `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert`.
-- Use a short lowercase scope such as `tour`, `viewer`, `models`, `e2e`, `actions` or `pages`. Omit the scope for repository-wide changes.
-- Start the description with an imperative verb. Keep the full subject within 72 characters and omit the trailing period.
-- Keep each commit focused. When context matters, add a blank line and explain the reason and impact in the body. Mark breaking changes with `!` before the colon and include a `BREAKING CHANGE:` footer with migration instructions.
+示例
 
-Examples include `fix(viewer): correct camera framing at Nanming Gate`, `perf(models): reduce the overview mesh size` and `docs: update local setup instructions`.
+- `feat(frontend): 新增校园漫游独立页面`
+- `fix(viewer): 修正南明门镜头位置`
+- `perf(models): 减小校园全景模型体积`
+- `docs: 更新本地开发说明`
 
-## Issues & Pull Requests
+## 问题反馈与合并请求
 
-Use the [issue forms](.github/ISSUE_TEMPLATE/) for bugs, model corrections and feature requests. Reports may be in Chinese or English. For campus corrections, identify the viewpoint and distinguish observations from estimates.
+Issue 标题和正文使用中文，按[问题模板](.github/ISSUE_TEMPLATE/)选择程序故障、模型勘误或功能建议。勘误需写明观察位置和方向，区分实地观察与推测。
 
-Write PR titles and bodies in English. Apply the commit subject rules above to the title so it can serve as the squash commit subject. Describe the full branch change relative to the target branch.
+PR 标题遵循提交信息规范，概括相对目标分支的全部变更。创建或更新 PR 时，包括通过命令行或接口操作，都使用[合并请求模板](.github/pull_request_template.md)。正文和分节标题使用中文，提交前移除提示注释。
 
-Follow the [PR template](.github/pull_request_template.md) when creating or updating a PR, including through the CLI or API. Remove instructional comments before submission.
+- **变更说明** 写明动机、方案和影响，涉及破坏性变更时补充迁移步骤。
+- **验证结果** 列出实际执行的检查、结果及未验证项。
+- **界面截图** 界面变更附相同视角的桌面和移动端截图，其他变更可省略本节。
+- **关联问题** 引用相关问题编号，如 `#123`。需要自动关闭问题时使用 `Closes #123`，没有关联时填“无”。
 
-- **Summary** explains the problem, solution and impact. Flag breaking changes and migration steps when relevant.
-- **Verification** lists checks actually run, results and any testing gaps.
-- **Screenshots** pairs desktop and mobile screenshots from matching viewpoints for visual changes. Omit this section for nonvisual changes.
-- **Related issues** uses `Closes #123` only for resolved issues, `Refs #123` for related work or `None` when no issue applies.
-
-CI checks pushes to `main` and pull requests targeting `main`. Only successful pushes or manual runs on `main` deploy to GitHub Pages. Respect branch protection and verified signature requirements on `main`.
+推送到 `main` 或向 `main` 提交、更新 PR 时执行 CI。仅在 `main` 上推送或手动运行且检查通过后部署 GitHub Pages。遵守 `main` 的分支保护和签名要求。

@@ -1,18 +1,18 @@
-<!-- Use an English Conventional Commit title, e.g. fix(viewer): restore the overview after a failed download -->
-<!-- Write in English. Remove these comments and any optional sections that do not apply. -->
+<!-- 标题使用英文类型和作用域，摘要使用中文，例如 feat(frontend): 新增校园漫游独立页面 -->
+<!-- 正文使用中文。提交前删除提示注释和不适用的可选章节。 -->
 
-## Summary
+## 变更说明
 
-<!-- Explain the problem, the change and its user impact. Mention breaking changes or migration steps if applicable. -->
+<!-- 为什么修改？如何解决？影响哪些功能？有破坏性变更时说明迁移步骤。 -->
 
-## Verification
+## 验证结果
 
-<!-- List checks actually run and their results. Note anything untested and why. -->
+<!-- 列出实际执行的检查和结果，注明未验证项及原因。 -->
 
-## Screenshots
+## 界面截图
 
-<!-- For visual changes, include desktop and mobile images from the same viewpoint. -->
+<!-- 界面变更请附同一视角的桌面和移动端截图，其他变更可删除本节。 -->
 
-## Related issues
+## 关联问题
 
-<!-- Use Closes #123 only when this PR resolves it. Otherwise use Refs #123 or None. -->
+<!-- 引用 #123。仅在合并后应自动关闭问题时使用 Closes #123。没有关联时填“无”。 -->

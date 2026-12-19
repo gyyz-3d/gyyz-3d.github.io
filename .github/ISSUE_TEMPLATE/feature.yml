@@ -1,17 +1,17 @@
-name: 功能建议 / Feature request
-description: 提出导览体验改进建议。Suggest a change to the campus tour.
+name: 功能建议
+description: 提出导览体验改进建议。
 body:
   - type: textarea
     id: problem
     attributes:
-      label: 使用场景与问题 / Use case and problem
-      description: 你想完成什么，遇到了什么困难？What were you trying to do and what got in the way?
+      label: 使用场景与问题
+      description: 你想完成什么，遇到了什么困难？
     validations:
       required: true
   - type: textarea
     id: outcome
     attributes:
-      label: 期望效果 / Desired outcome
-      description: 举例说明如何判断改进有效。Give an example of what success would look like.
+      label: 期望效果
+      description: 举例说明如何判断改进有效。
     validations:
       required: true
