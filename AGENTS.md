@@ -29,8 +29,19 @@ Use two spaces, double quotes, and semicolons in TypeScript. Use PascalCase for 
 
 Place Bun tests in `frontend/tests/*.test.js` and run them with `pixi run test`. Cover changed routes, camera transitions, and asset budgets. Extend `frontend/tests/e2e.mjs` for user interactions. Verify that home pages request no models and that detail downloads start only after landmark selection.
 
-## Commits & Pull Requests
+## Commit Messages
 
-Use short imperative subjects such as `Fix camera framing at Nanming Gate`. Describe the change, link relevant issues, and list checks run. For visual changes, include desktop and mobile screenshots from matching viewpoints.
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for authored commits and squash merges. Write the subject in English as `type(scope): description`.
 
-CI checks pushes and pull requests targeting `dev` and `main`. Only successful pushes or manual runs on `main` deploy to GitHub Pages.
+- Choose one lowercase type from `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert`.
+- Use a short lowercase scope such as `tour`, `viewer`, `models`, `e2e`, `actions` or `pages`. Omit the scope for repository-wide changes.
+- Start the description with an imperative verb. Keep the full subject within 72 characters and omit the trailing period.
+- Keep each commit focused. When context matters, add a blank line and explain the reason and impact in the body. Mark breaking changes with `!` before the colon and include a `BREAKING CHANGE:` footer with migration instructions.
+
+Examples include `fix(viewer): correct camera framing at Nanming Gate`, `perf(models): reduce the overview mesh size` and `docs: update local setup instructions`.
+
+## Pull Requests
+
+Describe the change, link relevant issues, and list checks run. For visual changes, include desktop and mobile screenshots from matching viewpoints. Use the commit subject format for PR titles so they can serve as squash commit subjects.
+
+CI checks pushes to `main` and pull requests targeting `main`. Only successful pushes or manual runs on `main` deploy to GitHub Pages. Respect branch protection and verified signature requirements on `main`.
