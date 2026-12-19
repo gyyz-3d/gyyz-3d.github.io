@@ -1,0 +1,22 @@
+name: 校园模型勘误 / Campus Model Correction
+description: 反馈建筑、地形、题字或标注偏差。 Report inaccurate buildings, terrain, inscriptions or labels.
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 分区、地标与观察方向 / Area, Landmark and Viewpoint
+      placeholder: 教学文艺 · 逸群楼前，面向南明门 / In front of Yiqun Building, facing Nanming Gate
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 模型现状与实际差异 / Model vs. Actual Campus
+      description: 区分亲眼所见和推测。 Distinguish what you observed from what you inferred.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 参考资料 / References
+      description: 可附公开链接或有权分享的照片，注明日期并遮挡人脸。 Share public links or photos you have permission to use. Include dates and blur faces.

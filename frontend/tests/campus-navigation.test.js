@@ -1,0 +1,75 @@
+import { expect, test } from "bun:test";
+import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three/webgpu";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { bearing, edgePosition, neighbors, sightline } from "../src/scenes/campus-navigation";
+import { guiyangCampus } from "../src/scenes/guiyang-campus";
+
+const { landmarks } = guiyangCampus("zh", (url) => url);
+const stop = (id) => landmarks.find((item) => item.id === id);
+
+test("every campus stop has a return route and is reachable from the gate", () => {
+  const reached = new Set(["entrance"]);
+  for (const id of reached) {
+    expect(neighbors.get(id).size).toBeGreaterThanOrEqual(2);
+    for (const to of neighbors.get(id)) {
+      expect(to).not.toBe(id);
+      expect(neighbors.get(to).has(id)).toBe(true);
+      reached.add(to);
+    }
+  }
+  expect([...reached].sort()).toEqual(landmarks.map((v) => v.id).sort());
+  expect(neighbors.get("entrance")).toEqual(new Set(["admin", "dezhong", "courts"]));
+  expect(neighbors.get("admin").has("academy")).toBe(true);
+  expect(neighbors.get("skybridge")).toEqual(new Set(["courts", "senxun"]));
+  expect(neighbors.get("courts").has("senxun")).toBe(true);
+});
+
+test("turning the camera rotates the ground bearing, including for places behind the eye", () => {
+  const aim = new Vector3(0, 0, 0);
+  for (const camera of [new PerspectiveCamera(), new OrthographicCamera()]) {
+    camera.position.set(0, 20, 30);
+    expect(bearing(camera, aim, [0, 15, -80])).toBeCloseTo(0);
+    expect(bearing(camera, aim, [90, 0, 0])).toBeCloseTo(Math.PI / 2);
+    expect(bearing(camera, aim, [0, 0, 90])).toBeCloseTo(Math.PI);
+    camera.position.set(8, 1, 0);
+    expect(bearing(camera, aim, [0, 15, -80])).toBeCloseTo(Math.PI / 2);
+    expect(bearing(camera, aim, [0, 0, 90])).toBeCloseTo((3 * Math.PI) / 2);
+  }
+});
+
+test("edge buttons stay inside a short phone view and clear other controls", () => {
+  const occupied = [
+    { x: 24, y: 24, w: 22, h: 22 },
+    { x: 300, y: 96, w: 22, h: 22 },
+  ];
+  for (const angle of [0, 0.1, -Math.PI / 2, Math.PI]) {
+    const box = edgePosition(angle, 325, 122, occupied);
+    expect(box.x).toBeWithin(22, 303);
+    expect(box.y).toBeWithin(22, 100);
+    for (const { x, y } of occupied)
+      expect(Math.max(Math.abs(box.x - x), Math.abs(box.y - y))).toBeGreaterThanOrEqual(44);
+    occupied.push(box);
+  }
+});
+
+test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
+  const load = async (name) => {
+    const file = new URL(`../public/campus-preview/guiyang-${name}.glb`, import.meta.url);
+    const { scene } = await new GLTFLoader().parseAsync(await Bun.file(file).arrayBuffer(), "");
+    scene.updateMatrixWorld(true);
+    return scene;
+  };
+  const model = await load("yizhong");
+  const plaza = await load("plaza");
+  const { target, offset } = stop("admin");
+  const camera = new PerspectiveCamera(50, 1.5, 0.1, 3000);
+  camera.position.set(...target).add(new Vector3(...offset));
+  camera.lookAt(...target);
+  camera.updateMatrixWorld(true);
+  const project = (...solids) => sightline(camera, solids)(stop("academy").anchor, "academy");
+  expect(project()).toBeDefined();
+  expect(project(model)).toBeUndefined();
+  model.getObjectByName("zone_plaza").visible = false;
+  expect(project(model)).toBeDefined();
+  expect(project(model, plaza)).toBeUndefined();
+});

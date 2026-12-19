@@ -1,0 +1,658 @@
+@layer site-app {
+  .tour-page {
+    display: grid;
+    grid-template-rows: auto minmax(0,1fr);
+    height: 100vh;
+    height: 100dvh;
+    background: var(--color-background-surface);
+  }
+  .tour {
+    container: campus / inline-size;
+    min-height: 0;
+  }
+  .viewer-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: .5rem 1rem;
+    font-size: .8rem;
+    color: var(--color-text-secondary);
+    border-top: 1px solid var(--color-border);
+  }
+  @media (max-width: 40rem), (max-height: 32rem) {
+    .viewer-foot { display: none; }
+  }
+  .viewer-stage {
+    background: radial-gradient(ellipse, light-dark(#fff9ea,#283f40), light-dark(#dae8e1,#0d1d22));
+  }
+
+  .viewer-content {
+    height: 100%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    min-block-size: 0;
+    padding: 0;
+  }
+
+  .viewer-body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-block-size: 0;
+    background: var(--color-background-muted);
+  }
+
+  .viewer-body:has(.viewer-places) {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  .viewer-places,
+  .viewer-description {
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+    background: var(--color-background-surface);
+    border-inline-start: thin solid var(--color-border);
+  }
+
+  .viewer-places {
+    grid-area: 1 / 2;
+    overscroll-behavior: contain;
+    scroll-padding: var(--spacing-2);
+  }
+
+  .viewer-areas {
+    flex: none;
+  }
+
+  .viewer-area[aria-current="true"] {
+    background: var(--color-accent-muted);
+  }
+
+  .viewer-area[aria-current="true"] .astryx-text,
+  .viewer-area[aria-current="true"] svg {
+    color: var(--color-text-accent);
+  }
+
+  .viewer-summary {
+    font-weight: normal;
+  }
+
+  .viewer-area:has(.viewer-summary) {
+    padding-block: var(--spacing-3);
+    align-items: start;
+  }
+
+  .viewer-retry {
+    flex: none;
+  }
+
+  .viewer-description .astryx-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .viewer-place,
+  .viewer-retry {
+    block-size: auto;
+    min-block-size: var(--size-element-lg);
+    white-space: normal;
+  }
+
+  .viewer-place *,
+  .viewer-retry * {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+
+  .viewer-place {
+    flex: none;
+    justify-content: start;
+    text-align: start;
+    gap: var(--spacing-3);
+  }
+
+  .viewer-place[aria-current="true"] {
+    background: var(--color-accent-muted);
+    color: var(--color-text-accent);
+    box-shadow: inset var(--spacing-1) 0 var(--color-text-accent);
+  }
+
+  .viewer-description {
+    grid-area: 2 / 2 / 4;
+    max-block-size: 32dvh;
+    border-block-start: thin solid var(--color-border);
+  }
+
+  .viewer-progress {
+    grid-area: 1 / 1 / 3;
+    align-self: end;
+    justify-self: center;
+    inline-size: min(20rem, 92%);
+    margin-block-end: var(--spacing-4);
+    border: thin solid var(--color-border);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .viewer-body:has(.viewer-places) .viewer-stage {
+    grid-area: 1 / 1 / 3;
+  }
+
+  .viewer-body:has(.viewer-places) .viewer-controls {
+    grid-area: 3 / 1;
+  }
+
+  .viewer-stage {
+    position: relative;
+    container: stage / size;
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* The stage is the one focusable raw element: give it the Astryx focus ring, inset. */
+  .viewer-stage:focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: calc(-1 * var(--focus-outline-width));
+  }
+
+  /* The canvas and poster sit inside the stage's focus ring, so the ring never
+     paints over the render. */
+  .viewer-stage canvas {
+    position: absolute;
+    inset: var(--focus-outline-width);
+    inline-size: calc(100% - 2 * var(--focus-outline-width));
+    block-size: calc(100% - 2 * var(--focus-outline-width));
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .viewer-pins {
+    position: absolute;
+    inset: var(--focus-outline-width);
+    z-index: 1;
+    pointer-events: none;
+    container: pins / inline-size;
+  }
+
+  .viewer-body:not([data-status="ready"]) .viewer-pins,
+  .viewer-stage[data-moving] .viewer-pins,
+  .viewer-dorm[hidden],
+  .viewer-pin[hidden],
+  .viewer-pin > * {
+    display: none;
+  }
+
+  .viewer-pin {
+    position: absolute;
+    translate: -50% -50%;
+    inline-size: var(--pin-size, var(--size-element-lg));
+    block-size: var(--pin-size, var(--size-element-lg));
+    padding: 0;
+    pointer-events: auto;
+    overflow: visible;
+    background: transparent;
+    border-radius: 50%;
+  }
+
+  .viewer-dorm {
+    position: absolute;
+    translate: -50% -50%;
+    inline-size: 26px;
+    block-size: 20px;
+    text-align: center;
+    color: var(--color-on-light);
+    background: var(--color-warning-muted);
+    box-shadow:
+      0 0 0 1px var(--color-on-light),
+      0 2px 4px var(--color-overlay);
+    border-radius: var(--radius-element);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  @container stage (height < 170px) {
+    .viewer-dorm {
+      inline-size: 20px;
+      block-size: 14px;
+      font-size: 12px;
+      line-height: 14px;
+    }
+  }
+
+  .viewer-pin::before {
+    content: "";
+    inline-size: min(var(--spacing-3), 14px);
+    block-size: min(var(--spacing-3), 14px);
+    border-radius: 50%;
+    background: var(--color-warning-muted);
+    filter: saturate(5);
+    box-shadow:
+      0 0 0 2px var(--color-on-light),
+      0 0 0 4px var(--color-on-dark),
+      0 0 0 8px var(--color-overlay);
+  }
+
+  /* Keep the destination and focus target stable as its dot leaves the view.
+     Rotate just the pointer so the name stays horizontal. */
+  .viewer-pin[data-arrow] {
+    border: 2px solid var(--color-on-dark);
+    background: color-mix(in srgb, var(--color-on-light) 86%, transparent);
+    box-shadow: 0 2px 8px var(--color-overlay);
+  }
+
+  .viewer-pin[data-arrow]::before {
+    inline-size: 23px;
+    block-size: 23px;
+    border-radius: 0;
+    box-shadow: none;
+    clip-path: polygon(50% 0, 96% 92%, 50% 70%, 4% 92%);
+    rotate: var(--bearing);
+  }
+
+  .viewer-pin[data-arrow]:is(:hover, :focus-visible) {
+    background: var(--color-on-light);
+  }
+
+  .viewer-pin::after {
+    /* The caption may extend beyond its own target during an orbit. */
+    pointer-events: none;
+    content: attr(data-caption) / "";
+    position: absolute;
+    bottom: calc(50% + min(var(--spacing-5), 20px) + var(--pin-gap, 0px));
+    inset-inline-start: 50%;
+    translate: calc(-50% + var(--pin-shift, 0px));
+    padding: min(var(--spacing-1), 4px) min(var(--spacing-2), 8px);
+    border-radius: var(--radius-element);
+    white-space: nowrap;
+    color: var(--color-on-dark);
+    background: color-mix(in srgb, var(--color-on-light) 90%, transparent);
+    font-size: min(var(--font-size-base), 14px);
+    line-height: 1.3;
+    max-inline-size: min(11rem, 45cqw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .viewer-pin:is(:hover, :focus-visible) {
+    z-index: 2;
+  }
+
+  .viewer-pin:is(:hover, :focus-visible)::before {
+    scale: 1.25;
+  }
+
+  .viewer-pin[data-below]::after {
+    bottom: auto;
+    top: calc(50% + min(var(--spacing-5), 20px) + var(--pin-gap, 0px));
+  }
+
+  .viewer-pin[data-side]::after {
+    bottom: auto;
+    top: 50%;
+    translate: calc(-50% + var(--pin-shift, 0px)) -50%;
+  }
+
+  @container pins (width < 350px) {
+    .viewer-pin::after {
+      font-size: min(var(--font-size-base), 12px);
+    }
+  }
+
+  .viewer-pin[data-compact]:not(:hover, :focus-visible)::after {
+    display: none;
+  }
+
+  @container pins (width < 18rem) {
+    .viewer-pin[data-pin]:not([data-arrow], :hover, :focus-visible)::after {
+      display: none;
+    }
+  }
+
+  .viewer-stage canvas:active {
+    cursor: grabbing;
+  }
+
+  .viewer-title {
+    font-weight: 600;
+  }
+  .viewer-back {
+    inset-inline-start: var(--spacing-3);
+    inset-block-start: var(--spacing-3);
+  }
+  .viewer-closeup {
+    --corner: var(--spacing-3);
+    inset-inline-end: var(--corner);
+    inset-block-end: var(--corner);
+  }
+  .viewer-closeup:is([data-yard], [data-gate]) {
+    inset-inline: var(--corner) auto;
+  }
+  .viewer-back,
+  .viewer-closeup {
+    position: absolute;
+    z-index: 1;
+    background: var(--color-background-surface);
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
+  @container stage (width < 24rem) {
+    .viewer-closeup:where([data-yard], [data-gate], :has(+ .viewer-closeup)) {
+      --corner: min(4px, var(--spacing-1));
+      padding-inline: var(--spacing-2);
+      gap: var(--spacing-1);
+    }
+  }
+
+  /* “Original angle” and “Read inscription” are the longest pair. */
+  @container stage (width < 21rem) {
+    .viewer-closeup:lang(en):where([data-gate], :has(+ [data-gate])) .astryx-text {
+      display: none;
+    }
+  }
+
+  /* Leave the north row of dorm numbers clear, including at large text sizes. */
+  @container stage (width < 18rem) or (height < 20rem) {
+    .viewer-back {
+      inset-inline-start: min(4px, var(--spacing-1));
+      inset-block-start: min(4px, var(--spacing-1));
+    }
+    .viewer-closeup {
+      --corner: min(4px, var(--spacing-1));
+    }
+    .viewer-back,
+    .viewer-closeup {
+      inline-size: 44px;
+      min-inline-size: 44px;
+      block-size: 44px;
+      min-block-size: 44px;
+      padding: 0;
+      gap: 0;
+    }
+
+    .viewer-back .astryx-text,
+    .viewer-closeup .astryx-text {
+      display: none;
+    }
+  }
+
+  .viewer-poster {
+    position: absolute;
+    inset: var(--focus-outline-width);
+    inline-size: calc(100% - 2 * var(--focus-outline-width));
+    block-size: calc(100% - 2 * var(--focus-outline-width));
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .viewer-body:not([data-status="ready"]) canvas {
+    visibility: hidden;
+  }
+
+  .viewer-body[data-status="ready"] .viewer-poster {
+    opacity: 0;
+  }
+
+  .viewer-controls {
+    position: relative;
+    z-index: 1;
+    grid-area: 2 / 1;
+    min-block-size: calc(var(--size-element-lg) + 2 * var(--spacing-2));
+    background: var(--color-background-surface);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .viewer-controls[hidden] {
+    display: none;
+  }
+
+  .viewer-controls > * {
+    margin: auto 0;
+  }
+
+  .viewer-controls .astryx-toolbar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .viewer-tools .viewer-step {
+    color: var(--color-text-accent);
+    background: var(--color-accent-muted);
+  }
+
+  .viewer-hint {
+    text-align: center;
+  }
+
+  .viewer-status {
+    margin: 0;
+    padding: var(--spacing-2) var(--spacing-5);
+    background: var(--color-accent-muted);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .viewer-status[data-empty="true"] {
+    display: none;
+  }
+
+  /* "Ready" is announced, not shown. */
+  .viewer-status:is([data-status="ready"], [data-status="loading"]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 58rem), (max-height: 32rem) {
+    .viewer-controls .astryx-toolbar > :has(.viewer-tools) {
+      justify-content: center;
+    }
+
+    .viewer-hint,
+    .viewer-summary {
+      display: none;
+    }
+
+    .viewer-area:has(.viewer-summary) {
+      padding-block: 0;
+      align-items: center;
+    }
+  }
+
+  /* Keep the stage alongside a scrollable list on landscape phones. */
+  @media (max-height: 32rem) and (min-width: 35rem) {
+    .viewer-body:has(.viewer-places) {
+      grid-template-columns: minmax(0, 1fr) min(16rem, 42%);
+    }
+
+    .viewer-areas {
+      padding: 0 var(--spacing-1);
+    }
+
+    .viewer-place {
+      padding-inline: var(--spacing-2);
+      gap: var(--spacing-2);
+    }
+
+    .viewer-description {
+      max-block-size: 25dvh;
+      padding: var(--spacing-2) var(--spacing-3);
+    }
+
+    .viewer-keys {
+      display: none;
+    }
+  }
+
+  @media (max-width: 58rem) and (height > 32rem), (width < 35rem) {
+    .viewer-body:has(.viewer-places) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(9rem, 1fr) max-content max-content max-content;
+      overflow-y: auto;
+    }
+
+    .viewer-body:has(.viewer-places) .viewer-stage,
+    .viewer-progress {
+      grid-area: 1 / 1;
+    }
+
+    .viewer-places {
+      grid-area: 2 / 1;
+      border-block-start: thin solid var(--color-border);
+      border-inline-start: 0;
+    }
+
+    .viewer-areas {
+      flex-direction: row;
+      align-items: stretch;
+      overflow: auto hidden;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--spacing-2);
+      padding-block: var(--spacing-1);
+      min-block-size: calc(var(--size-element-lg) + 2 * var(--spacing-1));
+    }
+
+    .viewer-place[aria-current="true"] {
+      box-shadow: inset 0 calc(-1 * var(--spacing-1)) var(--color-text-accent);
+    }
+
+    .viewer-description {
+      grid-area: 3 / 1;
+      border: 0;
+      padding-block: var(--spacing-1) var(--spacing-3);
+    }
+
+    .viewer-body:has(.viewer-places) .viewer-controls {
+      grid-area: 4 / 1;
+    }
+
+    @container campus (width < 18rem) {
+      .viewer-body:has(.viewer-places) {
+        grid-template-rows: minmax(16dvh, 1fr) max-content auto auto;
+      }
+
+      .viewer-areas,
+      .viewer-place {
+        padding-block: 0;
+        min-block-size: var(--size-element-lg);
+      }
+
+      .viewer-place,
+      .viewer-place * {
+        line-height: 1.15;
+      }
+
+      .viewer-description {
+        max-block-size: 16dvh;
+      }
+
+      .viewer-controls .astryx-section {
+        padding-block: 0;
+      }
+
+      .viewer-controls {
+        min-block-size: var(--size-element-lg);
+      }
+    }
+  }
+
+  /* Let large type reflow in a narrow viewport, keeping controls on screen. */
+  @container campus (width < 18rem) {
+    .viewer-keys {
+      display: none;
+    }
+
+    .viewer-foot > * {
+      padding: var(--spacing-1);
+    }
+
+    .viewer-place {
+      max-inline-size: 100%;
+      padding-inline: var(--spacing-2);
+      gap: var(--spacing-1);
+      border-radius: var(--radius-element);
+    }
+
+    .viewer-description {
+      padding-inline: var(--spacing-2);
+    }
+  }
+
+  @media (max-height: 32rem) and (min-width: 35rem) {
+    @container campus (width < 34rem) {
+      .viewer-controls {
+        min-block-size: var(--size-element-lg);
+      }
+
+      .viewer-place {
+        padding: 0 var(--spacing-2);
+        border-radius: var(--radius-element);
+      }
+
+      .viewer-place,
+      .viewer-place * {
+        /* Allow three lines at 200% without losing the last line below the list. */
+        line-height: 1.1;
+      }
+
+      .viewer-places {
+        scroll-padding-block: 0;
+      }
+
+      .viewer-description {
+        padding: 0 var(--spacing-1);
+        max-block-size: 18dvh;
+      }
+    }
+  }
+
+  @container campus (width < 27rem) {
+    .viewer-controls,
+    .viewer-controls .astryx-section {
+      padding-inline: 0;
+    }
+  }
+
+  @media (max-height: 32rem) and (min-width: 35rem) {
+    .viewer-controls,
+    .viewer-controls .astryx-section {
+      padding-inline: 0;
+    }
+  }
+
+  /* Expose all five areas beside the map on phones with spare vertical
+     space. At large text sizes the two scrollable strips take over. */
+  @media (width <= 58rem) and (height >= 42rem) {
+    @container campus (width >= 20rem) {
+      .viewer-body[data-view="overview"] .viewer-areas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      }
+
+      .viewer-body[data-view="overview"] .viewer-place {
+        padding-inline: var(--spacing-2);
+        gap: var(--spacing-2);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .viewer-poster {
+      transition: opacity 0.2s ease;
+    }
+  }
+}
