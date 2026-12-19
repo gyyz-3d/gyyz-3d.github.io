@@ -61,9 +61,3 @@ pixi run e2e
 该命令先构建静态站点，再通过临时本地服务器运行 Playwright。已有最新导出时，可在 `frontend/` 运行 `bun run test:e2e` 跳过构建。
 
 正常导览使用 Chromium 默认的图形能力，覆盖独立页直达、主题切换、刷新、后退、英文桌面键盘与点击、中文手机触控、分区与地标跳转、按需加载、近景重试和返回。另模拟图形能力不可用或缺少必要浏览器功能，检查中英文提示页、重新检测及静态全景。
-
-## CI 与 GitHub Pages
-
-[站点工作流](.github/workflows/site.yml) 在推送到 `main` 或创建、更新目标为 `main` 的 PR 时运行，也支持手动触发。检查包括类型、ESLint、单元测试、Chromium E2E 和导出资源校验。`pixi run e2e` 会构建一次，部署直接使用已通过测试的 `frontend/out/`。
-
-仅推送到 `main` 或手动从 `main` 运行时，工作流才会部署到 [GitHub Pages](https://gyyz-3d.github.io/)。

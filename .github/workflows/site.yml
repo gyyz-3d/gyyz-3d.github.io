@@ -18,20 +18,22 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: prefix-dev/setup-pixi@v0.11.3
+      - uses: oven-sh/setup-bun@v2
         with:
-          locked: true
-      - run: pixi run setup
-      - run: pixi run check
-      - name: Install Chromium and Linux dependencies
-        run: pixi run browser --with-deps
-      # The e2e task builds frontend/out before testing it.
-      - run: pixi run e2e
-      - run: pixi run verify-assets
+          bun-version-file: frontend/package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck && bun run lint && bun test
+      - run: bun --bun x playwright install --with-deps chromium
+      - run: bun run build
+      - run: bun run test:export
+      - run: bun run test:e2e
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
