@@ -1,0 +1,187 @@
+@layer site-app {
+  .landing {
+    --ink: light-dark(#173f39,#fff5de);
+    min-block-size: 100svh;
+    color: var(--ink);
+    background: linear-gradient(light-dark(#e3eee6,#0a1a26), light-dark(#fff6df,#1b3541) 55%, light-dark(#ffedcd,#88594a));
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    overflow: clip;
+    text-align: center;
+  }
+
+  .landing footer {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 5vw;
+    gap: 1rem;
+    text-align: start;
+  }
+
+  .landing main {
+    position: relative;
+    margin: auto;
+    padding: 1.6rem 1rem 1rem;
+  }
+  .landing main p {
+    color: light-dark(#38594f,#d2dfdb);
+    margin: 0;
+  }
+  .landing main p:first-child {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    font-size: 0.86rem;
+    font-weight: 650;
+    letter-spacing: 0.2em;
+    color: light-dark(#94401f,#ffbd85);
+  }
+
+  .landing main p:first-child::before,
+  .landing main p:first-child::after {
+    content: "";
+    background: currentColor;
+    inline-size: clamp(1rem, 3vw, 3rem);
+    block-size: 1px;
+  }
+
+  .landing h1 {
+    color: var(--ink);
+    font:
+      bold clamp(3rem, min(8vw, 11vh), 7.6rem)/1.18 Georgia,
+      "Songti SC",
+      "Noto Serif CJK SC",
+      serif;
+    margin: 0.16em 0;
+    text-wrap: balance;
+  }
+
+  .landing h1:lang(zh) {
+    letter-spacing: 0.1em;
+    padding-left: 0.1em;
+  }
+  .landing .viewer-trigger {
+    margin: 1.6rem auto 0;
+    min-block-size: 3.25rem;
+    padding-inline: 1.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    font-weight: 650;
+    text-decoration: none;
+    background: light-dark(#ab431e,#ffba7f);
+    color: light-dark(white,#301e14);
+    border-radius: 2rem;
+    box-shadow: 0 5px 0 #813415;
+  }
+  .landing .viewer-trigger:hover {
+    background: light-dark(#923614,#ffd3ab);
+  }
+  .landing .viewer-trigger:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #813415;
+  }
+  .landing::after {
+    content: "";
+    grid-row: 3;
+    filter: var(--illustration);
+    height: clamp(15rem, min(50svh, 39vw), 44rem);
+    margin-top: max(-2.5rem, -3vw);
+    background: url("/guanshanhu.svg") center bottom / max(100%, 46.16rem) 100%
+      no-repeat;
+    pointer-events: none;
+  }
+  .landing footer {
+    grid-row: 4;
+    background: #1d4b3d;
+    color: #fcf3d9;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    padding-block: 1rem 1.4rem;
+  }
+  .landing footer span:last-child {
+    text-align: end;
+    opacity: 0.8;
+  }
+  @media (min-width: 641px) and (max-height: 760px) {
+    .landing footer {
+      padding-block: 0.75rem;
+    }
+    .landing main {
+      padding-block: 0.5rem 1rem;
+    }
+  }
+  @media (max-width: 640px) {
+    .landing::after {
+      height: min(37svh, 25rem);
+      background-size: min(123svh, 76.92rem) 100%;
+      margin-top: 0;
+    }
+    .landing h1:lang(en) {
+      font-size: clamp(2.25rem, 11vw, 3rem);
+    }
+    .landing main {
+      padding-top: 0.5rem;
+    }
+    .landing footer {
+      font-size: 0.75rem;
+    }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    .landing {
+      grid-template-rows: auto auto 1fr auto;
+    }
+    .landing footer {
+      padding-block: 0.5rem;
+    }
+    .landing main {
+      padding-block: 0.25rem 1rem;
+    }
+    .landing h1 {
+      font-size: 2.4rem;
+    }
+    .landing .viewer-trigger {
+      margin-top: 0.5rem;
+    }
+
+    .landing::after {
+      height: 8rem;
+    }
+  }
+}
+
+@layer site-app {
+  .landing .compatibility {
+    max-width: 42rem;
+    padding-block: 2rem;
+  }
+  .landing .compatibility h1 {
+    font-size: clamp(1.65rem, 4vw, 2.7rem);
+    letter-spacing: normal;
+    margin: 0.6em 0;
+  }
+  .compatibility nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .compatibility nav a {
+    border: 1px solid currentColor;
+    color: var(--ink);
+    padding: 0.65rem 1.25rem;
+    border-radius: 2rem;
+    text-decoration: none;
+  }
+  .compatibility nav a:first-child {
+    background: light-dark(#ab431e,#ffba7f);
+    color: light-dark(white,#301e14);
+    border-color: #ab431e;
+  }
+  .compatibility nav a:hover {
+    text-decoration: underline;
+  }
+}

@@ -111,3 +111,12 @@ dist
 
 # TernJS port file
 .tern-port
+
+# Pixi, model generation and static export
+.pixi/
+__pycache__/
+*.py[cod]
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+.DS_Store

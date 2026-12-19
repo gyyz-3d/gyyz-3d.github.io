@@ -1,0 +1,70 @@
+import type { Locale } from "../locale";
+import { guiyangCampus } from "../scenes/guiyang-campus";
+import { AstryxRoot } from "./astryx-root";
+import { SiteHeader } from "./site-header";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+
+export function Landing({
+  locale,
+  unsupported = false,
+}: {
+  locale: Locale;
+  unsupported?: boolean;
+}) {
+  const zh = locale === "zh";
+  const campus = guiyangCampus(locale, (path) => path);
+  const tour = zh ? "/tour/" : "/en/tour/";
+  return (
+    <AstryxRoot locale={locale}>
+      <div className="landing">
+        <SiteHeader locale={locale} page={unsupported ? "unsupported" : "home"} />
+        {unsupported ? (
+          <main className="compatibility">
+            <p>{zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+            <h1>
+              {zh
+                ? "当前浏览器无法开启 3D 导览"
+                : "3D is unavailable in this browser"}
+            </h1>
+            <p>
+              {zh
+                ? "请使用最新版浏览器，开启图形加速后重试。若在微信等应用内浏览，请用系统浏览器打开此页。"
+                : "Update your browser and enable graphics acceleration. If you opened this link in an app, try your device’s browser."}
+            </p>
+            <nav>
+              <a href={tour}>{zh ? "重新检测" : "Check again"}</a>
+              <a href={campus.poster}>
+                {zh ? "查看静态全景" : "View campus image"}
+              </a>
+            </nav>
+          </main>
+        ) : (
+          <main>
+            <p>{zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+            <h1>{zh ? "校园漫游" : "Campus tour"}</h1>
+            <p>
+              {zh
+                ? "从南明门出发，走到丫丫湖畔。"
+                : "From Nanming Gate to the shores of Yaya Lake."}
+            </p>
+            <a className="viewer-trigger" href={tour}>
+              {zh ? "进入 3D 导览" : "Explore in 3D"} <ArrowRight size={20} aria-hidden />
+            </a>
+          </main>
+        )}
+        <footer>
+          <span>
+            {zh
+              ? `${campus.areas.length} 个分区 · ${campus.landmarks.length} 处地标`
+              : `${campus.areas.length} areas · ${campus.landmarks.length} landmarks`}
+          </span>
+          <span>
+            {zh
+              ? "校园示意模型 · 非等比例"
+              : "Illustrative model · Not to scale"}
+          </span>
+        </footer>
+      </div>
+    </AstryxRoot>
+  );
+}

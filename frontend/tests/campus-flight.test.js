@@ -1,0 +1,58 @@
+import { expect, test } from "bun:test";
+import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three/webgpu";
+import { fly, framing } from "../src/scenes/campus-flight";
+import { guiyangCampus } from "../src/scenes/guiyang-campus";
+
+const campus = guiyangCampus("zh", (url) => url);
+const stop = (id) => campus.landmarks.find((item) => item.id === id);
+
+function frame(pose) {
+  const camera = pose.perspective
+    ? new PerspectiveCamera(58)
+    : new OrthographicCamera(-80, 80, 50, -50);
+  const aim = new Vector3(...pose.target);
+  camera.position.copy(aim).add(new Vector3(...pose.offset));
+  return framing(camera, aim);
+}
+
+test("campus flights clear nearby roofs and trees before moving sideways", () => {
+  for (const [aerial, close] of [
+    [stop("international"), stop("international").gate],
+    [stop("international").closeup, stop("international").gate],
+    [stop("international-dining"), stop("international-dining").closeup],
+    [stop("entrance"), stop("entrance").closeup],
+    ...["dezhong", "courts", "senxun"].map((id) => [stop(id), stop(id).yard]),
+    [stop("courts"), stop("skybridge")],
+    [stop("senxun"), stop("skybridge")],
+    [stop("science"), stop("science").closeup],
+    [stop("music"), stop("music").closeup],
+    [stop("science"), stop("academy")],
+    [stop("music"), stop("academy")],
+    [stop("academy"), stop("academy").closeup],
+    [stop("library"), stop("library").closeup],
+    [stop("sport"), stop("sport").closeup],
+    [stop("west"), stop("history")],
+    [stop("east"), stop("basketball")],
+    [stop("east"), stop("south-courts")],
+    [stop("basketball"), stop("basketball").closeup],
+    [stop("dining"), stop("dining").closeup],
+  ]) {
+    const eye = new Vector3(...close.target).add(new Vector3(...close.offset));
+    const top = frame(aerial);
+    const near = frame(close);
+    for (const [start, end, arrival] of [
+      [top, near, true],
+      [near, top, false],
+    ]) {
+      const flight = fly(start, end, 0);
+      // Near the building the only known clear space is directly above the eye.
+      for (const t of [0, 40, 80, 120]) {
+        const camera = flight.sample(arrival ? 649 - t : t, 1.6);
+        expect(camera.position.x).toBeCloseTo(eye.x, 4);
+        expect(camera.position.z).toBeCloseTo(eye.z, 4);
+        if (t === 120) expect(camera.position.y).toBeGreaterThan(eye.y + 18);
+      }
+      expect(flight.sample(650, 1.6)).toBeUndefined();
+    }
+  }
+});
