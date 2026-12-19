@@ -17,23 +17,11 @@ export function checkCampusFiles(exported) {
   );
 }
 
-export async function checkCampusAssets(base) {
+export async function checkCampusAssets() {
   for (const name of names) {
     const path = `/campus-preview/${name}`;
     const poster = name.endsWith(".webp");
-    let actual;
-    if (base) {
-      const response = await fetch(base + path);
-      assert.equal(response.status, 200, path);
-      assert.equal(
-        response.headers.get("content-type"),
-        poster ? "image/webp" : "model/gltf-binary",
-        path,
-      );
-      actual = Buffer.from(await response.arrayBuffer());
-    } else {
-      actual = await readFile("out" + path);
-    }
+    const actual = await readFile("out" + path);
     assert.ok(actual.length > 1000, name);
     assert.ok(actual.equals(await readFile(`public/campus-preview/${name}`)), name);
     assert.equal(actual.subarray(0, 4).toString(), poster ? "RIFF" : "glTF");

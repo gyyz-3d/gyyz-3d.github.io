@@ -18,7 +18,7 @@ pixi run dev
 
 ## 代码与资源
 
-- [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。两者都不可用时显示静态海报。
+- [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。首页检测浏览器功能。两种图形接口均不可用或缺少必要功能时，进入中英文兼容性提示页，可重新检测或查看静态全景。
 - [3d-render/](3d-render/README.md) 是使用 Python 标准库的离线建模程序。坐标、生成步骤和各建筑对应的模块见目录说明。
 - [frontend/public/campus-preview/](frontend/public/campus-preview/) 包含一份全景、四份分区近景和一张透明海报。详见[资源映射](docs/assets.md)和[导览交互说明](frontend/src/scenes/SPEC.md)。
 
@@ -26,7 +26,7 @@ pixi run dev
 
 ## 重建模型
 
-在仓库根目录执行。首次生成海报或运行浏览器测试前需安装 Playwright Chromium，Linux 上还需具备 Chromium 的系统运行库。
+在仓库根目录执行。首次生成海报前需安装 Playwright Chromium，Linux 上还需具备 Chromium 的系统运行库。
 
 ```sh
 pixi run browser
@@ -41,9 +41,9 @@ pixi run poster
 ```sh
 pixi run check
 pixi run build
-pixi run e2e
+pixi run verify-assets
 ```
 
-`check` 执行 TypeScript、ESLint 和 Bun 单元测试。浏览器测试会在本机临时启动静态文件服务器，验证中英文入口、资源一致性、镜头切换、触控、键盘、加载失败和降级。具备 WebGPU 的设备可另运行 `SITE_TEST_WEBGPU=1 pixi run e2e`。
+`check` 执行 TypeScript、ESLint 和 Bun 单元测试。`verify-assets` 对比导出的六个资源与源文件，无需启动浏览器。
 
 静态文件输出到 `frontend/out/`，适用于域名根路径。静态托管时保留 `.nojekyll` 与 `_next/`。站点运行无需 Python 或后端服务。

@@ -1,14 +1,24 @@
 import type { Locale } from "../locale";
 import { guiyangCampus } from "../scenes/guiyang-campus";
 import { AstryxRoot } from "./astryx-root";
+import { compatibilityCheck } from "./compatibility";
 import { GuiyangViewer } from "./guiyang-viewer";
 
-export function Landing({ locale }: { locale: Locale }) {
+export function Landing({
+  locale,
+  unsupported = false,
+}: {
+  locale: Locale;
+  unsupported?: boolean;
+}) {
   const zh = locale === "zh";
   const campus = guiyangCampus(locale, (path) => path);
   const alternate = zh ? "en" : "zh-Hans";
   return (
     <AstryxRoot locale={locale}>
+      {!unsupported && (
+        <script dangerouslySetInnerHTML={{ __html: compatibilityCheck }} />
+      )}
       <main className="landing">
         <header>
           <strong>
@@ -28,7 +38,11 @@ export function Landing({ locale }: { locale: Locale }) {
             </svg>
             {zh ? "贵阳一中" : "Guiyang No. 1 High School"}
           </strong>
-          <a href={zh ? "/en/" : "/"} lang={alternate} hrefLang={alternate}>
+          <a
+            href={(zh ? "/en/" : "/") + (unsupported ? "unsupported/" : "")}
+            lang={alternate}
+            hrefLang={alternate}
+          >
             <svg
               width="18"
               height="18"
@@ -45,21 +59,43 @@ export function Landing({ locale }: { locale: Locale }) {
             {zh ? "English" : "简体中文"}
           </a>
         </header>
-        <section>
-          <p>{zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
-          <h1>{zh ? "校园漫游" : "Campus tour"}</h1>
-          <p>
-            {zh
-              ? "从南明门出发，走到丫丫湖畔。"
-              : "From Nanming Gate to the shores of Yaya Lake."}
-          </p>
-          <GuiyangViewer locale={locale} idPrefix="campus" campus={campus} />
-          <noscript>
-            {zh
-              ? "请启用 JavaScript 以打开导览。"
-              : "Enable JavaScript to open the tour."}
-          </noscript>
-        </section>
+        {unsupported ? (
+          <section className="compatibility">
+            <p>{zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+            <h1>
+              {zh
+                ? "当前浏览器无法开启 3D 导览"
+                : "3D is unavailable in this browser"}
+            </h1>
+            <p>
+              {zh
+                ? "请使用最新版浏览器，开启图形加速后重试。若在微信等应用内浏览，请用系统浏览器打开此页。"
+                : "Update your browser and enable graphics acceleration. If you opened this link in an app, try your device’s browser."}
+            </p>
+            <nav>
+              <a href={zh ? "/" : "/en/"}>{zh ? "重新检测" : "Check again"}</a>
+              <a href={campus.poster}>
+                {zh ? "查看静态全景" : "View campus image"}
+              </a>
+            </nav>
+          </section>
+        ) : (
+          <section>
+            <p>{zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+            <h1>{zh ? "校园漫游" : "Campus tour"}</h1>
+            <p>
+              {zh
+                ? "从南明门出发，走到丫丫湖畔。"
+                : "From Nanming Gate to the shores of Yaya Lake."}
+            </p>
+            <GuiyangViewer locale={locale} idPrefix="campus" campus={campus} />
+            <noscript>
+              {zh
+                ? "请启用 JavaScript 以打开导览。"
+                : "Enable JavaScript to open the tour."}
+            </noscript>
+          </section>
+        )}
         <footer>
           <span>
             {zh

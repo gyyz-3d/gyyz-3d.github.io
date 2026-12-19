@@ -42,7 +42,7 @@ const areaIcons = {
 const angles = ["closeup", "yard", "gate"] as const;
 type Angle = (typeof angles)[number];
 const angleIcons = { closeup: MagnifyingGlassPlus, yard: Racquet, gate: DoorOpen };
-type Status = "idle" | "loading" | "ready" | "unsupported" | "lost" | "failed";
+type Status = "idle" | "loading" | "ready" | "lost" | "failed";
 
 const subscribeNothing = () => () => {};
 
@@ -81,7 +81,6 @@ const copy = {
     detailFailed: "Showing simplified view. Details couldn’t load.",
     retry: "Retry",
     ready: "3D model ready.",
-    unsupported: "3D is not supported on this device — showing the poster.",
     lost: "3D view lost — showing the poster.",
     failed: "The 3D model could not be loaded — showing the poster.",
   },
@@ -115,7 +114,6 @@ const copy = {
     detailFailed: "近景加载失败，仍可浏览简化模型。",
     retry: "重试",
     ready: "3D 模型已就绪。",
-    unsupported: "此设备不支持 3D，已显示海报图。",
     lost: "3D 视图已丢失，已显示海报图。",
     failed: "3D 模型加载失败，已显示海报图。",
   },
@@ -257,7 +255,11 @@ export function GuiyangViewer({
         );
       } catch (error) {
         if (abort.signal.aborted) return;
-        setStatus(error instanceof graphics.GraphicsUnavailable ? "unsupported" : "failed");
+        if (error instanceof graphics.GraphicsUnavailable) {
+          window.location.replace(locale === "zh" ? "/unsupported/" : "/en/unsupported/");
+          return;
+        }
+        setStatus("failed");
         return;
       }
       if (session.current !== current) {

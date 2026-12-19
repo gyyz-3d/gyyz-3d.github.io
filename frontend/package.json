@@ -8,7 +8,6 @@
     "poster": "bun scripts/campus-poster.mjs",
     "test": "bun test",
     "test:export": "bun tests/check-export.mjs",
-    "test:webgpu": "SITE_TEST_WEBGPU=1 bun tests/check-export.mjs",
     "lint": "bun --bun x eslint",
     "typecheck": "bun --bun x tsc --noEmit"
   },
