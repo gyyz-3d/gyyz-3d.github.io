@@ -66,6 +66,4 @@ pixi run e2e
 
 [站点工作流](.github/workflows/site.yml) 在推送到 `main` 或创建、更新目标为 `main` 的 PR 时运行，也支持手动触发。检查包括类型、ESLint、单元测试、Chromium E2E 和导出资源校验。`pixi run e2e` 会构建一次，部署直接使用已通过测试的 `frontend/out/`。
 
-首次发布前，在[仓库 Pages 设置](https://github.com/gyyz-3d/gyyz-3d.github.io/settings/pages)中将 **Build and deployment → Source** 选为 **GitHub Actions**。建议将 `github-pages` 环境的部署分支限制为 `main`。
-
-仅推送到 `main` 或手动从 `main` 运行时才会上传并部署站点。预期地址为 [https://gyyz-3d.github.io/](https://gyyz-3d.github.io/)。无需额外的发布分支或个人令牌。
+仅推送到 `main` 或手动从 `main` 运行时，工作流才会部署到 [GitHub Pages](https://gyyz-3d.github.io/)。
