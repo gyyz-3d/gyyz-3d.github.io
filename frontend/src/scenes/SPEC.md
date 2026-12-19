@@ -24,3 +24,4 @@ The [assets](../../../docs/assets.md) live under `public/campus-preview/`. Gener
 
 - `tests/home-campus.test.js` checks the zone structure, authored hero camera and asset budgets. Release checks compare the exported files with the allowlist and original bytes.
 - `tests/campus-navigation.test.js` checks route connectivity, heading, edge placement and the real Yiqun sightline with both model levels.
+- `pixi run e2e` builds the static export and runs `tests/e2e.mjs` in Chromium using its default renderer selection. It checks desktop and touch navigation, lazy downloads, detail retry, localized compatibility redirects, rechecking and the static image.

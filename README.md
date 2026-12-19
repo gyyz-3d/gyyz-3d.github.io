@@ -47,3 +47,15 @@ pixi run verify-assets
 `check` 执行 TypeScript、ESLint 和 Bun 单元测试。`verify-assets` 对比导出的六个资源与源文件，无需启动浏览器。
 
 静态文件输出到 `frontend/out/`，适用于域名根路径。静态托管时保留 `.nojekyll` 与 `_next/`。站点运行无需 Python 或后端服务。
+
+### 端到端测试
+
+首次运行前执行 `pixi run browser` 安装 Chromium。Linux 上还需要 Chromium 的系统运行库。
+
+```sh
+pixi run e2e
+```
+
+该命令先构建静态站点，再通过临时本地服务器运行 Playwright。已有最新导出时，可在 `frontend/` 运行 `bun run test:e2e` 跳过构建。
+
+正常导览使用 Chromium 默认的图形能力，覆盖英文桌面点击、中文手机触控、分区与地标跳转、按需加载、近景重试和返回。另模拟图形能力不可用或缺少必要浏览器功能，检查中英文提示页、重新检测及静态全景。

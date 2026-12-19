@@ -17,3 +17,4 @@ test = { cmd = "bun test", cwd = "frontend" }
 check = { cmd = "bun run typecheck && bun run lint && bun test", cwd = "frontend" }
 browser = { cmd = "bun --bun x playwright install chromium", cwd = "frontend" }
 verify-assets = { cmd = "bun run test:export", cwd = "frontend" }
+e2e = { cmd = "bun run test:e2e", cwd = "frontend", depends-on = ["build"] }

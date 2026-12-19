@@ -7,6 +7,7 @@
     "build": "bun --bun next build",
     "poster": "bun scripts/campus-poster.mjs",
     "test": "bun test",
+    "test:e2e": "bun tests/e2e.mjs",
     "test:export": "bun tests/check-export.mjs",
     "lint": "bun --bun x eslint",
     "typecheck": "bun --bun x tsc --noEmit"
