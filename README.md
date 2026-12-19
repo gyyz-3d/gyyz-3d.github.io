@@ -64,7 +64,7 @@ pixi run e2e
 
 ## CI 与 GitHub Pages
 
-[站点工作流](.github/workflows/site.yml) 在推送到 `dev`、`main` 或向这两个分支提交 PR 时运行，也支持手动触发。检查包括类型、ESLint、单元测试、Chromium E2E 和导出资源校验。`pixi run e2e` 会构建一次，部署直接使用已通过测试的 `frontend/out/`。
+[站点工作流](.github/workflows/site.yml) 在推送到 `main` 或创建、更新目标为 `main` 的 PR 时运行，也支持手动触发。检查包括类型、ESLint、单元测试、Chromium E2E 和导出资源校验。`pixi run e2e` 会构建一次，部署直接使用已通过测试的 `frontend/out/`。
 
 首次发布前，在[仓库 Pages 设置](https://github.com/gyyz-3d/gyyz-3d.github.io/settings/pages)中将 **Build and deployment → Source** 选为 **GitHub Actions**。建议将 `github-pages` 环境的部署分支限制为 `main`。
 
