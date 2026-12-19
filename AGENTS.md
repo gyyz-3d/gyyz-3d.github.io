@@ -40,8 +40,17 @@ Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for a
 
 Examples include `fix(viewer): correct camera framing at Nanming Gate`, `perf(models): reduce the overview mesh size` and `docs: update local setup instructions`.
 
-## Pull Requests
+## Issues & Pull Requests
 
-Describe the change, link relevant issues, and list checks run. For visual changes, include desktop and mobile screenshots from matching viewpoints. Use the commit subject format for PR titles so they can serve as squash commit subjects.
+Use the [issue forms](.github/ISSUE_TEMPLATE/) for bugs, model corrections and feature requests. Reports may be in Chinese or English. For campus corrections, identify the viewpoint and distinguish observations from estimates.
+
+Write PR titles and bodies in English. Apply the commit subject rules above to the title so it can serve as the squash commit subject. Describe the full branch change relative to the target branch.
+
+Follow the [PR template](.github/pull_request_template.md) when creating or updating a PR, including through the CLI or API. Remove instructional comments before submission.
+
+- **Summary** explains the problem, solution and impact. Flag breaking changes and migration steps when relevant.
+- **Verification** lists checks actually run, results and any testing gaps.
+- **Screenshots** pairs desktop and mobile screenshots from matching viewpoints for visual changes. Omit this section for nonvisual changes.
+- **Related issues** uses `Closes #123` only for resolved issues, `Refs #123` for related work or `None` when no issue applies.
 
 CI checks pushes to `main` and pull requests targeting `main`. Only successful pushes or manual runs on `main` deploy to GitHub Pages. Respect branch protection and verified signature requirements on `main`.

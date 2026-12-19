@@ -1,0 +1,22 @@
+name: 校园模型勘误 / Model correction
+description: 反馈建筑、地形、题字或标注偏差。Report an inaccurate campus detail.
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 分区、地标与观察方向 / Area, landmark and viewpoint
+      placeholder: 教学文艺 · 逸群楼前，面向南明门
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 模型现状与实际差异 / Current model and proposed correction
+      description: 区分亲眼所见和推测。Distinguish observations from estimates.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 参考资料 / References
+      description: 可附公开链接或有权分享的照片，注明日期并遮挡人脸。Include dates and public sources or photos you may share. Blur faces.
