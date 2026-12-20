@@ -8,6 +8,8 @@
 
 ## 本地开发
 
+尽量在根目录用 Pixi 统一管理开发指令。用 `depends-on` 复用前置任务，仅供内部调用的任务以 `_` 开头。
+
 在仓库根目录依次执行 `pixi install --locked` 和 `pixi run setup`，按锁文件安装环境和前端依赖。
 
 | 命令 | 用途 |
@@ -15,8 +17,9 @@
 | `pixi run dev` | 启动本地开发服务器 |
 | `pixi run check` | 执行 TypeScript 严格类型检查、ESLint 和 Bun 单元测试 |
 | `pixi run build` | 导出静态站点到 `frontend/out/` |
-| `pixi run browser` | 在首次端到端测试或生成海报前安装 Chromium |
+| `pixi run browser` | 在首次运行端到端测试、性能评估或生成海报前安装 Chromium |
 | `pixi run e2e` | 构建并用 Playwright 测试静态站点 |
+| `pixi run benchmark` | 构建静态站点并评估桌面和模拟手机的模型加载性能 |
 | `pixi run verify-assets` | 对比最新导出与仓库中的六份校园资源 |
 
 修改模型几何后执行 `pixi run render`。全景发生变化时用 `pixi run poster` 更新海报。生成器和对应资源一并提交。

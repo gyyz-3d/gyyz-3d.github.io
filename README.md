@@ -64,17 +64,19 @@ pixi run verify-assets
 pixi run e2e
 ```
 
-该命令先构建静态站点，再通过临时本地服务器运行 Playwright。已有最新导出时，可在 `frontend/` 运行 `bun run test:e2e` 跳过构建。
+该命令先构建静态站点，再通过临时本地服务器运行 Playwright。
 
 正常导览使用 Chromium 默认的图形能力，覆盖独立页直达、主题切换、刷新、后退、英文桌面键盘与点击、中文手机触控、分区与地标跳转、按需加载、近景重试和返回。另模拟图形能力不可用或缺少必要浏览器功能，检查中英文提示页、重新检测及静态全景。
 
 ### 加载性能
 
-完成静态构建并安装 Chromium 后，在 `frontend/` 中执行。可在脚本名后追加截图路径前缀，例如 `/tmp/campus`。
+首次使用前运行 `pixi run browser` 安装 Chromium。在仓库根目录选择以下任一命令，每次评估都会自动构建静态站点。
 
 ```sh
-bun scripts/benchmark-campus.mjs
-SLOW_GLB=1 bun scripts/benchmark-campus.mjs
+pixi run benchmark
+SLOW_GLB=1 pixi run benchmark
 ```
+
+需要截图时，在命令后追加路径前缀，例如 `pixi run benchmark /tmp/campus`。相对路径以 `frontend/` 为基准。
 
 脚本分别用桌面和手机模拟窗口测试五次，每次使用新的浏览器上下文，关闭镜头过渡。输出导航至全景就绪、点击至南明广场就绪、切到德忠楼和返回南明广场的耗时中位数，以及各阶段的模型请求次数和字节数。就绪以网页的 `ready` 状态为准，未测量 GPU 完成显示的时间。`SLOW_GLB=1` 只对 GLB 响应增加 50 毫秒和按 10 Mbit/s 计算的整包传输等待，其他资源仍从本机加载。
