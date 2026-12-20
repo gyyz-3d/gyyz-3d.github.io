@@ -32,6 +32,8 @@ test.each([
   ["dé zhōng lóu", "dezhong"],
   ["ＤＺＬ", "dezhong"],
   ["NAN-MING GUANG CHANG", "entrance"],
+  ["jsss", "faculty-residence"],
+  ["教师公寓", "faculty-residence"],
   ["tsg", "library"],
   ["医务室", "clinic"],
   ["administration", "admin"],

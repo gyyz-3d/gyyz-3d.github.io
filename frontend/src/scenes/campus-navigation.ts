@@ -38,6 +38,7 @@ const paths = [
   ["pool", "shiyuan-gate", "gym"],
   ["east-football", "basketball"],
   ["residences", "dorm-1", "dorm-2", "dorm-3", "dorm-4", "dorm-5", "dorm-6", "dorm-7", "lake"],
+  ["lake", "faculty-residence", "residences"],
   ["dorm-4", "dorm-8", "dorm-9", "residences"],
   ["international-life", "dorm-10", "dorm-11", "international-life"],
 ];
@@ -274,8 +275,9 @@ export function showPin(
   if (!pin.area) return false;
   if (pin.parent) return pin.parent === stop?.id;
   if (!stop) return pin.area === area;
-  // Leave enough room for the tightly spaced residence numbers.
-  return !stop.parent && !stop.dorms && !!neighbors.get(stop.id)?.has(pin.id);
+  // The unnumbered faculty building shares the north bank with residences 8 and 9.
+  if (stop.dorms) return stop.id === "residences" && pin.id === "faculty-residence";
+  return !stop.parent && !!neighbors.get(stop.id)?.has(pin.id);
 }
 
 // Each authored pose starts at 1×. A completed gesture can cross one

@@ -145,6 +145,20 @@ async function overviewFailure(page, expectAssets) {
   expectAssets(...overview);
 }
 
+async function lakeside(page, expectAssets) {
+  await page.goto("/tour/#landmark=lake");
+  await page.getByRole("button", { name: "近看湖岸" }).click();
+  await page.locator('[data-view="lake"] .viewer-stage[data-perspective]').waitFor();
+  await page.locator("[data-closeup=true]").click();
+  await page.locator('[data-view="lake"] .viewer-stage:not([data-perspective])').waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=lake");
+  await page.click("[data-landmark=faculty-residence]");
+  await page.waitForURL("/tour/#landmark=faculty-residence");
+  await page.click("[data-landmark=residences]");
+  await page.locator("[data-view=residences] [data-landmark=faculty-residence]:not([data-arrow])").waitFor();
+  expectAssets(...overview, "guiyang-hill.glb");
+}
+
 async function revisit(page, expectAssets) {
   const plaza = "guiyang-plaza.glb";
   const courts = "guiyang-courts.glb";
@@ -254,7 +268,7 @@ async function levels(page, expectAssets) {
   };
   const pins = page.locator("button[data-landmark]:visible");
   const visible = () => pins.evaluateAll(items => items.map(item => item.dataset.landmark).sort());
-  const life = ["clinic", "dining", "history", "lake", "residences", "zhongshan-gate"];
+  const life = ["clinic", "dining", "faculty-residence", "history", "lake", "residences", "zhongshan-gate"];
   const wheel = async (selector) => {
     await page.locator(selector).hover();
     await page.mouse.wheel(0, -1250);
@@ -454,6 +468,7 @@ try {
     await check(browser, base, "missing browser API and static panorama", {}, staticImage);
     await check(browser, base, "early overview failure", {}, overviewFailure);
     await check(browser, base, "cancel, revisit and reset", { reducedMotion: "reduce" }, revisit);
+    await check(browser, base, "lakeside close-up reuses the hill model", { reducedMotion: "reduce" }, lakeside);
     await check(browser, base, "desktop tour and detail retry", {
       viewport: { width: 1280, height: 800 },
     }, tour({
