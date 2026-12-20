@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three/webgpu";
 import { loadModel } from "../src/scenes/graphics-load";
-import { bearing, edgePosition, neighbors, sightline } from "../src/scenes/campus-navigation";
+import { bearing, edgePosition, neighbors, showPin, sightline, zoomDestination } from "../src/scenes/campus-navigation";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
 const { landmarks } = guiyangCampus("zh", (url) => url);
@@ -76,4 +76,33 @@ test("the real Yiqun facade blocks the academy, including during the detail swap
   model.getObjectByName("zone_plaza").visible = false;
   expect(project(model)).toBeDefined();
   expect(project(model, plaza)).toBeUndefined();
+});
+
+test("only the selected group exposes child pins, regardless of adjacency or lens", () => {
+  const childPins = landmarks.filter(pin => pin.parent);
+  for (const pin of childPins) {
+    expect(showPin(pin)).toBe(false);
+    expect(showPin(pin, pin.area)).toBe(false);
+    for (const selected of landmarks) {
+      expect(showPin(pin, selected.area, selected)).toBe(pin.parent === selected.id);
+    }
+  }
+  expect(showPin(stop("dezhong"), "study", stop("entrance"))).toBe(true);
+  expect(showPin(stop("west-football"), "west")).toBe(false);
+  expect(showPin(stop("west-football"), "west", stop("west"))).toBe(true);
+  expect(showPin(stop("residences"), "life", stop("dorm-1"))).toBe(false);
+});
+
+test("zoom changes only one level and leaves a neutral range around the new pose", () => {
+  expect(zoomDestination(1.6, undefined, undefined, "life")).toBeUndefined();
+  expect(zoomDestination(2, undefined, undefined, "life")).toBe("area-life");
+  expect(zoomDestination(2, "life", undefined, "residences")).toBe("residences");
+  expect(zoomDestination(2, "life", undefined, undefined)).toBeUndefined();
+  expect(zoomDestination(3, "life", stop("residences"), "dorm-1")).toBe("dorm-1");
+  expect(zoomDestination(3, "life", stop("dorm-1"), "dorm-2")).toBeUndefined();
+  expect(zoomDestination(0.8, "life", stop("residences"))).toBeUndefined();
+  expect(zoomDestination(0.7, "life", stop("dorm-1"))).toBe("residences");
+  expect(zoomDestination(0.7, "life", stop("residences"))).toBe("area-life");
+  expect(zoomDestination(0.7, "life")).toBe("overview");
+  expect(zoomDestination(0.7)).toBeUndefined();
 });

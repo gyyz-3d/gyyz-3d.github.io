@@ -10,7 +10,7 @@ import {
   type OrthographicCamera,
   type PerspectiveCamera,
 } from "three/webgpu";
-import type { CampusPose } from "./graphics";
+import type { CampusPose, CampusView } from "./graphics";
 
 // Walk both ways along each link. These connections follow the campus layout,
 // independently of the numbered tour and the four model downloads.
@@ -27,6 +27,19 @@ const paths = [
   ["music", "international-dining", "international", "international-life", "international-dining"],
   ["international-dining", "east"],
   ["basketball", "international"],
+  ["admin", "plaza-flags", "spring-fruit", "nanming", "daxia-gate", "east-football", "east"],
+  ["nanming", "plaza-flags"],
+  ["academy", "pavilion", "library", "centenary", "clinic", "lake"],
+  ["international", "intl-gate", "hall-6", "hall-5", "international-dining", "hall-6"],
+  ["history", "history-wall", "mofan", "history"],
+  ["history-wall", "clinic", "dining", "hall-2", "zhongshan-gate", "dorm-1"],
+  ["west", "west-football", "west-flags", "daxia-gym", "pool", "gym", "sport"],
+  ["sport", "daxia-gym", "west"],
+  ["pool", "shiyuan-gate", "gym"],
+  ["east-football", "basketball"],
+  ["residences", "dorm-1", "dorm-2", "dorm-3", "dorm-4", "dorm-5", "dorm-6", "dorm-7", "lake"],
+  ["dorm-4", "dorm-8", "dorm-9", "residences"],
+  ["international-life", "dorm-10", "dorm-11", "international-life"],
 ];
 
 export const neighbors = new Map<string, Set<string>>();
@@ -247,4 +260,35 @@ export function edgePosition(angle: number, width: number, height: number, occup
     }
   }
   return best;
+}
+
+// Area IDs can also be landmark IDs (east and west). Only a selected
+// landmark may reveal its children, even if another stop links to them.
+type Stop = Pick<CampusView, "id" | "parent" | "dorms">;
+export function showPin(
+  pin: Stop & { area?: string },
+  area?: string,
+  stop?: Stop,
+) {
+  if (!area) return !pin.area;
+  if (!pin.area) return false;
+  if (pin.parent) return pin.parent === stop?.id;
+  if (!stop) return pin.area === area;
+  // Leave enough room for the tightly spaced residence numbers.
+  return !stop.parent && !stop.dorms && !!neighbors.get(stop.id)?.has(pin.id);
+}
+
+// Each authored pose starts at 1×. A completed gesture can cross one
+// boundary, so a long pinch cannot jump from the campus to a single room.
+export function zoomDestination(
+  scale: number,
+  area: string | undefined,
+  stop: Stop | undefined,
+  nearest: string | undefined,
+) {
+  if (scale <= 0.75 && area) {
+    if (!stop) return "overview";
+    return stop.parent ?? "area-" + area;
+  }
+  if (scale >= 1.7 && !stop?.parent && nearest) return area ? nearest : "area-" + nearest;
 }
