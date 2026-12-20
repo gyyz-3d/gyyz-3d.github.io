@@ -596,9 +596,7 @@ export function GuiyangViewer({
                 {entrance?.description ??
                   selected?.description ??
                   (region ? t.explore : campus.overview.description)}
-                {angle === "closeup" &&
-                  (selected?.pinLabel || selected?.id === "admin") &&
-                  " " + t.signage}
+                {angle === "closeup" && selected?.pinLabel && " " + t.signage}
               </Text>
             </Stack>
           </>

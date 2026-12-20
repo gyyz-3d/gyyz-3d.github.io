@@ -68,6 +68,9 @@ function tour({ path, launch, area, first, nearby, model, touch = false, retry =
     await at(first, "ready");
     await button(`[data-landmark="${nearby}"]`);
     await at(nearby, "ready");
+    if (nearby === "admin") {
+      assert.equal(await viewer.locator("[data-closeup]").count(), 0);
+    }
     await button('[data-back="area"]');
     await at("area-" + area);
     await button('[data-back="overview"]');
