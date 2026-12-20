@@ -1,5 +1,6 @@
-import { expect, test } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 import { readFileSync, statSync } from "node:fs";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { zones } from "./campus-assets.mjs";
 
@@ -122,15 +123,43 @@ test("Guiyang has five localized areas and 22 stops sharing four detail assets",
 
 const fixture = (name) => new URL(`../public/campus-preview/guiyang-${name}`, import.meta.url);
 
+beforeAll(() => MeshoptDecoder.ready);
+
 function readModel(name, maxPrimitives, maxTriangles) {
   const glb = readFileSync(fixture(`${name}.glb`));
+  expect(glb.byteLength).toBeLessThanOrEqual(640 * 1024);
   expect(glb.toString("ascii", 0, 4)).toBe("glTF");
   expect(glb.readUInt32LE(4)).toBe(2);
   expect(glb.readUInt32LE(8)).toBe(glb.byteLength);
   const jsonEnd = 20 + glb.readUInt32LE(12);
   const model = JSON.parse(glb.toString("utf8", 20, jsonEnd));
-  expect(model.buffers).toHaveLength(1);
-  expect(model.buffers[0]).not.toHaveProperty("uri");
+  const extension = "EXT_meshopt_compression";
+  const bin = glb.subarray(jsonEnd + 8);
+  expect(model.extensionsUsed).toContain(extension);
+  expect(model.extensionsRequired).toContain(extension);
+  expect(model.buffers).toHaveLength(2);
+  for (const buffer of model.buffers) expect(buffer).not.toHaveProperty("uri");
+  expect(model.buffers[0].byteLength).toBe(bin.length);
+  expect(model.buffers[1].extensions[extension].fallback).toBe(true);
+  const decodedLimit = name === "yizhong" ? 2048 - 160 : 1536;
+  expect(model.buffers[1].byteLength).toBeLessThanOrEqual(decodedLimit * 1024);
+  for (const view of model.bufferViews) {
+    const bufferSize = model.buffers[view.buffer].byteLength;
+    expect(view.byteOffset + view.byteLength).toBeLessThanOrEqual(bufferSize);
+    if (!view.target) {
+      expect(view.buffer).toBe(0); // The camera tracks remain readable without decompression.
+      continue;
+    }
+    expect(view.buffer).toBe(1);
+    const encoded = view.extensions[extension];
+    const { byteOffset, byteLength, byteStride, count, mode } = encoded;
+    expect(encoded.buffer).toBe(0);
+    expect(byteOffset + byteLength).toBeLessThanOrEqual(bin.length);
+    expect(byteStride * count).toBe(view.byteLength);
+    expect(mode).toBe(view.target === 34963 ? "TRIANGLES" : "ATTRIBUTES");
+    const bytes = bin.subarray(byteOffset, byteOffset + byteLength);
+    MeshoptDecoder.decodeGltfBuffer(new Uint8Array(view.byteLength), count, byteStride, bytes, mode);
+  }
   expect(model.images ?? []).toHaveLength(0);
   const primitives = model.meshes.flatMap((mesh) => mesh.primitives);
   expect(primitives.length).toBeGreaterThan(0);

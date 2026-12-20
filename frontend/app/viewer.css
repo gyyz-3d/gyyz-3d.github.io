@@ -22,7 +22,21 @@
     .viewer-foot { display: none; }
   }
   .viewer-stage {
-    background: radial-gradient(ellipse, light-dark(#fff9ea,#283f40), light-dark(#dae8e1,#0d1d22));
+    background:
+      radial-gradient(ellipse at 30% 15%, light-dark(#fffcf2, #2d4949), transparent 75%),
+      linear-gradient(165deg, light-dark(#ecf6f3, #1c383e), light-dark(#c5dedf, #0a1c24));
+  }
+
+  .viewer-stage[data-perspective] {
+    background:
+      radial-gradient(ellipse at 20% 46%, light-dark(#fff2cd, #456471), transparent 55%),
+      linear-gradient(light-dark(#88c7ed, #254658), light-dark(#e5f3f4, #537782) 55%, light-dark(#e3e6ce, #243d44));
+  }
+
+  /* Ground the cutaway on its backing only in the full-campus view. */
+  .viewer-body[data-view="overview"][data-status="ready"] .viewer-stage:not([data-moving]) canvas,
+  .viewer-body:not([data-status="ready"]) .viewer-poster {
+    filter: drop-shadow(0 6px 4px #102c3826) drop-shadow(6px 16px 16px #102c3840);
   }
 
   .viewer-content {
@@ -397,10 +411,8 @@
     pointer-events: none;
   }
 
-  .viewer-body:not([data-status="ready"]) canvas {
-    visibility: hidden;
-  }
-
+  /* The renderer appends its canvas just before submitting the first frame.
+     Keep it composited so WebGL doesn't discard a hidden drawing buffer. */
   .viewer-body[data-status="ready"] .viewer-poster {
     opacity: 0;
   }

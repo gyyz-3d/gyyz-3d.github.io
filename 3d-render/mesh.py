@@ -20,6 +20,13 @@ def ring(x, y, z, r, n, angle=0):
     return [(x + r * cos(a), y, z + r * sin(a)) for i in range(n) for a in [angle + i * tau / n]]
 
 
+@cache
+def tint(color, target, amount):
+    original = bytes.fromhex(color.lstrip("#"))
+    light = bytes.fromhex(target.lstrip("#"))
+    return "#" + bytes(round(a + (b - a) * amount) for a, b in zip(original, light)).hex()
+
+
 class Mesh:
     def __init__(self):
         self.triangles = []
@@ -28,6 +35,13 @@ class Mesh:
         self.triangles.append((a, b, c, color))
 
     def quad(self, a, b, c, d, color):
+        # Accept either a solid colour or one colour per corner. Both triangles
+        # keep the same gradient along the shared diagonal.
+        if isinstance(color, tuple):
+            u, v, w, t = color
+            self.tri(a, b, c, (u, v, w))
+            self.tri(a, c, d, (u, w, t))
+            return
         self.tri(a, b, c, color)
         self.tri(a, c, d, color)
 
@@ -38,9 +52,11 @@ class Mesh:
             for i, j in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))
         ]
         bottom, top = [[(a, b, c) for a, c in corners] for b in (y - h / 2, y + h / 2)]
-        self.quad(*bottom, color)
+        # Cooler reflected light at the foot of walls, without extra vertices.
+        foot = tint(color, "#25304b", 0.29) if h >= 3 else color
+        self.quad(*bottom, foot)
         self.quad(*reversed(top), color)
-        self.band(bottom, top, color)
+        self.band(bottom, top, (foot, color, color, foot))
 
     def band(self, bottom, top, color):
         for i in range(len(bottom)):
@@ -57,11 +73,15 @@ class Mesh:
         # Staggered tilted pentagons keep canopies legible even at poster size.
         lower = ring(x, y - h * 0.28, z, r * 0.85, n, angle)
         upper = ring(x + 0.11 * r, y + h * 0.145, z - 0.1 * r, r, n, angle + 2.7 / n)
+        # A cool understory and warm sunlit tips add depth even on four-sided trees.
+        shade = tint(color, "#12364a", 0.40)
+        root = tint(color, "#132d40", 0.68)
+        tip = tint(color, "#fff398", 0.28)
         for i in range(n):
-            self.tri(lower[i - 1], upper[i - 1], lower[i], color)
-            self.tri(lower[i], upper[i - 1], upper[i], color)
-            self.tri(lower[i - 1], lower[i], (x, y - h * 0.5, z), color)
-            self.tri(upper[i], upper[i - 1], (x - r * 0.16, y + h * 0.5, z), color)
+            self.tri(lower[i - 1], upper[i - 1], lower[i], (shade, color, shade))
+            self.tri(lower[i], upper[i - 1], upper[i], (shade, color, color))
+            self.tri(lower[i - 1], lower[i], (x, y - h * 0.5, z), (shade, shade, root))
+            self.tri(upper[i], upper[i - 1], (x - r * 0.16, y + h * 0.5, z), (color, color, tip))
 
     def tree(self, x, z, h=7, y=0, detail=False):
         rng = Random(f"{x:.3f},{z:.3f}")
@@ -69,16 +89,16 @@ class Mesh:
         r = h * rng.uniform(0.28, 0.39)
         c = rng.choice(
             (
-                "#63975a",
-                "#79a562",
-                "#529073",
-                "#55845c",
-                "#92b65f",
-                "#447f65",
-                "#418367",
-                "#b0bc54",
-                "#d39e49",
-                "#dfa548",
+                "#629d45",
+                "#80b548",
+                "#429575",
+                "#34805a",
+                "#9cc147",
+                "#39795b",
+                "#247c68",
+                "#e78a36",
+                "#f2b336",
+                "#d75732",
             )
         )
         shadow = ring(x + r * 0.27, y + 0.02, z - r * 0.22, r * 0.89, 7 if detail else 4, a)
@@ -171,10 +191,10 @@ class Glb:
             if len(vertices) > 65532:
                 primitives.append(self.primitive(vertices, indices))
                 vertices, indices = {}, []
-            rgb = linear(color)
-            for v in (a, b, c):
+            colors = color if isinstance(color, tuple) else (color,) * 3
+            for v, paint in zip((a, b, c), colors):
                 xyz = tuple(round((v[i] - origin[i]) * factors[i]) for i in range(3))
-                key = (*xyz, *rgb)
+                key = (*xyz, *linear(paint))
                 indices.append(vertices.setdefault(key, len(vertices)))
         primitives.append(self.primitive(vertices, indices))
         self.nodes.append({"name": name, "mesh": len(self.meshes), "translation": origin, "scale": scale})

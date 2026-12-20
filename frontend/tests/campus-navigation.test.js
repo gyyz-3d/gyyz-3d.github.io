@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three/webgpu";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { loadModel } from "../src/scenes/graphics-load";
 import { bearing, edgePosition, neighbors, sightline } from "../src/scenes/campus-navigation";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
@@ -55,7 +55,11 @@ test("edge buttons stay inside a short phone view and clear other controls", () 
 test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
   const load = async (name) => {
     const file = new URL(`../public/campus-preview/guiyang-${name}.glb`, import.meta.url);
-    const { scene } = await new GLTFLoader().parseAsync(await Bun.file(file).arrayBuffer(), "");
+    const { scene } = await loadModel(
+      Promise.resolve(new Response(Bun.file(file))),
+      new AbortController().signal,
+      () => {},
+    );
     scene.updateMatrixWorld(true);
     return scene;
   };
