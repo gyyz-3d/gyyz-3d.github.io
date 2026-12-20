@@ -45,7 +45,7 @@ class Mesh:
         self.tri(a, b, c, color)
         self.tri(a, c, d, color)
 
-    def box(self, x, y, z, w, h, d, color, yaw=0):
+    def box(self, x, y, z, w, h, d, color, yaw=0, *, cap_top=True, cap_bottom=True):
         u, v = cos(yaw), sin(yaw)
         corners = [
             (x + i * u - j * v, z + i * v + j * u)
@@ -54,8 +54,10 @@ class Mesh:
         bottom, top = [[(a, b, c) for a, c in corners] for b in (y - h / 2, y + h / 2)]
         # Cooler reflected light at the foot of walls, without extra vertices.
         foot = tint(color, "#25304b", 0.29) if h >= 3 else color
-        self.quad(*bottom, foot)
-        self.quad(*reversed(top), color)
+        if cap_bottom:
+            self.quad(*bottom, foot)
+        if cap_top:
+            self.quad(*reversed(top), color)
         self.band(bottom, top, (foot, color, color, foot))
 
     def band(self, bottom, top, color):

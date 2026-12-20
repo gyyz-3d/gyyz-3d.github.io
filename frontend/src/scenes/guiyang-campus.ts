@@ -66,11 +66,17 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
       },
     },
   ] as const;
-  const plaque = (target: CampusPose["target"]) => ({
-    target,
+  // The names face east on the projecting stair bays of the south wings.
+  const c = Math.cos(0.075),
+    s = Math.sin(0.075);
+  const courtPoint = (x: number, z: number, east: number, y: number, south: number) =>
+    [x + east * c - south * s, y, z + south * c + east * s] as const;
+  const stairName = (x: number, z: number) => ({
+    target: courtPoint(x, z, 31.016, 16.8, 36.48),
     label: zh ? "近看楼名" : "Read name",
-    offset: [-1.5, 0, 19.94] as const,
-    span: 15.8,
+    offset: [13.3, -1.9, 2.6] as const,
+    span: 10.6,
+    minHeight: 6.7,
     yawLimit: 16,
     perspective: true,
     maxFov: 38,
@@ -83,11 +89,9 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
     [tx, ty, tz]: CampusPose["target"],
     span: number,
   ) => {
-    const c = Math.cos(0.075),
-      s = Math.sin(0.075);
     return {
       label: zh ? "看球场" : "See courts",
-      target: [x + tx * c - (tz - 17.5) * s, ty, z + (tz - 17.5) * c + tx * s] as const,
+      target: courtPoint(x, z, tx, ty, tz - 17.5),
       offset: [(ex - tx) * c - (ez - tz) * s, ey - ty, (ez - tz) * c + (ex - tx) * s] as const,
       span,
       minHeight: span * 0.64,
@@ -183,7 +187,20 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
         ? "德忠楼在南明广场西侧。北院里，蓝色羽毛球场与楼上垂下的绿植相映。球场布局仅作示意。"
         : "Dezhong stands west of Nanming Square. Greenery hangs from the galleries above the blue badminton courts in the north courtyard. The layout is illustrative.",
       yard: yard(226, 489, [14.2, 3.6, 6.3], [2.65, 3.8, -1.75], 27.5),
-      closeup: plaque([194.66, 13.7, 529.15]),
+      closeup: {
+        ...stairName(226, 489),
+        // Frame the raised stair wall and the lower roof beyond its right edge.
+        target: courtPoint(226, 489, 31.05, 16.72, 35.8),
+        pinClearance: [
+          courtPoint(226, 489, 31.12, 19.65, 37.55),
+          courtPoint(226, 489, 31.12, 15.23, 37.55),
+          courtPoint(226, 489, 29.5, 18.23, 29.55),
+          courtPoint(226, 489, 29.5, 16.95, 29.55),
+        ],
+        offset: [21.6, -5.2, 5.3],
+        span: 15.8,
+        minHeight: 10.1,
+      },
     },
     {
       id: "courts",
@@ -202,7 +219,7 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
         ? "其毅楼北院靠近科技艺术馆。羽毛球场边的庭院灯立在树荫下，球场布局仅作示意。三层玻璃连廊向东通往森璕楼。"
         : "In Qiyi’s north courtyard near the Science and Arts Centre, lamps stand in the shade beside the badminton courts. The layout is illustrative. The three-storey glass walkway leads east to Senxun.",
       yard: yard(354, 498, [19.4, 11.65, 6.4], [0.3, 2.1, 0], 34),
-      closeup: plaque([322.66, 13.7, 538.15]),
+      closeup: stairName(354, 498),
     },
     {
       id: "skybridge",
@@ -245,7 +262,7 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
         ? "森璕楼北院的羽毛球场铺着蓝绿相间的地面，布局仅作示意。沿三层玻璃连廊向西可到其毅楼，东侧道路通往大夏门。"
         : "The model shows a suggested layout of blue badminton courts on green paving in Senxun’s north courtyard. The three-storey glass walkway leads west to Qiyi and the road east to Daxia Gate.",
       yard: yard(452, 506, [12.7, 2.25, -6.05], [0.5, 3.8, 3.8], 24.8),
-      closeup: plaque([420.66, 13.7, 546.15]),
+      closeup: stairName(452, 506),
     },
     {
       id: "science",
