@@ -2,6 +2,8 @@
 
 The Guanshanhu campus at Guiyang No. 1 High School is an illustrated miniature. Its [model generator](../3d-render/README.md) and [reference index](guanshanhu/references.md) live outside the static site. No reference photos or map imagery are embedded in the models.
 
+All five GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly.
+
 The opening pair is `guiyang-yizhong.glb` and its transparent WebP poster. The model embeds an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip. Twenty-two stops in five areas share four detail files. Residence numbers are viewer labels only. Neither level of geometry contains dormitory number plaques. The Nanming Square sculpture, four teaching building names, three badminton courtyards, science centre entrance, concert hall canopy, academy pavilion and cascades, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, main dining stairs, gym exterior stairs, east court railing, track flagpoles and Mofan Gate (Gate 3) have optional close-ups within their stops. Each additional GLB replaces one matching group at the same world coordinates.
 
 | File | Overview group | Landmarks |

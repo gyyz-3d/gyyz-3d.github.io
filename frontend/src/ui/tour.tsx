@@ -10,7 +10,7 @@ export function Tour({ locale }: { locale: Locale }) {
   const campus = guiyangCampus(locale, (path) => path);
   return (
     <AstryxRoot locale={locale}>
-      <script dangerouslySetInnerHTML={{ __html: compatibilityCheck }} />
+      <script data-model={campus.model} dangerouslySetInnerHTML={{ __html: compatibilityCheck }} />
       <div className="tour-page">
         <SiteHeader locale={locale} page="tour" />
         <main className="tour">

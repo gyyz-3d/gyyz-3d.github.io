@@ -21,14 +21,14 @@ pixi run dev
 ## 代码与资源
 
 - [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。进入校园漫游页时检测浏览器功能。两种图形接口均不可用或缺少必要功能时，进入中英文兼容性提示页，可重新检测或查看静态全景。
-- [3d-render/](3d-render/README.md) 是使用 Python 标准库的离线建模程序。坐标、生成步骤和各建筑对应的模块见目录说明。
+- [3d-render/](3d-render/README.md) 使用 Python 标准库离线建模，再通过 Bun 和 meshoptimizer 压缩几何数据。坐标、生成步骤和各建筑对应的模块见目录说明。
 - [frontend/public/campus-preview/](frontend/public/campus-preview/) 包含一份全景、四份分区近景和一张透明海报。详见[资源映射](docs/assets.md)和[导览交互说明](frontend/src/scenes/SPEC.md)。
 
-打开导览前不请求模型、海报或渲染模块。进入后先显示校园全景，选择分区可以浏览地标，点选地标才下载对应近景。同一分区模型内的镜头切换复用已加载的资源。全景与海报合计上限 2 MiB，每份近景上限 1.5 MiB。
+打开导览前不请求模型、海报或渲染模块。进入后先显示校园全景，选择分区可以浏览地标，点选地标才下载对应近景。本次漫游中已到访的近景会保留在内存里，最多四份。重置全景或离开漫游页会释放它们。每份 GLB 的传输上限为 640 KiB，海报上限为 160 KiB。浏览器需支持 WebAssembly 以解码模型。
 
 ## 重建模型
 
-在仓库根目录执行。首次生成海报前需安装 Playwright Chromium，Linux 上还需具备 Chromium 的系统运行库。
+完成上方的依赖安装后，在仓库根目录执行。首次生成海报前需安装 Playwright Chromium，Linux 上还需具备 Chromium 的系统运行库。
 
 ```sh
 pixi run browser
@@ -61,3 +61,14 @@ pixi run e2e
 该命令先构建静态站点，再通过临时本地服务器运行 Playwright。已有最新导出时，可在 `frontend/` 运行 `bun run test:e2e` 跳过构建。
 
 正常导览使用 Chromium 默认的图形能力，覆盖独立页直达、主题切换、刷新、后退、英文桌面键盘与点击、中文手机触控、分区与地标跳转、按需加载、近景重试和返回。另模拟图形能力不可用或缺少必要浏览器功能，检查中英文提示页、重新检测及静态全景。
+
+### 加载性能
+
+完成静态构建并安装 Chromium 后，在 `frontend/` 中执行。可在脚本名后追加截图路径前缀，例如 `/tmp/campus`。
+
+```sh
+bun scripts/benchmark-campus.mjs
+SLOW_GLB=1 bun scripts/benchmark-campus.mjs
+```
+
+脚本分别用桌面和手机模拟窗口测试五次，每次使用新的浏览器上下文，关闭镜头过渡。输出导航至全景就绪、点击至南明广场就绪、切到德忠楼和返回南明广场的耗时中位数，以及各阶段的模型请求次数和字节数。就绪以网页的 `ready` 状态为准，未测量 GPU 完成显示的时间。`SLOW_GLB=1` 只对 GLB 响应增加 50 毫秒和按 10 Mbit/s 计算的整包传输等待，其他资源仍从本机加载。

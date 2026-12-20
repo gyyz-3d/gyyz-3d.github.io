@@ -127,6 +127,50 @@ async function staticImage(page, expectAssets) {
   expectAssets(poster);
 }
 
+async function overviewFailure(page, expectAssets) {
+  await page.route("**/campus-preview/" + overview[0], (route) => route.abort());
+  await page.goto("/tour/");
+  await page.locator('.viewer-body[data-status="failed"]').waitFor();
+  await page.waitForFunction(() => document.querySelector(".viewer-poster").naturalWidth > 0);
+  assert.equal(await page.locator(".viewer-stage canvas").count(), 0);
+  expectAssets(...overview);
+}
+
+async function revisit(page, expectAssets) {
+  const plaza = "guiyang-plaza.glb";
+  const courts = "guiyang-courts.glb";
+  const visit = async (id, state = "ready") => {
+    await page.locator(`button[data-landmark="${id}"]`).click();
+    await page.locator(`[data-view="${id}"][data-detail-status="${state}"]`).waitFor();
+  };
+  const study = () => page.locator("button[data-pin=study]").click();
+  await page.goto("/tour/");
+  await study();
+  await visit("entrance");
+
+  // Keep the first courts response pending, then leave before it arrives.
+  const match = "**/campus-preview/" + courts;
+  const blocked = Promise.withResolvers();
+  await page.route(match, blocked.resolve, { times: 1 });
+  await visit("dezhong", "loading");
+  const route = await blocked.promise;
+  await page.locator("[data-back=area]").click();
+  await route.continue();
+  await visit("entrance");
+  expectAssets(...overview, plaza, courts);
+
+  // The cancelled model must still download. Once both are decoded, crossing
+  // the boundary in either direction should no longer need the network.
+  await visit("dezhong");
+  await visit("entrance");
+  await visit("dezhong");
+  expectAssets(...overview, plaza, courts, courts);
+  await page.locator(".viewer-stage").press("Home");
+  await study();
+  await visit("entrance");
+  expectAssets(...overview, plaza, courts, courts, plaza);
+}
+
 async function navigation(page) {
   const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   await page.goto("/");
@@ -159,6 +203,8 @@ try {
     await check(browser, base, "theme and direct navigation", { colorScheme: "dark" }, navigation);
     await check(browser, base, "unsupported browser and retry", {}, unsupported);
     await check(browser, base, "missing browser API and static panorama", {}, staticImage);
+    await check(browser, base, "early overview failure", {}, overviewFailure);
+    await check(browser, base, "cancel, revisit and reset", { reducedMotion: "reduce" }, revisit);
     await check(browser, base, "desktop tour and detail retry", {
       viewport: { width: 1280, height: 800 },
     }, tour({

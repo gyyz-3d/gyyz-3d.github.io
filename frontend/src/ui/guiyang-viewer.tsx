@@ -172,19 +172,21 @@ export function GuiyangViewer({
   const start = useEffectEvent(async () => {
     const host = stage.current;
     if (!host) return;
-    const abort = new AbortController();
+    // Consume the early request once. A remount starts with a fresh signal.
+    const overview = window.campusOverview;
+    delete window.campusOverview;
+    const abort = overview?.abort ?? new AbortController();
     const current: NonNullable<typeof session.current> = { abort, request: 0 };
     session.current = current;
     setEnabled(true);
     setStatus("loading");
     try {
-      // Loaded only now: the Three.js chunk and the model are not fetched before opening.
       const graphics = await import("../scenes/graphics");
       if (abort.signal.aborted) return;
       try {
         current.viewer = await graphics.openCampusViewer(
           host,
-          campus.model,
+          overview?.response ?? campus.model,
           abort.signal,
           () => {
             if (session.current !== current) return;
@@ -239,6 +241,7 @@ export function GuiyangViewer({
       }
       setStatus("ready");
     } catch {
+      abort.abort();
       if (session.current === current) setStatus("failed");
     }
   });
@@ -298,11 +301,9 @@ export function GuiyangViewer({
 
   useEffect(() => {
     const enable = () => void start();
-    const frame = document.documentElement.dataset.campusReady
-      ? requestAnimationFrame(enable) : undefined;
-    if (frame === undefined) window.addEventListener("campus-ready", enable, { once: true });
+    if (document.documentElement.dataset.campusReady) enable();
+    else window.addEventListener("campus-ready", enable, { once: true });
     return () => {
-      if (frame !== undefined) cancelAnimationFrame(frame);
       window.removeEventListener("campus-ready", enable);
       release();
     };
