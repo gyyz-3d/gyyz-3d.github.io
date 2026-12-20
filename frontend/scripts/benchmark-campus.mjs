@@ -1,4 +1,4 @@
-// Run in frontend/ after building. An optional path prefix saves screenshots.
+// Run pixi run benchmark [screenshot-prefix] from the repository root.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { serve } from "../tests/static-server.mjs";
@@ -84,7 +84,7 @@ async function visit(browser, baseURL, mobile, capture) {
     }
     if (capture) {
       await click("button[data-closeup=false]");
-      await page.locator("button[data-closeup=true]").waitFor();
+      await page.locator(".viewer-body[data-view=spring-fruit][data-status=ready][data-detail-status=ready]").waitFor();
       await shot("sculpture");
     }
     return await page.evaluate(() => window.samples);
