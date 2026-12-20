@@ -7,7 +7,7 @@ const en = guiyangCampus("en", String);
 
 test("shared addresses round trip across locales and distinct areas using the same model", () => {
   const original = "lake residences dining history sport west entrance admin dezhong courts skybridge senxun science music academy library east basketball south-courts international international-dining international-life";
-  const standalone = ["clinic", "zhongshan-gate", "shiyuan-gate", "daxia-gate"];
+  const standalone = ["faculty-residence", "clinic", "zhongshan-gate", "shiyuan-gate", "daxia-gate"];
   const roots = zh.landmarks.filter(v => !v.parent).map(v => v.id);
   expect(roots.filter(id => !standalone.includes(id))).toEqual(original.split(" "));
   for (const id of standalone) expect(roots).toContain(id);

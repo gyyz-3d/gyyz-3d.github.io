@@ -152,6 +152,10 @@ async function lakeside(page, expectAssets) {
   await page.locator("[data-closeup=true]").click();
   await page.locator('[data-view="lake"] .viewer-stage:not([data-perspective])').waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=lake");
+  await page.click("[data-landmark=faculty-residence]");
+  await page.waitForURL("/tour/#landmark=faculty-residence");
+  await page.click("[data-landmark=residences]");
+  await page.locator("[data-view=residences] [data-landmark=faculty-residence]:not([data-arrow])").waitFor();
   expectAssets(...overview, "guiyang-hill.glb");
 }
 
@@ -264,7 +268,7 @@ async function levels(page, expectAssets) {
   };
   const pins = page.locator("button[data-landmark]:visible");
   const visible = () => pins.evaluateAll(items => items.map(item => item.dataset.landmark).sort());
-  const life = ["clinic", "dining", "history", "lake", "residences", "zhongshan-gate"];
+  const life = ["clinic", "dining", "faculty-residence", "history", "lake", "residences", "zhongshan-gate"];
   const wheel = async (selector) => {
     await page.locator(selector).hover();
     await page.mouse.wheel(0, -1250);

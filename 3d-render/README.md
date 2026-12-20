@@ -7,7 +7,7 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | Source | Contents |
 | --- | --- |
 | `landscape.py` | Base, ridges, roads, vegetation, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
-| `lakeside.py` | Unnumbered building east of No. 9, stone railing, garden and lakeside sculpture |
+| `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
 | `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk, cascades and bust |
 | `architecture.py` | Plaza, entrance, teaching courts and the three glazed levels connecting Qiyi and Senxun |
 | `badminton.py` | Blue courts, singles and doubles markings, sagging nets, weighted posts, purple-leaf trees, conifer and lamps |

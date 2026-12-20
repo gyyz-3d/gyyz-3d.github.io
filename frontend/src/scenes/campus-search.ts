@@ -17,6 +17,7 @@ const terms: Record<string, string[]> = {
   east: ["xiao tian jing chang", "小操场", "xiao cao chang"],
   basketball: ["lan qiu chang"],
   "south-courts": ["wang qiu chang"],
+  "faculty-residence": ["jiao shi su she", "教师公寓", "jiao shi gong yu", "teachers dormitory", "staff housing"],
   lake: ["ya ya hu"],
   residences: ["xue sheng su she", "宿舍区", "dorms", "dormitories"],
   dining: ["xue sheng shi tang", "canteen", "cafeteria"],
