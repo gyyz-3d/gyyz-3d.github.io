@@ -47,6 +47,11 @@ class Frame:
 
     def face(self, x, y, z, w, h, color):
         a, b, l, t = x - w / 2, x + w / 2, y - h / 2, y + h / 2
+        # Window panes reflect dark foliage near the sill and pale sky up high.
+        if color == GLASS:
+            color = ("#16344d", "#203d50", "#6095a8", "#6095a8")
+        elif color == SKY:
+            color = ("#225269", "#305b6c", "#84c1d4", "#a2d7dd")
         self.quad((a, l, z), (b, l, z), (b, t, z), (a, t, z), color)
 
     def tile(self, x, y, z, w, d, color):
