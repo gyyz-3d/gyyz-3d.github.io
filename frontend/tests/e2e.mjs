@@ -145,6 +145,16 @@ async function overviewFailure(page, expectAssets) {
   expectAssets(...overview);
 }
 
+async function lakeside(page, expectAssets) {
+  await page.goto("/tour/#landmark=lake");
+  await page.getByRole("button", { name: "近看湖岸" }).click();
+  await page.locator('[data-view="lake"] .viewer-stage[data-perspective]').waitFor();
+  await page.locator("[data-closeup=true]").click();
+  await page.locator('[data-view="lake"] .viewer-stage:not([data-perspective])').waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=lake");
+  expectAssets(...overview, "guiyang-hill.glb");
+}
+
 async function revisit(page, expectAssets) {
   const plaza = "guiyang-plaza.glb";
   const courts = "guiyang-courts.glb";
@@ -454,6 +464,7 @@ try {
     await check(browser, base, "missing browser API and static panorama", {}, staticImage);
     await check(browser, base, "early overview failure", {}, overviewFailure);
     await check(browser, base, "cancel, revisit and reset", { reducedMotion: "reduce" }, revisit);
+    await check(browser, base, "lakeside close-up reuses the hill model", { reducedMotion: "reduce" }, lakeside);
     await check(browser, base, "desktop tour and detail retry", {
       viewport: { width: 1280, height: 800 },
     }, tour({

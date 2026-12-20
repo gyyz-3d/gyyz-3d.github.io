@@ -541,13 +541,31 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
       area: "life",
       anchor: [319, 2, 64],
       zone: "hill",
-      target: [319, 5, 64],
-      offset: [-105, 188, -277],
-      span: 196,
+      target: [325, 8, 42],
+      offset: [-84, 255, 225],
+      span: 176,
+      minHeight: 143,
       label: zh ? "丫丫湖" : "Yaya Lake",
       description: zh
-        ? "丫丫湖坐落在学生宿舍与毓翠山之间，沿山脚向南逐渐收窄。"
-        : "Yaya Lake narrows toward the south between the student residences and the wooded foot of Yucui Hill.",
+        ? "丫丫湖沿毓翠山脚向南收窄。站在湖畔的恐龙雕塑旁，隔水可见北岸的蓝瓦红楼。"
+        : "Yaya Lake narrows southward along the foot of Yucui Hill. From the dinosaur sculpture, look across to the blue roofs and red walls on the north bank.",
+      closeup: {
+        label: zh ? "近看湖岸" : "Lakeside view",
+        target: [304.8, 4.45, 55.1],
+        offset: [-9.8, 0.1, 18.9],
+        span: 16.8,
+        minHeight: 11.9,
+        shortHeight: 11.9,
+        maxFov: 48,
+        perspective: true,
+        yawLimit: 10,
+        pinClearance: [
+          [301, 0, 53],
+          [306, 3.4, 58],
+          [320, 21, -16],
+          [360, 0, -16],
+        ],
+      },
     },
     {
       id: "residences",

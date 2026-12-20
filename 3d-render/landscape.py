@@ -9,6 +9,7 @@ from bisect import bisect_left
 from math import atan2, cos, exp, hypot, sin, tau
 from random import Random
 
+import lakeside
 from architecture import Frame
 from mesh import ring
 
@@ -455,10 +456,11 @@ def dorm(m, x, z, w, yaw, detail):
 
 def north(m, detail):
     # NW cluster, two oblique blocks at the south end of the lake.
-    # The three dormitory roofs north of the lake are beyond the cropped
+    # The three roofs north of the lake are beyond the cropped
     # plan, located from the larger mosaic and campus map.
-    for x, z, yaw in [(229, 0, -0.075), (283, -7, -0.075), (340, -16, -0.023)]:
+    for x, z, yaw in [(229, 0, -0.075), (283, -7, -0.075)]:
         dorm(m, x, z, 40, yaw, detail)
+    lakeside.north_block(m, detail)
     for a, b in ((57, 64), (64, 150), (150, 169)):
         patch(m, (a + b) / 2, 2, b - a, 38, PAVING)
     for i in range(25):
@@ -1117,7 +1119,7 @@ def lake(m, detail):
         (330, 106),
         (324, 109),
     ]
-    samples = 7 if detail else 3
+    samples = 5 if detail else 3
     rim = curve(west + east[-2:0:-1], samples)
     n = len(rim) // 2
 
@@ -1131,16 +1133,18 @@ def lake(m, detail):
         return points
 
     beach = shore(0, 0.23)
-    # Step from a pale shoreline to a jade shelf and a deeper blue channel.
+    # A dark reflected treeline softens into greener shallows and a cool channel.
+    water = "#419a93"
     deep = beach
-    for width, color in [(0.45, "#bbecd3"), (1.35, "#78debf"), (2.7, "#40ccba"), (4, "#21b7b4")]:
+    tint = "#284d48"
+    for width, color in [(0.65, "#55796a"), (1.85, "#6ca891"), (4, water)]:
         inner = shore(-width, 0.23)
-        m.band(inner, deep, color)
-        deep = inner
+        m.band(inner, deep, (color, tint, tint, color))
+        deep, tint = inner, color
     m.band(beach, shore(0.24, 0.57), "#97846b")
-    m.band(shore(0.24, 0.57), shore(1, 0.57), "#f7dbad")
+    m.band(shore(0.24, 0.57), shore(1, 0.57), "#decdbb")
     m.band(shore(1, 0.57), shore(1.9, 0), "#819857")
-    water = "#169ba7"
+
     m.tri(deep[0], deep[1], deep[-1], water)
     m.tri(deep[n - 1], deep[n], deep[n + 1], water)
     for i in range(1, n - 1):
@@ -1185,7 +1189,7 @@ def lake(m, detail):
         # Short tapered glints, brightest in a column just west of centre.
         w = rng.uniform(0.28, min(2.6, (c - a) * 0.18))
         ripple = rng.uniform(0.07, 0.21)
-        tint = "#defff2" if abs(t - 0.39) < 0.1 else rng.choice(("#55d2cc", "#73e0da", "#188b9b"))
+        tint = "#d2e7ce" if abs(t - 0.39) < 0.1 else rng.choice(("#7dbdb0", "#8dbfaa", "#307b75"))
         # Keep coplanar glints apart, accounting for the slope of each stroke.
         row = z - 0.08 * x
         if any(abs(x - u) < w + width and abs(row - v) < 0.5 for u, v, width in glints):
@@ -1198,8 +1202,14 @@ def lake(m, detail):
             (x, 0.26, z - ripple),
             tint,
         )
+    lakeside.garden(m, detail)
+    # Continue around the broad northern end to the wooded side.
+    rail = shore(0.64, 0.57)
+    lakeside.balustrade(m, rail[-4 * samples:] + rail[:n + 1], detail)
     shrubs = shore(1.7, 0.4)
     for x, _, z in shrubs[samples::samples]:
+        if 48 < z < 64 and x < 317:
+            continue
         r = rng.uniform(0.52, 1.46)
         m.crown(x, 0.6, z, r, r * 1.1, rng.choice(("#7da052", "#86ae63", "#5a9853")), 5)
         if detail:
@@ -1208,7 +1218,7 @@ def lake(m, detail):
     # Keep trunks and crown heights in place when the close-up arrives.
     trees = Random(5807)
     for x, _, z in shore(8.7, 0)[samples :: samples * 2]:
-        if x < 321 and z < 72:
+        if (x < 321 and z < 72) or (296 < x < 310 and z < 84):
             continue
         m.tree(x, z, trees.uniform(6, 10), 0, detail)
     for x, z in [
@@ -1228,8 +1238,10 @@ def lake(m, detail):
         (367, 45),
     ]:
         m.tree(x, z, trees.uniform(6, 10), 0, detail)
+    for x, z in [(326, 12), (335, 10), (344, 12), (355, 13)]:
+        m.tree(x, z, trees.uniform(6, 10), 0, detail)
     # Stepped groups of rocks and reeds along the wooded bank.
-    for x, _, z in shore(0.12, 0.4)[n + 2 : -1 : 4 if detail else 2]:
+    for x, _, z in shore(0.12, 0.4)[n + 2 : -4 * samples : 4 if detail else 2]:
         for j in range(3 if detail else 1):
             r = rng.uniform(0.45, 1.35)
             m.crown(
@@ -1261,27 +1273,12 @@ def lake(m, detail):
     ]:
         for _ in range(n):
             a, b = x + w * (trees.random() - 0.5), z + d * (trees.random() - 0.5)
-            m.tree(a, b, trees.uniform(5, 14), 0, detail)
+            h = trees.uniform(5, 14)
+            if 296 < a < 310 and 48 < b < 84:
+                continue
+            # Simple silhouettes for the second row behind the bank trees.
+            m.tree(a, b, h)
     if detail:
-        # Benches and timber railings.
-        railing = shore(0.64, 0.57)
-        for i in range(5, n - 5, 3):
-            x, _, z = railing[i]
-            m.cyl(x, 1.1, z, 0.09, 1.1, "#906443", 6)
-            m.cyl(x, 1.67, z, 0.13, 0.08, CREAM, 6)
-            if i > 5:
-                a, _, b = railing[i - 3]
-                for y in (0.92, 1.49):
-                    m.box(
-                        (x + a) / 2,
-                        y,
-                        (z + b) / 2,
-                        hypot(x - a, z - b),
-                        0.08,
-                        0.09,
-                        "#98673c",
-                        atan2(z - b, x - a),
-                    )
         for x, z in [(287, 41), (286, 84), (302, 97)]:
             m.box(x, 0.51, z, 0.65, 0.12, 2.3, "#98673c")
             for d in (-0.84, 0.84):

@@ -47,6 +47,7 @@ test("Guiyang has five localized areas and 54 stops sharing four detail assets",
       expect(yard.label).toBe(campus === en ? "See courts" : "看球场");
     }
     expect(campus.landmarks.filter((item) => item.closeup).map((item) => item.id)).toEqual([
+      "lake",
       "dining",
       "history",
       "sport",
