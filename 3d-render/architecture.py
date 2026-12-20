@@ -5,7 +5,7 @@ from math import atan2, cos, hypot, pi, sin
 from random import Random
 
 from badminton import sports_yard
-from building_names import admin_name, court_name
+from building_names import admin_name, court_name, roof_name
 from fruit import sculpture
 from pool import NORTH_RISE, fountain
 from square import book, flag_platform, flower_border, garden_path, ginkgo, paving
@@ -491,24 +491,16 @@ def strokes(f, glyph, x0, y0, z, w, h, color, shadow):
                 )
 
 
-# The latest front view resolves the same six large characters on stone and roof.
-SCHOOL_NAME = (0, 1, 3, 4, 5, 6)
+STONE_NAME = (0, 1, 3, 4, 5, 6)
 
 
 def inscription(f):
-    for i, j in enumerate(SCHOOL_NAME):
+    for i, j in enumerate(STONE_NAME):
         strokes(f, LETTERS[j], (i - 2.5) * 1.96, 1.99, 1.594, 1.34, 1.65, "#ffd167", "#674424")
 
 
 def facade_letters(f):
-    for i, j in enumerate(SCHOOL_NAME):
-        x = (i - 2.5) * 3.14
-        strokes(f, LETTERS[j], x, 21.75, 10.21, 1.76, 2.04, "#ae1f29", "#6c202b")
-        for s in (-1, 1):
-            f.face(x + 0.51 * s, 21.12, 10.07, 0.055, 2.28, "#763535")
-            if f.detail:
-                f.box(x + 0.51 * s, 21.15, 10.02, 0.042, 2.28, 0.063, "#7e3937")
-                f.box(x, 21.72 + s * 0.56, 10.04, 1.11, 0.054, 0.056, "#7e3937")
+    roof_name(f)
     for i, paths in enumerate(MOTTO):
         x = -14.12 if i < 4 else 14.12
         y = 14.05 - 2.43 * (i % 4)

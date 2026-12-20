@@ -37,6 +37,8 @@ try {
       noop,
       noop,
       noop,
+      noop,
+      [],
     );
     try {
       const canvas = document.querySelector("canvas");
