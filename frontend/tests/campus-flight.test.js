@@ -21,7 +21,11 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
     [stop("international").closeup, stop("international").gate],
     [stop("international-dining"), stop("international-dining").closeup],
     [stop("entrance"), stop("entrance").closeup],
-    ...["dezhong", "courts", "senxun"].map((id) => [stop(id), stop(id).yard]),
+    ...["dezhong", "courts", "senxun"].flatMap((id) => [
+      [stop(id), stop(id).yard],
+      [stop(id), stop(id).closeup],
+      [stop(id).yard, stop(id).closeup],
+    ]),
     [stop("courts"), stop("skybridge")],
     [stop("senxun"), stop("skybridge")],
     [stop("science"), stop("science").closeup],

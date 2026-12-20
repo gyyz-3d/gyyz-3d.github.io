@@ -1,4 +1,4 @@
-"""Building names from the campus map. Locations and lettering are illustrative."""
+"""Campus names and hand-drawn lettering, including the Dezhong stair wall."""
 
 from itertools import pairwise
 from math import hypot
@@ -53,29 +53,29 @@ GLYPHS = {
         "14,19 28,18 28,29 14,29",
     ),
     "德": (
-        "9,1 6,5 2,8",
-        "10,9 6,15 1,19",
+        "9,1 7,4 2,8",
+        "10,8 7,13 1,19",
         "6,15 6,31",
-        "11,5 30,4",
-        "21,1 20,9",
+        "11,6 23,4 30,4",
+        "22,1 20,9",
         "12,9 13,17",
-        "12,10 29,9 28,16",
+        "12,10 28,8 29,9 27,16",
         "18,10 18,16",
         "23,10 23,16",
         "13,17 28,16",
-        "10,21 31,20",
+        "10,22 25,20 31,20",
         "12,24 10,29",
-        "16,23 16,28 18,30 25,30 27,27",
+        "16,23 16,27 19,30 24,31 27,30 26,26",
         "20,23 23,26",
         "27,23 31,27",
     ),
     "忠": (
-        "5,6 6,16",
-        "6,7 27,6 26,15",
-        "6,15 26,14",
-        "16,1 16,20",
+        "5,6 7,16",
+        "6,8 24,5 27,6 24,14",
+        "7,15 25,13",
+        "16,1 17,4 16,20",
         "6,22 3,28",
-        "10,21 10,28 13,30 22,30 24,26",
+        "10,21 11,26 15,29 21,30 24,29 23,25",
         "16,22 20,25",
         "25,21 30,26",
     ),
@@ -184,23 +184,28 @@ GLYPHS = {
 }
 
 
-def character(f, char, x, y, z, size, color, shade):
+def character(f, char, x, y, z, size, color, shade, *, brush=False):
     scale = size / 32
+    layers = ((0.81, shade), (0, color)) if f.detail else ((0, color),)
     for path in GLYPHS[char]:
         points = [tuple(map(int, pair.split(","))) for pair in path.split()]
         for (a, b), (c, d) in pairwise(points):
             u, v = c - a, d - b
             radius = (0.86 if abs(v) < abs(u) else 1.04) / hypot(u, v)
-            for offset, tone in ((0.81, shade), (0, color)):
+            start, end = 0.88, 1.05
+            if brush:
+                # A rising crossbar starts light, a left-falling stroke lifts at the tip.
+                start, end = (0.76, 1.32) if u >= 0 else (1.24, 0.41)
+            for offset, tone in layers:
                 corners = []
-                for X, Y, end, side in [
-                    (a, b, -0.61, -0.88),
-                    (c, d, 0.73, -1.05),
-                    (c, d, 0.62, 1.05),
-                    (a, b, -0.74, 0.88),
+                for X, Y, cap, side in [
+                    (a, b, -0.61, -start),
+                    (c, d, 0.73, -end),
+                    (c, d, 0.62, end),
+                    (a, b, -0.74, start),
                 ]:
-                    dx = X - 16 + radius * (u * end + v * side) + (16 - Y) * 0.025
-                    dy = 16 - Y + radius * (u * side - v * end)
+                    dx = X - 16 + radius * (u * cap + v * side) + (16 - Y) * (0.07 if brush else 0.025)
+                    dy = 16 - Y + radius * (u * side - v * cap)
                     corners.append(
                         (x + scale * (dx + 0.51 * offset), y + scale * (dy - offset), z - offset * 0.054)
                     )
@@ -208,18 +213,11 @@ def character(f, char, x, y, z, size, color, shade):
 
 
 def court_name(f, index):
-    # Illustrative mounting on the solid corner pier clear of the glazing.
-    width, height, y = 2.58, 7.32, 13.7
-    if not f.detail:
-        f.face(0, y, 0, width, height, "#552e29")
-        return
-    f.beam(0, y, -0.76, width, height, 0.69, "#73422c")
-    f.face(0, y, -0.052, width - 0.13, height - 0.13, "#dcad67")
-    f.face(0, y, -0.029, width - 0.21, height - 0.21, "#552e29")
-    for s in (-1, 1):
-        f.face(0, y + s * 3.25, 0, 1.06, 0.034, "#dcad67")
+    # Individual red-brown letters, also visible from the plaza in the overview.
+    ink, shadow = ("#a34726", "#905437") if index == 0 else ("#852f1c", "#99573b")
     for i, char in enumerate(COURTS[index]):
-        character(f, char, 0, y + (1 - i) * 2.13, 0.065, 1.84, "#ffdf8a", "#391d22")
+        size = 1.02 if char == "忠" else 1.12
+        character(f, char, 0, 16.8 + (1 - i) * 1.54, 0.066, size, ink, shadow, brush=True)
 
 
 def admin_name(f):

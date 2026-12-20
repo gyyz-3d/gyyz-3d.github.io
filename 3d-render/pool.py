@@ -6,7 +6,7 @@ from random import Random
 
 WATER = 0.729
 NORTH_RISE = 0.8
-RED, DARK, GLAZE = "#b62b2e", "#802124", "#d35546"
+RED, DARK, GLAZE = "#d73830", "#742325", "#f46450"
 
 
 def timber(f, x, z, y, end, top, w, h, color, highlight):
@@ -19,65 +19,50 @@ def timber(f, x, z, y, end, top, w, h, color, highlight):
 
 
 def bridge(f):
-    """Timber deck, paired curved stringers, and six bays of crossed braces."""
+    """Low arch with square posts, broad crossed rails and a boarded fascia."""
 
     def height(z):
-        return 1.57 - 0.57 * (z / 3.06) ** 2
+        return 1.47 - 0.47 * (z / 3.06) ** 2
 
-    bays = 6 if f.detail else 4
-    stations = [-3.06 + 6.12 * i / bays for i in range(bays + 1)]
+    stations = [-3.06, -1.53, 0, 1.53, 3.06]
     for s in (-1, 1):
         x = 1.17 * s
         for z in stations:
             y = height(z)
-            f.box(x, y + 0.505, z, 0.16, 1.05, 0.16, RED)
+            f.box(x, y + 0.51, z, 0.204, 1.18, 0.204, RED)
             if f.detail:
-                f.box(x, y + 1.09, z, 0.171, 0.144, 0.171, "#bf3734")
-                f.tile(x, y + 1.166, z, 0.152, 0.152, GLAZE)
+                f.tile(x, y + 1.106, z, 0.204, 0.204, GLAZE)
+                f.box(x, y + 0.048, z, 0.224, 0.096, 0.224, "#ae302b")
         for a, b in pairwise(stations):
             y, t = height(a), height(b)
-            if f.detail:
-                timber(f, x, a, y + 0.95, b, t + 0.95, 0.123, 0.124, RED, GLAZE)
-                timber(f, x, a, y + 0.265, b, t + 0.265, 0.103, 0.119, "#9b2529", "#c6423b")
-                # Offset the two braces by half their thickness to lap at the crossing.
-                for sign, u, v in ((1, 0.88, 0.23), (-1, 0.23, 0.88)):
-                    timber(f, x + sign * 0.026, a, y + u, b, t + v, 0.052, 0.066, RED, "#c9453b")
-            else:
-                for u, v in ((0.95, 0.95), (0.88, 0.16), (0.16, 0.88)):
-                    f.quad((x, y + u, a), (x, t + v, b), (x, t + v - 0.1, b), (x, y + u - 0.1, a), RED)
-                f.quad(
-                    (x - 0.07, y + 0.95, a),
-                    (x + 0.07, y + 0.95, a),
-                    (x + 0.07, t + 0.95, b),
-                    (x - 0.07, t + 0.95, b),
-                    GLAZE,
-                )
+            timber(f, x, a, y + 0.926, b, t + 0.926, 0.156, 0.135, RED, GLAZE)
+            timber(f, x, a, y + 0.206, b, t + 0.206, 0.128, 0.115, "#b7332d", "#df5140")
+            # The braces lap in separate planes and disappear into the posts.
+            for sign, u, v in ((1, 0.85, 0.19), (-1, 0.19, 0.85)):
+                timber(f, x + sign * 0.032, a, y + u, b, t + v, 0.064, 0.089, RED, GLAZE)
 
     planks = ("#bb5141", "#be4939", "#c45b48", "#b44a3e")
-    for bay, (a, b) in enumerate(pairwise(stations)):
+    count = 36 if f.detail else 8
+    for i in range(count):
+        a, b = 6.12 * (i / count - 0.5), 6.12 * ((i + 1) / count - 0.5)
+        y, t = height(a), height(b)
         if not f.detail:
-            timber(f, 0, a, height(a), b, height(b), 2.6, 0.24, DARK, "#bf5946")
+            timber(f, 0, a, y, b, t, 2.6, 0.31, "#a63731", "#bf5946")
             continue
-        for i in range(3):
-            z, end = a + i * 0.34, a + (i + 1) * 0.34
-            y, t = height(z), height(end)
-            for x in (-1.09, 1.09):
-                timber(f, x, z, y - 0.074, end, t - 0.074, 0.225, 0.206, "#952226", RED)
+        timber(f, 0, a, y, b, t, 2.6, 0.086, "#b83c34", planks[i % len(planks)])
+        f.tile(0, y + 0.006, a, 2.6, 0.014, "#73332a")
+        for s in (-1, 1):
+            # Red vertical boards below the overhanging deck, shadowed at the lip.
+            timber(f, s * 1.147, a, y - 0.086, b, t - 0.086, 0.23, 0.236, "#b74338", DARK)
+            x = s * 1.27
             f.quad(
-                (-1.3, y - 0.075, z),
-                (1.3, y - 0.075, z),
-                (1.3, t - 0.075, end),
-                (-1.3, t - 0.075, end),
-                DARK,
+                (x, y - 0.086, a), (x, t - 0.086, b),
+                (x, t - 0.129, b), (x, y - 0.129, a), DARK,
             )
-            for j in (0, 1):
-                u, v = z + j * 0.17, z + (j + 1) * 0.17
-                h, k = height(u), height(v)
-                tone = planks[(bay * 6 + i * 2 + j) % len(planks)]
-                f.quad((-1.3, k, v), (1.3, k, v), (1.3, h, u), (-1.3, h, u), tone)
-                f.tile(0, h + 0.006, u, 2.6, 0.014, "#73332a")
-                for x in (-1.3, 1.3):
-                    f.quad((x, h, u), (x, k, v), (x, k - 0.075, v), (x, h - 0.075, u), RED)
+            f.quad(
+                (x, y - 0.129, a), (x, y - 0.129, a + 0.011),
+                (x, y - 0.322, a + 0.011), (x, y - 0.322, a), "#852c29",
+            )
 
     # The plaza end lands directly on the high bank. Only the street end has steps.
     f.box(0, 0.958, -3.44, 2.6, 0.084, 0.76, "#a44336")
@@ -145,8 +130,8 @@ def north_bank(f):
 
 def basin(f):
     f.box(0, 0.418, 0, 26, 0.613, 6.12, "#6a6d6a")
-    # The bronze sculpture sits over a dark channel between two bright shallows.
-    deep, edge = "#078996", "#59e0c6"
+    # Green shallows darken towards the sculpture and beneath each arch.
+    deep, edge = "#427867", "#95b89a"
     f.tile(0, WATER, 1.34, 25.24, 2.68, (edge, deep, deep, edge))
     f.tile(0, WATER, -1.34, 25.24, 2.68, (deep, edge, edge, deep))
     for s in (-1, 1):
@@ -154,31 +139,31 @@ def basin(f):
             (f.at(0, s * 2.68, pi if s == 1 else 0), 26),
             (f.at(s * 12.62, 0, pi * s / 2), 5.36),
         ):
-            wall.box(0, 0.781, -0.19, length, 0.148, 0.38, "#3683a6")
-            wall.box(0, 0.888, -0.19, length, 0.076, 0.401, "#c7c5bc")
+            wall.box(0, 0.781, -0.19, length, 0.148, 0.38, "#586e64")
+            wall.box(0, 0.888, -0.19, length, 0.076, 0.401, "#b7ad9b")
             if f.detail:
-                wall.face(0, 0.837, 0.006, length, 0.027, "#2c627b")
-                wall.face(0, 0.779, 0.006, length, 0.012, "#8caebc")
+                wall.face(0, 0.837, 0.006, length, 0.027, "#44534c")
+                wall.face(0, 0.779, 0.006, length, 0.012, "#9aab99")
                 for i in range(1, int(length / 0.2)):
-                    wall.face(i * 0.2 - length / 2, 0.788, 0.01, 0.011, 0.124, "#77a1b0")
+                    wall.face(i * 0.2 - length / 2, 0.788, 0.01, 0.011, 0.124, "#79887c")
                 for i in range(1, int(length)):
                     wall.tile(i - length / 2, 0.931, -0.19, 0.019, 0.395, "#948e84")
-        f.tile(10.75 * s, 0.733, 0, 2.8, 5.36, "#317370")
+        f.tile(10.75 * s, 0.733, 0, 2.8, 5.36, "#335a4e")
         if not f.detail:
             continue
-        f.tile(10.85 * s, 0.737, 0, 2.34, 5.36, "#255c60")
+        f.tile(10.85 * s, 0.737, 0, 2.34, 5.36, "#203e38")
         for z in (-2.59, 2.59):
-            f.tile(6.38 * s, 0.736, z, 12.45, 0.17, "#398b8c")
+            f.tile(6.38 * s, 0.736, z, 12.45, 0.17, "#587562")
         rng = Random(161 + s)
         for _ in range(132):
             x, z = rng.uniform(0.5, 12.12), rng.uniform(-2.52, 2.52)
             w, d = rng.uniform(0.11, 0.46), rng.uniform(0.012, 0.053)
             if x > 9.33:
-                color = rng.choice(("#376e70", "#478784", "#385f61"))
+                color = rng.choice(("#304e43", "#496851", "#293f3b"))
             elif x > 8.83:
-                color = rng.choice(("#98766a", "#386e6b"))
+                color = rng.choice(("#a57258", "#476553"))
             else:
-                color = rng.choice(("#65b9b1", "#438e8d", "#95d9ca", "#68b1a1"))
+                color = rng.choice(("#81a98e", "#577d65", "#c0d8b3", "#759878"))
             x *= s
             f.tri((x - w, 0.743, z), (x + w, 0.743, z + d), (x + w / 4, 0.743, z - d), color)
 

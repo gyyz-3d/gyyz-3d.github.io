@@ -6,6 +6,7 @@ from random import Random
 
 from badminton import sports_yard
 from building_names import admin_name, court_name, roof_name
+from dezhong import elevation as dezhong_elevation
 from fruit import sculpture
 from pool import NORTH_RISE, fountain
 from square import book, flag_platform, flower_border, garden_path, ginkgo, paving
@@ -32,8 +33,11 @@ class Frame:
         X, Y, Z = self.p(x, lift, z)
         return Frame(self.m, self.detail, X, Z, self.yaw + yaw, Y)
 
-    def box(self, x, y, z, w, h, d, color, yaw=0):
-        self.m.box(*self.p(x, y, z), w, h, d, color, self.yaw + yaw)
+    def box(self, x, y, z, w, h, d, color, yaw=0, *, cap_top=True, cap_bottom=True):
+        self.m.box(
+            *self.p(x, y, z), w, h, d, color, self.yaw + yaw,
+            cap_top=cap_top, cap_bottom=cap_bottom,
+        )
 
     def quad(self, a, b, c, d, color):
         self.m.quad(self.p(*a), self.p(*b), self.p(*c), self.p(*d), color)
@@ -58,12 +62,13 @@ class Frame:
         a, b, l, t = x - w / 2, x + w / 2, z - d / 2, z + d / 2
         self.quad((a, y, t), (b, y, t), (b, y, l), (a, y, l), color)
 
-    def beam(self, x, y, z, w, h, depth, color):
+    def beam(self, x, y, z, w, h, depth, color, *, cap_top=True):
         """Horizontal projection from the wall plane z, with open back."""
         a, b, l, t = x - w / 2, x + w / 2, y - h / 2, y + h / 2
         front = z + depth
         self.face(x, y, front, w, h, color)
-        self.tile(x, t, z + depth / 2, w, depth, color)
+        if cap_top:
+            self.tile(x, t, z + depth / 2, w, depth, color)
         self.quad((a, l, z), (b, l, z), (b, l, front), (a, l, front), color)
         for u, v, X in [(z, front, a), (front, z, b)]:
             self.quad((X, l, u), (X, l, v), (X, t, v), (X, t, u), color)
@@ -806,7 +811,8 @@ def plaza(f):
         if f.detail:
             for z in (23, 36, 49, 62):
                 book(f.at(s * 21.84, z, s * pi / 2))
-        ginkgo(f.at(s * 16.43, 76.1), s)
+        # Keep the view from the pool across the west bridge to Dezhong open.
+        ginkgo(f.at(-17.15, 80.6) if s < 0 else f.at(16.43, 76.1), s)
     approach(f)
     # The flag terrace sits between the paving inset and the north bank.
     flag_platform(f.at(0, 69.61, lift=NORTH_RISE))
@@ -820,16 +826,19 @@ def plaza(f):
 def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.23):
     """Open stacked corridors linking the stair towers."""
 
-    def run(y, z, h, d, color):
+    def run(y, z, h, d, color, *, top=True, bottom=True):
         # Both ends enter the stair towers. Omit their sealed caps.
         for sign in (-1, 1):
             f.face(0, y, z + sign * d / 2, width, h, color)
-            f.tile(0, y + sign * h / 2, z, width, d, color)
+        if top:
+            f.tile(0, y + h / 2, z, width, d, color)
+        if bottom:
+            f.tile(0, y - h / 2, z, width, d, color)
 
     h = floors * 3.66
     post = 3.34 if planted else h
     contact(f, 0, 0, width, 5.94, 0.113)
-    run(0.19, 0, 0.22, 5.91, STONE)
+    run(0.19, 0, 0.22, 5.91, STONE, bottom=False)
     # Floor and roof slabs close the ends of each post.
     for i in range(columns + 1):
         x = width * (i / columns - 0.5)
@@ -848,13 +857,13 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
                 )
     for i in range(1, floors + 1):
         y = i * 3.66
-        run(y - 0.16, 0, 0.32, 5.6, TRIM)
+        run(y - 0.16, 0, 0.32, 5.6, TRIM, top=i < floors)
         if i < floors and not (planted and f.detail):
-            run(y + 0.5, 2.34, 1, 0.35, BRICK)
+            run(y + 0.5, 2.34, 1, 0.35, BRICK, bottom=False, top=not f.detail)
             if f.detail:
                 run(y + 1, 2.34, 0.13, 0.49, STONE)
             if outer:
-                run(y + 0.5, -2.34, 1, 0.35, SHADE)
+                run(y + 0.5, -2.34, 1, 0.35, SHADE, bottom=False, top=not f.detail)
                 if f.detail:
                     run(y + 1, -2.34, 0.13, 0.49, STONE)
         if f.detail and i < floors and not planted:
@@ -871,7 +880,7 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
     run(h + 0.09, 0, 0.18, 5.73, "#b7ae9b")
     if f.detail:
         for s in (-1, 1):
-            run(h + 0.28, s * 2.72, 0.26, 0.21, STONE)
+            run(h + 0.28, s * 2.72, 0.26, 0.21, STONE, bottom=False)
         for j in range(1, columns):
             f.tile(width * (j / columns - 0.5), h + 0.214, 0, 0.085, 5.24, "#968b7c")
 
@@ -879,9 +888,9 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
 def classrooms(f, light_roof, *, row):
     # Six classroom divisions per wing, long gallery on the opposite face.
     planted = row < 2
-    f.box(0, 9.16, 0.92, 44.6, 18.32, 9.17, BRICK)
-    f.box(0, 0.42, 1, 44.8, 0.79, 9.49, SHADE)
-    f.box(0, 0.23, 0, 45.6, 0.29, 13.6, "#bcb19e")
+    f.box(0, 9.16, 0.92, 44.6, 18.32, 9.17, BRICK, cap_top=False, cap_bottom=False)
+    f.box(0, 0.42, 1, 44.8, 0.79, 9.49, SHADE, cap_bottom=False)
+    f.box(0, 0.23, 0, 45.6, 0.29, 13.6, "#bcb19e", cap_bottom=False)
     contact(f, 0, 0, 45.15, 13.46, 0.117)
     f.shade(-0.21, 18.2, 5.536, 43.92, 0.64, "#874339")
     # Set middle-wing columns behind the white rail, clear of both stair flights.
@@ -909,7 +918,8 @@ def classrooms(f, light_roof, *, row):
                 back.face(x, y + 0.59, 3.78, 5.61, 0.075, FRAME)
                 back.face(x, y, 3.8, 0.09, 2.31, FRAME)
     for j in range(7):
-        f.beam((j - 3) * 7.22, 9.62, 5.49, 0.61, 17.32, 0.53, LIGHT)
+        # The roof slab encloses the top of each pier.
+        f.beam((j - 3) * 7.22, 9.62, 5.49, 0.61, 17.32, 0.53, LIGHT, cap_top=False)
         if j < 6 and f.detail:
             f.face((j - 3) * 7.22 + 0.47, 9.3, 5.529, 0.36, 16.6, SHADE)
     # The lighter roof strips still share the slate front edge in the maps.
@@ -945,28 +955,59 @@ def bridge_landing(f, direction):
     f.box(3.405, (base + 19.6) / 2, mid, 1.62, 19.6 - base, b - a, BRICK)
 
 
-def stairs(f, bridge_end, exposed):
+def named_stair(side, index):
+    """Use the Dezhong sign layout on the other two teaching blocks."""
+    # Project the stair bay beyond the paired classroom windows. The upper
+    # landing is blind, with the lettering to the right of the lower windows.
+    side.face(0, 10.27, 4.24, 13.1, 18.41, "#eba682")
+    side.beam(-3.4, 9.81, 4.21, 6.3, 19.4, 0.74, "#f4b48e")
+    side.tile(-3.4, 19.53, 4.59, 6.33, 0.79, TRIM)
+    court_name(side.at(-1.48, 4.95), index)
+    for i in range(5):
+        y = 2.33 + i * 3.66
+        if i < 4:
+            window(side, -3.33, y, 4.95, 1.48, 2.05, 2, "#4197a6")
+            side.face(-3.33, y + 1.08, 5.06, 1.67, 0.12, TRIM)
+        for x in (1.41, 4.29):
+            window(side, x, y, 4.25, 2.36, 1.12, 3)
+    if side.detail:
+        side.face(-5.61, 10.22, 5, 0.087, 18.46, TRIM)
+        side.face(0.06, 10.22, 4.27, 0.61, 18.45, "#aa6049")
+    # The overview omits the raised coping, so its posts reach the roof slab.
+    rail_count = 20 if side.detail else 10
+    base = 20.19 if side.detail else 19.91
+    side.face(0, 20.67, 4.08, 12.6, 0.055, "#869493")
+    for j in range(rail_count + 1):
+        x = 12.6 * (j / rail_count - 0.5)
+        side.face(x, (20.67 + base) / 2, 4.08, 0.035, 20.67 - base, "#9da8a6")
+
+
+def stairs(f, bridge_end, exposed, name_index=None):
     """Recessed slit glazing and raised end bays at the ends of each block."""
-    if bridge_end:
+    side = f.at(0, 0, -pi / 2)
+    if name_index == 0:
+        dezhong_elevation(side)
+    elif bridge_end:
         bridge_landing(f, bridge_end)
     else:
-        f.box(0, 9.8, 0, 8.43, 19.6, 13.1, BRICK)
+        f.box(0, 9.8, 0, 8.43, 19.6, 13.1, BRICK, cap_top=False, cap_bottom=False)
     contact(f, 0, 0, 8.61, 13.44, 0.114)
-    f.box(0, 0.58, 0, 8.66, 1, 13.28, SHADE)
-    f.box(0, 19.62, 0, 8.72, 0.27, 13.53, TRIM)
-    f.box(0, 19.82, 0, 8.22, 0.22, 13.03, "#bfb39e")
-    if f.detail:
-        f.tile(0, 19.956, 0, 7.81, 12.79, "#ac9f8f")
-        for s in (-1, 1):
-            # Only the top, inner and outer faces of the continuous coping are exposed.
-            for edge, length, z in ((f.at(0, 0, pi / 2), 13.17, 4), (f, 7.87, 6.47)):
-                edge.tile(0, 20.205, s * z, length, 0.22, STONE)
-                for delta in (-0.11, 0.11):
-                    edge.face(0, 20.03, s * z + delta, length, 0.35, STONE)
-            f.tile(0, 19.99, s * 2.12, 7.73, 0.08, "#8f8678")
-        f.tile(0, 19.99, 0, 0.1, 12.76, "#8f8678")
-    for side, face in ((1, f), (-1, f.at(0, 0, pi))):
-        if side != exposed:
+    if name_index != 0:
+        f.box(0, 0.58, 0, 8.66, 1, 13.28, SHADE, cap_bottom=False)
+        f.box(0, 19.62, 0, 8.72, 0.27, 13.53, TRIM)
+        f.box(0, 19.82, 0, 8.22, 0.22, 13.03, "#bfb39e", cap_bottom=False)
+        if f.detail:
+            f.tile(0, 19.956, 0, 7.81, 12.79, "#ac9f8f")
+            for s in (-1, 1):
+                # Only the top, inner and outer faces of the continuous coping are exposed.
+                for edge, length, z in ((f.at(0, 0, pi / 2), 13.17, 4), (f, 7.87, 6.47)):
+                    edge.tile(0, 20.205, s * z, length, 0.22, STONE)
+                    for delta in (-0.11, 0.11):
+                        edge.face(0, 20.03, s * z + delta, length, 0.35, STONE)
+                f.tile(0, 19.99, s * 2.12, 7.73, 0.08, "#8f8678")
+            f.tile(0, 19.99, 0, 0.1, 12.76, "#8f8678")
+    for direction, face in ((1, f), (-1, f.at(0, 0, pi))):
+        if direction != exposed:
             # These returns open into a covered gallery, behind its stacked landings.
             face.face(0, 9.2, 6.58, 5.4, 18.0, "#e6d9c4")
             for level in range(5 if f.detail else 0):
@@ -988,9 +1029,12 @@ def stairs(f, bridge_end, exposed):
             face.tile(0.67, y - 1.255, 7.2, 2.27, 0.36, TRIM)
         if not f.detail:
             face.face(0.67, 10.02, 7.1, 1.94, 15.93, GLASS)
-    if f.detail:
-        # The opposite side of the stair is embedded in the classrooms.
-        side = f.at(0, 0, -pi / 2)
+    # The opposite side of the stair is embedded in the classrooms.
+    if name_index == 0:
+        return
+    if name_index is not None:
+        named_stair(side, name_index)
+    elif f.detail:
         for s in (-1, 1):
             side.beam(s * 6.11, 9.96, 4.19, 0.73, 18.37, 0.24, "#cc7358")
         x = 0 if bridge_end else 4.12
@@ -1037,7 +1081,6 @@ def east_entry(f):
 
 def court(f, index):
     f.box(0, 0.042, 0, 62.53, 0.116, 86.2, "#dcd2bf")
-    court_name(f.at(-28.24, 42.39), index)
     for j, z in enumerate((-35, 0, 35)):
         # Both long open galleries face the playing surface.
         flip = j == 0
@@ -1047,7 +1090,10 @@ def court(f, index):
             courtyard_gallery(wing.at(0, -6.37, pi), index, j)
         for s in (-1, 1):
             link = j == 0 and ((index == 1 and s == 1) or (index == 2 and s == -1))
-            stairs(f.at(26 * s, z, 0 if s > 0 else pi), s if link else 0, s * (j - 1))
+            stairs(
+                f.at(26 * s, z, 0 if s > 0 else pi), s if link else 0, s * (j - 1),
+                name_index=index if j == 2 and s == 1 else None,
+            )
             if f.detail:
                 f.box(s * 24.5, 0.36, z + 7.9, 4.89, 0.52, 1.5, STONE)
     for s in (-1, 1):

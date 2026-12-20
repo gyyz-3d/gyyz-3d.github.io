@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three/webgpu";
+import { OrthographicCamera, PerspectiveCamera, Raycaster, Vector3 } from "three/webgpu";
 import { loadModel } from "../src/scenes/graphics-load";
 import { bearing, edgePosition, neighbors, showPin, sightline, zoomDestination } from "../src/scenes/campus-navigation";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
@@ -52,17 +52,42 @@ test("edge buttons stay inside a short phone view and clear other controls", () 
   }
 });
 
+async function load(name) {
+  const file = new URL(`../public/campus-preview/guiyang-${name}.glb`, import.meta.url);
+  const { scene } = await loadModel(
+    Promise.resolve(new Response(Bun.file(file))),
+    new AbortController().signal,
+    () => {},
+  );
+  scene.updateMatrixWorld(true);
+  return scene;
+}
+
+test("Dezhong's paired windows stay recessed below both rooflines in both models", async () => {
+  const c = Math.cos(0.075),
+    s = Math.sin(0.075);
+  // Sample the masonry between floors and the roof behind each railing.
+  const point = (east, y, south) =>
+    new Vector3(226 + east * c - south * s, y, 489 + east * s + south * c);
+  for (const name of ["yizhong", "courts"]) {
+    const model = await load(name);
+    const bay = (south) => {
+      const wall = new Raycaster(point(36, 15.3, south), new Vector3(-c, 0, -s));
+      const roof = new Raycaster(point(29, 25, south), new Vector3(0, -1, 0));
+      return {
+        depth: wall.intersectObject(model)[0].distance,
+        height: roof.intersectObject(model)[0].point.y,
+      };
+    };
+    const middle = bay(32);
+    for (const end of [bay(38.5), bay(26.5)]) {
+      expect(middle.depth).toBeGreaterThan(end.depth + 1);
+      expect(middle.height).toBeLessThan(end.height - 0.25);
+    }
+  }
+});
+
 test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
-  const load = async (name) => {
-    const file = new URL(`../public/campus-preview/guiyang-${name}.glb`, import.meta.url);
-    const { scene } = await loadModel(
-      Promise.resolve(new Response(Bun.file(file))),
-      new AbortController().signal,
-      () => {},
-    );
-    scene.updateMatrixWorld(true);
-    return scene;
-  };
   const model = await load("yizhong");
   const plaza = await load("plaza");
   const { target, offset } = stop("admin");
