@@ -75,7 +75,13 @@ function tour({ path, launch, area, first, nearby, model, touch = false, retry =
     expectAssets(...overview, model, ...(retry ? [model] : []));
 
     if (touch) await activate(page.locator('header nav a[href="/"]'));
-    else await page.goBack();
+    else {
+      await page.goBack();
+      await at("area-" + area);
+      await page.goForward();
+      await at("overview");
+      await page.locator('header nav a[href="/en/"]').click();
+    }
     await page.waitForURL(path);
     await trigger.waitFor();
   };
@@ -171,6 +177,238 @@ async function revisit(page, expectAssets) {
   expectAssets(...overview, plaza, courts, courts, plaza);
 }
 
+async function markerToggle(page, expectAssets) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: async () => {} });
+  });
+  const toggle = page.getByRole("button", { name: "显示地图标记" });
+  const layer = page.locator(".viewer-pins");
+  const pins = page.locator(".viewer-pin:visible");
+  const hidden = async () => {
+    await layer.waitFor({ state: "hidden" });
+    assert.equal(await pins.count(), 0);
+    assert.equal(await layer.getByRole("button").count(), 0);
+  };
+  await page.goto("/tour/#landmark=history");
+  await page.locator('[data-detail-status=ready] [data-landmark=mofan][data-arrow]').waitFor();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  const url = page.url();
+  const entries = await page.evaluate(() => history.length);
+  await toggle.press("Space");
+  await hidden();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  assert.ok(await toggle.evaluate(button => document.activeElement === button));
+  await page.keyboard.press("Enter");
+  await page.locator("[data-landmark=mofan]").waitFor();
+  assert.equal(page.url(), url);
+  assert.equal(await page.evaluate(() => history.length), entries);
+  expectAssets(...overview, "guiyang-sport.glb");
+
+  await toggle.tap();
+  await page.tap("[data-tour-search]");
+  await page.getByRole("combobox").fill("学生宿舍");
+  await page.tap("[data-result=residences]");
+  await page.locator("[data-view=residences][data-detail-status=ready]").waitFor();
+  await hidden();
+  await page.reload();
+  await toggle.waitFor();
+  await hidden();
+  await page.tap("a.language");
+  await page.waitForURL("/en/tour/#landmark=residences");
+  const english = page.getByRole("button", { name: "Show map markers" });
+  await english.waitFor();
+  await hidden();
+  for (const width of [416, 428, 568, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    const back = await page.locator("[data-back]").boundingBox();
+    const tools = await page.locator(".tour-tools").boundingBox();
+    assert.ok(back.x + back.width <= tools.x, "English tools clear Back at " + width);
+  }
+  await english.tap();
+  await page.locator("[data-landmark=dorm-1]").waitFor();
+  assert.equal(await page.locator("[data-dorm]:visible").count(), 9);
+  await english.tap();
+  const stage = page.locator(".viewer-stage");
+  await stage.press("-");
+  await stage.press("-");
+  await page.locator('[data-view="area-life"]').waitFor();
+  await hidden();
+  await english.tap();
+  await page.locator("[data-landmark=residences]").waitFor();
+  assert.equal(await page.locator("[data-dorm]:visible").count(), 0);
+}
+
+async function levels(page, expectAssets) {
+  const at = async (view, detail = "idle") => {
+    await page.locator(
+      `[data-view="${view}"][data-status=ready][data-detail-status="${detail}"] .viewer-stage:not([data-moving])`,
+    ).waitFor();
+    // Pins are projected on the next paint after the controls have mounted.
+    if (view === "area-life") await page.locator("[data-landmark=history]").waitFor();
+    if (view === "overview") await page.locator("[data-pin=life]").waitFor();
+    if (view === "residences") await page.locator("[data-landmark=dorm-1]").waitFor();
+    if (view === "dorm-1") await page.locator("[data-landmark=dorm-1]").waitFor({ state: "hidden" });
+  };
+  const pins = page.locator("button[data-landmark]:visible");
+  const visible = () => pins.evaluateAll(items => items.map(item => item.dataset.landmark).sort());
+  const life = ["clinic", "dining", "history", "lake", "residences", "zhongshan-gate"];
+  const wheel = async (selector) => {
+    await page.locator(selector).hover();
+    await page.mouse.wheel(0, -1250);
+  };
+  const stage = page.locator(".viewer-stage");
+  await page.goto("/tour/");
+  await at("overview");
+  assert.deepEqual(await visible(), []);
+  await wheel("[data-pin=life]");
+  await at("area-life");
+  assert.deepEqual(await visible(), life);
+  expectAssets(...overview);
+  await wheel("[data-landmark=residences]");
+  await at("residences", "ready");
+  assert.equal(await page.locator("[data-dorm]:visible").count(), 9);
+  assert.equal(await page.locator("[data-landmark=hall-2]:visible").count(), 0);
+  await wheel("[data-landmark=dorm-1]");
+  await at("dorm-1", "ready");
+  assert.deepEqual(await visible(), []);
+  await page.click("[data-back=parent]");
+  await at("residences", "ready");
+  await page.click("[data-landmark=dorm-1]");
+  await at("dorm-1", "ready");
+  // Continuous wheel input, even at the lower clamp, must only go back once.
+  await page.evaluate(async () => {
+    const canvas = document.querySelector("canvas");
+    for (let i = 0; i < 12; i++) {
+      canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: 1200, bubbles: true }));
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+  });
+  await at("residences", "ready");
+  await stage.press("-");
+  await stage.press("-");
+  await at("area-life");
+  assert.deepEqual(await visible(), life);
+  await page.click("[data-landmark=history]");
+  await at("history", "ready");
+  await page.locator("[data-landmark=mofan]").waitFor();
+  assert.equal(await page.locator("[data-dorm]:visible").count(), 0);
+  await page.goBack();
+  await at("area-life");
+  assert.deepEqual(await visible(), life);
+  await stage.press("-");
+  await stage.press("-");
+  await at("overview");
+  assert.deepEqual(await visible(), []);
+  expectAssets(...overview, "guiyang-hill.glb", "guiyang-sport.glb");
+}
+
+async function pinch(page, expectAssets) {
+  await page.goto("/en/tour/");
+  const pin = page.locator("[data-pin=life]");
+  await pin.waitFor();
+  const box = await pin.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  const send = (type, radius) => session.send("Input.dispatchTouchEvent", {
+    type,
+    touchPoints: radius ? [-1, 1].map((side, id) => ({
+      // The first finger starts on the pin, the second on the canvas.
+      x: box.x + box.width / 2 + 8 + side * radius, y: box.y + box.height / 2, id,
+    })) : [],
+  });
+  await send("touchStart", 22);
+  await send("touchMove", 45);
+  await send("touchMove", 65);
+  await send("touchEnd", 0);
+  await page.locator('[data-view="area-life"] [data-landmark="residences"]').waitFor();
+  assert.equal(await page.locator("[data-dorm]:visible").count(), 0);
+  expectAssets(...overview);
+}
+
+async function addresses(page, expectAssets) {
+  const at = (id, detail = "ready") =>
+    page.locator(`[data-status=ready][data-view="${id}"][data-detail-status="${detail}"]`).waitFor();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: {
+      async writeText(url) {
+        if (window.rejectCopy) throw new Error("denied");
+        window.copied = url;
+      },
+    } });
+    Object.defineProperty(navigator, "share", { value: async ({ url }) => {
+      if (window.shareError) throw new DOMException("failed", window.shareError);
+      window.shared = url;
+    } });
+  });
+  await page.goto("/");
+  await page.goto("/tour/#landmark=mofan");
+  await at("mofan");
+  await page.goBack();
+  await page.waitForURL("/");
+  await page.goto("/tour/#zone=life");
+  await at("area-life", "idle");
+  for (const [width, height] of [[320, 640], [375, 812], [568, 320], [568, 480]]) {
+    await page.setViewportSize({width, height});
+    await page.click("[data-tour-search]");
+    const panel = await page.locator(".tour-panel").boundingBox();
+    const back = await page.locator("[data-back]").boundingBox();
+    const tools = await page.locator(".tour-tools").boundingBox();
+    assert.ok(panel.x >= 0 && panel.x + panel.width <= width, "search fits " + width);
+    assert.ok(back.x + back.width <= tools.x, "tools clear back " + width);
+    await page.keyboard.press("Escape");
+  }
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.click("[data-tour-search]");
+  const input = page.getByRole("combobox");
+  await input.fill("mfm");
+  await page.locator('[data-result="mofan"]').waitFor();
+  expectAssets(...overview, "guiyang-sport.glb", ...overview);
+  await input.press("Enter");
+  await at("mofan");
+  assert.equal(new URL(page.url()).hash, "#landmark=mofan");
+  await page.click("[data-tour-copy]");
+  assert.equal(await page.evaluate(() => window.copied), page.url());
+  await page.click("[data-tour-share]");
+  assert.equal(await page.evaluate(() => window.shared), page.url());
+  await page.evaluate(() => { window.shareError = "AbortError"; window.copied = null; });
+  await page.click("[data-tour-share]");
+  assert.equal(await page.evaluate(() => window.copied), null);
+  await page.evaluate(() => { window.shareError = "NotAllowedError"; });
+  await page.click("[data-tour-share]");
+  const manual = page.locator(".tour-tools input[readonly]");
+  await manual.waitFor();
+  assert.equal(await manual.inputValue(), page.url());
+  assert.equal(await page.evaluate(() => window.copied), null);
+  await manual.press("Escape");
+  await page.evaluate(() => { window.rejectCopy = true; });
+  await page.click("[data-tour-copy]");
+  await manual.waitFor();
+  assert.equal(await manual.inputValue(), page.url());
+  await manual.press("Escape");
+  await page.goBack();
+  await at("area-life", "idle");
+  await page.goForward();
+  await at("mofan");
+  await page.reload();
+  await at("mofan");
+  await page.locator("a.language").click();
+  await page.waitForURL("/en/tour/#landmark=mofan");
+  await at("mofan");
+  await page.click("[data-tour-search]");
+  await input.fill("校史墙");
+  await page.locator('[data-result="history-wall"]').click();
+  await at("history-wall");
+  await page.goBack();
+  await at("mofan");
+  await page.click("[data-back=parent]");
+  await at("history");
+  await page.click("[data-closeup=false]");
+  await at("mofan");
+  assert.equal(new URL(page.url()).hash, "#landmark=mofan");
+  await page.evaluate(() => { location.hash = "landmark=missing"; });
+  await at("overview", "idle");
+  assert.equal(new URL(page.url()).hash, "");
+}
+
 async function navigation(page) {
   const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   await page.goto("/");
@@ -200,6 +438,14 @@ const { server, base } = await serve();
 try {
   const browser = await chromium.launch();
   try {
+    await check(browser, base, "map marker visibility across views and languages", {
+      viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
+    }, markerToggle);
+    await check(browser, base, "pinch to open a campus area", {
+      viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
+    }, pinch);
+    await check(browser, base, "progressive pins and zoom", { reducedMotion: "reduce" }, levels);
+    await check(browser, base, "shared presets and bilingual search", { reducedMotion: "reduce" }, addresses);
     await check(browser, base, "theme and direct navigation", { colorScheme: "dark" }, navigation);
     await check(browser, base, "unsupported browser and retry", {}, unsupported);
     await check(browser, base, "missing browser API and static panorama", {}, staticImage);

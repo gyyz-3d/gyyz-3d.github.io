@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { zones } from "./campus-assets.mjs";
 
-test("Guiyang has five localized areas and 22 stops sharing four detail assets", () => {
+test("Guiyang has five localized areas and 54 stops sharing four detail assets", () => {
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
@@ -17,9 +17,9 @@ test("Guiyang has five localized areas and 22 stops sharing four detail assets",
   ]);
   for (const campus of [en, zh]) {
     expect(campus.overview.id).toBe("overview");
-    expect(campus.landmarks).toHaveLength(22);
-    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(22);
-    expect(new Set(campus.landmarks.map(({ target }) => target.join(","))).size).toBe(22);
+    expect(campus.landmarks).toHaveLength(54);
+    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(54);
+    expect(new Set(campus.landmarks.map(({ target }) => target.join(","))).size).toBe(54);
     const bridge = campus.landmarks.findIndex(({ id }) => id === "skybridge");
     const route = campus.landmarks.slice(bridge - 1, bridge + 2);
     expect(route.map(({ id }) => id)).toEqual(["courts", "skybridge", "senxun"]);
@@ -67,7 +67,7 @@ test("Guiyang has five localized areas and 22 stops sharing four detail assets",
     expect([...new Set(campus.landmarks.map(({ zone }) => zone))].sort()).toEqual(zones);
     expect(
       campus.areas.map(({ id }) => campus.landmarks.filter((stop) => stop.area === id).length),
-    ).toEqual([4, 2, 10, 3, 3]);
+    ).toEqual([18, 8, 15, 5, 8]);
     for (const { anchor, summary, pose } of campus.areas) {
       expect(
         [...pose.target, ...pose.offset, pose.span, pose.minHeight].every(Number.isFinite),

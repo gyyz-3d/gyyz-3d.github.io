@@ -200,7 +200,7 @@
 
   .viewer-body:not([data-status="ready"]) .viewer-pins,
   .viewer-stage[data-moving] .viewer-pins,
-  .viewer-dorm[hidden],
+  .viewer-pins[hidden],
   .viewer-pin[hidden],
   .viewer-pin > * {
     display: none;
@@ -218,34 +218,6 @@
     border-radius: 50%;
   }
 
-  .viewer-dorm {
-    position: absolute;
-    translate: -50% -50%;
-    inline-size: 26px;
-    block-size: 20px;
-    text-align: center;
-    color: var(--color-on-light);
-    background: var(--color-warning-muted);
-    box-shadow:
-      0 0 0 1px var(--color-on-light),
-      0 2px 4px var(--color-overlay);
-    border-radius: var(--radius-element);
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
-  }
-
-  @container stage (height < 170px) {
-    .viewer-dorm {
-      inline-size: 20px;
-      block-size: 14px;
-      font-size: 12px;
-      line-height: 14px;
-    }
-  }
-
   .viewer-pin::before {
     content: "";
     inline-size: min(var(--spacing-3), 14px);
@@ -257,6 +229,25 @@
       0 0 0 2px var(--color-on-light),
       0 0 0 4px var(--color-on-dark),
       0 0 0 8px var(--color-overlay);
+  }
+
+  /* A dorm number is the button itself, not a second label over its pin. */
+  .viewer-pin[data-dorm]:not([data-arrow])::before {
+    content: attr(data-dorm) / "";
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--color-on-light);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 24px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    filter: saturate(2);
+    box-shadow: 0 0 0 2px var(--color-on-light), 0 0 0 3px var(--color-on-dark);
+  }
+
+  .viewer-pin[data-dorm]:not([data-arrow], :hover, :focus-visible)::after {
+    display: none;
   }
 
   /* Keep the destination and focus target stable as its dot leaves the view.
@@ -377,17 +368,11 @@
     }
   }
 
-  /* Leave the north row of dorm numbers clear, including at large text sizes. */
-  @container stage (width < 18rem) or (height < 20rem) {
+  /* Reserve space for the four tools and long translated parent names. */
+  @container stage (width < 40rem) or (height < 20rem) {
     .viewer-back {
       inset-inline-start: min(4px, var(--spacing-1));
       inset-block-start: min(4px, var(--spacing-1));
-    }
-    .viewer-closeup {
-      --corner: min(4px, var(--spacing-1));
-    }
-    .viewer-back,
-    .viewer-closeup {
       inline-size: 44px;
       min-inline-size: 44px;
       block-size: 44px;
@@ -396,7 +381,22 @@
       gap: 0;
     }
 
-    .viewer-back .astryx-text,
+    .viewer-back .astryx-text {
+      display: none;
+    }
+  }
+
+  @container stage (width < 26rem) or (height < 20rem) {
+    .viewer-closeup {
+      --corner: min(4px, var(--spacing-1));
+      inline-size: 44px;
+      min-inline-size: 44px;
+      block-size: 44px;
+      min-block-size: 44px;
+      padding: 0;
+      gap: 0;
+    }
+
     .viewer-closeup .astryx-text {
       display: none;
     }
