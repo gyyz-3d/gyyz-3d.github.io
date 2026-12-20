@@ -1,0 +1,66 @@
+import { expect, test } from "bun:test";
+import { buildSearchIndex, searchCampus } from "../src/scenes/campus-search";
+import { guiyangCampus } from "../src/scenes/guiyang-campus";
+
+const views = (locale) => guiyangCampus(locale, (path) => path).landmarks;
+const zh = views("zh");
+const en = views("en");
+// Alternate language data can arrive in a different order.
+const chinese = buildSearchIndex(zh, [...en].reverse());
+const english = buildSearchIndex(en, [...zh].reverse());
+const ids = (query, index = chinese) => searchCampus(index, query).map(({ id }) => id);
+
+test("all destinations have search terms, localized labels and ID-linked translations", () => {
+  for (const [index, local, other] of [[chinese, zh, en], [english, en, zh]]) {
+    expect(ids("  ", index)).toEqual(local.map(({ id }) => id));
+    for (const { label, id, parent, area, aliases } of index) {
+      expect(aliases.length).toBeGreaterThan(0);
+      const view = local.find((item) => item.id === id);
+      expect(label).toBe(view.label);
+      expect(area).toBe(view.area);
+      expect(parent).toBe(local.find((item) => item.id === view.parent)?.label);
+      expect(ids(other.find((item) => item.id === id).label, index)[0]).toBe(id);
+      expect(ids(label, index)[0]).toBe(id);
+    }
+  }
+});
+
+test.each([
+  ["  G11 · QIYI ", "courts"],
+  ["Science & Arts", "science"],
+  ["高一·森璕楼", "senxun"],
+  ["dé zhōng lóu", "dezhong"],
+  ["ＤＺＬ", "dezhong"],
+  ["NAN-MING GUANG CHANG", "entrance"],
+  ["tsg", "library"],
+  ["医务室", "clinic"],
+  ["administration", "admin"],
+  ["三号门", "mofan"],
+  ["gate 5", "shiyuan-gate"],
+  ["2号食堂", "hall-2"],
+  ["第六食堂", "hall-6"],
+  ["bainianzhijiao", "centenary"],
+  ["体育馆", "gym"],
+  ["体育馆与大夏体育馆", "sport"],
+  ["国际部门廊", "intl-gate"],
+])("bilingual lookup for %s prioritizes %s", (query, id) => {
+  expect(ids(query)[0]).toBe(id);
+  expect(ids(query, english)).toEqual(ids(query));
+});
+
+test("numbered buildings require whole numbers, even in aliases", () => {
+  for (const q of ["１栋", "一栋", "宿舍1", "1号楼", "Residence 1", "dorm-1"]) {
+    expect(ids(q)).toEqual(["dorm-1"]);
+  }
+  for (let i = 1; i <= 11; i++) {
+    expect(ids(i + "栋")).toEqual(["dorm-" + i]);
+  }
+});
+
+test("aliases never duplicate destinations and equal matches keep tour order", () => {
+  expect(ids("soccer")).toEqual(["west-football", "east-football"]);
+  expect(ids("足球场")).toEqual(["west-football", "east-football"]);
+  expect(ids("图书馆")).toEqual(["library"]);
+  expect(ids("无此地标")).toEqual([]);
+  expect(ids("---")).toEqual([]);
+});

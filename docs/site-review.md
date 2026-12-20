@@ -9,8 +9,15 @@
 | 高 | 首页背景、插画、提示页使用固定浅色，手动选择会被组件库重置 | 默认跟随系统，在首次绘制前恢复手动偏好。地图背景和控件同步变化。[web.dev 深色模式](https://web.dev/articles/prefers-color-scheme) |
 | 中 | 旧布局依赖弹窗尺寸，窄屏英文导航容易挤占画布 | 独立页使用动态视口和容器查询，窄屏收起校名文字并保留无障碍名称，横屏保留侧栏。[动态视口单位](https://web.dev/blog/viewport-units) |
 
+## 地标分享与搜索
+
+1. 全景、五个分区和 54 个地标均可分享。两种语言共用预设标识，刷新、切换语言和历史恢复保持所选地点。支持复制链接和系统分享，未知地址回到全景。
+2. 折叠搜索支持中英文、简称、拼音、首字母与别名。输入和浏览结果不会加载近景，选中后沿用地标导航。详见[地标清单](landmark-inventory.md)。
+
+## 地标分层
+
+全景显示五个分区，分区内只显示一级地标。点击或放大进入组合地标时，才显示该组合的子地标。以生活区为例，分区视角由 18 个标记减少至 6 个。学生宿舍视角使用 9 个可点击的楼号，进入单栋后收起全部标记。搜索和分享仍可直达任意地标。
+
 ## 下一轮建议
 
-1. 优先为地标增加可分享地址。当前切换语言或刷新会回到全景。可让地址片段保存地标标识，未知标识回到全景，并测试前进、后退及切换语言后仍停留在同一处。
-2. 提供可按名称检索的地标索引。用户目前需要知道某处属于哪个分区，或逐一浏览。建议提供可折叠的文字搜索，选中后沿用现有镜头和按需加载逻辑。
-3. 用真实手机、键盘和读屏软件复核放大文字、地图焦点及黄点遮挡。逐项检查[内容重排](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)、[文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)和[非文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)。当前测试只检查主要操作和部分尺寸，尚未完成全面的无障碍审计。
+1. 用真实手机、键盘和读屏软件复核放大文字、地图焦点及黄点遮挡。逐项检查[内容重排](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)、[文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)和[非文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)。当前测试只检查主要操作和部分尺寸，尚未完成全面的无障碍审计。
