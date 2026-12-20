@@ -14,7 +14,8 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `square.py` | Nanming Square paving, stone books, ginkgo trees, flag terrace, flower pots and garden walk |
 | `pool.py` | Transverse pool, red timber bridges, dandelion fountains, white stone panel and cycads |
 | `fruit.py` | Split bronze fruit, seeds, stepped basins and arcing water jets at the centre of the pool |
-| `building_names.py` | Geometry for the three teaching block plaques and Yiqun Building lettering |
+| `dezhong.py` | Stepped east wall at Dezhong, stair windows, recessed window pairs, roof railings and downpipes |
+| `building_names.py` | Geometry for the three teaching blocks’ east-facing names and Yiqun Building lettering |
 | `international.py` | International courtyard, bilingual inscriptions and gateway lettering, dining halls and residences |
 | `intl_bridge.py` | Shared entrance coordinates, two open end walls, short vestibules and the pedestrian deck above the drive |
 | `intl_lane.py` | Approach, dining stair and upper doorway, lighting, trees and planters. The stair landing and bridge use the same `LEVEL` |
