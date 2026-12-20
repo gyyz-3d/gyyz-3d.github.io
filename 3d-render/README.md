@@ -1,6 +1,6 @@
 # Rebuilding the Guanshanhu miniature
 
-Run `pixi run render` at the repository root with Python 3.10 or later. The generator uses the standard library and writes the five GLBs under `frontend/public/campus-preview/`. To preview a change separately, append `--output /tmp/guanshanhu-preview`. Render the transparent WebP from the same camera and website lighting with `pixi run poster`.
+Run `pixi install --locked` and `pixi run setup` once at the repository root. Then run `pixi run render` to generate the five GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Bun compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/guanshanhu-preview`. Render the transparent WebP from the same camera and website lighting with `pixi run poster`.
 
 The [reference index](../docs/guanshanhu/references.md) documents the entrance-aligned 700 × 650 plan. Coordinates use that plan's pixels as approximate model units. The footprint extends to z = −42 to include the northern dormitories. Local +x goes right, +z towards the main entrance and +y up. Positive yaw in radians turns +x towards +z. The main track is level. The dining road descends toward Gate 3. Use landscape.grade(x, z) to align ground features on the northwest slope. The terrain heights, occluded paths, decorative planting and dimensions inferred from photographs are illustrative.
 
@@ -26,5 +26,8 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `concert.py` | Curved foyer, projecting stair bay, canopy cables, roof ribs, blue vault and stage house |
 | `mesh.py` | Indexed geometry, orthographic camera, four-second camera track and GLB encoding |
 | `build.py` | Zone selection, complexity and size checks, file replacement |
+| [`compress-campus.mjs`](../frontend/scripts/compress-campus.mjs) | Mesh compression in the temporary output directory |
+
+Each GLB requires `EXT_meshopt_compression`. The first buffer embeds compressed positions, colours and triangle indices alongside any uncompressed camera tracks. The second buffer describes the decoded layout and carries no extra payload. Compression preserves quantized vertices, triangle order and winding. A triangle may start at a different corner. The generator checks the original geometry budgets and a 640 KiB transfer limit per GLB before replacing any published file.
 
 All groups share one world frame. Each node stores its own position scale and centre for 16-bit normalized vertex coordinates. Preserve these transforms when swapping a low-detail `zone_<name>` node with the scene from `guiyang-<name>.glb`. The `base` node remains visible. Materials use linear vertex colours and flat shading with no source images or external dependencies. Seeded planting keeps repeated builds deterministic on the same Python version.

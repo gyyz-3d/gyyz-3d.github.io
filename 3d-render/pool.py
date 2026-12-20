@@ -145,7 +145,10 @@ def north_bank(f):
 
 def basin(f):
     f.box(0, 0.418, 0, 26, 0.613, 6.12, "#6a6d6a")
-    f.tile(0, WATER, 0, 25.24, 5.36, "#51a89f")
+    # The bronze sculpture sits over a dark channel between two bright shallows.
+    deep, edge = "#078996", "#59e0c6"
+    f.tile(0, WATER, 1.34, 25.24, 2.68, (edge, deep, deep, edge))
+    f.tile(0, WATER, -1.34, 25.24, 2.68, (deep, edge, edge, deep))
     for s in (-1, 1):
         for wall, length in (
             (f.at(0, s * 2.68, pi if s == 1 else 0), 26),

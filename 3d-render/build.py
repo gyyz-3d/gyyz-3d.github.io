@@ -1,6 +1,7 @@
 """Rebuild the campus and all four interchangeable close-ups."""
 
 import argparse
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,7 +13,8 @@ import sports
 import west
 from mesh import Glb, Mesh
 
-ASSETS = Path(__file__).resolve().parents[1] / "frontend/public/campus-preview"
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+ASSETS = FRONTEND / "public/campus-preview"
 
 
 def region(zone, detail):
@@ -40,7 +42,7 @@ def check(glb, path, overview=False):
         for mesh in glb.meshes
         for primitive in mesh["primitives"]
     )
-    # Reserve the full poster allowance even if a previous poster is present.
+    # Keep the original geometry and decoded size limits even after compression.
     limit = (2048 - 160 if overview else 1536) * 1024
     if (
         triangles > (80_000 if overview else 60_000)
@@ -77,7 +79,12 @@ def build(output):
         path = Path(tmp) / "guiyang-yizhong.glb"
         campus.write(path)
         check(campus, path, overview=True)
-        for asset in Path(tmp).glob("*.glb"):
+        assets = sorted(Path(tmp).glob("*.glb"))
+        subprocess.run(["bun", FRONTEND / "scripts/compress-campus.mjs", *assets], check=True)
+        for asset in assets:
+            if asset.stat().st_size > 640 * 1024:
+                raise ValueError(f"Compressed size budget exceeded for {asset.name}")
+        for asset in assets:
             asset.replace(output / asset.name)
 
 
