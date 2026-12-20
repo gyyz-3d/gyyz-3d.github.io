@@ -541,24 +541,42 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
       area: "life",
       anchor: [319, 2, 64],
       zone: "hill",
-      target: [319, 5, 64],
-      offset: [-105, 188, -277],
-      span: 196,
+      target: [325, 8, 42],
+      offset: [-84, 255, 225],
+      span: 176,
+      minHeight: 143,
       label: zh ? "丫丫湖" : "Yaya Lake",
       description: zh
-        ? "丫丫湖坐落在学生宿舍与毓翠山之间，沿山脚向南逐渐收窄。"
-        : "Yaya Lake narrows toward the south between the student residences and the wooded foot of Yucui Hill.",
+        ? "丫丫湖沿毓翠山脚向南收窄。站在湖畔的恐龙雕塑旁，隔水可见北岸蓝瓦红墙的教师宿舍。"
+        : "Yaya Lake narrows southward along the foot of Yucui Hill. From the dinosaur sculpture, look across to the blue roofs and red walls of the faculty residence on the north bank.",
+      closeup: {
+        label: zh ? "近看湖岸" : "Lakeside view",
+        target: [304.8, 4.45, 55.1],
+        offset: [-9.8, 0.1, 18.9],
+        span: 16.8,
+        minHeight: 11.9,
+        shortHeight: 11.9,
+        maxFov: 48,
+        perspective: true,
+        yawLimit: 10,
+        pinClearance: [
+          [301, 0, 53],
+          [306, 3.4, 58],
+          [320, 21, -16],
+          [360, 0, -16],
+        ],
+      },
     },
     {
       id: "residences",
       area: "life",
       anchor: [223, 22, 78],
       zone: "hill",
-      target: [260, 11, 68],
+      target: [260, 11, 60],
       // A steeper angle separates the numbered roofs even on narrow screens.
       offset: [0, 295, 130],
       span: 250,
-      minHeight: 146,
+      minHeight: 221,
       // Building number and roof centre in the model's coordinate system.
       dorms: [
         [1, 177, 23, 88],
@@ -718,6 +736,10 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
   add("library", "centenary", "百年之娇", "Centenary sculpture", aerial([195.67, 3, 267.81], 24, [-52, 32, 12]));
   add({ area: "life", zone: "hill" }, "clinic", "医疗站", "Medical station", aerial([205, 4, 176], 42, [-38, 36, 70]),
     ["食堂东南的路口旁，玻璃端墙外有白色挑架。", "Look for the white trellis by the glazed end wall southeast of the dining halls."]);
+  add({ area: "life", zone: "hill" }, "faculty-residence", "教师宿舍", "Faculty residence",
+    aerial([340, 9, -16], 64, [-30, 22, 54]),
+    ["教师宿舍位于丫丫湖北岸、9 栋东侧。临湖一侧的低楼后方是带开放式外廊的高楼。",
+      "The faculty residence stands east of Residence 9 on the north bank of Yaya Lake. An open gallery overlooks the lower lakeside wing."], 23);
   add("dining", "hall-2", "第二食堂", "Dining Hall 2", aerial([96.21, 5.93, 99.22], 26, [62, 23, 20]));
   add("international", "intl-gate", "国际部入口连廊", "International entrance walkway", gatePose, gate.description);
   add("international-dining", "hall-5", "第五食堂", "Dining Hall 5", aerial([568, 8, 355], 54),
