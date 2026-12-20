@@ -66,14 +66,14 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
       },
     },
   ] as const;
-  const plaque = (target: CampusPose["target"], horizontal = false) => ({
+  const plaque = (target: CampusPose["target"]) => ({
     target,
     label: zh ? "近看楼名" : "Read name",
-    offset: horizontal ? ([-0.6, 0, 18] as const) : ([-1.5, 0, 19.94] as const),
-    span: horizontal ? 12 : 15.8,
+    offset: [-1.5, 0, 19.94] as const,
+    span: 15.8,
     yawLimit: 16,
     perspective: true,
-    maxFov: horizontal ? 43 : 38,
+    maxFov: 38,
   });
   // The camera and focus use the same local axes as the three modelled yards.
   const yard = (
@@ -163,7 +163,6 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
       ],
       perspective: true,
       label: zh ? "逸群楼" : "Yiqun Building",
-      closeup: plaque([290.66, 11.98, 467.66], true),
       description: zh
         ? "逸群楼是学校的行政办公楼，红砖立面中央留出一道架空通道。"
         : "A passage runs through the centre of the red-brick Yiqun Building, home to the school offices.",
