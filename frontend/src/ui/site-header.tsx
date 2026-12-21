@@ -1,13 +1,39 @@
 import { Cube, GithubLogoIcon, Globe } from "@phosphor-icons/react/dist/ssr";
-import type { Locale } from "../locale";
+import { campusHome, type Locale } from "../locale";
 import { ThemeToggle } from "./theme-toggle";
 
-export function SiteHeader({ locale, page }: {
+export function CampusLinks({ locale, old, tour = false }: {
   locale: Locale;
-  page: "home" | "tour" | "unsupported";
+  old: boolean;
+  tour?: boolean;
 }) {
   const zh = locale === "zh";
-  const home = zh ? "/" : "/en/";
+  const path = tour ? "tour/" : "";
+  const campuses = [
+    { old: false, label: zh ? "观山湖校区" : "Guanshanhu", short: zh ? "观山湖" : "New" },
+    { old: true, label: zh ? "杏坛巷老校区" : "Old campus", short: zh ? "老校区" : "Old" },
+  ];
+  return campuses.map((item) => (
+    <a
+      key={item.label}
+      href={campusHome(locale, item.old) + path}
+      aria-current={old === item.old ? "page" : undefined}
+      aria-label={tour && !zh && !item.old ? "Guanshanhu · New campus" : item.label}
+    >
+      <span>{item.label}</span>
+      {tour && <b aria-hidden>{item.short}</b>}
+    </a>
+  ));
+}
+
+export function SiteHeader({ locale, page, old }: {
+  locale: Locale;
+  page: "home" | "tour" | "unsupported";
+  old: boolean;
+}) {
+  const zh = locale === "zh";
+  const home = campusHome(locale, old);
+  const alternateHome = campusHome(zh ? "en" : "zh", old);
   const alternate = zh ? "en" : "zh-Hans";
   const githubLabel = zh ? "在 GitHub 上查看校友项目（新标签页）" : "View the alumni project on GitHub (opens in a new tab)";
   return (
@@ -24,9 +50,13 @@ export function SiteHeader({ locale, page }: {
         <a href={home} aria-current={page === "home" ? "page" : undefined}>
           {zh ? "首页" : "Home"}
         </a>
-        <a href={home + "tour/"} aria-current={page === "tour" ? "page" : undefined}>
-          <Cube size={18} aria-hidden />{zh ? "校园漫游" : "Campus tour"}
-        </a>
+        {page === "tour" ? (
+          <CampusLinks locale={locale} old={old} tour />
+        ) : (
+          <a href={home + "tour/"}>
+            <Cube size={18} aria-hidden />{zh ? "校园漫游" : "Campus tour"}
+          </a>
+        )}
       </nav>
       <div>
         <a
@@ -39,7 +69,7 @@ export function SiteHeader({ locale, page }: {
           <GithubLogoIcon size={22} weight="fill" aria-hidden />
         </a>
         <ThemeToggle zh={zh} />
-        <a className="language" href={(zh ? "/en/" : "/") + (page === "home" ? "" : page + "/")}
+        <a className="language" href={alternateHome + (page === "home" ? "" : page + "/")}
           lang={alternate} hrefLang={alternate} aria-label={zh ? "English" : "简体中文"}>
           <Globe size={18} aria-hidden />
           <span>{zh ? "English" : "简体中文"}</span>

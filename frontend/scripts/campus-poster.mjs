@@ -20,44 +20,48 @@ try {
         });
       case "/graphics.js":
         return route.fulfill({ contentType: "text/javascript", body: runtime });
-      case "/overview.glb":
-        return route.fulfill({ path: "public/campus-preview/guiyang-yizhong.glb" });
+      case "/guiyang-yizhong.glb":
+      case "/xingtan-yizhong.glb":
+        return route.fulfill({ path: "public/campus-preview" + new URL(route.request().url()).pathname });
       default:
         return route.abort();
     }
   });
-  await page.goto("http://localhost/");
-  const data = await page.evaluate(async () => {
-    const { openCampusViewer } = await import("/graphics.js");
-    const noop = () => {};
-    const viewer = await openCampusViewer(
-      document.body,
-      "/overview.glb",
-      new AbortController().signal,
-      noop,
-      noop,
-      noop,
-      noop,
-      [],
-    );
-    try {
-      const canvas = document.querySelector("canvas");
-      for (let quality = 0.95; quality >= 0.3; quality -= 0.04) {
-        const url = canvas.toDataURL("image/webp", quality);
-        if (!url.startsWith("data:image/webp;base64,")) break;
-        const payload = url.split(",")[1];
-        const bytes = atob(payload).length;
-        if (bytes < 10000) throw new Error("Unexpectedly small campus render");
-        if (bytes <= 160 * 1024) return payload;
+  for (const prefix of ["guiyang", "xingtan"]) {
+    await page.goto("http://localhost/");
+    const data = await page.evaluate(async (prefix) => {
+      const { openCampusViewer } = await import("/graphics.js");
+      const noop = () => {};
+      const viewer = await openCampusViewer(
+        document.body,
+        `/${prefix}-yizhong.glb`,
+        new AbortController().signal,
+        noop,
+        noop,
+        noop,
+        noop,
+        [],
+        prefix,
+      );
+      try {
+        const canvas = document.querySelector("canvas");
+        for (let quality = 0.95; quality >= 0.3; quality -= 0.04) {
+          const url = canvas.toDataURL("image/webp", quality);
+          if (!url.startsWith("data:image/webp;base64,")) break;
+          const payload = url.split(",")[1];
+          const bytes = atob(payload).length;
+          if (bytes < 10000) throw new Error("Unexpectedly small campus render");
+          if (bytes <= 160 * 1024) return payload;
+        }
+        throw new Error("Unable to encode a WebP within the poster budget");
+      } finally {
+        await viewer.dispose();
       }
-      throw new Error("Unable to encode a WebP within the poster budget");
-    } finally {
-      await viewer.dispose();
-    }
-  });
-  const webp = Buffer.from(data, "base64");
-  await writeFile("public/campus-preview/guiyang-yizhong.webp", webp);
-  console.log(`Saved a 1200 × 800 campus poster (${webp.length} bytes).`);
+    }, prefix);
+    const webp = Buffer.from(data, "base64");
+    await writeFile(`public/campus-preview/${prefix}-yizhong.webp`, webp);
+    console.log(`Saved a 1200 × 800 ${prefix} poster (${webp.length} bytes).`);
+  }
 } finally {
   await browser.close();
 }

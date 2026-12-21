@@ -8,8 +8,9 @@ import itertools
 from math import atan2, cos, pi, sin, tau
 from random import Random
 
-from architecture import Frame
-from landscape import BRICK, CREAM, WINDOW
+from facade import Frame
+
+from .landscape import BRICK, CREAM, WINDOW
 
 
 def flat_roof(f, width, depth, height):

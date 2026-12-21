@@ -9,9 +9,10 @@ from bisect import bisect_left
 from math import atan2, cos, exp, hypot, sin, tau
 from random import Random
 
-import lakeside
-from architecture import Frame
+from facade import Frame
 from mesh import ring
+
+from . import lakeside
 
 PAVING = "#d2cabb"
 WALK = "#f7dfb1"

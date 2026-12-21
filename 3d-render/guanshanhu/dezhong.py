@@ -2,7 +2,7 @@
 
 from math import pi
 
-from building_names import court_name
+from .building_names import court_name
 
 PEACH = "#ffc59d"
 CLAY = "#feba91"

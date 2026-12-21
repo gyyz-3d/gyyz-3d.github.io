@@ -2,10 +2,11 @@
 
 from math import cos, pi, sin, tau
 
-import mofan
-from architecture import Frame
-from landscape import grade, patch
+from facade import Frame
 from mesh import ring
+
+from . import mofan
+from .landscape import grade, patch
 
 STONE = "#dbceaf"
 CLAY = "#a7583d"

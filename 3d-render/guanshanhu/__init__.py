@@ -1,0 +1,37 @@
+"""Guanshanhu campus geometry and overview layers."""
+
+from mesh import Mesh
+
+from . import architecture, arts, international, landscape, sports, west
+
+ZONES = ("hill", "sport", "plaza", "courts")
+
+
+def region(zone, detail):
+    m = Mesh()
+    if zone == "hill":
+        landscape.north(m, detail)
+        landscape.lake(m, detail)
+        west.build(m, detail)
+        arts.foothills(m, detail)
+    if zone in ("plaza", "courts"):
+        architecture.build(m, zone, detail)
+    if zone == "courts":
+        international.build(m, zone, detail)
+    if zone == "sport":
+        sports.build(m, detail)
+    if not m.triangles:
+        raise ValueError(f"Missing geometry for {zone}")
+    return m
+
+
+def ground():
+    ground = Mesh()
+    for part in (
+        landscape.slab,
+        landscape.roads,
+        landscape.planting,
+        landscape.mountain,
+    ):
+        part(ground)
+    return ground

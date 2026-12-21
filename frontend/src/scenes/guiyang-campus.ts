@@ -1,7 +1,35 @@
-import type { CampusPose, CampusView } from "./graphics";
+import type { CampusId, CampusPose, CampusView } from "./graphics";
 import type { Locale } from "../locale";
 
-export function guiyangCampus(locale: Locale, path: (url: string) => string) {
+type Landmark = CampusView & {
+  label: string;
+  anchor: CampusPose["target"];
+  description: string;
+  pinLabel?: string;
+  closeup?: CampusPose & { label: string };
+  gate?: CampusPose & { label: string; title: string; description: string };
+  yard?: CampusPose & { label: string };
+};
+
+export type Campus = {
+  id: CampusId;
+  school: string;
+  caption: string;
+  alt: string;
+  model: string;
+  poster: string;
+  overview: { id: "overview"; label: string; description: string };
+  areas: readonly {
+    id: string;
+    label: string;
+    summary: string;
+    anchor: CampusPose["target"];
+    pose: CampusPose;
+  }[];
+  landmarks: Landmark[];
+};
+
+export function guiyangCampus(locale: Locale, path: (url: string) => string): Campus {
   const zh = locale === "zh";
   // Regional aerial views use the base mesh. Only a landmark pin requests detail.
   // Area order also sets the keyboard and guided tour sequence.
@@ -109,16 +137,7 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string) {
     [492.2, 5, 421.2],
     [494.2, 1, 422.5],
   ] as const;
-  const views: (Omit<CampusView, "url"> & {
-    area: (typeof areas)[number]["id"];
-    anchor: CampusPose["target"];
-    label: string;
-    pinLabel?: string;
-    description: string;
-    closeup?: CampusPose & { label: string };
-    gate?: CampusPose & { label: string; title: string; description: string };
-    yard?: CampusPose & { label: string };
-  })[] = [
+  const views: (Omit<Landmark, "url"> & { area: (typeof areas)[number]["id"] })[] = [
     {
       id: "entrance",
       area: "study",
