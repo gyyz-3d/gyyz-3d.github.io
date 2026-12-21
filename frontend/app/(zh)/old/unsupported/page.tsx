@@ -5,7 +5,10 @@ export const metadata = {
   description: "检查浏览器是否支持 3D 导览，或查看杏坛巷老校区的静态全景。",
   robots: { index: false },
   alternates: {
-    languages: { "zh-Hans": "/old/unsupported/", en: "/en/old/unsupported/" },
+    languages: {
+      "zh-Hans": "https://gyyz-3d.github.io/old/unsupported/",
+      en: "https://gyyz-3d.github.io/en/old/unsupported/",
+    },
   },
 };
 

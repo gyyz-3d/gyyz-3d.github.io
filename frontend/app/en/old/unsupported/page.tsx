@@ -6,7 +6,10 @@ export const metadata = {
     "Check 3D support or see a static view of the old campus on Xingtan Lane.",
   robots: { index: false },
   alternates: {
-    languages: { "zh-Hans": "/old/unsupported/", en: "/en/old/unsupported/" },
+    languages: {
+      "zh-Hans": "https://gyyz-3d.github.io/old/unsupported/",
+      en: "https://gyyz-3d.github.io/en/old/unsupported/",
+    },
   },
 };
 

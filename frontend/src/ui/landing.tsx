@@ -1,3 +1,4 @@
+import { CampusDiscovery } from "./campus-discovery";
 import { campusHome, type Locale } from "../locale";
 import { guiyangCampus } from "../scenes/guiyang-campus";
 import { oldCampus } from "../scenes/old-campus";
@@ -27,7 +28,13 @@ export function Landing({
   if (!unsupported) {
     return (
       <AstryxRoot locale={locale}>
-        <CampusHome locale={locale}>
+        <CampusHome
+          locale={locale}
+          discovery={[
+            <CampusDiscovery key="new" locale={locale} old={false} />,
+            <CampusDiscovery key="old" locale={locale} old />,
+          ]}
+        >
           <footer className="home-footer">
             <FooterContact locale={locale} />
             <span className="site-notice">
@@ -80,6 +87,9 @@ export function Landing({
           </p>
           <nav>
             <a href={tour}>{zh ? "重新检测" : "Check again"}</a>
+            <a href={campusHome(locale, old) + "#explore-title"}>
+              {zh ? "浏览校园图志" : "Read campus guides"}
+            </a>
             <a href={campus.poster}>
               {zh ? "查看静态全景" : "View campus image"}
             </a>

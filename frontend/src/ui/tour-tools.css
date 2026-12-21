@@ -162,3 +162,14 @@
     }
   }
 }
+@layer site-app {
+  .tour-tools .guide-link {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    color: inherit;
+  }
+  .guide-link:hover {
+    background: var(--color-accent-muted);
+  }
+}
