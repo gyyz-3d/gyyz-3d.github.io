@@ -407,3 +407,123 @@
     text-decoration: underline;
   }
 }
+
+@layer site-app {
+  .discovery {
+    background: light-dark(#ffedcd, #88594a);
+    background: linear-gradient(
+      light-dark(#ffedcd, #88594a),
+      light-dark(#fff9ed, #162f34) 25rem
+    );
+    color: light-dark(#193f39, #fff5de);
+  }
+  .reading {
+    width: min(90%, 70rem);
+    margin-inline: auto;
+    padding-block: clamp(3rem, 8vw, 7rem);
+  }
+  .reading :is(h1, h2, h3) {
+    font-family: Georgia, "Songti SC", serif;
+    text-wrap: balance;
+    line-height: 1.22;
+    margin-block: 0.35em;
+  }
+  .reading :is(h1, h2) {
+    font-size: clamp(2rem, 4vw, 3.4rem);
+  }
+  .reading h3,
+  .essay h2 {
+    font-size: clamp(1.35rem, 2.2vw, 2rem);
+  }
+  .reading p {
+    overflow-wrap: anywhere;
+    margin-block: 0.6em;
+    max-width: 48rem;
+    text-wrap: pretty;
+  }
+  .reading .deck {
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    margin-bottom: 2rem;
+  }
+  .reading a {
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+  .reading a:hover {
+    color: light-dark(#963818, #ffce95);
+  }
+  .reading .folio,
+  .reading figcaption {
+    letter-spacing: 0.1em;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: light-dark(#884224, #ffd49e);
+  }
+  .stories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem;
+    margin-block: 2rem 5rem;
+  }
+  .stories a {
+    text-decoration: none;
+  }
+  .reading img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    margin-bottom: 1rem;
+  }
+  .reading details,
+  .notes,
+  .stop {
+    border-top: 1px solid light-dark(#183b3430, #fff6dc42);
+    padding-block: 1.25rem;
+  }
+  .reading summary {
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+  .reading small {
+    display: block;
+    font-weight: 400;
+    margin: 0.3em 0 0 1.3rem;
+  }
+  .places {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.4rem;
+    margin-block: 1rem;
+  }
+  .notes {
+    margin-top: 4rem;
+    font-size: 0.94rem;
+  }
+  .essay {
+    max-width: 50rem;
+    padding-top: 3rem;
+    min-height: 90svh;
+  }
+  .essay figure {
+    margin: 2rem 0;
+  }
+  .reading button,
+  .essay a[download] {
+    border: 1px solid;
+    border-radius: 2rem;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    padding: 0.55rem 1rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .reading button:hover {
+    background: #80808024;
+  }
+  .essay .places {
+    margin-bottom: 2rem;
+  }
+}

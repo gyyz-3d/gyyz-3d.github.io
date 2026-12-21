@@ -116,10 +116,12 @@ function TourMenu({
 export function SiteHeader({
   locale,
   page,
+  alternatePath,
   old,
 }: {
   locale: Locale;
-  page: "home" | "tour" | "unsupported";
+  alternatePath?: string;
+  page: "guide" | "home" | "tour" | "unsupported";
   old: boolean;
 }) {
   const zh = locale === "zh";
@@ -165,7 +167,9 @@ export function SiteHeader({
         <ThemeToggle zh={zh} />
         <a
           className="language"
-          href={alternateHome + (page === "home" ? "" : page + "/")}
+          href={
+            alternatePath ?? alternateHome + (page === "home" ? "" : page + "/")
+          }
           lang={alternate}
           hrefLang={alternate}
           aria-label={zh ? "English" : "简体中文"}

@@ -33,6 +33,7 @@ import {
 import type { Campus } from "../scenes/guiyang-campus";
 import type { CampusViewer, ViewerProgress } from "../scenes/graphics";
 import { fragment, readView } from "../scenes/campus-address";
+import { track } from "../analytics";
 import { TourTools, type AlternateLabels } from "./tour-tools";
 import type { Locale } from "../locale";
 
@@ -262,7 +263,10 @@ export function GuiyangViewer({
       await current.viewer.focus(destination, (update) => {
         if (active()) setProgress(update);
       });
-      if (active()) setDetail("ready");
+      if (active()) {
+        track("landmark_open");
+        setDetail("ready");
+      }
     } catch {
       if (active()) setDetail("failed");
     }
@@ -323,6 +327,7 @@ export function GuiyangViewer({
     const current: NonNullable<typeof session.current> = { abort, request: 0 };
     session.current = current;
     setEnabled(true);
+    track("tour_start");
     setStatus("loading");
     try {
       const graphics = await import("../scenes/graphics");
@@ -380,6 +385,7 @@ export function GuiyangViewer({
           window.location.replace(unsupported);
           return;
         }
+        track("tour_error");
         setStatus("failed");
         return;
       }
@@ -392,11 +398,14 @@ export function GuiyangViewer({
       } catch {
         // Keep the default if the browser blocks storage.
       }
+      track("tour_ready");
       setStatus("ready");
       restore();
     } catch {
       abort.abort();
-      if (session.current === current) setStatus("failed");
+      if (session.current !== current) return;
+      track("tour_error");
+      setStatus("failed");
     }
   });
 
@@ -567,6 +576,7 @@ export function GuiyangViewer({
         {status === "ready" && (
           <div className="tour-overlay">
             <TourTools
+              view={view}
               locale={locale}
               campus={campus}
               alternate={alternate}

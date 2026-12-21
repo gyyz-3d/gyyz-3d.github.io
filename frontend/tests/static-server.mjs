@@ -9,6 +9,7 @@ const mime = {
   ".js": "text/javascript",
   ".xml": "application/xml",
   ".txt": "text/plain",
+  ".jpg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
   ".glb": "model/gltf-binary",
