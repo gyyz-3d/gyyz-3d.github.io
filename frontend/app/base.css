@@ -115,4 +115,7 @@
     .site-header nav a { padding-inline: .4rem; font-size: .86rem; }
     .site-header :is(nav,div) { gap: 0; }
   }
+  @media (max-width: 21rem) {
+    .site-header div :is(a,button) { min-width: 38px; }
+  }
 }
