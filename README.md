@@ -9,6 +9,16 @@
 
 在首页切换校区可预览对应插画，再点击“进入 3D 导览”。首页和漫游页顶部的“校园漫游”菜单都能直接进入任一校区的全景。切换语言保留当前校区和预设视角。主题默认跟随系统，手动切换后保存在当前浏览器。深色模式调整网页、地图背景和控件，保留模型的原有光照。
 
+## 吴昊俣的观山湖校区模型与沙盒游戏
+
+[吴昊俣（@qualiawu）](https://github.com/qualiawu) 的[原始工程与游戏](https://github.com/gyyz-3d/-/tree/4f8399ed70a821bdfc821159bc07b999f20a32a5)由原仓库提供。本站仅分发独立生成的导览资源。
+
+- [建模.html](https://github.com/gyyz-3d/-/blob/4f8399ed70a821bdfc821159bc07b999f20a32a5/建模.html) 内嵌校园模型，下载后可用支持 WebGL 2 的浏览器打开。
+- [贵阳一中.blend](https://github.com/gyyz-3d/-/blob/4f8399ed70a821bdfc821159bc07b999f20a32a5/贵阳一中.blend) 是可编辑的 Blender 工程，保留场景分组、灯光和相机。
+- [沙盒游戏.dmg](https://github.com/gyyz-3d/-/blob/4f8399ed70a821bdfc821159bc07b999f20a32a5/沙盒游戏.dmg) 包含 macOS 应用「贵阳一中 · 自由漫步」及其角色、路径和音效资源。
+
+原仓库未附单独的许可文件。如需复用这些作品，请先向作者确认授权范围。
+
 ## 本地启动
 
 仓库使用 [Pixi](https://pixi.sh/) 统一管理 Python 3.13 和 [Bun 1.5.0](https://prefix.dev/channels/github-releases/packages/bun)。`pixi.lock` 包含 Apple Silicon macOS 和 Linux x64 两个平台。Bun 在 `frontend/` 中使用独立的 `bun.lock`。
