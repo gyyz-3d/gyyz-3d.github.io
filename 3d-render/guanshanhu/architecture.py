@@ -4,75 +4,32 @@ from itertools import pairwise
 from math import atan2, cos, hypot, pi, sin
 from random import Random
 
-from badminton import sports_yard
-from building_names import admin_name, court_name
+from facade import (
+    BRICK,
+    FRAME,
+    GLASS,
+    LETTERS,
+    LIGHT,
+    MOTTO,
+    SHADE,
+    SKY,
+    STONE_NAME,
+    Frame,
+    contact,
+    strokes,
+)
 from fruit import sculpture
-from pool import NORTH_RISE, fountain
-from square import book, flag_platform, flower_border, garden_path, ginkgo, paving
-from yard_gallery import courtyard_gallery, end_gallery, terrace
 
-BRICK, SHADE, LIGHT = "#bb6750", "#964e41", "#cc785b"
+from .badminton import sports_yard
+from .building_names import admin_name, court_name, roof_name
+from .dezhong import elevation as dezhong_elevation
+from .pool import NORTH_RISE, fountain
+from .square import book, flag_platform, flower_border, garden_path, ginkgo, paving
+from .yard_gallery import courtyard_gallery, end_gallery, terrace
+
 TRIM, STONE = "#f6e2bf", "#cec4b0"
 ROOF, RIDGE = "#566b7e", "#98aaba"
-GLASS, SKY, FRAME = "#39566a", "#568595", "#bcceca"
 GRASS, LEAF = "#95b772", "#617f48"
-
-
-class Frame:
-    def __init__(self, m, detail, x, z, yaw, lift=0):
-        self.lift = lift
-        self.m, self.detail = m, detail
-        self.x, self.z, self.yaw = x, z, yaw
-        self.c, self.s = cos(yaw), sin(yaw)
-
-    def p(self, x, y, z):
-        return self.x + x * self.c - z * self.s, self.lift + y, self.z + z * self.c + x * self.s
-
-    def at(self, x, z, yaw=0, *, lift=0):
-        X, Y, Z = self.p(x, lift, z)
-        return Frame(self.m, self.detail, X, Z, self.yaw + yaw, Y)
-
-    def box(self, x, y, z, w, h, d, color, yaw=0):
-        self.m.box(*self.p(x, y, z), w, h, d, color, self.yaw + yaw)
-
-    def quad(self, a, b, c, d, color):
-        self.m.quad(self.p(*a), self.p(*b), self.p(*c), self.p(*d), color)
-
-    def tri(self, a, b, c, color):
-        self.m.tri(self.p(*a), self.p(*b), self.p(*c), color)
-
-    def tree(self, x, z, h, y=0.12):
-        X, Y, Z = self.p(x, y, z)
-        self.m.tree(X, Z, h, Y, self.detail)
-
-    def face(self, x, y, z, w, h, color):
-        a, b, l, t = x - w / 2, x + w / 2, y - h / 2, y + h / 2
-        self.quad((a, l, z), (b, l, z), (b, t, z), (a, t, z), color)
-
-    def tile(self, x, y, z, w, d, color):
-        a, b, l, t = x - w / 2, x + w / 2, z - d / 2, z + d / 2
-        self.quad((a, y, t), (b, y, t), (b, y, l), (a, y, l), color)
-
-    def beam(self, x, y, z, w, h, depth, color):
-        """Horizontal projection from the wall plane z, with open back."""
-        a, b, l, t = x - w / 2, x + w / 2, y - h / 2, y + h / 2
-        front = z + depth
-        self.face(x, y, front, w, h, color)
-        self.tile(x, t, z + depth / 2, w, depth, color)
-        self.quad((a, l, z), (b, l, z), (b, l, front), (a, l, front), color)
-        for u, v, X in [(z, front, a), (front, z, b)]:
-            self.quad((X, l, u), (X, l, v), (X, t, v), (X, t, u), color)
-
-    def shade(self, x, y, z, w, drop, color=SHADE):
-        """Shadow beneath a projecting edge, lit from the front left."""
-        l, r, dx = x - w / 2, x + w / 2, drop * 0.54
-        self.quad((l + dx, y - drop, z), (r + dx, y - drop, z), (r, y, z), (l, y, z), color)
-
-
-def contact(f, x, z, w, d, y):
-    """Short contact shadows on the light paving around a grounded object."""
-    for i, (r, color) in enumerate(((0.62, "#cec1ad"), (0.32, "#b7ab99"), (0.12, "#a19686"))):
-        f.tile(x + 0.28 * r, y + 0.012 * i, z - 0.24 * r, w + r * 2, d + r * 2, color)
 
 
 def roof(f, w, d, eave, rise, color=ROOF, *, spacing=1.4):
@@ -325,185 +282,13 @@ def main_building(f):
     admin_name(f)
 
 
-# Original hand-lettered strokes on a 16-unit square. The third component
-# controls brush pressure at each knot. Coordinates run top to bottom.
-LETTERS = (
-    # 贵
-    (
-        ((3, 2, 1), (3.4, 5, 1)),
-        ((3, 2, 0.8), (12.4, 1.7, 1), (12, 4.7, 0.9)),
-        ((3, 4.6, 0.6), (12, 4.4, 1)),
-        ((7.9, 0, 1.1), (8, 6.2, 0.9)),
-        ((0.4, 6.9, 0.7), (8, 6.4, 0.9), (15.2, 6.1, 1)),
-        ((3.6, 8.2, 1.2), (3.7, 13, 1)),
-        ((3.6, 8.4, 0.6), (12.1, 8, 1.2), (12, 13, 1)),
-        ((8, 9.5, 1.3), (7.7, 12, 1), (5.8, 14, 0.9), (1.5, 15.8, 0.16)),
-        ((9, 12.9, 0.45), (12, 14, 1), (14, 15.5, 1.3)),
-    ),
-    # 阳
-    (
-        ((1.5, 1.5, 1.1), (1.4, 15.8, 0.8)),
-        (
-            (1.4, 1.8, 0.75),
-            (6, 1.2, 1.15),
-            (3.7, 6.2, 0.65),
-            (5.5, 9, 1),
-            (5.2, 11.8, 1.2),
-            (2.7, 11, 0.24),
-        ),
-        ((8, 2, 1.15), (8, 14.7, 1)),
-        ((8, 2.4, 0.6), (14.6, 1.9, 1.3), (14.1, 14.5, 1.1)),
-        ((8, 7.8, 0.75), (14, 7.3, 1)),
-        ((8, 13.6, 0.7), (14.5, 13, 1)),
-    ),
-    # 市
-    (
-        ((7, 0, 0.8), (8.5, 2, 1.5)),
-        ((0.4, 4.3, 0.75), (7, 3.7, 0.9), (15.6, 3.4, 1.1)),
-        ((2.8, 6.8, 1.2), (2.8, 13.4, 0.85)),
-        ((3, 7, 0.7), (13.1, 6.4, 1.3), (13, 13, 1), (10.4, 12, 0.25)),
-        ((8, 4.4, 1.15), (8, 14.4, 0.97), (7.7, 16, 0.25)),
-    ),
-    # 第
-    (
-        ((4.2, 0.2, 1.2), (2.9, 2.6, 1), (0.4, 4.9, 0.2)),
-        ((3.2, 2.4, 0.74), (7.3, 2, 1)),
-        ((4.2, 2.5, 0.57), (5, 4.6, 1.1)),
-        ((10, 0.1, 1.1), (8.9, 2.4, 1), (7.4, 4.1, 0.2)),
-        ((9.4, 2, 0.66), (15.6, 1.5, 1)),
-        ((12, 2, 0.95), (11.5, 4, 0.5)),
-        ((2, 5.8, 0.72), (13.2, 5.1, 1.12), (12.8, 8, 0.97)),
-        ((3, 8, 0.84), (13.5, 7.7, 0.94)),
-        ((3, 7.7, 1), (2.3, 11, 1), (14.3, 10.2, 1.2), (13.5, 14, 1), (11.2, 13, 0.15)),
-        ((8, 5.3, 1), (8.1, 15.9, 0.81)),
-        ((7.8, 10.5, 1), (5, 13, 0.95), (0.5, 15.1, 0.16)),
-    ),
-    # 一
-    (((0.3, 8.8, 0.65), (1.5, 9, 1), (7, 8, 0.8), (13.3, 7.36, 1.25), (15.4, 7.7, 0.52)),),
-    # 中
-    (
-        ((2, 4.1, 1.07), (2.4, 11, 1)),
-        ((2.2, 4.6, 0.85), (13.9, 3.7, 1.3), (13.1, 10.5, 1.15)),
-        ((2.3, 10.2, 0.64), (13.5, 9.4, 1)),
-        ((7.7, 0, 1.15), (8.1, 13.6, 1), (7.7, 16, 0.16)),
-    ),
-    # 学
-    (
-        ((2, 1, 0.59), (3.4, 3.6, 1.27)),
-        ((6.7, 0.3, 0.7), (7.9, 3.1, 1.16)),
-        ((12.7, 0.2, 1.36), (10.2, 3.9, 0.4)),
-        ((1.9, 4.3, 0.98), (0.6, 7.5, 1.22)),
-        ((1.8, 5.1, 0.68), (14.9, 4.4, 1.3), (13.1, 7.3, 0.46)),
-        ((4.3, 7.7, 0.72), (11, 7.1, 1.1), (8, 9.6, 0.69)),
-        ((7, 9.1, 0.4), (8.5, 11, 1), (8.7, 14.1, 1), (8, 15.5, 1.1), (5.4, 14, 0.18)),
-        ((0.6, 11.6, 0.74), (7, 11.1, 0.83), (15.4, 10.7, 1.13)),
-    ),
-)
-
-
-MOTTO = (
-    # 自强不息
-    ("8,0 6,3", "3,3 3,15", "3,3 13,3 13,15", "3,7 13,7", "3,11 13,11", "3,15 13,15"),
-    (
-        "1,2 6,1 6,6 2,6 1,10 6,9 5,15 2,14",
-        "8,1 8,5 14,5 14,1 8,1",
-        "8,8 8,12 15,11 15,7 8,8",
-        "11,5 11,14",
-        "7,15 15,14",
-        "14,13 16,15",
-    ),
-    ("2,3 14,2", "9,3 6,8 1,12", "8,6 8,16", "10,7 15,12"),
-    (
-        "8,0 6,2",
-        "4,2 4,10",
-        "4,2 12,2 12,10",
-        "4,5 12,5",
-        "4,7 12,7",
-        "4,10 12,10",
-        "3,12 1,15",
-        "6,12 7,15 13,15 13,13",
-        "8,11 10,13",
-        "13,11 16,14",
-    ),
-    # 勤慎朴实
-    (
-        "0,3 9,2",
-        "3,1 3,5",
-        "7,1 7,5",
-        "1,6 1,9 8,8 8,5 1,6",
-        "4,5 4,14",
-        "1,11 8,10",
-        "1,13 8,12",
-        "0,15 8,14",
-        "9,6 15,5 14,15 11,14",
-        "12,1 11,10 8,16",
-    ),
-    (
-        "2,4 1,8",
-        "3,1 3,16",
-        "4,4 5,7",
-        "6,3 15,2",
-        "10,0 10,5",
-        "7,5 7,12",
-        "7,5 14,5 14,12",
-        "7,7 14,7",
-        "7,9 14,9",
-        "7,11 14,11",
-        "5,13 16,12",
-        "9,13 6,16",
-        "12,13 15,15",
-    ),
-    ("1,6 9,5", "5,1 5,16", "5,6 1,12", "5,7 8,10", "11,0 11,16", "11,6 15,9"),
-    (
-        "7,0 9,2",
-        "2,3 1,6",
-        "2,4 15,3 14,6",
-        "5,5 7,7",
-        "3,7 6,9",
-        "1,11 15,10",
-        "10,5 9,10 7,13 2,16",
-        "9,12 14,15",
-    ),
-)
-
-
-def strokes(f, glyph, x0, y0, z, w, h, color, shadow):
-    for stroke in glyph:
-        for (x, y, r), (u, v, t) in pairwise(stroke):
-            a, b = u - x, v - y
-            k = 0.62 / hypot(a, b)
-            for offset, shade in [(0.68, shadow), (0, color)] if f.detail else [(0, color)]:
-
-                def pt(X, Y, adv, side, *, k=k, a=a, b=b, offset=offset):
-                    return (
-                        x0 + (X - 8 + k * (a * adv + b * side) + (8 - Y) * 0.07) * w / 16,
-                        y0 + (8 - Y + k * (a * side - b * adv) - offset) * h / 16,
-                        z - 0.05 * offset,
-                    )
-
-                f.quad(
-                    pt(x, y, -0.45, -r), pt(u, v, 0.49, -t), pt(u, v, 0.58, t), pt(x, y, -0.79, r), shade
-                )
-
-
-# The latest front view resolves the same six large characters on stone and roof.
-SCHOOL_NAME = (0, 1, 3, 4, 5, 6)
-
-
 def inscription(f):
-    for i, j in enumerate(SCHOOL_NAME):
+    for i, j in enumerate(STONE_NAME):
         strokes(f, LETTERS[j], (i - 2.5) * 1.96, 1.99, 1.594, 1.34, 1.65, "#ffd167", "#674424")
 
 
 def facade_letters(f):
-    for i, j in enumerate(SCHOOL_NAME):
-        x = (i - 2.5) * 3.14
-        strokes(f, LETTERS[j], x, 21.75, 10.21, 1.76, 2.04, "#ae1f29", "#6c202b")
-        for s in (-1, 1):
-            f.face(x + 0.51 * s, 21.12, 10.07, 0.055, 2.28, "#763535")
-            if f.detail:
-                f.box(x + 0.51 * s, 21.15, 10.02, 0.042, 2.28, 0.063, "#7e3937")
-                f.box(x, 21.72 + s * 0.56, 10.04, 1.11, 0.054, 0.056, "#7e3937")
+    roof_name(f)
     for i, paths in enumerate(MOTTO):
         x = -14.12 if i < 4 else 14.12
         y = 14.05 - 2.43 * (i % 4)
@@ -809,7 +594,8 @@ def plaza(f):
         if f.detail:
             for z in (23, 36, 49, 62):
                 book(f.at(s * 21.84, z, s * pi / 2))
-        ginkgo(f.at(s * 16.43, 76.1), s)
+        # Keep the view from the pool across the west bridge to Dezhong open.
+        ginkgo(f.at(-17.15, 80.6) if s < 0 else f.at(16.43, 76.1), s)
     approach(f)
     # The flag terrace sits between the paving inset and the north bank.
     flag_platform(f.at(0, 69.61, lift=NORTH_RISE))
@@ -823,16 +609,19 @@ def plaza(f):
 def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.23):
     """Open stacked corridors linking the stair towers."""
 
-    def run(y, z, h, d, color):
+    def run(y, z, h, d, color, *, top=True, bottom=True):
         # Both ends enter the stair towers. Omit their sealed caps.
         for sign in (-1, 1):
             f.face(0, y, z + sign * d / 2, width, h, color)
-            f.tile(0, y + sign * h / 2, z, width, d, color)
+        if top:
+            f.tile(0, y + h / 2, z, width, d, color)
+        if bottom:
+            f.tile(0, y - h / 2, z, width, d, color)
 
     h = floors * 3.66
     post = 3.34 if planted else h
     contact(f, 0, 0, width, 5.94, 0.113)
-    run(0.19, 0, 0.22, 5.91, STONE)
+    run(0.19, 0, 0.22, 5.91, STONE, bottom=False)
     # Floor and roof slabs close the ends of each post.
     for i in range(columns + 1):
         x = width * (i / columns - 0.5)
@@ -851,13 +640,13 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
                 )
     for i in range(1, floors + 1):
         y = i * 3.66
-        run(y - 0.16, 0, 0.32, 5.6, TRIM)
+        run(y - 0.16, 0, 0.32, 5.6, TRIM, top=i < floors)
         if i < floors and not (planted and f.detail):
-            run(y + 0.5, 2.34, 1, 0.35, BRICK)
+            run(y + 0.5, 2.34, 1, 0.35, BRICK, bottom=False, top=not f.detail)
             if f.detail:
                 run(y + 1, 2.34, 0.13, 0.49, STONE)
             if outer:
-                run(y + 0.5, -2.34, 1, 0.35, SHADE)
+                run(y + 0.5, -2.34, 1, 0.35, SHADE, bottom=False, top=not f.detail)
                 if f.detail:
                     run(y + 1, -2.34, 0.13, 0.49, STONE)
         if f.detail and i < floors and not planted:
@@ -874,7 +663,7 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
     run(h + 0.09, 0, 0.18, 5.73, "#b7ae9b")
     if f.detail:
         for s in (-1, 1):
-            run(h + 0.28, s * 2.72, 0.26, 0.21, STONE)
+            run(h + 0.28, s * 2.72, 0.26, 0.21, STONE, bottom=False)
         for j in range(1, columns):
             f.tile(width * (j / columns - 0.5), h + 0.214, 0, 0.085, 5.24, "#968b7c")
 
@@ -882,9 +671,9 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
 def classrooms(f, light_roof, *, row):
     # Six classroom divisions per wing, long gallery on the opposite face.
     planted = row < 2
-    f.box(0, 9.16, 0.92, 44.6, 18.32, 9.17, BRICK)
-    f.box(0, 0.42, 1, 44.8, 0.79, 9.49, SHADE)
-    f.box(0, 0.23, 0, 45.6, 0.29, 13.6, "#bcb19e")
+    f.box(0, 9.16, 0.92, 44.6, 18.32, 9.17, BRICK, cap_top=False, cap_bottom=False)
+    f.box(0, 0.42, 1, 44.8, 0.79, 9.49, SHADE, cap_bottom=False)
+    f.box(0, 0.23, 0, 45.6, 0.29, 13.6, "#bcb19e", cap_bottom=False)
     contact(f, 0, 0, 45.15, 13.46, 0.117)
     f.shade(-0.21, 18.2, 5.536, 43.92, 0.64, "#874339")
     # Set middle-wing columns behind the white rail, clear of both stair flights.
@@ -912,7 +701,8 @@ def classrooms(f, light_roof, *, row):
                 back.face(x, y + 0.59, 3.78, 5.61, 0.075, FRAME)
                 back.face(x, y, 3.8, 0.09, 2.31, FRAME)
     for j in range(7):
-        f.beam((j - 3) * 7.22, 9.62, 5.49, 0.61, 17.32, 0.53, LIGHT)
+        # The roof slab encloses the top of each pier.
+        f.beam((j - 3) * 7.22, 9.62, 5.49, 0.61, 17.32, 0.53, LIGHT, cap_top=False)
         if j < 6 and f.detail:
             f.face((j - 3) * 7.22 + 0.47, 9.3, 5.529, 0.36, 16.6, SHADE)
     # The lighter roof strips still share the slate front edge in the maps.
@@ -948,28 +738,59 @@ def bridge_landing(f, direction):
     f.box(3.405, (base + 19.6) / 2, mid, 1.62, 19.6 - base, b - a, BRICK)
 
 
-def stairs(f, bridge_end, exposed):
+def named_stair(side, index):
+    """Use the Dezhong sign layout on the other two teaching blocks."""
+    # Project the stair bay beyond the paired classroom windows. The upper
+    # landing is blind, with the lettering to the right of the lower windows.
+    side.face(0, 10.27, 4.24, 13.1, 18.41, "#eba682")
+    side.beam(-3.4, 9.81, 4.21, 6.3, 19.4, 0.74, "#f4b48e")
+    side.tile(-3.4, 19.53, 4.59, 6.33, 0.79, TRIM)
+    court_name(side.at(-1.48, 4.95), index)
+    for i in range(5):
+        y = 2.33 + i * 3.66
+        if i < 4:
+            window(side, -3.33, y, 4.95, 1.48, 2.05, 2, "#4197a6")
+            side.face(-3.33, y + 1.08, 5.06, 1.67, 0.12, TRIM)
+        for x in (1.41, 4.29):
+            window(side, x, y, 4.25, 2.36, 1.12, 3)
+    if side.detail:
+        side.face(-5.61, 10.22, 5, 0.087, 18.46, TRIM)
+        side.face(0.06, 10.22, 4.27, 0.61, 18.45, "#aa6049")
+    # The overview omits the raised coping, so its posts reach the roof slab.
+    rail_count = 20 if side.detail else 10
+    base = 20.19 if side.detail else 19.91
+    side.face(0, 20.67, 4.08, 12.6, 0.055, "#869493")
+    for j in range(rail_count + 1):
+        x = 12.6 * (j / rail_count - 0.5)
+        side.face(x, (20.67 + base) / 2, 4.08, 0.035, 20.67 - base, "#9da8a6")
+
+
+def stairs(f, bridge_end, exposed, name_index=None):
     """Recessed slit glazing and raised end bays at the ends of each block."""
-    if bridge_end:
+    side = f.at(0, 0, -pi / 2)
+    if name_index == 0:
+        dezhong_elevation(side)
+    elif bridge_end:
         bridge_landing(f, bridge_end)
     else:
-        f.box(0, 9.8, 0, 8.43, 19.6, 13.1, BRICK)
+        f.box(0, 9.8, 0, 8.43, 19.6, 13.1, BRICK, cap_top=False, cap_bottom=False)
     contact(f, 0, 0, 8.61, 13.44, 0.114)
-    f.box(0, 0.58, 0, 8.66, 1, 13.28, SHADE)
-    f.box(0, 19.62, 0, 8.72, 0.27, 13.53, TRIM)
-    f.box(0, 19.82, 0, 8.22, 0.22, 13.03, "#bfb39e")
-    if f.detail:
-        f.tile(0, 19.956, 0, 7.81, 12.79, "#ac9f8f")
-        for s in (-1, 1):
-            # Only the top, inner and outer faces of the continuous coping are exposed.
-            for edge, length, z in ((f.at(0, 0, pi / 2), 13.17, 4), (f, 7.87, 6.47)):
-                edge.tile(0, 20.205, s * z, length, 0.22, STONE)
-                for delta in (-0.11, 0.11):
-                    edge.face(0, 20.03, s * z + delta, length, 0.35, STONE)
-            f.tile(0, 19.99, s * 2.12, 7.73, 0.08, "#8f8678")
-        f.tile(0, 19.99, 0, 0.1, 12.76, "#8f8678")
-    for side, face in ((1, f), (-1, f.at(0, 0, pi))):
-        if side != exposed:
+    if name_index != 0:
+        f.box(0, 0.58, 0, 8.66, 1, 13.28, SHADE, cap_bottom=False)
+        f.box(0, 19.62, 0, 8.72, 0.27, 13.53, TRIM)
+        f.box(0, 19.82, 0, 8.22, 0.22, 13.03, "#bfb39e", cap_bottom=False)
+        if f.detail:
+            f.tile(0, 19.956, 0, 7.81, 12.79, "#ac9f8f")
+            for s in (-1, 1):
+                # Only the top, inner and outer faces of the continuous coping are exposed.
+                for edge, length, z in ((f.at(0, 0, pi / 2), 13.17, 4), (f, 7.87, 6.47)):
+                    edge.tile(0, 20.205, s * z, length, 0.22, STONE)
+                    for delta in (-0.11, 0.11):
+                        edge.face(0, 20.03, s * z + delta, length, 0.35, STONE)
+                f.tile(0, 19.99, s * 2.12, 7.73, 0.08, "#8f8678")
+            f.tile(0, 19.99, 0, 0.1, 12.76, "#8f8678")
+    for direction, face in ((1, f), (-1, f.at(0, 0, pi))):
+        if direction != exposed:
             # These returns open into a covered gallery, behind its stacked landings.
             face.face(0, 9.2, 6.58, 5.4, 18.0, "#e6d9c4")
             for level in range(5 if f.detail else 0):
@@ -991,9 +812,12 @@ def stairs(f, bridge_end, exposed):
             face.tile(0.67, y - 1.255, 7.2, 2.27, 0.36, TRIM)
         if not f.detail:
             face.face(0.67, 10.02, 7.1, 1.94, 15.93, GLASS)
-    if f.detail:
-        # The opposite side of the stair is embedded in the classrooms.
-        side = f.at(0, 0, -pi / 2)
+    # The opposite side of the stair is embedded in the classrooms.
+    if name_index == 0:
+        return
+    if name_index is not None:
+        named_stair(side, name_index)
+    elif f.detail:
         for s in (-1, 1):
             side.beam(s * 6.11, 9.96, 4.19, 0.73, 18.37, 0.24, "#cc7358")
         x = 0 if bridge_end else 4.12
@@ -1040,7 +864,6 @@ def east_entry(f):
 
 def court(f, index):
     f.box(0, 0.042, 0, 62.53, 0.116, 86.2, "#dcd2bf")
-    court_name(f.at(-28.24, 42.39), index)
     for j, z in enumerate((-35, 0, 35)):
         # Both long open galleries face the playing surface.
         flip = j == 0
@@ -1050,7 +873,10 @@ def court(f, index):
             courtyard_gallery(wing.at(0, -6.37, pi), index, j)
         for s in (-1, 1):
             link = j == 0 and ((index == 1 and s == 1) or (index == 2 and s == -1))
-            stairs(f.at(26 * s, z, 0 if s > 0 else pi), s if link else 0, s * (j - 1))
+            stairs(
+                f.at(26 * s, z, 0 if s > 0 else pi), s if link else 0, s * (j - 1),
+                name_index=index if j == 2 and s == 1 else None,
+            )
             if f.detail:
                 f.box(s * 24.5, 0.36, z + 7.9, 4.89, 0.52, 1.5, STONE)
     for s in (-1, 1):

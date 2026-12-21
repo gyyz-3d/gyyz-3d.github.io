@@ -1,0 +1,123 @@
+// Run pixi run benchmark [screenshot-prefix] from the repository root.
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { serve } from "../tests/static-server.mjs";
+
+const prefix = process.argv[2];
+const delayed = process.env.SLOW_GLB === "1";
+const runs = 5;
+
+// Take both timestamps inside the browser, excluding Playwright's actionability
+// checks and polling. Measure UI readiness independently of GPU completion.
+function observeViewer() {
+  let start = 0;
+  let view = "overview";
+  window.samples = [];
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-landmark]");
+    if (!button) return;
+    start = performance.now();
+    view = button.dataset.landmark;
+  }, true);
+  new MutationObserver(() => {
+    if (!view) return;
+    const body = document.querySelector(".viewer-body[data-status=ready]");
+    if (body?.dataset.view !== view) return;
+    if (view !== "overview" && body.dataset.detailStatus !== "ready") return;
+    const ready = performance.now();
+    const files = performance.getEntriesByType("resource").filter((r) =>
+      r.startTime >= start && new URL(r.name).pathname.endsWith(".glb"),
+    );
+    window.samples.push({
+      view,
+      backend: body.querySelector("canvas").dataset.backend,
+      readyMs: ready - start,
+      requests: files.length,
+      modelBytes: files.reduce((sum, f) => sum + f.encodedBodySize, 0),
+      downloadMs: files.reduce((sum, f) => sum + f.duration, 0),
+    });
+    view = undefined;
+  }).observe(document, {
+    subtree: true,
+    attributeFilter: ["data-status", "data-view", "data-detail-status"],
+  });
+}
+
+async function visit(browser, baseURL, mobile, capture) {
+  const context = await browser.newContext({
+    baseURL,
+    reducedMotion: "reduce",
+    colorScheme: "light",
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    isMobile: mobile,
+    hasTouch: mobile,
+    deviceScaleFactor: mobile ? 2 : 1,
+  });
+  try {
+    await context.addInitScript(observeViewer);
+    const page = await context.newPage();
+    // Approximate time to receive a whole model at 10 Mbit/s plus 50 ms RTT.
+    // JS, images and HTML remain local. This does not simulate streaming.
+    if (delayed) {
+      await page.route((url) => url.pathname.endsWith(".glb"), async (route) => {
+        const response = await route.fetch();
+        const bytes = Number(response.headers()["content-length"]);
+        await new Promise((resolve) => setTimeout(resolve, 50 + (bytes * 8) / 10_000));
+        await route.fulfill({ response });
+      });
+    }
+    const click = (selector) =>
+      mobile ? page.locator(selector).tap() : page.locator(selector).click();
+    const shot = async (id) => {
+      if (!capture) return;
+      await page.screenshot({ path: `${prefix}-${mobile ? "mobile" : "desktop"}-${id}.png` });
+    };
+    await page.goto("/tour/");
+    await page.waitForFunction(() => window.samples.length === 1);
+    await shot("overview");
+    await click("button[data-pin=study]");
+    const stops = ["entrance", "dezhong", "entrance"];
+    for (const [index, id] of stops.entries()) {
+      await click(`button[data-landmark=${id}]`);
+      await page.waitForFunction((n) => window.samples.length === n, index + 2);
+      if (index < 2) await shot(id);
+    }
+    if (capture) {
+      await click("button[data-closeup=false]");
+      await page.locator(".viewer-body[data-view=spring-fruit][data-status=ready][data-detail-status=ready]").waitFor();
+      await shot("sculpture");
+    }
+    return await page.evaluate(() => window.samples);
+  } finally {
+    await context.close();
+  }
+}
+
+const { server, base } = await serve();
+try {
+  const browser = await chromium.launch();
+  try {
+    console.log(delayed ? "Local + GLB delay (10 Mbit/s, 50 ms)" : "Local");
+    for (const mobile of [false, true]) {
+      const samples = [];
+      for (let i = 0; i < runs; i++) samples.push(await visit(browser, base, mobile, false));
+      console.log(mobile ? "Mobile" : "Desktop", "medians over", runs, "fresh contexts");
+      console.table(samples[0].map((row, index) => {
+        for (const trial of samples) {
+          for (const key of ["view", "backend", "requests", "modelBytes"])
+            assert.equal(trial[index][key], row[key], `Inconsistent ${key} at ${row.view}`);
+        }
+        const median = (key) => {
+          const values = samples.map((trial) => trial[index][key]).sort((a, b) => a - b);
+          return +values[Math.floor(runs / 2)].toFixed(2);
+        };
+        return { ...row, readyMs: median("readyMs"), downloadMs: median("downloadMs") };
+      }));
+      if (prefix) await visit(browser, base, mobile, true);
+    }
+  } finally {
+    await browser.close();
+  }
+} finally {
+  server.close();
+}

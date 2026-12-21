@@ -3,9 +3,10 @@
 from itertools import pairwise
 from math import cos, hypot, pi, sin
 
-from architecture import LETTERS, Frame, contact, strokes
-from intl_bridge import DECK_BOTTOM, ENTRY, YAW, deck, portal_end
-from intl_lane import ASPHALT, lane
+from facade import LETTERS, Frame, contact, strokes
+
+from .intl_bridge import DECK_BOTTOM, ENTRY, YAW, deck, portal_end
+from .intl_lane import ASPHALT, lane
 
 BRICK, LIGHT, DARK = "#e49378", "#f6ae8e", "#bc6d56"
 WHITE, IVORY, EDGE = "#fff7e9", "#e9e0d0", "#b6aaa0"

@@ -21,18 +21,26 @@ import {
   MagnifyingGlassPlus,
   Racquet,
   DoorOpen,
+  BridgeIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import type { guiyangCampus } from "../scenes/guiyang-campus";
+import type { Campus } from "../scenes/guiyang-campus";
 import type { CampusViewer, ViewerProgress } from "../scenes/graphics";
+import { fragment, readView } from "../scenes/campus-address";
+import { TourTools, type AlternateLabels } from "./tour-tools";
 import type { Locale } from "../locale";
 
-const areaIcons = {
+const pinsPreference = "campus-show-pins";
+const areaIcons: Record<string, typeof GraduationCap> = {
   study: GraduationCap,
   intl: GlobeHemisphereEast,
   east: SoccerBall,
   life: TreeEvergreen,
   west: Basketball,
+  river: BridgeIcon,
+  class: GraduationCap,
+  field: SoccerBall,
+  hall: Basketball,
 };
 const angles = ["closeup", "yard", "gate"] as const;
 type Angle = (typeof angles)[number];
@@ -42,9 +50,10 @@ type Status = "idle" | "loading" | "ready" | "lost" | "failed";
 const copy = {
   en: {
     stage: "Interactive 3D model of Guiyang No. 1 High School. Use arrow keys to rotate.",
-    hint: "Drag to orbit · Scroll or pinch to zoom",
+    hint: "Drag to orbit · Zoom in to explore an area",
     keys: "Arrow keys rotate · + / − zoom",
     note: "Prototype illustration · not to scale",
+    historicNote: "Xingtan Lane, c. 2005 · Approximation based on historic photos",
     tools: "3D view controls",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
@@ -54,10 +63,10 @@ const copy = {
     restore: "Original angle",
     areas: "Campus areas",
     tour: "Nearby landmarks",
-    signage: "Grades follow the campus map. Sign placements are illustrative.",
+    signage: "Grades follow the campus map. Lettering follows Dezhong’s facade. Positions are approximate.",
     back: "Area view",
     home: "Back to campus overview",
-    explore: "Select a yellow dot to get closer or follow a round arrow to a nearby landmark.",
+    explore: "Select a yellow dot or zoom in on a landmark to explore. Zoom out to go back.",
     previous: "Previous stop",
     next: "Next stop",
     loading: "Preparing the viewer…",
@@ -72,9 +81,10 @@ const copy = {
   },
   zh: {
     stage: "贵阳一中交互式 3D 模型。可用方向键旋转。",
-    hint: "拖动旋转 · 滚轮或双指缩放",
+    hint: "拖动旋转 · 滚轮或双指放大进入分区",
     keys: "方向键旋转 · + / − 缩放",
     note: "示意图 · 非按比例",
+    historicNote: "杏坛巷老校区 · 约 2005 年 · 依据老照片推测复原",
     tools: "3D 视图控制",
     zoomIn: "放大",
     zoomOut: "缩小",
@@ -84,10 +94,10 @@ const copy = {
     restore: "还原视角",
     areas: "校园分区",
     tour: "附近景点",
-    signage: "年级按校图标注，楼牌位置与样式为示意。",
+    signage: "年级按校图标注，楼名样式参照德忠楼实拍，位置为示意。",
     back: "返回分区",
     home: "返回校园全景",
-    explore: "点黄点近看地标，点圆形箭头前往附近地点。",
+    explore: "点击黄点或对准地标放大，查看下一级地点。缩小可返回。",
     previous: "上一站",
     next: "下一站",
     loading: "正在准备查看器…",
@@ -104,15 +114,18 @@ const copy = {
 
 export function GuiyangViewer({
   locale,
-  idPrefix,
   campus,
+  alternate,
+  unsupported,
 }: {
   locale: Locale;
-  idPrefix: string;
-  campus: ReturnType<typeof guiyangCampus>;
+  campus: Campus;
+  alternate: AlternateLabels;
+  unsupported: string;
 }) {
   const t = copy[locale === "zh" ? "zh" : "en"];
   const [enabled, setEnabled] = useState(false);
+  const [pinsVisible, setPinsVisible] = useState(true);
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState<ViewerProgress>();
   const [detail, setDetail] = useState<"idle" | "loading" | "ready" | "failed">("idle");
@@ -120,8 +133,11 @@ export function GuiyangViewer({
   const [angle, setAngle] = useState<Angle | null>(null);
   const index = campus.landmarks.findIndex((item) => item.id === view);
   const selected = campus.landmarks[index];
+  const parent = campus.landmarks.find((item) => item.id === selected?.parent);
   const entrance = angle === "gate" ? selected?.gate : undefined;
-  const backLabel = selected ? t.back : t.home;
+  const backLabel = parent
+    ? (locale === "zh" ? "返回" : "Back to ") + parent.label
+    : selected ? t.back : t.home;
 
   const region = campus.areas.find((a) =>
     selected ? selected.area === a.id : view === "area-" + a.id,
@@ -129,7 +145,32 @@ export function GuiyangViewer({
   const stage = useRef<HTMLDivElement>(null);
   const places = useRef<HTMLDivElement>(null);
   const session = useRef<{ abort: AbortController; request: number; viewer?: CampusViewer }>(null);
-  const id = (name: string) => `${idPrefix}guiyang-${name}`;
+  const id = (name: string) => `campus${campus.id}-${name}`;
+
+  function togglePins() {
+    const visible = !pinsVisible;
+    setPinsVisible(visible);
+    try {
+      localStorage.setItem(pinsPreference, String(visible));
+    } catch {
+      // The toggle still works for this visit when storage is unavailable.
+    }
+  }
+
+  // Track what the renderer has consumed separately from the browser URL.
+  const applied = useRef("overview");
+  const syncLanguage = (hash: string) => {
+    const language = document.querySelector<HTMLAnchorElement>(".tour-page a.language");
+    if (language) language.hash = hash;
+  };
+  const syncAddress = (name: string) => {
+    applied.current = name;
+    const hash = fragment(name);
+    if (location.hash !== hash) {
+      history.pushState(history.state, "", location.pathname + location.search + hash);
+    }
+    syncLanguage(hash);
+  };
 
   const release = () => {
     const current = session.current;
@@ -169,87 +210,6 @@ export function GuiyangViewer({
     return () => observer.disconnect();
   }, [view, status]);
 
-  const start = useEffectEvent(async () => {
-    const host = stage.current;
-    if (!host) return;
-    const abort = new AbortController();
-    const current: NonNullable<typeof session.current> = { abort, request: 0 };
-    session.current = current;
-    setEnabled(true);
-    setStatus("loading");
-    try {
-      // Loaded only now: the Three.js chunk and the model are not fetched before opening.
-      const graphics = await import("../scenes/graphics");
-      if (abort.signal.aborted) return;
-      try {
-        current.viewer = await graphics.openCampusViewer(
-          host,
-          campus.model,
-          abort.signal,
-          () => {
-            if (session.current !== current) return;
-            teardown();
-            setStatus("lost");
-          },
-          (update) => {
-            if (session.current === current) setProgress(update);
-          },
-          () => {
-            if (session.current !== current) return;
-            current.request++;
-            places.current?.scrollTo(0, 0);
-            // Home/0 can remove a focused close-up button from the stage.
-            if (host.contains(document.activeElement)) host.focus({ preventScroll: true });
-            setView(campus.overview.id);
-            setAngle(null);
-            setDetail("idle");
-            setProgress(undefined);
-          },
-          [
-            ...campus.landmarks.flatMap(({ id, dorms }) =>
-              (dorms ?? []).map(([number, x, y, z]) => ({
-                anchor: [x, y, z] as const,
-                residence: id,
-                element: host.querySelector<HTMLElement>(`[data-dorm="${id}-${number}"]`)!,
-              })),
-            ),
-            ...campus.areas.map(({ id, anchor }) => ({
-              anchor,
-              element: host.querySelector<HTMLButtonElement>(`[data-pin="${id}"]`)!,
-            })),
-            ...campus.landmarks.map(({ id, anchor, area }) => ({
-              anchor,
-              area,
-              element: host.querySelector<HTMLButtonElement>(`[data-landmark="${id}"]`)!,
-            })),
-          ],
-        );
-      } catch (error) {
-        if (abort.signal.aborted) return;
-        if (error instanceof graphics.GraphicsUnavailable) {
-          window.location.replace(locale === "zh" ? "/unsupported/" : "/en/unsupported/");
-          return;
-        }
-        setStatus("failed");
-        return;
-      }
-      if (session.current !== current) {
-        void current.viewer.dispose();
-        return;
-      }
-      setStatus("ready");
-    } catch {
-      if (session.current === current) setStatus("failed");
-    }
-  });
-
-  const reframe = (key: Angle) => () => {
-    const pose = selected?.[key];
-    if (!pose || detail !== "ready") return;
-    session.current?.viewer?.reframe(angle === key ? selected : pose);
-    setAngle(angle === key ? null : key);
-  };
-
   const visit = async (name: string) => {
     const current = session.current;
     if (!current?.viewer) return;
@@ -259,6 +219,7 @@ export function GuiyangViewer({
     // Same-zone selections may share a fetch but only the latest owns the UI.
     const request = ++current.request;
     const active = () => current === session.current && current.request === request;
+    syncAddress(name);
     setView(name);
     setAngle(null);
     setDetail("loading");
@@ -273,17 +234,126 @@ export function GuiyangViewer({
     }
   };
 
+  const reframe = (key: Angle) => () => {
+    const pose = selected?.[key];
+    if (!pose || detail !== "ready") return;
+    const child = campus.landmarks.find((item) =>
+      item.parent === selected.id && item.target.every((n, i) => n === pose.target[i]),
+    );
+    if (child) return void visit(child.id);
+    session.current?.viewer?.reframe(angle === key ? selected : pose);
+    setAngle(angle === key ? null : key);
+  };
+
   const enterArea = (area: string) => {
     const current = session.current;
     const destination = campus.areas.find((item) => item.id === area);
     if (!current?.viewer || !destination) return;
     current.request++;
+    syncAddress("area-" + area);
     current.viewer.survey(area, destination.pose);
     setView("area-" + area);
     setDetail("idle");
     setAngle(null);
     setProgress(undefined);
   };
+
+  const navigate = useEffectEvent((name: string) => {
+    if (name.startsWith("area-")) enterArea(name.slice(5));
+    else void visit(name);
+  });
+
+  const restore = useEffectEvent(() => {
+    const name = readView(location.hash, campus);
+    if (location.hash !== fragment(name)) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    syncLanguage(fragment(name));
+    if (!session.current?.viewer || applied.current === name) return;
+    navigate(name);
+  });
+
+  const start = useEffectEvent(async () => {
+    const host = stage.current;
+    if (!host) return;
+    // Consume the early request once. A remount starts with a fresh signal.
+    const overview = window.campusOverview;
+    delete window.campusOverview;
+    const abort = overview?.abort ?? new AbortController();
+    const current: NonNullable<typeof session.current> = { abort, request: 0 };
+    session.current = current;
+    setEnabled(true);
+    setStatus("loading");
+    try {
+      const graphics = await import("../scenes/graphics");
+      if (abort.signal.aborted) return;
+      try {
+        current.viewer = await graphics.openCampusViewer(
+          host,
+          overview?.response ?? campus.model,
+          abort.signal,
+          () => {
+            if (session.current !== current) return;
+            teardown();
+            setStatus("lost");
+          },
+          (update) => {
+            if (session.current === current) setProgress(update);
+          },
+          () => {
+            if (session.current !== current) return;
+            syncAddress("overview");
+            current.request++;
+            places.current?.scrollTo(0, 0);
+            // Home/0 can remove a focused close-up button from the stage.
+            if (host.contains(document.activeElement)) host.focus({ preventScroll: true });
+            setView(campus.overview.id);
+            setAngle(null);
+            setDetail("idle");
+            setProgress(undefined);
+          },
+          navigate,
+          [
+            ...campus.areas.map(({ id, anchor }) => ({
+              id,
+              anchor,
+              element: host.querySelector<HTMLButtonElement>(`[data-pin="${id}"]`)!,
+            })),
+            ...campus.landmarks.map(({ id, anchor, area, parent }) => ({
+              id,
+              anchor,
+              area,
+              parent,
+              element: host.querySelector<HTMLButtonElement>(`[data-landmark="${id}"]`)!,
+            })),
+          ],
+          campus.id,
+        );
+      } catch (error) {
+        if (abort.signal.aborted) return;
+        if (error instanceof graphics.GraphicsUnavailable) {
+          window.location.replace(unsupported);
+          return;
+        }
+        setStatus("failed");
+        return;
+      }
+      if (session.current !== current) {
+        void current.viewer.dispose();
+        return;
+      }
+      try {
+        setPinsVisible(localStorage.getItem(pinsPreference) !== "false");
+      } catch {
+        // Keep the default if the browser blocks storage.
+      }
+      setStatus("ready");
+      restore();
+    } catch {
+      abort.abort();
+      if (session.current === current) setStatus("failed");
+    }
+  });
 
   const step = (direction: number) => {
     if (region && !selected) {
@@ -298,15 +368,19 @@ export function GuiyangViewer({
 
   useEffect(() => {
     const enable = () => void start();
-    const frame = document.documentElement.dataset.campusReady
-      ? requestAnimationFrame(enable) : undefined;
-    if (frame === undefined) window.addEventListener("campus-ready", enable, { once: true });
+    const onAddress = () => restore();
+    syncLanguage(fragment(readView(location.hash, campus)));
+    window.addEventListener("popstate", onAddress);
+    window.addEventListener("hashchange", onAddress);
+    if (document.documentElement.dataset.campusReady) enable();
+    else window.addEventListener("campus-ready", enable, { once: true });
     return () => {
-      if (frame !== undefined) cancelAnimationFrame(frame);
       window.removeEventListener("campus-ready", enable);
+      window.removeEventListener("popstate", onAddress);
+      window.removeEventListener("hashchange", onAddress);
       release();
     };
-  }, []);
+  }, [campus]);
 
   const tool = (label: string, icon: ReactNode, act: (viewer: CampusViewer) => void) => (
     <IconButton
@@ -353,22 +427,11 @@ export function GuiyangViewer({
           />
           <Stack
             className="viewer-pins"
+            hidden={!pinsVisible}
             gap={0}
             role="group"
             aria-label={region ? t.tour : t.areas}
           >
-            {campus.landmarks.flatMap(({ id, dorms }) =>
-              (dorms ?? []).map(([number]) => (
-                <Text
-                  key={id + number}
-                  data-dorm={id + "-" + number}
-                  className="viewer-dorm"
-                  aria-hidden="true"
-                >
-                  {number}
-                </Text>
-              )),
-            )}
             {campus.areas.map((area) => (
               <Button
                 key={area.id}
@@ -396,6 +459,7 @@ export function GuiyangViewer({
                 data-caption={item.pinLabel ?? item.label}
                 data-grade={item.pinLabel ? "" : undefined}
                 data-landmark={item.id}
+                data-dorm={item.id.startsWith("dorm-") ? item.id.slice(5) : undefined}
                 onClick={() => {
                   stage.current?.focus({ preventScroll: true });
                   void visit(item.id);
@@ -408,13 +472,14 @@ export function GuiyangViewer({
               variant="secondary"
               size="lg"
               className="viewer-back"
-              data-back={selected ? "area" : "overview"}
+              data-back={parent ? "parent" : selected ? "area" : "overview"}
               label={backLabel}
               aria-label={backLabel}
               icon={<CaretLeft aria-hidden="true" size={18} />}
               onClick={() => {
                 stage.current?.focus({ preventScroll: true });
-                if (selected) enterArea(selected.area);
+                if (parent) void visit(parent.id);
+                else if (selected) enterArea(selected.area);
                 else session.current?.viewer?.reset();
               }}
             >
@@ -448,6 +513,19 @@ export function GuiyangViewer({
               );
             })}
         </div>
+        {status === "ready" && (
+          <div className="tour-overlay">
+            <TourTools
+              locale={locale}
+              campus={campus}
+              alternate={alternate}
+              currentLabel={selected?.label ?? region?.label ?? campus.overview.label}
+              pinsVisible={pinsVisible}
+              onTogglePins={togglePins}
+              onVisit={visit}
+            />
+          </div>
+        )}
         {loading && (
           <Stack className="viewer-progress" padding={3}>
             <ProgressBar
@@ -469,7 +547,7 @@ export function GuiyangViewer({
                 padding={2}
               >
                 {campus.areas.map((area) => {
-                  const Icon = areaIcons[area.id];
+                  const Icon = areaIcons[area.id] ?? GraduationCap;
                   return (
                     <Button
                       key={area.id}
@@ -529,9 +607,7 @@ export function GuiyangViewer({
                 {entrance?.description ??
                   selected?.description ??
                   (region ? t.explore : campus.overview.description)}
-                {angle === "closeup" &&
-                  (selected?.pinLabel || selected?.id === "admin") &&
-                  " " + t.signage}
+                {angle === "closeup" && selected?.pinLabel && " " + t.signage}
               </Text>
             </Stack>
           </>
@@ -606,7 +682,7 @@ export function GuiyangViewer({
         {message}
       </Text>
       <footer className="viewer-foot">
-        <span>{t.note}</span>
+        <span>{campus.id === "xingtan" ? t.historicNote : t.note}</span>
         <span id={id("keys")} className="viewer-keys">{t.keys}</span>
       </footer>
     </div>

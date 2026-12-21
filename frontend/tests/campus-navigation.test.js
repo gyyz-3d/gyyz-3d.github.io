@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three/webgpu";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { bearing, edgePosition, neighbors, sightline } from "../src/scenes/campus-navigation";
+import { OrthographicCamera, PerspectiveCamera, Raycaster, Vector3 } from "three/webgpu";
+import { loadModel } from "../src/scenes/graphics-load";
+import { bearing, edgePosition, neighbors, showPin, sightline, zoomDestination } from "../src/scenes/campus-navigation";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
 const { landmarks } = guiyangCampus("zh", (url) => url);
@@ -52,13 +52,42 @@ test("edge buttons stay inside a short phone view and clear other controls", () 
   }
 });
 
+async function load(name) {
+  const file = new URL(`../public/campus-preview/guiyang-${name}.glb`, import.meta.url);
+  const { scene } = await loadModel(
+    Promise.resolve(new Response(Bun.file(file))),
+    new AbortController().signal,
+    () => {},
+  );
+  scene.updateMatrixWorld(true);
+  return scene;
+}
+
+test("Dezhong's paired windows stay recessed below both rooflines in both models", async () => {
+  const c = Math.cos(0.075),
+    s = Math.sin(0.075);
+  // Sample the masonry between floors and the roof behind each railing.
+  const point = (east, y, south) =>
+    new Vector3(226 + east * c - south * s, y, 489 + east * s + south * c);
+  for (const name of ["yizhong", "courts"]) {
+    const model = await load(name);
+    const bay = (south) => {
+      const wall = new Raycaster(point(36, 15.3, south), new Vector3(-c, 0, -s));
+      const roof = new Raycaster(point(29, 25, south), new Vector3(0, -1, 0));
+      return {
+        depth: wall.intersectObject(model)[0].distance,
+        height: roof.intersectObject(model)[0].point.y,
+      };
+    };
+    const middle = bay(32);
+    for (const end of [bay(38.5), bay(26.5)]) {
+      expect(middle.depth).toBeGreaterThan(end.depth + 1);
+      expect(middle.height).toBeLessThan(end.height - 0.25);
+    }
+  }
+});
+
 test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
-  const load = async (name) => {
-    const file = new URL(`../public/campus-preview/guiyang-${name}.glb`, import.meta.url);
-    const { scene } = await new GLTFLoader().parseAsync(await Bun.file(file).arrayBuffer(), "");
-    scene.updateMatrixWorld(true);
-    return scene;
-  };
   const model = await load("yizhong");
   const plaza = await load("plaza");
   const { target, offset } = stop("admin");
@@ -72,4 +101,33 @@ test("the real Yiqun facade blocks the academy, including during the detail swap
   model.getObjectByName("zone_plaza").visible = false;
   expect(project(model)).toBeDefined();
   expect(project(model, plaza)).toBeUndefined();
+});
+
+test("only the selected group exposes child pins, regardless of adjacency or lens", () => {
+  const childPins = landmarks.filter(pin => pin.parent);
+  for (const pin of childPins) {
+    expect(showPin(pin)).toBe(false);
+    expect(showPin(pin, pin.area)).toBe(false);
+    for (const selected of landmarks) {
+      expect(showPin(pin, selected.area, selected)).toBe(pin.parent === selected.id);
+    }
+  }
+  expect(showPin(stop("dezhong"), "study", stop("entrance"))).toBe(true);
+  expect(showPin(stop("west-football"), "west")).toBe(false);
+  expect(showPin(stop("west-football"), "west", stop("west"))).toBe(true);
+  expect(showPin(stop("residences"), "life", stop("dorm-1"))).toBe(false);
+});
+
+test("zoom changes only one level and leaves a neutral range around the new pose", () => {
+  expect(zoomDestination(1.6, undefined, undefined, "life")).toBeUndefined();
+  expect(zoomDestination(2, undefined, undefined, "life")).toBe("area-life");
+  expect(zoomDestination(2, "life", undefined, "residences")).toBe("residences");
+  expect(zoomDestination(2, "life", undefined, undefined)).toBeUndefined();
+  expect(zoomDestination(3, "life", stop("residences"), "dorm-1")).toBe("dorm-1");
+  expect(zoomDestination(3, "life", stop("dorm-1"), "dorm-2")).toBeUndefined();
+  expect(zoomDestination(0.8, "life", stop("residences"))).toBeUndefined();
+  expect(zoomDestination(0.7, "life", stop("dorm-1"))).toBe("residences");
+  expect(zoomDestination(0.7, "life", stop("residences"))).toBe("area-life");
+  expect(zoomDestination(0.7, "life")).toBe("overview");
+  expect(zoomDestination(0.7)).toBeUndefined();
 });

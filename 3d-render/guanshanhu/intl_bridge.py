@@ -2,7 +2,7 @@
 
 from math import cos, pi, sin
 
-from intl_lane import BRICK, LEVEL, STONE, TRIM
+from .intl_lane import BRICK, LEVEL, STONE, TRIM
 
 # The halls and the span use the same yaw. Work in the frame of the drive.
 YAW = 0.06

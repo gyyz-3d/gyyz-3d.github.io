@@ -1,9 +1,10 @@
 import {
-  AmbientLight,
-  Box3,
   AnimationMixer,
+  Box3,
   DirectionalLight,
+  Fog,
   Group,
+  HemisphereLight,
   Object3D,
   PCFShadowMap,
   PerspectiveCamera,
@@ -14,12 +15,16 @@ import {
   WebGPURenderer,
 } from "three/webgpu";
 import { fly, framing } from "./campus-flight";
-import { bearing, edgePosition, neighbors, sightline, type PinBox } from "./campus-navigation";
+import { bearing, edgePosition, showPin, sightline, zoomDestination, type PinBox } from "./campus-navigation";
 import { loadModel, releaseModel, type ViewerProgress } from "./graphics-load";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export type { ViewerProgress };
-const zones = ["plaza", "courts", "hill", "sport"] as const;
+const zoneSets = {
+  guiyang: ["plaza", "courts", "hill", "sport"],
+  xingtan: ["river", "class", "field", "hall"],
+} as const;
+export type CampusId = keyof typeof zoneSets;
 export type CampusPose = {
   target: readonly [number, number, number];
   offset: readonly [number, number, number];
@@ -37,9 +42,10 @@ export type CampusPose = {
   maxFov?: number;
 };
 export type CampusView = CampusPose & {
+  parent?: string;
   area: string;
   id: string;
-  zone: (typeof zones)[number];
+  zone: (typeof zoneSets)[CampusId][number];
   url: string;
 };
 type Report = (progress: ViewerProgress) => void;
@@ -47,7 +53,8 @@ type Report = (progress: ViewerProgress) => void;
 type CampusPin = {
   anchor: CampusView["target"];
   area?: string;
-  residence?: string;
+  id: string;
+  parent?: string;
   element: HTMLElement;
 };
 
@@ -61,14 +68,13 @@ function placePins(
   aim: Vector3,
   solids: Object3D[],
   area?: string,
-  stop?: string,
+  stop?: CampusView,
   view?: CampusPose,
 ) {
   const width = canvas.clientWidth,
     height = canvas.clientHeight;
   const point = new Vector3();
   const projectVisible = sightline(camera, solids);
-  const nearby = stop ? neighbors.get(stop) : undefined;
   const arrows: { element: HTMLElement; angle: number }[] = [];
   const shown: { x: number; y: number; element: HTMLElement }[] = [];
   const occupied: PinBox[] = [];
@@ -86,53 +92,32 @@ function placePins(
       });
     }
   }
+  const tools = canvas.parentElement?.parentElement?.querySelector(".tour-tools");
+  if (tools) {
+    const rect = tools.getBoundingClientRect();
+    const stage = canvas.getBoundingClientRect();
+    occupied.push({
+      x: rect.left - stage.left + rect.width / 2,
+      y: rect.top - stage.top + rect.height / 2,
+      w: rect.width / 2, h: rect.height / 2,
+    });
+  }
   const hide = (element: HTMLElement) => {
     // Keep arrow keys and Home working when zoom moves a focused pin offscreen.
     if (document.activeElement === element) canvas.parentElement?.focus({ preventScroll: true });
     element.hidden = true;
   };
-  for (const { anchor, element, area: region, residence } of pins) {
-    if (residence) {
-      // Show each roof number only at its own residence stop.
-      if (residence !== stop) {
-        element.hidden = true;
-        continue;
-      }
-      point.set(...anchor).project(camera);
-      const x = ((1 + point.x) * width) / 2,
-        y = ((1 - point.y) * height) / 2;
-      const w = height < 170 ? 10 : 13,
-        h = height < 170 ? 7 : 10;
-      element.hidden =
-        Math.abs(point.z) > 1 ||
-        x < w ||
-        x > width - w ||
-        y < h ||
-        y > height - h ||
-        occupied.some((box) => Math.abs(box.x - x) < box.w + w && Math.abs(box.y - y) < box.h + h);
-      if (!element.hidden) {
-        element.style.left = x + "px";
-        element.style.top = y + "px";
-        occupied.push({ x, y, w, h });
-      }
-      continue;
-    }
-    const id = element.dataset.landmark;
-    const linked = id && nearby?.has(id);
-    if (
-      (!linked && region !== area) ||
-      (stop && (id === stop || (!linked && camera instanceof PerspectiveCamera)))
-    ) {
+  for (const pin of pins) {
+    const { anchor, element, area: region } = pin;
+    if (!showPin(pin, area, stop)) {
       hide(element);
       continue;
     }
-    const offscreen = () => {
-      if (linked || !stop) arrows.push({ element, angle: bearing(camera, aim, anchor) });
-      else hide(element);
-    };
+    const id = region ? pin.id : undefined;
+    const offscreen = () => arrows.push({ element, angle: bearing(camera, aim, anchor) });
     // At the fountain aim for the passage, below the flag on the plaza axis.
     const visible = projectVisible(
-      stop === "entrance" && id === "admin" ? [291, 6, 468] : anchor,
+      stop?.id === "entrance" && id === "admin" ? [291, 6, 468] : anchor,
       id,
     );
     if (!visible) {
@@ -144,8 +129,9 @@ function placePins(
     element.removeAttribute("data-arrow");
     // The gate, Yiqun and academy line up vertically. Keep all three
     // individually tappable when large text leaves very little map height.
-    const size =
-      area === "study" && !stop ? Math.min(44, Math.max(24, Math.floor(height * 0.21))) : 44;
+    const size = stop?.dorms
+      ? Math.min(44, Math.max(32, Math.floor(width * 0.13)))
+      : area === "study" && !stop ? Math.min(44, Math.max(24, Math.floor(height * 0.21))) : 44;
     element.style.setProperty("--pin-size", size + "px");
     const back = occupied[0];
     if (area && back) {
@@ -160,7 +146,6 @@ function placePins(
     x = Math.max(size / 2, Math.min(width - size / 2, x));
     y = Math.max(size / 2, Math.min(height - size / 2, y));
     if (
-      stop &&
       occupied.some((box) => Math.abs(box.x - x) < box.w + 24 && Math.abs(box.y - y) < box.h + 24)
     ) {
       offscreen();
@@ -259,6 +244,13 @@ function placePins(
     occupied.push({ x: width / 2, y: height / 2, w: r, h: r });
   }
   for (const { x, y, element } of shown) {
+    if (element.hasAttribute("data-dorm") && !element.hasAttribute("data-arrow")) {
+      element.removeAttribute("data-side");
+      element.toggleAttribute("data-below", y < height / 2);
+      element.style.setProperty("--pin-shift", "0px");
+      element.style.setProperty("--pin-gap", "0px");
+      continue;
+    }
     const caption = element.dataset.caption ?? "";
     const grade = element.hasAttribute("data-grade");
     const font = width < 350 ? 12 : 14;
@@ -329,18 +321,40 @@ const ZOOM_MAX = 5;
 const KEY_YAW = 15;
 const KEY_PITCH = 6;
 
+// Spend the same shadow pixels on a smaller footprint at a landmark. Leave
+// enough room for orbiting and keep a constant sun direction across swaps.
+function frameShadows(key: DirectionalLight, overview: Pick<CampusPose, "target" | "span">, pose?: CampusPose) {
+  const extent = pose ? Math.min(490, Math.max(105, pose.span * 1.8)) : Math.min(490, overview.span * 0.6);
+  key.target.position.set(...(pose ?? overview).target);
+  key.position.set(-890, 830, 605).add(key.target.position);
+  const texel = (2 * extent) / key.shadow.mapSize.x;
+  key.shadow.bias = -0.00034 * texel;
+  key.shadow.normalBias = 0.75 * texel;
+  Object.assign(key.shadow.camera, {
+    near: 150,
+    far: 2450,
+    left: -extent,
+    right: extent,
+    top: extent,
+    bottom: -extent,
+  });
+  key.shadow.camera.updateProjectionMatrix();
+}
+
 /**
  * Open the interactive campus viewer inside `container` (the focusable stage).
  * Renders only on demand: after control changes, resizes and when the tab becomes visible.
  */
 export async function openCampusViewer(
   container: HTMLElement,
-  modelUrl: string,
+  overviewSource: string | Promise<Response>,
   signal: AbortSignal,
   onLoss: () => void,
   onProgress: Report,
   onReset: () => void,
-  pins: CampusPin[] = [],
+  onNavigate: (name: string) => void,
+  pins: CampusPin[],
+  campus: CampusId,
 ): Promise<CampusViewer> {
   signal.throwIfAborted();
   const renderer = new WebGPURenderer({ alpha: true, antialias: true });
@@ -350,17 +364,19 @@ export async function openCampusViewer(
   let controls: OrbitControls | undefined;
   let observer: ResizeObserver | undefined;
   let frame = 0;
+  let pinFrame = 0;
   let disposed = false;
-  const key = new DirectionalLight(0xffecd1, 2.2);
+  const key = new DirectionalLight(0xffebc9, 3.15);
+  const haze = new Fog(0xc5e4ef);
+  scene.fog = haze;
   const overview = new OrthographicCamera();
   const closeup = new PerspectiveCamera(45, 1, 0.1, 3000);
   let camera: OrthographicCamera | PerspectiveCamera = overview;
   let view: CampusPose | undefined;
   let area: string | undefined;
-  let stop: string | undefined;
+  let stop: CampusView | undefined;
   let flight: ReturnType<typeof fly> | undefined;
   let origin: ReturnType<typeof framing> | undefined;
-  let displayed: OrthographicCamera | PerspectiveCamera = overview;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finish = () => {
     origin = flight = undefined;
@@ -369,6 +385,9 @@ export async function openCampusViewer(
   let hero: OrthographicCamera;
   let position: Vector3;
   let target: Vector3;
+  let shadowFrame: Pick<CampusPose, "target" | "span">;
+  // One entry per visited asset (four at most), owned by this viewer alone.
+  const visited = new Map<CampusView["zone"], Group>();
   let detail: { base: Object3D; model: Group } | undefined;
   let pending:
     { zone: string; abort: AbortController; report: Report; ready: Promise<void> } | undefined;
@@ -391,9 +410,20 @@ export async function openCampusViewer(
       view,
     );
   };
+  const render = (lens: typeof camera, aim = controls!.target) => {
+    if (key.shadow.needsUpdate) frameShadows(key, shadowFrame, detail && stop ? view : undefined);
+    // Keep the subject crisp as the dolly changes distance during a flight.
+    const distance = lens.position.distanceTo(aim);
+    haze.near = distance + 10;
+    haze.far = haze.near + Math.max(520, distance * 1.8);
+    renderer.render(scene, lens);
+  };
   const draw = (now: number) => {
     frame = 0;
     if (disposed || document.hidden) return;
+    // Captions can resize the stage between the click and the first frame.
+    // Use the final layout now, before ResizeObserver would force a redraw.
+    resize();
     if (origin) {
       project();
       flight = fly(origin, framing(camera, controls!.target));
@@ -402,8 +432,8 @@ export async function openCampusViewer(
     const next = motion.matches
       ? undefined
       : flight?.sample(now, canvas.clientWidth / Math.max(1, canvas.clientHeight));
-    displayed = next ?? camera;
-    renderer.render(scene, displayed);
+    if (next) render(next, flight!.current.aim);
+    else render(camera);
     if (next) schedule();
     else {
       finish();
@@ -411,8 +441,69 @@ export async function openCampusViewer(
     }
   };
   const schedule = () => {
+    cancelAnimationFrame(pinFrame);
     if (frame || disposed || document.hidden) return;
     frame = requestAnimationFrame(draw);
+  };
+  // Work from the projected anchor, never an edge arrow: zooming toward a
+  // distant arrow should not pull the camera across the campus.
+  let zoomTimer: number | undefined;
+  let focusPoint: { x: number; y: number } | undefined;
+  const onWheel = (event: WheelEvent) => {
+    focusPoint = { x: event.clientX, y: event.clientY };
+  };
+  // The canvas and pins share a gesture surface. Let a tap finish on its
+  // original button while OrbitControls tracks both pointers on the document.
+  const releaseButton = (event: PointerEvent) => {
+    if (event.target instanceof Element && event.target.closest("button") &&
+        container.hasPointerCapture(event.pointerId)) {
+      container.releasePointerCapture(event.pointerId);
+    }
+  };
+  const onPinch = ({ touches }: TouchEvent) => {
+    if (touches.length !== 2) return;
+    const [a, b] = touches;
+    focusPoint = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+  };
+  const nearestPin = () => {
+    const rect = canvas.getBoundingClientRect();
+    const x = focusPoint ? focusPoint.x - rect.left : rect.width / 2;
+    const y = focusPoint ? focusPoint.y - rect.top : rect.height / 2;
+    const screen = new Vector3();
+    let nearest: string | undefined;
+    let distance = Math.max(80, Math.min(rect.width, rect.height) * 0.45);
+    for (const pin of pins) {
+      // Zoom only into the next level, never sideways to a nearby stop.
+      if (pin.area !== area || pin.parent !== stop?.id) continue;
+      screen.set(...pin.anchor).project(camera);
+      if (Math.abs(screen.x) > 1 || Math.abs(screen.y) > 1 || Math.abs(screen.z) > 1) continue;
+      const d = Math.hypot((1 + screen.x) * rect.width / 2 - x, (1 - screen.y) * rect.height / 2 - y);
+      if (d < distance) {
+        distance = d;
+        nearest = pin.id;
+      }
+    }
+    return nearest;
+  };
+  const magnification = () => {
+    if (camera instanceof OrthographicCamera) return camera.zoom / (view ? 1 : hero.zoom);
+    // Close-ups cannot pull back through walls. Treat their safe outer
+    // dolly limit as the same exit threshold as an aerial view.
+    const distance = controls!.getDistance();
+    return distance >= controls!.maxDistance - 1e-6
+      ? ZOOM_MIN
+      : Math.hypot(...view!.offset) / distance;
+  };
+  const settleZoom = (inward: boolean) => {
+    window.clearTimeout(zoomTimer);
+    zoomTimer = window.setTimeout(() => {
+      zoomTimer = undefined;
+      if (disposed || document.hidden || !controls) return;
+      const scale = magnification();
+      if (inward !== (scale > 1)) return;
+      const name = zoomDestination(scale, area, stop, inward ? nearestPin() : undefined);
+      if (name) onNavigate(name);
+    }, 160);
   };
   const onVisibility = () => schedule();
   const sphericalOffset = () => {
@@ -448,11 +539,13 @@ export async function openCampusViewer(
     }
     camera.updateProjectionMatrix();
     controls.update();
+    focusPoint = undefined;
+    settleZoom(factor > 1);
     schedule();
   };
   const reset = () => {
     if (disposed) return;
-    clearZone();
+    releaseDetails();
     area = stop = undefined;
     setCamera();
     onReset();
@@ -515,22 +608,36 @@ export async function openCampusViewer(
     }
     camera.updateProjectionMatrix();
   };
+  let lastWidth = 0,
+    lastHeight = 0,
+    lastRatio = 0;
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2_500_000 / (width * height)));
+    if (width === lastWidth && height === lastHeight && ratio === lastRatio) return false;
+    lastWidth = width;
+    lastHeight = height;
+    lastRatio = ratio;
     project();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(2_500_000 / (width * height))));
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     // CSS sizes the canvas; the stage reserves room for the overlaid controls.
     renderer.setSize(width, height, false);
+    return true;
   };
 
   const setCamera = (next?: CampusPose) => {
+    window.clearTimeout(zoomTimer);
+    zoomTimer = undefined;
+    focusPoint = undefined;
+    const initial = !controls;
     if (controls && !motion.matches) {
       origin = origin ?? flight?.current ?? framing(camera, controls.target);
       flight = undefined;
       container.setAttribute("data-moving", "");
     } else finish();
     controls?.dispose();
+    if (detail) key.shadow.needsUpdate = true;
     view = next;
     camera = next?.perspective ? closeup : overview;
     const aim = next ? new Vector3(...next.target) : target;
@@ -538,9 +645,12 @@ export async function openCampusViewer(
     camera.zoom = next ? 1 : hero.zoom;
     const offset = camera.position.clone().sub(aim);
     const { phi, theta, radius } = new Spherical().setFromVector3(offset);
-    controls = new OrbitControls(camera, canvas);
+    container.removeEventListener("pointerdown", releaseButton);
+    controls = new OrbitControls(camera, container);
+    container.addEventListener("pointerdown", releaseButton);
     controls.target.copy(aim);
     controls.enablePan = false;
+    controls.zoomToCursor = !stop || (!stop.parent && !next?.perspective && pins.some(pin => pin.parent === stop?.id));
     controls.enableDamping = false;
     controls.minZoom = camera.zoom * ZOOM_MIN;
     controls.maxZoom = camera.zoom * ZOOM_MAX;
@@ -560,14 +670,39 @@ export async function openCampusViewer(
       controls.maxPolarAngle = Math.max(phi, 1.35);
     }
     controls.update();
+    let startScale: number | undefined;
     controls.addEventListener("start", () => {
+      // OrbitControls starts again when a pinch drops to one finger.
+      startScale ??= magnification();
+      window.clearTimeout(zoomTimer);
       if (!flight && !origin) return;
       finish();
       schedule();
     });
+    controls.addEventListener("end", () => {
+      const end = magnification();
+      // Keep extending the debounce even after a long wheel gesture hits
+      // the zoom clamp. Never recreate controls under an active pinch.
+      if (startScale !== undefined && Math.abs(end - startScale) > 1e-6) {
+        settleZoom(end > startScale);
+      } else if (zoomTimer !== undefined) {
+        settleZoom(end > 1);
+      }
+      startScale = undefined;
+    });
     controls.addEventListener("change", schedule);
-    project();
-    schedule();
+    if (!initial) {
+      project();
+      if (motion.matches && pending && !frame) {
+        // Without a flight a fast transfer would briefly flash the coarse
+        // facade. Give it one frame to arrive before drawing that fallback.
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          schedule();
+        });
+      } else schedule();
+    }
+    container.toggleAttribute("data-perspective", !!next?.perspective);
   };
 
   const clearZone = () => {
@@ -575,10 +710,16 @@ export async function openCampusViewer(
     pending = undefined;
     if (detail) {
       detail.base.visible = true;
-      releaseModel(detail.model);
+      detail.model.removeFromParent();
       detail = undefined;
       key.shadow.needsUpdate = true;
     }
+  };
+
+  const releaseDetails = () => {
+    clearZone();
+    for (const group of visited.values()) releaseModel(group);
+    visited.clear();
   };
 
   const focus = async (next: CampusView, report: Report) => {
@@ -587,7 +728,7 @@ export async function openCampusViewer(
     const base = model?.getObjectByName("zone_" + next.zone);
     if (!base) throw new Error("Missing campus zone");
     area = next.area;
-    stop = next.id;
+    stop = next;
     if (pending?.zone === next.zone) {
       setCamera(next);
       pending.report = report;
@@ -598,31 +739,56 @@ export async function openCampusViewer(
       return;
     }
     clearZone();
-    setCamera(next);
-    const abort = new AbortController();
-    const load = async () => {
-      const decoded = await loadModel(next.url, abort.signal, (p) => pending?.report(p));
-      if (abort.signal.aborted || !decoded.scene.getObjectByName("detail_" + next.zone)) {
-        releaseModel(decoded.scene);
-        abort.signal.throwIfAborted();
-        throw new Error("Unexpected campus detail");
-      }
-      detail = { base, model: decoded.scene };
+    const show = (group: Group) => {
+      detail = { base, model: group };
       base.visible = false;
-      scene.add(decoded.scene);
+      scene.add(group);
       key.shadow.needsUpdate = true;
       try {
-        renderer.render(scene, displayed);
-        schedule();
+        // During a flight only draw() knows the interpolated pose. Submitting
+        // the destination here could flash it before the flight starts.
+        if (origin || flight) {
+          schedule();
+        } else {
+          // A quick response can beat the scheduled simplified view. Draw
+          // once, then place pins after React adds the detail controls.
+          cancelAnimationFrame(frame);
+          frame = 0;
+          resize();
+          render(camera);
+          cancelAnimationFrame(pinFrame);
+          pinFrame = requestAnimationFrame(updatePins);
+        }
       } catch (error) {
+        visited.delete(next.zone);
         clearZone();
+        releaseModel(group);
         schedule();
         throw error;
       }
     };
+    const cached = visited.get(next.zone);
+    if (cached) {
+      setCamera(next);
+      show(cached);
+      return;
+    }
+    const abort = new AbortController();
+    const load = async () => {
+      const progress: Report = (p) => pending?.report(p);
+      const { scene: group } = await loadModel(next.url, abort.signal, progress);
+      if (abort.signal.aborted || !group.getObjectByName("detail_" + next.zone)) {
+        releaseModel(group);
+        abort.signal.throwIfAborted();
+        throw new Error("Unexpected campus detail");
+      }
+      show(group);
+      visited.set(next.zone, group);
+    };
     pending = { zone: next.zone, abort, report, ready: Promise.resolve() };
     try {
       pending.ready = load();
+      setCamera(next);
       await pending.ready;
     } finally {
       if (pending?.abort === abort) pending = undefined;
@@ -633,8 +799,14 @@ export async function openCampusViewer(
   const dispose = async () => {
     if (disposed) return;
     disposed = true;
+    window.clearTimeout(zoomTimer);
+    container.removeEventListener("wheel", onWheel, true);
+    container.removeEventListener("touchmove", onPinch);
+    container.removeEventListener("pointerdown", releaseButton);
     finish();
+    container.removeAttribute("data-perspective");
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(pinFrame);
     observer?.disconnect();
     document.removeEventListener("visibilitychange", onVisibility);
     container.removeEventListener("keydown", onKey);
@@ -642,7 +814,7 @@ export async function openCampusViewer(
     controls?.dispose();
     canvas.remove();
     signal.removeEventListener("abort", onAbort);
-    clearZone();
+    releaseDetails();
     if (model) releaseModel(model);
     key.dispose();
     scene.clear();
@@ -654,21 +826,21 @@ export async function openCampusViewer(
   };
 
   try {
-    // WebGPURenderer falls back to its WebGL2 backend when WebGPU is absent.
-    try {
-      await renderer.init();
-    } catch {
-      throw new GraphicsUnavailable();
-    }
-    renderer.onDeviceLost = lost;
-    canvas.addEventListener("webglcontextlost", lost);
-    signal.throwIfAborted();
-    const decoded = await loadModel(modelUrl, signal, onProgress);
+    // A failed backend must not strand a concurrently decoded scene, or vice versa.
+    const [backend, result] = await Promise.allSettled([
+      renderer.init(),
+      loadModel(overviewSource, signal, onProgress),
+    ]);
+    if (result.status === "rejected") throw result.reason;
+    const decoded = result.value;
     model = decoded.scene;
     signal.throwIfAborted();
+    if (backend.status === "rejected") throw new GraphicsUnavailable();
+    renderer.onDeviceLost = lost;
+    canvas.addEventListener("webglcontextlost", lost);
     // Earlier single-file exports share the hero camera name but use an
     // incompatible world scale. Never frame those with the new close-ups.
-    if (zones.some((zone) => !decoded.scene.getObjectByName("zone_" + zone))) {
+    if (zoneSets[campus].some((zone) => !decoded.scene.getObjectByName("zone_" + zone))) {
       throw new Error("Incompatible campus overview");
     }
     const authored = decoded.cameras.find((item) => item.name === "Hero_Camera");
@@ -682,39 +854,27 @@ export async function openCampusViewer(
     const forward = hero.getWorldDirection(new Vector3());
     // Orbit around the point on the view ray nearest the model's centre.
     const center = new Box3().setFromObject(model).getCenter(new Vector3());
-    target = position.clone().addScaledVector(forward, center.sub(position).dot(forward));
+    target = position.clone().addScaledVector(forward, center.clone().sub(position).dot(forward));
+    shadowFrame = campus === "guiyang"
+      ? { target: [350, 0, 320], span: 855 }
+      : { target: [center.x, 0, center.z], span: hero.right - hero.left };
     overview.near = hero.near;
     overview.far = hero.far;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
-    key.target.position.set(350, 0, 320);
-    key.position.set(-170, 960, 920);
     key.castShadow = true;
     const compact = container.clientWidth <= 640;
     const size = compact ? 1024 : 2048;
     key.shadow.mapSize.set(size, size);
-    key.shadow.intensity = 0.68;
-    // Each texel spans twice as much ground on the smaller shadow map.
-    // Keep the blur footprint stable and avoid striping on the dining plaza.
-    key.shadow.bias = compact ? -0.0003 : -0.00016;
-    key.shadow.normalBias = 0.34;
+    key.shadow.intensity = 0.86;
     key.shadow.radius = compact ? 0.75 : 1.5;
     key.shadow.autoUpdate = false;
     key.shadow.needsUpdate = true;
-    Object.assign(key.shadow.camera, {
-      near: 150,
-      far: 2450,
-      left: -490,
-      right: 490,
-      top: 490,
-      bottom: -490,
-    });
-    key.shadow.camera.updateProjectionMatrix();
-    scene.add(model, new AmbientLight(0xe5edff, 1.65), key, key.target);
+    scene.add(model, new HemisphereLight(0xc5e3ff, 0xffdbd0, 1.72), key, key.target);
     container.append(canvas);
     setCamera();
     resize();
-    renderer.render(scene, camera);
+    render(camera);
     updatePins();
     signal.throwIfAborted();
     canvas.dataset.backend =
@@ -722,9 +882,10 @@ export async function openCampusViewer(
         ? "webgpu"
         : "webgl";
     container.addEventListener("keydown", onKey);
+    container.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    container.addEventListener("touchmove", onPinch, { passive: true });
     observer = new ResizeObserver(() => {
-      resize();
-      schedule();
+      if (!frame && resize()) schedule();
     });
     observer.observe(container);
     document.addEventListener("visibilitychange", onVisibility);

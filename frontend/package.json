@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "bun --bun next dev",
-    "build": "bun --bun next build",
+    "generate-wechat-qr": "bun scripts/generate-wechat-qr.mjs",
+    "dev": "bun run generate-wechat-qr && bun --bun next dev",
+    "build": "bun run generate-wechat-qr && bun --bun next build",
     "poster": "bun scripts/campus-poster.mjs",
     "test": "bun test",
     "test:e2e": "bun tests/e2e.mjs",
@@ -29,7 +30,11 @@
     "@types/three": "^0.187.0",
     "eslint": "^10.15.0",
     "eslint-config-next": "^16.4.6",
+    "jsqr": "^1.4.0",
+    "meshoptimizer": "1.1.1",
     "playwright": "1.65.1",
+    "qrcode": "^1.5.4",
+    "sharp": "0.35.5",
     "typescript": "^5"
   },
   "packageManager": "bun@1.4.5",
