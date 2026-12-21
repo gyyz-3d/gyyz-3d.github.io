@@ -75,6 +75,11 @@ export function Landing({
         ) : (
           <footer className="home-footer">
             <FooterContact locale={locale} />
+            <span className="site-notice">
+              {zh
+                ? "校友开发 · 非贵阳一中官网"
+                : "Alumni-built · Not the school’s official website"}
+            </span>
             <nav className="landing-stack" aria-labelledby="stack-label">
               <span id="stack-label">{zh ? "技术栈" : "Built with"}</span>
               {technologies.map(({ name, href, icon }) => (
