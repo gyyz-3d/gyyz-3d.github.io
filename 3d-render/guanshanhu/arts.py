@@ -4,9 +4,10 @@ from itertools import pairwise
 from math import atan2, hypot, pi
 from random import Random
 
-import concert
-import science
-from sports import STEEL, Frame, outline, panel, rect, strip
+from court import STEEL, outline, panel, rect, strip
+
+from . import concert, science
+from .sports import Frame
 
 TERRACE = 2.8
 APRON = 0.12

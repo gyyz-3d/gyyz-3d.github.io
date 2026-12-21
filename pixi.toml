@@ -9,12 +9,16 @@ bun = { version = "==1.4.5", channel = "https://prefix.dev/github-releases" }
 
 [tasks]
 setup = { cmd = "bun install --frozen-lockfile", cwd = "frontend" }
+generate-wechat-qr = { cmd = "bun run generate-wechat-qr", cwd = "frontend" }
 dev = { cmd = "bun run dev", cwd = "frontend" }
 render = "python -B 3d-render/build.py"
 poster = { cmd = "bun run poster", cwd = "frontend" }
 build = { cmd = "bun run build", cwd = "frontend" }
 test = { cmd = "bun test", cwd = "frontend" }
-check = { cmd = "bun run typecheck && bun run lint && bun test", cwd = "frontend" }
+_typecheck = { cmd = "bun run typecheck", cwd = "frontend" }
+_lint = { cmd = "bun run lint", cwd = "frontend" }
+check = { depends-on = ["_typecheck", "_lint", "test"] }
 browser = { cmd = "bun --bun x playwright install chromium", cwd = "frontend" }
 verify-assets = { cmd = "bun run test:export", cwd = "frontend" }
 e2e = { cmd = "bun run test:e2e", cwd = "frontend", depends-on = ["build"] }
+benchmark = { cmd = "bun scripts/benchmark-campus.mjs", cwd = "frontend", depends-on = ["build"] }

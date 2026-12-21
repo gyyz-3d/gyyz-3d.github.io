@@ -3,10 +3,12 @@
 ## 项目结构
 
 - `frontend/app/` 存放 Next.js 路由和样式。中文漫游页 `/tour/` 与英文漫游页 `/en/tour/` 的功能需保持一致。
-- `frontend/src/ui/` 存放 React 组件。在 `frontend/src/scenes/` 中，地标和镜头参数由 `guiyang-campus.ts` 定义，附近目的地由 `campus-navigation.ts` 管理。
-- `3d-render/` 生成 `frontend/public/campus-preview/` 中的模型。通过[建模指南](3d-render/README.md)定位建筑模块，通过[资源映射](docs/assets.md)查找对应的近景文件。五个分区共用四个近景文件。
+- `frontend/src/ui/` 存放 React 组件。在 `frontend/src/scenes/` 中，观山湖和杏坛巷的地标与镜头分别由 `guiyang-campus.ts` 和 `old-campus.ts` 定义，附近目的地由 `campus-navigation.ts` 管理。
+- `3d-render/` 生成 `frontend/public/campus-preview/` 中的模型。通过[建模指南](3d-render/README.md)定位建筑模块，通过[资源映射](docs/assets.md)查找对应的近景文件。观山湖和杏坛巷的建模代码分别位于 `guanshanhu/` 和 `xingtan/`，每个校区有四个近景文件。
 
 ## 本地开发
+
+尽量在根目录用 Pixi 统一管理开发指令。用 `depends-on` 复用前置任务，仅供内部调用的任务以 `_` 开头。
 
 在仓库根目录依次执行 `pixi install --locked` 和 `pixi run setup`，按锁文件安装环境和前端依赖。
 
@@ -15,9 +17,10 @@
 | `pixi run dev` | 启动本地开发服务器 |
 | `pixi run check` | 执行 TypeScript 严格类型检查、ESLint 和 Bun 单元测试 |
 | `pixi run build` | 导出静态站点到 `frontend/out/` |
-| `pixi run browser` | 在首次端到端测试或生成海报前安装 Chromium |
+| `pixi run browser` | 在首次运行端到端测试、性能评估或生成海报前安装 Chromium |
 | `pixi run e2e` | 构建并用 Playwright 测试静态站点 |
-| `pixi run verify-assets` | 对比最新导出与仓库中的六份校园资源 |
+| `pixi run benchmark` | 构建静态站点并评估桌面和模拟手机的模型加载性能 |
+| `pixi run verify-assets` | 对比最新导出与仓库中的十二份校园资源 |
 
 修改模型几何后执行 `pixi run render`。全景发生变化时用 `pixi run poster` 更新海报。生成器和对应资源一并提交。
 
@@ -54,4 +57,4 @@ PR 标题遵循提交信息规范，概括相对目标分支的全部变更。�
 - **界面截图 / Screenshots** 界面变更附相同视角的桌面和移动端截图，其他变更可省略本节。
 - **关联问题 / Related Issues** 引用相关问题编号，如 `#123`。需要自动关闭问题时使用 `Closes #123`，没有关联时填“无”。
 
-推送到 `main` 或向 `main` 提交、更新 PR 时执行 CI。仅在 `main` 上推送或手动运行且检查通过后部署 GitHub Pages。遵守 `main` 的分支保护和签名要求。
+向 `dev` 或 `main` 提交、更新或重新打开 PR 时执行 CI。推送到 `main` 也会触发 CI，推送到 `dev` 不触发。仅在 `main` 上推送或手动运行且检查通过后部署 GitHub Pages。遵守 `main` 的分支保护和签名要求。

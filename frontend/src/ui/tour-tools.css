@@ -1,0 +1,159 @@
+@layer site-app {
+  .tour-overlay {
+    grid-area: 1 / 1;
+    container: tour-overlay / inline-size;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    min-inline-size: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .tour-tools {
+    pointer-events: auto;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    margin: var(--spacing-3);
+    color: var(--color-text-primary);
+    background: var(--color-background-surface);
+    border-radius: var(--radius-element);
+    box-shadow: 0 0 0 1px var(--color-border), 0 3px 10px #102c381a;
+  }
+
+  .tour-tools button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-inline: var(--spacing-3);
+    border: 0;
+    border-radius: inherit;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .tour-tools button:hover,
+  .tour-tools button[aria-pressed="true"],
+  .tour-tools button[aria-expanded="true"],
+  .tour-panel [role="option"]:hover,
+  .tour-panel [aria-selected="true"] {
+    background: var(--color-accent-muted);
+    color: var(--color-text-accent);
+  }
+
+  .tour-tools :focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: -2px;
+  }
+
+  .tour-panel,
+  .tour-feedback:not(:empty) {
+    position: absolute;
+    inset-block-start: calc(100% + var(--spacing-2));
+    inset-inline-end: 0;
+    border-radius: inherit;
+    background: inherit;
+    box-shadow: 0 0 0 1px var(--color-border), 0 8px 24px #102c3826;
+    padding: var(--spacing-2);
+    font-size: .9rem;
+  }
+
+  .tour-feedback {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .tour-panel {
+    display: grid;
+    gap: var(--spacing-2);
+    inline-size: min(23rem, calc(100cqw - 2 * var(--spacing-3)));
+    max-block-size: calc(100dvh - 10rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tour-panel input {
+    min-inline-size: 0;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: var(--spacing-2) var(--spacing-3);
+    color: inherit;
+    background: var(--color-background-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-element);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .tour-query {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  .tour-panel ul {
+    overflow: auto;
+    max-block-size: min(22rem, 42dvh);
+    overscroll-behavior: contain;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tour-panel [role="option"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    min-block-size: 44px;
+    padding: var(--spacing-2) var(--spacing-3);
+    border-radius: var(--radius-element);
+    line-height: 1.35;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  .tour-panel small {
+    text-align: end;
+    color: var(--color-text-secondary);
+    font-size: .8rem;
+  }
+
+  .tour-panel span small {
+    display: block;
+    text-align: start;
+    margin-block-start: .2rem;
+  }
+
+  .tour-panel [role="status"] {
+    padding: var(--spacing-2);
+  }
+
+  @container tour-overlay (width < 35rem) {
+    .tour-tools {
+      margin: 4px;
+    }
+    .tour-tools button {
+      padding-inline: 0;
+    }
+    .tour-tools button span {
+      display: none;
+    }
+  }
+
+  @media (max-height: 32rem) {
+    .tour-tools {
+      margin: 4px;
+    }
+    .tour-panel {
+      max-block-size: calc(100dvh - 7.5rem);
+    }
+  }
+}

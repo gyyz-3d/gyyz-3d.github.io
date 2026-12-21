@@ -5,14 +5,18 @@ docs/guanshanhu/references.md. Heights and hidden paths are illustrative.
 """
 
 import itertools
+from bisect import bisect_left
 from math import atan2, cos, exp, hypot, sin, tau
 from random import Random
 
-from architecture import Frame
+from facade import Frame
+from mesh import ring
 
-PAVING = "#cec7b6"
-WALK = "#eedabc"
-LAWN = "#99b876"
+from . import lakeside
+
+PAVING = "#d2cabb"
+WALK = "#f7dfb1"
+LAWN = "#a4c574"
 ROOF = "#555975"
 CREAM = "#f6e2bf"
 WINDOW = "#445b6d"
@@ -101,19 +105,24 @@ def slab(m):
     edge[5:5] = [(64, -42), (150, -42)]
     edge.extend([(19, 240), (19, 180)])
 
-    def layer(y):
-        return [(x, y + grade(x, z) * max(0, 1 + y / 11), z) for x, z in edge]
-
-    for top, bottom, color in [
-        (0, -1.4, "#73965f"),
-        (-1.4, -3.3, "#d3b587"),
-        (-3.3, -11, "#a47a55"),
-        (-11, -13, "#726053"),
+    # A fine brass rim above a bevelled, recessed plinth.
+    top = [ground_point(x, 0, z) for x, z in edge]
+    for y, inset, color in [
+        (-1.4, 0, "#638c54"),
+        (-3.3, 0, "#ffd18b"),
+        (-9, 0, "#415969"),
+        (-11, 2, "#2e4156"),
+        (-13, 3, "#233449"),
     ]:
-        m.band(layer(bottom), layer(top), color)
-    bottom = layer(-13)
-    for i, p in enumerate(bottom):
-        m.tri(bottom[i - 1], p, (350, -13, 330), "#514936")
+        scale = 1 - inset / 330
+        bottom = [
+            (350 + (x - 350) * scale, y + grade(x, z) * max(0, 1 + y / 11), 300 + (z - 300) * scale)
+            for x, z in edge
+        ]
+        m.band(bottom, top, color)
+        top = bottom
+    for i, p in enumerate(top):
+        m.tri(top[i - 1], p, (350, -13, 330), "#233449")
 
     # Flat remainder, west street and dining slope. No underlying flat lawn
     # can intersect the lowered road when the sports layer is exchanged.
@@ -151,7 +160,7 @@ def slab(m):
 
 def roads(m):
     # The two-lane approach and divided south road.
-    road = "#858682"
+    road = "#697581"
     path(m, [(35, -36), (35, 180), (35, 240), (35, 578), (38, 590)], 17, road)
     path(m, [(35, -36), (35, 180), (35, 240), (35, 574)], 0.6, WALK, 0.045)
 
@@ -162,7 +171,7 @@ def roads(m):
     for dz, width, color in [
         (-14, 1.5, WALK),
         (-8, 10.58, road),
-        (0, 5.5, "#7da05c"),
+        (0, 5.5, "#79a24c"),
         (8, 10.58, road),
         (14, 1.5, WALK),
     ]:
@@ -448,10 +457,11 @@ def dorm(m, x, z, w, yaw, detail):
 
 def north(m, detail):
     # NW cluster, two oblique blocks at the south end of the lake.
-    # The three dormitory roofs north of the lake are beyond the cropped
+    # The three roofs north of the lake are beyond the cropped
     # plan, located from the larger mosaic and campus map.
-    for x, z, yaw in [(229, 0, -0.075), (283, -7, -0.075), (340, -16, -0.023)]:
+    for x, z, yaw in [(229, 0, -0.075), (283, -7, -0.075)]:
         dorm(m, x, z, 40, yaw, detail)
+    lakeside.north_block(m, detail)
     for a, b in ((57, 64), (64, 150), (150, 169)):
         patch(m, (a + b) / 2, 2, b - a, 38, PAVING)
     for i in range(25):
@@ -921,6 +931,30 @@ def height(x, z):
     return max(-0.08, summit * t * t * (3 - 2 * t) - 0.08)
 
 
+def forest_crown(m, x, y, z, r, angle):
+    # Broad bands of colour follow the ridge, broken into small mixed stands.
+    # Use each crown's rotation to soften the edges without changing the seed.
+    tint = sin((x + z) / 29) + cos(z / 21 - x / 45) + 0.65 * sin(x / 13 + cos(z / 12))
+    tint += 0.55 * cos(angle)
+    if tint < -0.65:
+        # Two overlapping tiers give the evergreens a pointed silhouette for
+        # the same 16 triangles as one broadleaf crown.
+        for base, radius, peak, color in [
+            (0.42, 0.91, 1.78, "#246659"),
+            (1.05, 0.70, 2.34, "#348366"),
+        ]:
+            rim = ring(x, y + base * r, z, radius * r, 4, angle + base)
+            for i, p in enumerate(rim):
+                m.tri(rim[i - 1], p, (x, y + (base - 0.62) * r, z), color)
+                m.tri(p, rim[i - 1], (x, y + peak * r, z), color)
+        return
+
+    palette = ("#438759", "#65a44f", "#91b64a", "#f6b139", "#ea7636", "#c74931")
+    index = sum(tint > step for step in (-0.12, 0.44, 1.09, 1.64, 2.16))
+    h = r * (2 + 0.38 * sin(angle))
+    m.crown(x, y + h * 0.32, z, r, h, palette[index], 4, angle)
+
+
 def mountain(m):
     # A footpath incorporated into the terrain mesh itself, so it follows
     # each triangle at all viewing angles without requiring decals.
@@ -958,8 +992,30 @@ def mountain(m):
             a, b, c, d = tracks[i - 1][j - 1], tracks[i - 1][j], tracks[i][j], tracks[i][j - 1]
             if max(a[1], b[1], c[1], d[1]) < 0:
                 continue
-            color = "#dfbc82" if j == 23 else "#608b58"
+            color = WALK if j == 23 else "#487b4c"
             m.quad(a, b, c, d, color)
+
+    def surface(x, z):
+        # The sampled ridge can sit below the analytical height at a crest.
+        # Intersect the vertical planting line with the actual pair of triangles.
+        i = bisect_left(x_values, x)
+        if i == 0 or i == len(x_values):
+            return 0
+        left, right = tracks[i - 1], tracks[i]
+        t = (x - x_values[i - 1]) / (x_values[i] - x_values[i - 1])
+
+        def cross(a, b):
+            return a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])
+
+        y0, z0 = cross(left[0], right[0])
+        for j in range(1, len(left)):
+            # Cross the diagonal a-c, then the outer edge b-c of each quad.
+            for p in (left[j - 1], left[j]):
+                y1, z1 = cross(p, right[j])
+                if z0 <= z < z1:
+                    return max(0, y0 + (z - z0) * (y1 - y0) / (z1 - z0))
+                y0, z0 = y1, z1
+        return 0
 
     # Irregular groups of close-knit crowns above a shaded understorey.
     rng = Random(83)
@@ -967,36 +1023,34 @@ def mountain(m):
     canopies = []
     for _ in range(135):
         x, z = rng.uniform(207, 665), rng.uniform(16, 412)
-        hue = rng.choice(("#63975a", "#669853", "#4b895e", "#568c65", "#759b48", "#498374"))
-        for j in range(10):
+        for _ in range(10):
             u, v = x + rng.gauss(0, 17), z + rng.gauss(0, 18)
             y = height(u, v)
-            if y < 0.12 or u > 665 or v < 16 or abs(trail(u) - v) < 6:
+            distance = abs(trail(u) - v)
+            if y < 0.12 or u > 665 or v < 16 or distance < 6:
                 continue
-            r = rng.uniform(5.7, 11.3)
-            color = rng.choice(("#a2b957", "#d69f46", "#7ca964", "#88a442")) if j == 3 else hue
+            r = min(rng.uniform(5.7, 11.3), distance - 2)
             # Skip near-coincident crowns without moving subsequent trees.
             angle = rng.uniform(0, tau)
             cy = y + r * 0.44
             if any(
-                (u - a) ** 2 + (cy - b) ** 2 + (v - c) ** 2 < (0.5 * min(r, radius)) ** 2
+                (u - a) ** 2 + (cy - b) ** 2 + (v - c) ** 2 < (0.8 * min(r, radius)) ** 2
                 for a, b, c, radius in canopies
             ):
                 continue
             canopies.append((u, cy, v, r))
-            m.crown(u, cy, v, r, 1.75 * r, color, 4, angle)
+            forest_crown(m, u, surface(u, v), v, r, angle)
             occupied.add((round(u / 15), round(v / 15)))
     for i in range(14, 45):
         for j in range(-1, 28):
             if (i, j) in occupied:
                 continue
             u, v = i * 15 + rng.uniform(-6, 6), j * 15 + rng.uniform(-6, 6)
-            y = height(u, v)
-            if y < 0 or abs(trail(u) - v) < 7:
+            distance = abs(trail(u) - v)
+            if height(u, v) < 0 or distance < 7:
                 continue
-            r = rng.uniform(6.4, 10.5)
-            hue = rng.choice(("#568c65", "#689954", "#668951", "#5f8f54", "#92a94b", "#428266"))
-            m.crown(u, y + r * 0.42, v, r, r * 1.7, hue, 4, rng.uniform(0, tau))
+            r = min(rng.uniform(6.4, 10.5), distance - 2)
+            forest_crown(m, u, surface(u, v), v, r, rng.uniform(0, tau))
 
     # Connect the shaded hill foot to the planted roads behind the courts.
     for x, z, w, d, n in [
@@ -1017,9 +1071,9 @@ def mountain(m):
     ]:
         for _ in range(n):
             u, v = x + w * (rng.random() - 0.5), z + d * (rng.random() - 0.5)
-            y = max(0, height(u, v))
+            y = surface(u, v)
             h = rng.uniform(5, 12)
-            color = rng.choice(("#7ea051", "#569555", "#76a45c", "#699f6e", "#659a57", "#689061", "#d4a243"))
+            color = rng.choice(("#6ca153", "#508644", "#92b650", "#44805c", "#59984b", "#efa734", "#ef8933"))
             angle = rng.uniform(0, tau)
             # Leave a clear approach to the terrace stairs and the concert hall.
             if (377 < u < 393 and 432 < v < 444) or (480 < u < 495 and 444 < v < 454):
@@ -1035,7 +1089,7 @@ def mountain(m):
                 angle,
             )
 
-    path(m, [(536, 269), (553, 272), (585, 277), (611, 282), (624, 289)], 3.8, "#dfbc82")
+    path(m, [(536, 269), (553, 272), (585, 277), (611, 282), (624, 289)], 3.8, WALK)
 
 
 def lake(m, detail):
@@ -1066,7 +1120,7 @@ def lake(m, detail):
         (330, 106),
         (324, 109),
     ]
-    samples = 7 if detail else 3
+    samples = 5 if detail else 3
     rim = curve(west + east[-2:0:-1], samples)
     n = len(rim) // 2
 
@@ -1080,17 +1134,22 @@ def lake(m, detail):
         return points
 
     beach = shore(0, 0.23)
-    deep = shore(-3, 0.23)
-    m.band(shore(-0.48, 0.23), beach, "#87c6ac")
-    m.band(shore(-1.55, 0.23), shore(-0.48, 0.23), "#6ebfad")
-    m.band(deep, shore(-1.55, 0.23), "#50b4ac")
+    # A dark reflected treeline softens into greener shallows and a cool channel.
+    water = "#419a93"
+    deep = beach
+    tint = "#284d48"
+    for width, color in [(0.65, "#55796a"), (1.85, "#6ca891"), (4, water)]:
+        inner = shore(-width, 0.23)
+        m.band(inner, deep, (color, tint, tint, color))
+        deep, tint = inner, color
     m.band(beach, shore(0.24, 0.57), "#97846b")
-    m.band(shore(0.24, 0.57), shore(1, 0.57), "#f7dbad")
+    m.band(shore(0.24, 0.57), shore(1, 0.57), "#decdbb")
     m.band(shore(1, 0.57), shore(1.9, 0), "#819857")
-    m.tri(deep[0], deep[1], deep[-1], "#419e9a")
-    m.tri(deep[n - 1], deep[n], deep[n + 1], "#419e9a")
+
+    m.tri(deep[0], deep[1], deep[-1], water)
+    m.tri(deep[n - 1], deep[n], deep[n + 1], water)
     for i in range(1, n - 1):
-        m.quad(deep[i], deep[i + 1], deep[-i - 1], deep[-i], "#419e9a")
+        m.quad(deep[i], deep[i + 1], deep[-i - 1], deep[-i], water)
     path(m, [(x, z) for x, y, z in shore(4, 0.065)[: n + 1]], 3.4, WALK, 0.08)
     path(
         m,
@@ -1120,25 +1179,38 @@ def lake(m, detail):
         0.069,
     )
     rng = Random(921)
+    glints = []
     for _ in range(200 if detail else 41):
-        i = rng.randrange(3, n - 3)
-        a, _, b = deep[i]
-        c, _, d = deep[-i]
+        i = rng.randrange(2, n - 3)
+        f = rng.random()
+        a, _, b = ((1 - f) * p + f * q for p, q in zip(deep[i], deep[i + 1]))
+        c, _, d = ((1 - f) * p + f * q for p, q in zip(deep[-i], deep[-i - 1]))
         t = rng.uniform(0.2, 0.8)
         x, z = (1 - t) * a + t * c, (1 - t) * b + t * d
-        w = rng.uniform(0.3, min(3, (c - a) * 0.26))
-        patch(
-            m,
-            x,
-            z,
-            w,
-            rng.uniform(0.06, 0.26),
-            rng.choice(("#92d4c5", "#a9dfc7", "#6ab4ad", "#388c8a")),
-            0.08,
-            0.26,
+        # Short tapered glints, brightest in a column just west of centre.
+        w = rng.uniform(0.28, min(2.6, (c - a) * 0.18))
+        ripple = rng.uniform(0.07, 0.21)
+        tint = "#d2e7ce" if abs(t - 0.39) < 0.1 else rng.choice(("#7dbdb0", "#8dbfaa", "#307b75"))
+        # Keep coplanar glints apart, accounting for the slope of each stroke.
+        row = z - 0.08 * x
+        if any(abs(x - u) < w + width and abs(row - v) < 0.5 for u, v, width in glints):
+            continue
+        glints.append((x, row, w))
+        m.quad(
+            (x - w, 0.26, z - w * 0.08),
+            (x, 0.26, z + ripple),
+            (x + w, 0.26, z + w * 0.08),
+            (x, 0.26, z - ripple),
+            tint,
         )
+    lakeside.garden(m, detail)
+    # Continue around the broad northern end to the wooded side.
+    rail = shore(0.64, 0.57)
+    lakeside.balustrade(m, rail[-4 * samples:] + rail[:n + 1], detail)
     shrubs = shore(1.7, 0.4)
     for x, _, z in shrubs[samples::samples]:
+        if 48 < z < 64 and x < 317:
+            continue
         r = rng.uniform(0.52, 1.46)
         m.crown(x, 0.6, z, r, r * 1.1, rng.choice(("#7da052", "#86ae63", "#5a9853")), 5)
         if detail:
@@ -1147,7 +1219,7 @@ def lake(m, detail):
     # Keep trunks and crown heights in place when the close-up arrives.
     trees = Random(5807)
     for x, _, z in shore(8.7, 0)[samples :: samples * 2]:
-        if x < 321 and z < 72:
+        if (x < 321 and z < 72) or (296 < x < 310 and z < 84):
             continue
         m.tree(x, z, trees.uniform(6, 10), 0, detail)
     for x, z in [
@@ -1167,8 +1239,10 @@ def lake(m, detail):
         (367, 45),
     ]:
         m.tree(x, z, trees.uniform(6, 10), 0, detail)
+    for x, z in [(326, 12), (335, 10), (344, 12), (355, 13)]:
+        m.tree(x, z, trees.uniform(6, 10), 0, detail)
     # Stepped groups of rocks and reeds along the wooded bank.
-    for x, _, z in shore(0.12, 0.4)[n + 2 : -1 : 4 if detail else 2]:
+    for x, _, z in shore(0.12, 0.4)[n + 2 : -4 * samples : 4 if detail else 2]:
         for j in range(3 if detail else 1):
             r = rng.uniform(0.45, 1.35)
             m.crown(
@@ -1200,27 +1274,12 @@ def lake(m, detail):
     ]:
         for _ in range(n):
             a, b = x + w * (trees.random() - 0.5), z + d * (trees.random() - 0.5)
-            m.tree(a, b, trees.uniform(5, 14), 0, detail)
+            h = trees.uniform(5, 14)
+            if 296 < a < 310 and 48 < b < 84:
+                continue
+            # Simple silhouettes for the second row behind the bank trees.
+            m.tree(a, b, h)
     if detail:
-        # Benches and timber railings.
-        railing = shore(0.64, 0.57)
-        for i in range(5, n - 5, 3):
-            x, _, z = railing[i]
-            m.cyl(x, 1.1, z, 0.09, 1.1, "#906443", 6)
-            m.cyl(x, 1.67, z, 0.13, 0.08, CREAM, 6)
-            if i > 5:
-                a, _, b = railing[i - 3]
-                for y in (0.92, 1.49):
-                    m.box(
-                        (x + a) / 2,
-                        y,
-                        (z + b) / 2,
-                        hypot(x - a, z - b),
-                        0.08,
-                        0.09,
-                        "#98673c",
-                        atan2(z - b, x - a),
-                    )
         for x, z in [(287, 41), (286, 84), (302, 97)]:
             m.box(x, 0.51, z, 0.65, 0.12, 2.3, "#98673c")
             for d in (-0.84, 0.84):
