@@ -1,8 +1,9 @@
-import type { Locale } from "../locale";
+import { campusHome, type Locale } from "../locale";
 import { guiyangCampus } from "../scenes/guiyang-campus";
+import { oldCampus } from "../scenes/old-campus";
 import { AstryxRoot } from "./astryx-root";
 import { FooterContact } from "./footer-contact";
-import { SiteHeader } from "./site-header";
+import { CampusLinks, SiteHeader } from "./site-header";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 // SVGs from Simple Icons and the Astryx site favicon.
@@ -16,20 +17,27 @@ const technologies = [
 export function Landing({
   locale,
   unsupported = false,
+  old = false,
 }: {
   locale: Locale;
   unsupported?: boolean;
+  old?: boolean;
 }) {
   const zh = locale === "zh";
-  const campus = guiyangCampus(locale, (path) => path);
-  const tour = zh ? "/tour/" : "/en/tour/";
+  const campus = (old ? oldCampus : guiyangCampus)(locale, (path) => path);
+  const tour = campusHome(locale, old) + "tour/";
+  const description = old
+    ? zh ? "重走一中桥，回到南明河畔的杏坛巷 1 号。" : "Cross Yizhong Bridge to 1 Xingtan Lane."
+    : zh ? "从南明门出发，走到丫丫湖畔。" : "From Nanming Gate to the shores of Yaya Lake.";
   return (
     <AstryxRoot locale={locale}>
-      <div className="landing">
-        <SiteHeader locale={locale} page={unsupported ? "unsupported" : "home"} />
+      <div className="landing" data-campus={campus.id}>
+        <SiteHeader locale={locale} old={old} page={unsupported ? "unsupported" : "home"} />
         {unsupported ? (
           <main className="compatibility">
-            <p>{zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+            <p>{old
+              ? zh ? "杏坛巷老校区" : "Old campus · Xingtan Lane"
+              : zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
             <h1>
               {zh
                 ? "当前浏览器无法开启 3D 导览"
@@ -49,13 +57,14 @@ export function Landing({
           </main>
         ) : (
           <main>
-            <p>{zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+            <nav className="campus-choice" aria-label={zh ? "选择校区" : "Choose campus"}>
+              <CampusLinks locale={locale} old={old} />
+            </nav>
             <h1>{zh ? "校园漫游" : "Campus tour"}</h1>
-            <p>
-              {zh
-                ? "从南明门出发，走到丫丫湖畔。"
-                : "From Nanming Gate to the shores of Yaya Lake."}
-            </p>
+            <p>{description}</p>
+            {old && <p className="reconstruction-note">
+              {zh ? "约 2005 年 · 依据老照片推测复原" : "Circa 2005 · Approximation based on historic photos"}
+            </p>}
             <a className="viewer-trigger" href={tour}>
               {zh ? "进入 3D 导览" : "Explore in 3D"} <ArrowRight size={20} aria-hidden />
             </a>

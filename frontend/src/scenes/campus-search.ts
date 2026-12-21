@@ -1,6 +1,23 @@
 // Separate syllables so full spellings and initials stay in sync. Extra terms
 // are maintained by destination ID and never create additional destinations.
 const terms: Record<string, string[]> = {
+  "yizhong-bridge": ["yi zhong qiao", "蟾宫桥", "chan gong qiao", "changong bridge"],
+  "bridge-deck": ["qiao shang wang xiao men", "桥面", "qiao mian"],
+  "old-gate": ["lao xiao men", "正门", "zheng men", "杏坛巷", "xing tan xiang", "xingtan lane"],
+  "ribbon-block": ["lin he zhe lou", "折面楼", "zhe mian lou"],
+  promenade: ["bin he bu dao", "南明河", "nan ming he", "nanming river"],
+  "old-main": ["lao xiao zhu lou", "主楼", "zhu lou", "校训", "xiao xun"],
+  "old-fountain": ["chun hua qiu shi", "喷泉", "pen quan", "fountain"],
+  "old-fruit": ["shi liu diao su", "石榴", "shi liu"],
+  "right-wing": ["zhu lou you yi", "右翼", "you yi"],
+  "left-wing": ["zhu lou zuo yi", "左翼", "zuo yi"],
+  "square-block": ["fang chuang lou"],
+  "old-track": ["hong pao dao", "操场", "cao chang", "田径场", "tian jing chang"],
+  "old-pitch": ["zu qiu chang", "soccer"],
+  "tree-walk": ["lin yin lu", "林荫道", "lin yin dao"],
+  "old-gym": ["yi zhong ti yu guan", "ti yu guan"],
+  "old-courts": ["lan qiu chang"],
+  "old-pool": ["lu tian you yong chi", "you yong chi", "swimming pool"],
   entrance: ["nan ming guang chang", "喷泉", "pen quan", "fountain"],
   admin: ["yi qun lou", "行政楼", "xing zheng lou", "行政办公楼", "administration"],
   dezhong: ["gao san zu tuan de zhong lou", "gao san de zhong lou", "高三", "德忠楼"],
@@ -70,7 +87,10 @@ function normalize(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[^\p{Letter}\p{Number}]/gu, "");
 }
 
-export function buildSearchIndex(views: readonly Name[], alternate: readonly Name[]) {
+export function buildSearchIndex(
+  views: readonly Name[],
+  alternate: readonly Pick<Name, "id" | "label" | "pinLabel">[],
+) {
   const translations = new Map(alternate.map((view) => [view.id, view]));
   const labels = new Map(views.map((view) => [view.id, view.label]));
   return views.map(({ id, label, pinLabel, parent, area }) => {

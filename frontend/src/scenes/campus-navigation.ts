@@ -15,6 +15,12 @@ import type { CampusPose, CampusView } from "./graphics";
 // Walk both ways along each link. These connections follow the campus layout,
 // independently of the numbered tour and the four model downloads.
 const paths = [
+  // The two campuses are separate graphs, including the two sculpture stops.
+  ["yizhong-bridge", "bridge-deck", "old-gate", "tree-walk", "old-fountain", "old-main"],
+  ["old-gate", "yizhong-bridge", "promenade", "ribbon-block", "old-gate", "old-track"],
+  ["old-track", "old-pitch", "tree-walk", "old-track", "square-block", "left-wing", "old-main"],
+  ["left-wing", "old-fountain", "old-fruit", "old-main", "right-wing", "old-gym"],
+  ["old-fountain", "right-wing", "old-courts", "old-pool", "old-gym", "old-courts", "ribbon-block"],
   ["entrance", "admin", "academy", "science", "music", "east", "basketball"],
   ["sport", "dezhong", "entrance", "courts", "senxun", "east", "south-courts", "basketball"],
   ["dezhong", "admin", "courts", "science"],

@@ -1,6 +1,4 @@
-import type { guiyangCampus } from "./guiyang-campus";
-
-type Campus = ReturnType<typeof guiyangCampus>;
+import type { Campus } from "./guiyang-campus";
 
 export function fragment(view: string) {
   if (view === "overview") return "";

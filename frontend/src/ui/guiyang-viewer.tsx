@@ -21,21 +21,26 @@ import {
   MagnifyingGlassPlus,
   Racquet,
   DoorOpen,
+  BridgeIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import type { guiyangCampus } from "../scenes/guiyang-campus";
+import type { Campus } from "../scenes/guiyang-campus";
 import type { CampusViewer, ViewerProgress } from "../scenes/graphics";
 import { fragment, readView } from "../scenes/campus-address";
-import { TourTools } from "./tour-tools";
+import { TourTools, type AlternateLabels } from "./tour-tools";
 import type { Locale } from "../locale";
 
 const pinsPreference = "campus-show-pins";
-const areaIcons = {
+const areaIcons: Record<string, typeof GraduationCap> = {
   study: GraduationCap,
   intl: GlobeHemisphereEast,
   east: SoccerBall,
   life: TreeEvergreen,
   west: Basketball,
+  river: BridgeIcon,
+  class: GraduationCap,
+  field: SoccerBall,
+  hall: Basketball,
 };
 const angles = ["closeup", "yard", "gate"] as const;
 type Angle = (typeof angles)[number];
@@ -48,6 +53,7 @@ const copy = {
     hint: "Drag to orbit · Zoom in to explore an area",
     keys: "Arrow keys rotate · + / − zoom",
     note: "Prototype illustration · not to scale",
+    historicNote: "Xingtan Lane, c. 2005 · Approximation based on historic photos",
     tools: "3D view controls",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
@@ -78,6 +84,7 @@ const copy = {
     hint: "拖动旋转 · 滚轮或双指放大进入分区",
     keys: "方向键旋转 · + / − 缩放",
     note: "示意图 · 非按比例",
+    historicNote: "杏坛巷老校区 · 约 2005 年 · 依据老照片推测复原",
     tools: "3D 视图控制",
     zoomIn: "放大",
     zoomOut: "缩小",
@@ -107,12 +114,14 @@ const copy = {
 
 export function GuiyangViewer({
   locale,
-  idPrefix,
   campus,
+  alternate,
+  unsupported,
 }: {
   locale: Locale;
-  idPrefix: string;
-  campus: ReturnType<typeof guiyangCampus>;
+  campus: Campus;
+  alternate: AlternateLabels;
+  unsupported: string;
 }) {
   const t = copy[locale === "zh" ? "zh" : "en"];
   const [enabled, setEnabled] = useState(false);
@@ -136,7 +145,7 @@ export function GuiyangViewer({
   const stage = useRef<HTMLDivElement>(null);
   const places = useRef<HTMLDivElement>(null);
   const session = useRef<{ abort: AbortController; request: number; viewer?: CampusViewer }>(null);
-  const id = (name: string) => `${idPrefix}guiyang-${name}`;
+  const id = (name: string) => `campus${campus.id}-${name}`;
 
   function togglePins() {
     const visible = !pinsVisible;
@@ -318,11 +327,12 @@ export function GuiyangViewer({
               element: host.querySelector<HTMLButtonElement>(`[data-landmark="${id}"]`)!,
             })),
           ],
+          campus.id,
         );
       } catch (error) {
         if (abort.signal.aborted) return;
         if (error instanceof graphics.GraphicsUnavailable) {
-          window.location.replace(locale === "zh" ? "/unsupported/" : "/en/unsupported/");
+          window.location.replace(unsupported);
           return;
         }
         setStatus("failed");
@@ -508,6 +518,7 @@ export function GuiyangViewer({
             <TourTools
               locale={locale}
               campus={campus}
+              alternate={alternate}
               currentLabel={selected?.label ?? region?.label ?? campus.overview.label}
               pinsVisible={pinsVisible}
               onTogglePins={togglePins}
@@ -536,7 +547,7 @@ export function GuiyangViewer({
                 padding={2}
               >
                 {campus.areas.map((area) => {
-                  const Icon = areaIcons[area.id];
+                  const Icon = areaIcons[area.id] ?? GraduationCap;
                   return (
                     <Button
                       key={area.id}
@@ -671,7 +682,7 @@ export function GuiyangViewer({
         {message}
       </Text>
       <footer className="viewer-foot">
-        <span>{t.note}</span>
+        <span>{campus.id === "xingtan" ? t.historicNote : t.note}</span>
         <span id={id("keys")} className="viewer-keys">{t.keys}</span>
       </footer>
     </div>

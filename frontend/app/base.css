@@ -97,7 +97,7 @@
     outline-offset: 3px;
   }
   .site-header .theme-toggle { cursor: pointer; background: transparent; border: none; }
-  .theme-toggle .night-only, .language b { display: none; }
+  .theme-toggle .night-only, .language b, .site-header nav b { display: none; }
   [data-campus-theme="dark"] .theme-toggle .night-only { display: flex; }
   [data-campus-theme="dark"] .theme-toggle .day-only { display: none; }
   @media (prefers-color-scheme: dark) {
@@ -110,12 +110,20 @@
     .language b { display: inline; }
     .site-header nav a { padding-inline: .6rem; }
   }
+  @media (max-width: 60rem) {
+    .tour-page .wordmark:lang(en) span { display: none; }
+  }
+  @media (max-width: 37rem) {
+    .site-header nav span { display: none; }
+    .site-header nav b { display: inline; font-weight: inherit; }
+  }
   @media (max-width: 31rem) {
     .wordmark span, .site-header nav svg { display: none; }
     .site-header nav a { padding-inline: .4rem; font-size: .86rem; }
     .site-header :is(nav,div) { gap: 0; }
   }
-  @media (max-width: 21rem) {
+  @media (max-width: 22rem) {
     .site-header div :is(a,button) { min-width: 38px; }
+    .tour-page .site-header nav a { padding-inline: .25rem; }
   }
 }

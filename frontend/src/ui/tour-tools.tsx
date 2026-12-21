@@ -2,12 +2,15 @@ import { Check, Eye, EyeSlash, LinkSimple, MagnifyingGlass, ShareNetwork, X } fr
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Locale } from "../locale";
 import { buildSearchIndex, searchCampus } from "../scenes/campus-search";
-import { guiyangCampus } from "../scenes/guiyang-campus";
+import type { Campus } from "../scenes/guiyang-campus";
 import "./tour-tools.css";
+
+export type AlternateLabels = Parameters<typeof buildSearchIndex>[1];
 
 type SearchProps = {
   locale: Locale;
-  campus: ReturnType<typeof guiyangCampus>;
+  campus: Campus;
+  alternate: AlternateLabels;
   onVisit: (id: string) => void;
 };
 
@@ -50,7 +53,7 @@ const copy = {
   },
 };
 
-export function TourTools({ locale, campus, onVisit, currentLabel, pinsVisible, onTogglePins }: Props) {
+export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pinsVisible, onTogglePins }: Props) {
   const t = copy[locale];
   const PinIcon = pinsVisible ? Eye : EyeSlash;
   const root = useRef<HTMLDivElement>(null);
@@ -182,6 +185,7 @@ export function TourTools({ locale, campus, onVisit, currentLabel, pinsVisible, 
           panel={panel}
           locale={locale}
           campus={campus}
+          alternate={alternate}
           onVisit={(id) => {
             dismiss();
             toggle.current?.focus({ preventScroll: true });
@@ -193,12 +197,12 @@ export function TourTools({ locale, campus, onVisit, currentLabel, pinsVisible, 
   );
 }
 
-function CampusSearch({ locale, campus, panel, onVisit }: SearchProps & { panel: string }) {
+function CampusSearch({ locale, campus, alternate, panel, onVisit }: SearchProps & { panel: string }) {
   const t = copy[locale];
-  const index = useMemo(() => {
-    const alternate = guiyangCampus(locale === "zh" ? "en" : "zh", (path) => path);
-    return buildSearchIndex(campus.landmarks, alternate.landmarks);
-  }, [campus, locale]);
+  const index = useMemo(
+    () => buildSearchIndex(campus.landmarks, alternate),
+    [campus, alternate],
+  );
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const results = searchCampus(index, query);
