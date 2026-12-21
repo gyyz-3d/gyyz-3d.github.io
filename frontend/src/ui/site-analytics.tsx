@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { allowed, enable, preference, track, website } from "../analytics";
 import type { Locale } from "../locale";
 export function SiteAnalytics() {
@@ -29,53 +29,72 @@ export function SiteAnalytics() {
   }, []);
   return null;
 }
+// Read the saved choice after hydration and keep open tabs in sync.
+function subscribe(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener("campus-privacy", notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener("campus-privacy", notify);
+  };
+}
+function choice() {
+  if (navigator.doNotTrack === "1") return "dnt";
+  try {
+    return localStorage.getItem(preference) === "yes" ? "yes" : "no";
+  } catch {
+    return "blocked";
+  }
+}
 export function PrivacyChoice({ locale }: { locale: Locale }) {
-  const [notice, setNotice] = useState("");
   const zh = locale === "zh";
-  function update(value: string) {
+  const state = useSyncExternalStore(subscribe, choice, () => null);
+  const checked = state === "yes";
+  const [blocked, setBlocked] = useState(false);
+  function toggle() {
     try {
-      const previouslyAllowed = allowed();
-      localStorage.setItem(preference, value);
-      if (value === "yes" && navigator.doNotTrack === "1") {
-        setNotice(
-          zh
-            ? "浏览器已开启「请勿跟踪」，统计仍关闭。"
-            : "Do Not Track is enabled. Analytics stays off.",
-        );
-        return;
-      }
-      if (!previouslyAllowed && allowed()) {
-        enable();
-        track("page_view");
-      }
-      setNotice(
-        value === "yes"
-          ? zh
-            ? "已允许统计。"
-            : "Analytics allowed."
-          : zh
-            ? "统计已关闭。"
-            : "Analytics disabled.",
-      );
+      localStorage.setItem(preference, checked ? "no" : "yes");
     } catch {
-      setNotice(zh ? "浏览器阻止了本地存储。" : "Storage is blocked.");
+      setBlocked(true);
+      return;
+    }
+    window.dispatchEvent(new Event("campus-privacy"));
+    if (!checked && allowed()) {
+      enable();
+      track("page_view");
     }
   }
   if (!website)
     return (
-      <p>{zh ? "本站当前未配置访问统计。" : "Analytics is not configured."}</p>
+      <span className="choice-status">{zh ? "未启用" : "Unavailable"}</span>
+    );
+  if (blocked || state === "blocked")
+    return (
+      <span role="status" className="choice-status">
+        {zh ? "无法存储偏好" : "Storage blocked"}
+      </span>
     );
   return (
     <>
-      <div className="places">
-        <button onClick={() => update("yes")}>
-          {zh ? "允许统计" : "Allow analytics"}
-        </button>
-        <button onClick={() => update("no")}>
-          {zh ? "关闭统计" : "Disable analytics"}
-        </button>
-      </div>
-      <p role="status">{notice}</p>
+      <button
+        className="privacy-switch"
+        role="switch"
+        type="button"
+        aria-labelledby="analytics-label"
+        aria-checked={checked}
+        disabled={!state || state === "dnt"}
+        onClick={toggle}
+      >
+        <span>{checked ? (zh ? "已开启" : "On") : zh ? "已关闭" : "Off"}</span>
+      </button>
+      {state === "dnt" && (
+        <p className="choice-reason">
+          {zh ? "浏览器已开启「请勿跟踪」。" : "Do Not Track is enabled."}
+        </p>
+      )}
+      <noscript>
+        {zh ? "统计需要 JavaScript。" : "Analytics requires JavaScript."}
+      </noscript>
     </>
   );
 }

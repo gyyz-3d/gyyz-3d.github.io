@@ -30,7 +30,7 @@ export function allowed() {
 export function payload(name: EventName, path: string) {
   const bare = path.replace(/^\/en\//, "/");
   if (
-    !/^\/(old\/)?(tour\/|unsupported\/)?$/.test(bare) &&
+    !/^\/(old\/)?(tour\/|guides\/|unsupported\/)?$/.test(bare) &&
     bare !== "/privacy/" &&
     !guides.some((g) => bare === "/guides/" + g.slug + "/")
   )

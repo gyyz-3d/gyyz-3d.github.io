@@ -172,6 +172,16 @@
     justify-content: space-between;
     border-radius: 0.75rem;
   }
+  .tour-links .tour-directory {
+    margin-top: 0.4rem;
+    position: relative;
+  }
+  .tour-directory::before {
+    content: "";
+    position: absolute;
+    inset: -0.22rem 0.7rem auto;
+    border-top: 1px solid light-dark(#173f3926, #fff5de38);
+  }
   .tour-links a[aria-current] {
     background: light-dark(#e4eee4, #244842);
   }

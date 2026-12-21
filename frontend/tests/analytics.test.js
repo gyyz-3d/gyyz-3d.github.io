@@ -15,6 +15,7 @@ test("analytics only recognizes public paths, never untrusted fragments or param
   expect(payload("share_arrival", "/guides/nanming-lake/").url).toBe(
     "https://gyyz-3d.github.io/guides/nanming-lake/",
   );
+  expect(payload("page_view", "/en/old/guides/").title).toBe("/en/old/guides/");
   expect(allowed()).toBe(false);
   expect(() => track("page_view")).not.toThrow();
 });
