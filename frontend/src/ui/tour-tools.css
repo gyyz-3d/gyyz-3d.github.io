@@ -19,7 +19,9 @@
     color: var(--color-text-primary);
     background: var(--color-background-surface);
     border-radius: var(--radius-element);
-    box-shadow: 0 0 0 1px var(--color-border), 0 3px 10px #102c381a;
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      0 3px 10px #102c381a;
   }
 
   .tour-tools button {
@@ -33,7 +35,7 @@
     border: 0;
     border-radius: inherit;
     font: inherit;
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: inherit;
     background: transparent;
@@ -50,7 +52,8 @@
   }
 
   .tour-tools :focus-visible {
-    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline: var(--focus-outline-width) var(--focus-outline-style)
+      var(--focus-outline-color);
     outline-offset: -2px;
   }
 
@@ -61,9 +64,11 @@
     inset-inline-end: 0;
     border-radius: inherit;
     background: inherit;
-    box-shadow: 0 0 0 1px var(--color-border), 0 8px 24px #102c3826;
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      0 8px 24px #102c3826;
     padding: var(--spacing-2);
-    font-size: .9rem;
+    font-size: 0.9rem;
   }
 
   .tour-feedback {
@@ -123,13 +128,13 @@
   .tour-panel small {
     text-align: end;
     color: var(--color-text-secondary);
-    font-size: .8rem;
+    font-size: 0.8rem;
   }
 
   .tour-panel span small {
     display: block;
     text-align: start;
-    margin-block-start: .2rem;
+    margin-block-start: 0.2rem;
   }
 
   .tour-panel [role="status"] {

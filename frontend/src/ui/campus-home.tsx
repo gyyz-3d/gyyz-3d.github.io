@@ -7,7 +7,14 @@ import { campusHome, campusLabels, homeMetadata, type Locale } from "../locale";
 import { SiteHeader } from "./site-header";
 
 function switchCampus(event: MouseEvent<HTMLAnchorElement>) {
-  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
 
   event.preventDefault();
   if (event.currentTarget.pathname !== window.location.pathname) {
@@ -15,7 +22,13 @@ function switchCampus(event: MouseEvent<HTMLAnchorElement>) {
   }
 }
 
-export function CampusHome({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function CampusHome({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: ReactNode;
+}) {
   const zh = locale === "zh";
   const old = /\/old\/?$/.test(usePathname());
 
@@ -23,9 +36,13 @@ export function CampusHome({ locale, children }: { locale: Locale; children: Rea
   useEffect(() => {
     const { title, description, alternates } = homeMetadata(locale, old);
     document.title = title;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", description);
     for (const [lang, href] of Object.entries(alternates.languages)) {
-      document.querySelector(`link[hreflang="${lang}"]`)?.setAttribute("href", href);
+      document
+        .querySelector(`link[hreflang="${lang}"]`)
+        ?.setAttribute("href", href);
     }
   }, [locale, old]);
 
@@ -33,7 +50,10 @@ export function CampusHome({ locale, children }: { locale: Locale; children: Rea
     <div className="landing" data-campus={old ? "xingtan" : "guiyang"}>
       <SiteHeader locale={locale} old={old} page="home" />
       <main>
-        <nav className="campus-choice" aria-label={zh ? "选择校区" : "Choose campus"}>
+        <nav
+          className="campus-choice"
+          aria-label={zh ? "选择校区" : "Choose campus"}
+        >
           {campusLabels(locale).map((item) => (
             <a
               key={item.label}
@@ -48,19 +68,26 @@ export function CampusHome({ locale, children }: { locale: Locale; children: Rea
         <h1>{zh ? "校园漫游" : "Campus tour"}</h1>
         <p className="campus-description" aria-live="polite" aria-atomic="true">
           <span aria-hidden={old}>
-            {zh ? "从南明门出发，走到丫丫湖畔。" : "From Nanming Gate to the shores of Yaya Lake."}
+            {zh
+              ? "从南明门出发，走到丫丫湖畔。"
+              : "From Nanming Gate to the shores of Yaya Lake."}
           </span>
           <span aria-hidden={!old}>
-            {zh ? "重走一中桥，回到南明河畔的杏坛巷 1 号。" : "Cross Yizhong Bridge to 1 Xingtan Lane."}
+            {zh
+              ? "重走一中桥，回到南明河畔的杏坛巷 1 号。"
+              : "Cross Yizhong Bridge to 1 Xingtan Lane."}
           </span>
         </p>
         <a className="viewer-trigger" href={campusHome(locale, old) + "tour/"}>
-          {zh ? "进入 3D 导览" : "Explore in 3D"} <ArrowRight size={20} aria-hidden />
+          {zh ? "进入 3D 导览" : "Explore in 3D"}{" "}
+          <ArrowRight size={20} aria-hidden />
         </a>
       </main>
       <div className="campus-art">
         <p className="reconstruction-note" aria-hidden={!old}>
-          {zh ? "约 2005 年 · 依据老照片推测复原" : "Circa 2005 · Approximation based on historic photos"}
+          {zh
+            ? "约 2005 年 · 依据老照片推测复原"
+            : "Circa 2005 · Approximation based on historic photos"}
         </p>
       </div>
       {children}

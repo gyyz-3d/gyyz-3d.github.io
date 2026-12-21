@@ -1,4 +1,12 @@
-import { Check, Eye, EyeSlash, LinkSimple, MagnifyingGlass, ShareNetwork, X } from "@phosphor-icons/react/dist/ssr";
+import {
+  Check,
+  Eye,
+  EyeSlash,
+  LinkSimple,
+  MagnifyingGlass,
+  ShareNetwork,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Locale } from "../locale";
 import { buildSearchIndex, searchCampus } from "../scenes/campus-search";
@@ -53,7 +61,15 @@ const copy = {
   },
 };
 
-export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pinsVisible, onTogglePins }: Props) {
+export function TourTools({
+  locale,
+  campus,
+  alternate,
+  onVisit,
+  currentLabel,
+  pinsVisible,
+  onTogglePins,
+}: Props) {
   const t = copy[locale];
   const PinIcon = pinsVisible ? Eye : EyeSlash;
   const root = useRef<HTMLDivElement>(null);
@@ -96,7 +112,10 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
     const url = window.location.href;
     if (native) {
       try {
-        await navigator.share({ title: currentLabel + " · " + campus.school, url });
+        await navigator.share({
+          title: currentLabel + " · " + campus.school,
+          url,
+        });
         setFeedback(t.shared);
         return;
       } catch (error) {
@@ -118,7 +137,11 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
       className="tour-tools"
       ref={root}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && visible && !event.nativeEvent.isComposing) {
+        if (
+          event.key === "Escape" &&
+          visible &&
+          !event.nativeEvent.isComposing
+        ) {
           event.preventDefault();
           dismiss();
           toggle.current?.focus();
@@ -162,22 +185,30 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
       >
         {feedback === t.copied ? <Check size={20} /> : <LinkSimple size={20} />}
       </button>
-      {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-        <button
-          type="button"
-          data-tour-share=""
-          aria-label={t.share}
-          title={t.share + " · " + currentLabel}
-          onClick={() => void share(true)}
-        >
-          <ShareNetwork size={20} />
-        </button>
-      )}
-      <span role="status" className="tour-feedback">{feedback}</span>
+      {typeof navigator !== "undefined" &&
+        typeof navigator.share === "function" && (
+          <button
+            type="button"
+            data-tour-share=""
+            aria-label={t.share}
+            title={t.share + " · " + currentLabel}
+            onClick={() => void share(true)}
+          >
+            <ShareNetwork size={20} />
+          </button>
+        )}
+      <span role="status" className="tour-feedback">
+        {feedback}
+      </span>
       {manual && (
         <label className="tour-panel">
           {t.manual}
-          <input autoFocus readOnly value={manual} onFocus={(event) => event.target.select()} />
+          <input
+            autoFocus
+            readOnly
+            value={manual}
+            onFocus={(event) => event.target.select()}
+          />
         </label>
       )}
       {open && (
@@ -197,7 +228,13 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
   );
 }
 
-function CampusSearch({ locale, campus, alternate, panel, onVisit }: SearchProps & { panel: string }) {
+function CampusSearch({
+  locale,
+  campus,
+  alternate,
+  panel,
+  onVisit,
+}: SearchProps & { panel: string }) {
   const t = copy[locale];
   const index = useMemo(
     () => buildSearchIndex(campus.landmarks, alternate),
@@ -236,7 +273,12 @@ function CampusSearch({ locale, campus, alternate, panel, onVisit }: SearchProps
             setActive(event.target.value.trim() ? 0 : -1);
           }}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229 || !results.length) return;
+            if (
+              event.nativeEvent.isComposing ||
+              event.keyCode === 229 ||
+              !results.length
+            )
+              return;
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               const step = event.key === "ArrowDown" ? 1 : -1;
@@ -274,8 +316,13 @@ function CampusSearch({ locale, campus, alternate, panel, onVisit }: SearchProps
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onVisit(id)}
           >
-            <span>{label}{parent && <small>{parent}</small>}</span>
-            <small>{campus.areas.find((item) => item.id === area)?.label}</small>
+            <span>
+              {label}
+              {parent && <small>{parent}</small>}
+            </span>
+            <small>
+              {campus.areas.find((item) => item.id === area)?.label}
+            </small>
           </li>
         ))}
       </ul>

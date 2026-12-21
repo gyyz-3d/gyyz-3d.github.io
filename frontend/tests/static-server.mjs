@@ -21,15 +21,22 @@ export async function serve(mount = "") {
     try {
       const path = new URL(req.url, "http://localhost").pathname;
       const rooted = path.startsWith(`${mount}/`);
-      const relative = rooted ? decodeURIComponent(path.slice(mount.length)) : "";
-      const filename = resolve(output, `.${relative}${relative.endsWith("/") ? "index.html" : ""}`);
+      const relative = rooted
+        ? decodeURIComponent(path.slice(mount.length))
+        : "";
+      const filename = resolve(
+        output,
+        `.${relative}${relative.endsWith("/") ? "index.html" : ""}`,
+      );
       if (rooted && filename.startsWith(`${output}${sep}`)) {
         const data = await readFile(filename).catch((error) => {
-          if (!["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) throw error;
+          if (!["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code))
+            throw error;
         });
         if (data) {
           res.writeHead(200, {
-            "Content-Type": mime[extname(filename)] ?? "application/octet-stream",
+            "Content-Type":
+              mime[extname(filename)] ?? "application/octet-stream",
             "Content-Length": data.byteLength,
           });
           return res.end(data);
@@ -52,6 +59,8 @@ export async function serve(mount = "") {
       res.end(String(error));
     }
   });
-  await new Promise((done, reject) => server.once("error", reject).listen(0, "127.0.0.1", done));
+  await new Promise((done, reject) =>
+    server.once("error", reject).listen(0, "127.0.0.1", done),
+  );
   return { server, base: `http://127.0.0.1:${server.address().port}${mount}` };
 }

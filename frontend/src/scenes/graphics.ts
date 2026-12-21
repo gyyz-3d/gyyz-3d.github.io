@@ -15,7 +15,14 @@ import {
   WebGPURenderer,
 } from "three/webgpu";
 import { fly, framing } from "./campus-flight";
-import { bearing, edgePosition, showPin, sightline, zoomDestination, type PinBox } from "./campus-navigation";
+import {
+  bearing,
+  edgePosition,
+  showPin,
+  sightline,
+  zoomDestination,
+  type PinBox,
+} from "./campus-navigation";
 import { loadModel, releaseModel, type ViewerProgress } from "./graphics-load";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -92,19 +99,22 @@ function placePins(
       });
     }
   }
-  const tools = canvas.parentElement?.parentElement?.querySelector(".tour-tools");
+  const tools =
+    canvas.parentElement?.parentElement?.querySelector(".tour-tools");
   if (tools) {
     const rect = tools.getBoundingClientRect();
     const stage = canvas.getBoundingClientRect();
     occupied.push({
       x: rect.left - stage.left + rect.width / 2,
       y: rect.top - stage.top + rect.height / 2,
-      w: rect.width / 2, h: rect.height / 2,
+      w: rect.width / 2,
+      h: rect.height / 2,
     });
   }
   const hide = (element: HTMLElement) => {
     // Keep arrow keys and Home working when zoom moves a focused pin offscreen.
-    if (document.activeElement === element) canvas.parentElement?.focus({ preventScroll: true });
+    if (document.activeElement === element)
+      canvas.parentElement?.focus({ preventScroll: true });
     element.hidden = true;
   };
   for (const pin of pins) {
@@ -114,7 +124,8 @@ function placePins(
       continue;
     }
     const id = region ? pin.id : undefined;
-    const offscreen = () => arrows.push({ element, angle: bearing(camera, aim, anchor) });
+    const offscreen = () =>
+      arrows.push({ element, angle: bearing(camera, aim, anchor) });
     // At the fountain aim for the passage, below the flag on the plaza axis.
     const visible = projectVisible(
       stop?.id === "entrance" && id === "admin" ? [291, 6, 468] : anchor,
@@ -131,7 +142,9 @@ function placePins(
     // individually tappable when large text leaves very little map height.
     const size = stop?.dorms
       ? Math.min(44, Math.max(32, Math.floor(width * 0.13)))
-      : area === "study" && !stop ? Math.min(44, Math.max(24, Math.floor(height * 0.21))) : 44;
+      : area === "study" && !stop
+        ? Math.min(44, Math.max(24, Math.floor(height * 0.21)))
+        : 44;
     element.style.setProperty("--pin-size", size + "px");
     const back = occupied[0];
     if (area && back) {
@@ -146,7 +159,10 @@ function placePins(
     x = Math.max(size / 2, Math.min(width - size / 2, x));
     y = Math.max(size / 2, Math.min(height - size / 2, y));
     if (
-      occupied.some((box) => Math.abs(box.x - x) < box.w + 24 && Math.abs(box.y - y) < box.h + 24)
+      occupied.some(
+        (box) =>
+          Math.abs(box.x - x) < box.w + 24 && Math.abs(box.y - y) < box.h + 24,
+      )
     ) {
       offscreen();
       continue;
@@ -157,7 +173,8 @@ function placePins(
       if (Math.max(Math.abs(dx), Math.abs(dy)) >= size) continue;
       // Allow a few pixels for compressed landscape layouts, never shift a
       // building pin all the way onto the next roof.
-      if (region && (stop || Math.max(Math.abs(dx), Math.abs(dy)) < size - 6)) break;
+      if (region && (stop || Math.max(Math.abs(dx), Math.abs(dy)) < size - 6))
+        break;
       if (Math.abs(dx) > Math.abs(dy)) x = other.x + Math.sign(dx) * size;
       else y = other.y + Math.sign(dy) * size;
     }
@@ -166,7 +183,10 @@ function placePins(
       y < size / 2 ||
       x > width - size / 2 ||
       y > height - size / 2 ||
-      shown.some((other) => Math.max(Math.abs(x - other.x), Math.abs(y - other.y)) < size - 0.01)
+      shown.some(
+        (other) =>
+          Math.max(Math.abs(x - other.x), Math.abs(y - other.y)) < size - 0.01,
+      )
     ) {
       offscreen();
       continue;
@@ -240,11 +260,15 @@ function placePins(
   // may collapse a label on a narrow screen, but its arrow stays available.
   const captionClearance = view?.captionClearance;
   if (captionClearance && camera instanceof OrthographicCamera) {
-    const r = (captionClearance * width * camera.zoom) / (camera.right - camera.left);
+    const r =
+      (captionClearance * width * camera.zoom) / (camera.right - camera.left);
     occupied.push({ x: width / 2, y: height / 2, w: r, h: r });
   }
   for (const { x, y, element } of shown) {
-    if (element.hasAttribute("data-dorm") && !element.hasAttribute("data-arrow")) {
+    if (
+      element.hasAttribute("data-dorm") &&
+      !element.hasAttribute("data-arrow")
+    ) {
       element.removeAttribute("data-side");
       element.toggleAttribute("data-below", y < height / 2);
       element.style.setProperty("--pin-shift", "0px");
@@ -257,11 +281,18 @@ function placePins(
     const w = Math.min(
       92,
       width * 0.23,
-      8 + font * [...caption].reduce((sum, c) => sum + (/[一-龥]/.test(c) ? 0.5 : 0.3), 0),
+      8 +
+        font *
+          [...caption].reduce(
+            (sum, c) => sum + (/[一-龥]/.test(c) ? 0.5 : 0.3),
+            0,
+          ),
     );
     const arrow = element.hasAttribute("data-arrow");
     const gap = arrow ? 40 : 34;
-    const rows = (arrow ? y < height / 2 : grade) ? [y + gap, y - gap] : [y - gap, y + gap];
+    const rows = (arrow ? y < height / 2 : grade)
+      ? [y + gap, y - gap]
+      : [y - gap, y + gap];
     const clamp = (x: number) => Math.max(w + 4, Math.min(width - w - 4, x));
     const candidates = [0, 14, 32].flatMap((extra) =>
       [0, -12, 12, -22, 22].flatMap((shift) =>
@@ -293,10 +324,16 @@ function placePins(
     );
     if (label) occupied.push(label);
     element.style.setProperty("--pin-shift", (label?.x ?? clamp(x)) - x + "px");
-    element.style.setProperty("--pin-gap", gap - 34 + (label?.extra ?? 0) + "px");
+    element.style.setProperty(
+      "--pin-gap",
+      gap - 34 + (label?.extra ?? 0) + "px",
+    );
     element.toggleAttribute("data-below", label ? label.y > y : y < height / 2);
     element.toggleAttribute("data-side", label?.y === y);
-    element.toggleAttribute("data-compact", !label || (!!subject && height < 170));
+    element.toggleAttribute(
+      "data-compact",
+      !label || (!!subject && height < 170),
+    );
   }
 }
 
@@ -323,8 +360,14 @@ const KEY_PITCH = 6;
 
 // Spend the same shadow pixels on a smaller footprint at a landmark. Leave
 // enough room for orbiting and keep a constant sun direction across swaps.
-function frameShadows(key: DirectionalLight, overview: Pick<CampusPose, "target" | "span">, pose?: CampusPose) {
-  const extent = pose ? Math.min(490, Math.max(105, pose.span * 1.8)) : Math.min(490, overview.span * 0.6);
+function frameShadows(
+  key: DirectionalLight,
+  overview: Pick<CampusPose, "target" | "span">,
+  pose?: CampusPose,
+) {
+  const extent = pose
+    ? Math.min(490, Math.max(105, pose.span * 1.8))
+    : Math.min(490, overview.span * 0.6);
   key.target.position.set(...(pose ?? overview).target);
   key.position.set(-890, 830, 605).add(key.target.position);
   const texel = (2 * extent) / key.shadow.mapSize.x;
@@ -390,7 +433,13 @@ export async function openCampusViewer(
   const visited = new Map<CampusView["zone"], Group>();
   let detail: { base: Object3D; model: Group } | undefined;
   let pending:
-    { zone: string; abort: AbortController; report: Report; ready: Promise<void> } | undefined;
+    | {
+        zone: string;
+        abort: AbortController;
+        report: Report;
+        ready: Promise<void>;
+      }
+    | undefined;
   renderer.setClearColor(0, 0);
   canvas.setAttribute("aria-hidden", "true");
 
@@ -411,7 +460,8 @@ export async function openCampusViewer(
     );
   };
   const render = (lens: typeof camera, aim = controls!.target) => {
-    if (key.shadow.needsUpdate) frameShadows(key, shadowFrame, detail && stop ? view : undefined);
+    if (key.shadow.needsUpdate)
+      frameShadows(key, shadowFrame, detail && stop ? view : undefined);
     // Keep the subject crisp as the dolly changes distance during a flight.
     const distance = lens.position.distanceTo(aim);
     haze.near = distance + 10;
@@ -431,7 +481,10 @@ export async function openCampusViewer(
     }
     const next = motion.matches
       ? undefined
-      : flight?.sample(now, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+      : flight?.sample(
+          now,
+          canvas.clientWidth / Math.max(1, canvas.clientHeight),
+        );
     if (next) render(next, flight!.current.aim);
     else render(camera);
     if (next) schedule();
@@ -455,15 +508,21 @@ export async function openCampusViewer(
   // The canvas and pins share a gesture surface. Let a tap finish on its
   // original button while OrbitControls tracks both pointers on the document.
   const releaseButton = (event: PointerEvent) => {
-    if (event.target instanceof Element && event.target.closest("button") &&
-        container.hasPointerCapture(event.pointerId)) {
+    if (
+      event.target instanceof Element &&
+      event.target.closest("button") &&
+      container.hasPointerCapture(event.pointerId)
+    ) {
       container.releasePointerCapture(event.pointerId);
     }
   };
   const onPinch = ({ touches }: TouchEvent) => {
     if (touches.length !== 2) return;
     const [a, b] = touches;
-    focusPoint = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+    focusPoint = {
+      x: (a.clientX + b.clientX) / 2,
+      y: (a.clientY + b.clientY) / 2,
+    };
   };
   const nearestPin = () => {
     const rect = canvas.getBoundingClientRect();
@@ -476,8 +535,16 @@ export async function openCampusViewer(
       // Zoom only into the next level, never sideways to a nearby stop.
       if (pin.area !== area || pin.parent !== stop?.id) continue;
       screen.set(...pin.anchor).project(camera);
-      if (Math.abs(screen.x) > 1 || Math.abs(screen.y) > 1 || Math.abs(screen.z) > 1) continue;
-      const d = Math.hypot((1 + screen.x) * rect.width / 2 - x, (1 - screen.y) * rect.height / 2 - y);
+      if (
+        Math.abs(screen.x) > 1 ||
+        Math.abs(screen.y) > 1 ||
+        Math.abs(screen.z) > 1
+      )
+        continue;
+      const d = Math.hypot(
+        ((1 + screen.x) * rect.width) / 2 - x,
+        ((1 - screen.y) * rect.height) / 2 - y,
+      );
       if (d < distance) {
         distance = d;
         nearest = pin.id;
@@ -486,7 +553,8 @@ export async function openCampusViewer(
     return nearest;
   };
   const magnification = () => {
-    if (camera instanceof OrthographicCamera) return camera.zoom / (view ? 1 : hero.zoom);
+    if (camera instanceof OrthographicCamera)
+      return camera.zoom / (view ? 1 : hero.zoom);
     // Close-ups cannot pull back through walls. Treat their safe outer
     // dolly limit as the same exit threshold as an aerial view.
     const distance = controls!.getDistance();
@@ -500,8 +568,13 @@ export async function openCampusViewer(
       zoomTimer = undefined;
       if (disposed || document.hidden || !controls) return;
       const scale = magnification();
-      if (inward !== (scale > 1)) return;
-      const name = zoomDestination(scale, area, stop, inward ? nearestPin() : undefined);
+      if (inward !== scale > 1) return;
+      const name = zoomDestination(
+        scale,
+        area,
+        stop,
+        inward ? nearestPin() : undefined,
+      );
       if (name) onNavigate(name);
     }, 160);
   };
@@ -517,7 +590,10 @@ export async function openCampusViewer(
     spherical.theta += (yawDegrees * Math.PI) / 180;
     spherical.phi = Math.max(
       controls.minPolarAngle,
-      Math.min(controls.maxPolarAngle, spherical.phi + (pitchDegrees * Math.PI) / 180),
+      Math.min(
+        controls.maxPolarAngle,
+        spherical.phi + (pitchDegrees * Math.PI) / 180,
+      ),
     );
     camera.position.setFromSpherical(spherical).add(controls.target);
     camera.lookAt(controls.target);
@@ -531,11 +607,17 @@ export async function openCampusViewer(
     if (camera instanceof PerspectiveCamera) {
       const offset = camera.position.clone().sub(controls.target);
       offset.setLength(
-        Math.max(controls.minDistance, Math.min(controls.maxDistance, offset.length() / factor)),
+        Math.max(
+          controls.minDistance,
+          Math.min(controls.maxDistance, offset.length() / factor),
+        ),
       );
       camera.position.copy(controls.target).add(offset);
     } else {
-      camera.zoom = Math.max(controls.minZoom, Math.min(controls.maxZoom, camera.zoom * factor));
+      camera.zoom = Math.max(
+        controls.minZoom,
+        Math.min(controls.maxZoom, camera.zoom * factor),
+      );
     }
     camera.updateProjectionMatrix();
     controls.update();
@@ -583,7 +665,8 @@ export async function openCampusViewer(
     event.preventDefault();
   };
   const project = () => {
-    const aspect = Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight);
+    const aspect =
+      Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight);
     const span = view?.span ?? (hero.right - hero.left) * 1.06;
     // A short landscape phone needs less sky to separate 44px building pins.
     const minHeight =
@@ -614,8 +697,13 @@ export async function openCampusViewer(
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2_500_000 / (width * height)));
-    if (width === lastWidth && height === lastHeight && ratio === lastRatio) return false;
+    const ratio = Math.min(
+      devicePixelRatio,
+      2,
+      Math.sqrt(2_500_000 / (width * height)),
+    );
+    if (width === lastWidth && height === lastHeight && ratio === lastRatio)
+      return false;
     lastWidth = width;
     lastHeight = height;
     lastRatio = ratio;
@@ -641,7 +729,9 @@ export async function openCampusViewer(
     view = next;
     camera = next?.perspective ? closeup : overview;
     const aim = next ? new Vector3(...next.target) : target;
-    camera.position.copy(next ? new Vector3(...next.offset).add(aim) : position);
+    camera.position.copy(
+      next ? new Vector3(...next.offset).add(aim) : position,
+    );
     camera.zoom = next ? 1 : hero.zoom;
     const offset = camera.position.clone().sub(aim);
     const { phi, theta, radius } = new Spherical().setFromVector3(offset);
@@ -650,7 +740,11 @@ export async function openCampusViewer(
     container.addEventListener("pointerdown", releaseButton);
     controls.target.copy(aim);
     controls.enablePan = false;
-    controls.zoomToCursor = !stop || (!stop.parent && !next?.perspective && pins.some(pin => pin.parent === stop?.id));
+    controls.zoomToCursor =
+      !stop ||
+      (!stop.parent &&
+        !next?.perspective &&
+        pins.some((pin) => pin.parent === stop?.id));
     controls.enableDamping = false;
     controls.minZoom = camera.zoom * ZOOM_MIN;
     controls.maxZoom = camera.zoom * ZOOM_MAX;
@@ -776,8 +870,15 @@ export async function openCampusViewer(
     const abort = new AbortController();
     const load = async () => {
       const progress: Report = (p) => pending?.report(p);
-      const { scene: group } = await loadModel(next.url, abort.signal, progress);
-      if (abort.signal.aborted || !group.getObjectByName("detail_" + next.zone)) {
+      const { scene: group } = await loadModel(
+        next.url,
+        abort.signal,
+        progress,
+      );
+      if (
+        abort.signal.aborted ||
+        !group.getObjectByName("detail_" + next.zone)
+      ) {
         releaseModel(group);
         abort.signal.throwIfAborted();
         throw new Error("Unexpected campus detail");
@@ -840,24 +941,37 @@ export async function openCampusViewer(
     canvas.addEventListener("webglcontextlost", lost);
     // Earlier single-file exports share the hero camera name but use an
     // incompatible world scale. Never frame those with the new close-ups.
-    if (zoneSets[campus].some((zone) => !decoded.scene.getObjectByName("zone_" + zone))) {
+    if (
+      zoneSets[campus].some(
+        (zone) => !decoded.scene.getObjectByName("zone_" + zone),
+      )
+    ) {
       throw new Error("Incompatible campus overview");
     }
-    const authored = decoded.cameras.find((item) => item.name === "Hero_Camera");
-    if (!(authored instanceof OrthographicCamera)) throw new Error("Missing authored camera");
+    const authored = decoded.cameras.find(
+      (item) => item.name === "Hero_Camera",
+    );
+    if (!(authored instanceof OrthographicCamera))
+      throw new Error("Missing authored camera");
     hero = authored;
     // The clip starts and ends on the poster pose; sample it for the Reset pose.
-    const clip = decoded.animations.find((item) => item.name === "Hero_Orbit_4s");
-    if (clip) new AnimationMixer(model).clipAction(clip).play().getMixer().setTime(0);
+    const clip = decoded.animations.find(
+      (item) => item.name === "Hero_Orbit_4s",
+    );
+    if (clip)
+      new AnimationMixer(model).clipAction(clip).play().getMixer().setTime(0);
     model.updateMatrixWorld(true);
     position = hero.getWorldPosition(new Vector3());
     const forward = hero.getWorldDirection(new Vector3());
     // Orbit around the point on the view ray nearest the model's centre.
     const center = new Box3().setFromObject(model).getCenter(new Vector3());
-    target = position.clone().addScaledVector(forward, center.clone().sub(position).dot(forward));
-    shadowFrame = campus === "guiyang"
-      ? { target: [350, 0, 320], span: 855 }
-      : { target: [center.x, 0, center.z], span: hero.right - hero.left };
+    target = position
+      .clone()
+      .addScaledVector(forward, center.clone().sub(position).dot(forward));
+    shadowFrame =
+      campus === "guiyang"
+        ? { target: [350, 0, 320], span: 855 }
+        : { target: [center.x, 0, center.z], span: hero.right - hero.left };
     overview.near = hero.near;
     overview.far = hero.far;
     renderer.shadowMap.enabled = true;
@@ -870,7 +984,12 @@ export async function openCampusViewer(
     key.shadow.radius = compact ? 0.75 : 1.5;
     key.shadow.autoUpdate = false;
     key.shadow.needsUpdate = true;
-    scene.add(model, new HemisphereLight(0xc5e3ff, 0xffdbd0, 1.72), key, key.target);
+    scene.add(
+      model,
+      new HemisphereLight(0xc5e3ff, 0xffdbd0, 1.72),
+      key,
+      key.target,
+    );
     container.append(canvas);
     setCamera();
     resize();
@@ -882,7 +1001,10 @@ export async function openCampusViewer(
         ? "webgpu"
         : "webgl";
     container.addEventListener("keydown", onKey);
-    container.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    container.addEventListener("wheel", onWheel, {
+      capture: true,
+      passive: true,
+    });
     container.addEventListener("touchmove", onPinch, { passive: true });
     observer = new ResizeObserver(() => {
       if (!frame && resize()) schedule();

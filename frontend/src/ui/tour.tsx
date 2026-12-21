@@ -6,7 +6,13 @@ import { GuiyangViewer } from "./guiyang-viewer";
 import { SiteHeader } from "./site-header";
 import { compatibilityCheck } from "./compatibility";
 
-export function Tour({ locale, old = false }: { locale: Locale; old?: boolean }) {
+export function Tour({
+  locale,
+  old = false,
+}: {
+  locale: Locale;
+  old?: boolean;
+}) {
   const zh = locale === "zh";
   const scene = old ? oldCampus : guiyangCampus;
   const campus = scene(locale, (path) => path);
@@ -28,9 +34,16 @@ export function Tour({ locale, old = false }: { locale: Locale; old?: boolean })
         <main className="tour">
           <h1 className="sr-only">{campus.caption}</h1>
           <noscript>
-            <a href={campus.poster}>{zh ? "查看静态全景" : "View campus image"}</a>
+            <a href={campus.poster}>
+              {zh ? "查看静态全景" : "View campus image"}
+            </a>
           </noscript>
-          <GuiyangViewer locale={locale} campus={campus} alternate={alternate} unsupported={unsupported} />
+          <GuiyangViewer
+            locale={locale}
+            campus={campus}
+            alternate={alternate}
+            unsupported={unsupported}
+          />
         </main>
       </div>
     </AstryxRoot>

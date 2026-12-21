@@ -1,7 +1,7 @@
 @layer site-app {
   .tour-page {
     display: grid;
-    grid-template-rows: auto minmax(0,1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     height: 100vh;
     height: 100dvh;
     background: var(--color-background-surface);
@@ -15,34 +15,57 @@
     padding: 1rem;
     text-align: center;
   }
-  .tour noscript:has(a) + .viewer-content { display: none; }
+  .tour noscript:has(a) + .viewer-content {
+    display: none;
+  }
   .viewer-foot {
     display: flex;
     justify-content: space-between;
-    padding: .5rem 1rem;
-    font-size: .8rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
     color: var(--color-text-secondary);
     border-top: 1px solid var(--color-border);
   }
   @media (max-width: 40rem), (max-height: 32rem) {
-    .viewer-foot { display: none; }
+    .viewer-foot {
+      display: none;
+    }
   }
   .viewer-stage {
     background:
-      radial-gradient(ellipse at 30% 15%, light-dark(#fffcf2, #2d4949), transparent 75%),
-      linear-gradient(165deg, light-dark(#ecf6f3, #1c383e), light-dark(#c5dedf, #0a1c24));
+      radial-gradient(
+        ellipse at 30% 15%,
+        light-dark(#fffcf2, #2d4949),
+        transparent 75%
+      ),
+      linear-gradient(
+        165deg,
+        light-dark(#ecf6f3, #1c383e),
+        light-dark(#c5dedf, #0a1c24)
+      );
   }
 
   .viewer-stage[data-perspective] {
     background:
-      radial-gradient(ellipse at 20% 46%, light-dark(#fff2cd, #456471), transparent 55%),
-      linear-gradient(light-dark(#88c7ed, #254658), light-dark(#e5f3f4, #537782) 55%, light-dark(#e3e6ce, #243d44));
+      radial-gradient(
+        ellipse at 20% 46%,
+        light-dark(#fff2cd, #456471),
+        transparent 55%
+      ),
+      linear-gradient(
+        light-dark(#88c7ed, #254658),
+        light-dark(#e5f3f4, #537782) 55%,
+        light-dark(#e3e6ce, #243d44)
+      );
   }
 
   /* Ground the cutaway on its backing only in the full-campus view. */
-  .viewer-body[data-view="overview"][data-status="ready"] .viewer-stage:not([data-moving]) canvas,
+  .viewer-body[data-view="overview"][data-status="ready"]
+    .viewer-stage:not([data-moving])
+    canvas,
   .viewer-body:not([data-status="ready"]) .viewer-poster {
-    filter: drop-shadow(0 6px 4px #102c3826) drop-shadow(6px 16px 16px #102c3840);
+    filter: drop-shadow(0 6px 4px #102c3826)
+      drop-shadow(6px 16px 16px #102c3840);
   }
 
   .viewer-content {
@@ -181,7 +204,8 @@
 
   /* The stage is the one focusable raw element: give it the Astryx focus ring, inset. */
   .viewer-stage:focus-visible {
-    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline: var(--focus-outline-width) var(--focus-outline-style)
+      var(--focus-outline-color);
     outline-offset: calc(-1 * var(--focus-outline-width));
   }
 
@@ -249,7 +273,9 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     filter: saturate(2);
-    box-shadow: 0 0 0 2px var(--color-on-light), 0 0 0 3px var(--color-on-dark);
+    box-shadow:
+      0 0 0 2px var(--color-on-light),
+      0 0 0 3px var(--color-on-dark);
   }
 
   .viewer-pin[data-dorm]:not([data-arrow], :hover, :focus-visible)::after {
@@ -369,7 +395,8 @@
 
   /* “Original angle” and “Read inscription” are the longest pair. */
   @container stage (width < 21rem) {
-    .viewer-closeup:lang(en):where([data-gate], :has(+ [data-gate])) .astryx-text {
+    .viewer-closeup:lang(en):where([data-gate], :has(+ [data-gate]))
+      .astryx-text {
       display: none;
     }
   }

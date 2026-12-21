@@ -8,10 +8,14 @@ const en = views("en");
 // Alternate language data can arrive in a different order.
 const chinese = buildSearchIndex(zh, [...en].reverse());
 const english = buildSearchIndex(en, [...zh].reverse());
-const ids = (query, index = chinese) => searchCampus(index, query).map(({ id }) => id);
+const ids = (query, index = chinese) =>
+  searchCampus(index, query).map(({ id }) => id);
 
 test("all destinations have search terms, localized labels and ID-linked translations", () => {
-  for (const [index, local, other] of [[chinese, zh, en], [english, en, zh]]) {
+  for (const [index, local, other] of [
+    [chinese, zh, en],
+    [english, en, zh],
+  ]) {
     expect(ids("  ", index)).toEqual(local.map(({ id }) => id));
     for (const { label, id, parent, area, aliases } of index) {
       expect(aliases.length).toBeGreaterThan(0);
@@ -19,7 +23,9 @@ test("all destinations have search terms, localized labels and ID-linked transla
       expect(label).toBe(view.label);
       expect(area).toBe(view.area);
       expect(parent).toBe(local.find((item) => item.id === view.parent)?.label);
-      expect(ids(other.find((item) => item.id === id).label, index)[0]).toBe(id);
+      expect(ids(other.find((item) => item.id === id).label, index)[0]).toBe(
+        id,
+      );
       expect(ids(label, index)[0]).toBe(id);
     }
   }
