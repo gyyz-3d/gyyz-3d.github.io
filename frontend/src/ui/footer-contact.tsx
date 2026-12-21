@@ -8,14 +8,27 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Popover } from "@astryxdesign/core/Popover";
 import { HStack, Stack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { CopyIcon, EnvelopeSimpleIcon, PaperPlaneTiltIcon, WechatLogoIcon } from "@phosphor-icons/react";
+import {
+  CopyIcon,
+  EnvelopeSimpleIcon,
+  PaperPlaneTiltIcon,
+  WechatLogoIcon,
+} from "@phosphor-icons/react";
 import type { Locale } from "../locale";
 
 const address = "xinhuawinshare@foxmail.com";
 const mailto = `mailto:${address}`;
 const wechat = "/contact/wechat.png";
 
-function EmailPopover({ label, zh, children }: { label: string; zh: boolean; children: ReactNode }) {
+function EmailPopover({
+  label,
+  zh,
+  children,
+}: {
+  label: string;
+  zh: boolean;
+  children: ReactNode;
+}) {
   const copyLabel = zh ? "复制邮箱" : "Copy email";
   const [feedback, setFeedback] = useState("");
   async function copy() {
@@ -23,7 +36,11 @@ function EmailPopover({ label, zh, children }: { label: string; zh: boolean; chi
       await navigator.clipboard.writeText(address);
       setFeedback(zh ? "邮箱地址已复制" : "Email address copied");
     } catch {
-      setFeedback(zh ? "请选中上方邮箱地址手动复制" : "Select the address above to copy it manually.");
+      setFeedback(
+        zh
+          ? "请选中上方邮箱地址手动复制"
+          : "Select the address above to copy it manually.",
+      );
     }
   }
 
@@ -34,9 +51,13 @@ function EmailPopover({ label, zh, children }: { label: string; zh: boolean; chi
       onOpenChange={() => setFeedback("")}
       content={
         <Stack className="contact-panel" gap={2}>
-          <Text type="supporting" color="secondary">{zh ? "联系邮箱" : "Email address"}</Text>
+          <Text type="supporting" color="secondary">
+            {zh ? "联系邮箱" : "Email address"}
+          </Text>
           <HStack gap={1} vAlign="center">
-            <Text className="contact-address" type="code">{address}</Text>
+            <Text className="contact-address" type="code">
+              {address}
+            </Text>
             <IconButton
               variant="ghost"
               label={copyLabel}
@@ -51,7 +72,9 @@ function EmailPopover({ label, zh, children }: { label: string; zh: boolean; chi
             label={zh ? "发送邮件" : "Send email"}
             icon={<Icon icon={PaperPlaneTiltIcon} />}
           />
-          <Text type="supporting" role="status">{feedback}</Text>
+          <Text type="supporting" role="status">
+            {feedback}
+          </Text>
         </Stack>
       }
     >
@@ -97,8 +120,12 @@ export function FooterContact({ locale }: { locale: Locale }) {
     <HStack className="footer-contact" vAlign="center" gap={0}>
       <span>{zh ? "联系我们" : "Contact us"}</span>
       {enhanced ? (
-        <EmailPopover label={emailLabel} zh={zh}>{emailButton}</EmailPopover>
-      ) : emailButton}
+        <EmailPopover label={emailLabel} zh={zh}>
+          {emailButton}
+        </EmailPopover>
+      ) : (
+        emailButton
+      )}
       {enhanced ? (
         <Popover
           placement="above"
@@ -124,7 +151,9 @@ export function FooterContact({ locale }: { locale: Locale }) {
         >
           {wechatButton}
         </Popover>
-      ) : wechatButton}
+      ) : (
+        wechatButton
+      )}
     </HStack>
   );
 }

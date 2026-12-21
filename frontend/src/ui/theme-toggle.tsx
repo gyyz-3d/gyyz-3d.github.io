@@ -9,8 +9,8 @@ export function ThemeToggle({ zh }: { zh: boolean }) {
       type="button"
       onClick={() => {
         const root = document.documentElement;
-        const theme = getComputedStyle(root).colorScheme === "dark"
-          ? "light" : "dark";
+        const theme =
+          getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
         root.dataset.campusTheme = theme;
         try {
           localStorage.setItem("campus-theme", theme);
@@ -25,7 +25,9 @@ export function ThemeToggle({ zh }: { zh: boolean }) {
       </span>
       <span className="night-only">
         <Sun size={21} aria-hidden />
-        <span className="sr-only">{zh ? "切换浅色模式" : "Use light mode"}</span>
+        <span className="sr-only">
+          {zh ? "切换浅色模式" : "Use light mode"}
+        </span>
       </span>
     </button>
   );

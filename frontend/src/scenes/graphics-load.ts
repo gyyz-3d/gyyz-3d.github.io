@@ -24,7 +24,9 @@ export async function loadModel(
   const bytes = await downloadModel(source, signal, report);
   signal.throwIfAborted();
   report({ phase: "decode" });
-  const decoded = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, "");
+  const decoded = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(bytes, "");
   try {
     signal.throwIfAborted();
     // Reflections and colour gradients are painted into the vertices. All
@@ -32,7 +34,11 @@ export async function loadModel(
     let paint: MeshLambertMaterial | undefined;
     decoded.scene.traverse((object) => {
       if (object instanceof Mesh) {
-        paint ??= new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide });
+        paint ??= new MeshLambertMaterial({
+          vertexColors: true,
+          flatShading: true,
+          side: DoubleSide,
+        });
         object.material = paint;
         // Let the buildings occlude the large terrain triangles before shading them.
         if (object.name === "base") object.renderOrder = 1;

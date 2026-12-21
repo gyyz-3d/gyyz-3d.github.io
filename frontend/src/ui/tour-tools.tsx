@@ -1,4 +1,16 @@
-import { Check, Eye, EyeSlash, LinkSimple, MagnifyingGlass, ShareNetwork, X } from "@phosphor-icons/react/dist/ssr";
+import { guides } from "../content/guides";
+import { guidePath, shareUrl } from "../site-urls";
+import { track } from "../analytics";
+import {
+  BookOpen as GuideIcon,
+  Check,
+  Eye,
+  EyeSlash,
+  LinkSimple,
+  MagnifyingGlass,
+  ShareNetwork,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Locale } from "../locale";
 import { buildSearchIndex, searchCampus } from "../scenes/campus-search";
@@ -15,6 +27,7 @@ type SearchProps = {
 };
 
 type Props = SearchProps & {
+  view: string;
   currentLabel: string;
   pinsVisible: boolean;
   onTogglePins: () => void;
@@ -53,8 +66,18 @@ const copy = {
   },
 };
 
-export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pinsVisible, onTogglePins }: Props) {
+export function TourTools({
+  view,
+  locale,
+  campus,
+  alternate,
+  onVisit,
+  currentLabel,
+  pinsVisible,
+  onTogglePins,
+}: Props) {
   const t = copy[locale];
+  const guide = guides.find((g) => g.stops.includes(view));
   const PinIcon = pinsVisible ? Eye : EyeSlash;
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -93,20 +116,28 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
 
   async function share(native: boolean) {
     dismiss();
-    const url = window.location.href;
+    track("share_action");
+    const url = shareUrl(window.location.href);
     if (native) {
       try {
-        await navigator.share({ title: currentLabel + " · " + campus.school, url });
+        await navigator.share({
+          title: currentLabel + " · " + campus.school,
+          url,
+        });
         setFeedback(t.shared);
         return;
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return;
+        if (error instanceof Error && error.name === "AbortError") {
+          track("share_cancel");
+          return;
+        }
         setManual(url);
         return;
       }
     }
     try {
       await navigator.clipboard.writeText(url);
+      track("share_copy");
       setFeedback(t.copied);
     } catch {
       setManual(url);
@@ -118,7 +149,11 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
       className="tour-tools"
       ref={root}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && visible && !event.nativeEvent.isComposing) {
+        if (
+          event.key === "Escape" &&
+          visible &&
+          !event.nativeEvent.isComposing
+        ) {
           event.preventDefault();
           dismiss();
           toggle.current?.focus();
@@ -162,22 +197,43 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
       >
         {feedback === t.copied ? <Check size={20} /> : <LinkSimple size={20} />}
       </button>
-      {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-        <button
-          type="button"
-          data-tour-share=""
-          aria-label={t.share}
-          title={t.share + " · " + currentLabel}
-          onClick={() => void share(true)}
+      {typeof navigator !== "undefined" &&
+        typeof navigator.share === "function" && (
+          <button
+            type="button"
+            data-tour-share=""
+            aria-label={t.share}
+            title={t.share + " · " + currentLabel}
+            onClick={() => void share(true)}
+          >
+            <ShareNetwork size={20} />
+          </button>
+        )}
+      {guide && (
+        <a
+          className="guide-link"
+          title={guide[locale].title}
+          aria-label={
+            (locale === "zh" ? "分享专题 · " : "Share guide · ") +
+            guide[locale].title
+          }
+          href={guidePath(locale, guide.slug) + "#share"}
         >
-          <ShareNetwork size={20} />
-        </button>
+          <GuideIcon size={20} aria-hidden />
+        </a>
       )}
-      <span role="status" className="tour-feedback">{feedback}</span>
+      <span role="status" className="tour-feedback">
+        {feedback}
+      </span>
       {manual && (
         <label className="tour-panel">
           {t.manual}
-          <input autoFocus readOnly value={manual} onFocus={(event) => event.target.select()} />
+          <input
+            autoFocus
+            readOnly
+            value={manual}
+            onFocus={(event) => event.target.select()}
+          />
         </label>
       )}
       {open && (
@@ -197,7 +253,13 @@ export function TourTools({ locale, campus, alternate, onVisit, currentLabel, pi
   );
 }
 
-function CampusSearch({ locale, campus, alternate, panel, onVisit }: SearchProps & { panel: string }) {
+function CampusSearch({
+  locale,
+  campus,
+  alternate,
+  panel,
+  onVisit,
+}: SearchProps & { panel: string }) {
   const t = copy[locale];
   const index = useMemo(
     () => buildSearchIndex(campus.landmarks, alternate),
@@ -236,7 +298,12 @@ function CampusSearch({ locale, campus, alternate, panel, onVisit }: SearchProps
             setActive(event.target.value.trim() ? 0 : -1);
           }}
           onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229 || !results.length) return;
+            if (
+              event.nativeEvent.isComposing ||
+              event.keyCode === 229 ||
+              !results.length
+            )
+              return;
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               const step = event.key === "ArrowDown" ? 1 : -1;
@@ -274,8 +341,13 @@ function CampusSearch({ locale, campus, alternate, panel, onVisit }: SearchProps
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onVisit(id)}
           >
-            <span>{label}{parent && <small>{parent}</small>}</span>
-            <small>{campus.areas.find((item) => item.id === area)?.label}</small>
+            <span>
+              {label}
+              {parent && <small>{parent}</small>}
+            </span>
+            <small>
+              {campus.areas.find((item) => item.id === area)?.label}
+            </small>
           </li>
         ))}
       </ul>

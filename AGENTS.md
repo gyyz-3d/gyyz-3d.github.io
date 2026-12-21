@@ -15,7 +15,8 @@
 | 命令 | 用途 |
 | --- | --- |
 | `pixi run dev` | 启动本地开发服务器 |
-| `pixi run check` | 执行 TypeScript 严格类型检查、ESLint 和 Bun 单元测试 |
+| `pixi run check` | 执行 Bun 严格类型检查、静态检查、格式检查和单元测试 |
+| `pixi run fmt` | 用 Bun 格式化前端文件 |
 | `pixi run build` | 导出静态站点到 `frontend/out/` |
 | `pixi run browser` | 在首次运行端到端测试、性能评估或生成海报前安装 Chromium |
 | `pixi run e2e` | 构建并用 Playwright 测试静态站点 |
