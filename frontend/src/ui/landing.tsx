@@ -1,8 +1,17 @@
 import type { Locale } from "../locale";
 import { guiyangCampus } from "../scenes/guiyang-campus";
 import { AstryxRoot } from "./astryx-root";
+import { FooterContact } from "./footer-contact";
 import { SiteHeader } from "./site-header";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+
+// SVGs from Simple Icons and the Astryx site favicon.
+const technologies = [
+  { name: "Next.js", href: "https://nextjs.org/", icon: "nextdotjs" },
+  { name: "Bun", href: "https://bun.com/", icon: "bun" },
+  { name: "Astryx", href: "https://astryx.atmeta.com/", icon: "astryx" },
+  { name: "Three.js", href: "https://threejs.org/", icon: "threedotjs" },
+];
 
 export function Landing({
   locale,
@@ -52,18 +61,30 @@ export function Landing({
             </a>
           </main>
         )}
-        <footer>
-          <span>
-            {zh
-              ? `${campus.areas.length} 个分区 · ${campus.landmarks.length} 处地标`
-              : `${campus.areas.length} areas · ${campus.landmarks.length} landmarks`}
-          </span>
-          <span>
-            {zh
-              ? "校园示意模型 · 非等比例"
-              : "Illustrative model · Not to scale"}
-          </span>
-        </footer>
+        {unsupported ? (
+          <footer>
+            <span>
+              {zh
+                ? `${campus.areas.length} 个分区 · ${campus.landmarks.length} 处地标`
+                : `${campus.areas.length} areas · ${campus.landmarks.length} landmarks`}
+            </span>
+            <span>
+              {zh ? "校园示意模型 · 非等比例" : "Illustrative model · Not to scale"}
+            </span>
+          </footer>
+        ) : (
+          <footer className="home-footer">
+            <FooterContact locale={locale} />
+            <nav className="landing-stack" aria-labelledby="stack-label">
+              <span id="stack-label">{zh ? "技术栈" : "Built with"}</span>
+              {technologies.map(({ name, href, icon }) => (
+                <a key={name} href={href} aria-label={name} title={name}>
+                  <span aria-hidden style={{ maskImage: `url(/stack/${icon}.svg)` }} />
+                </a>
+              ))}
+            </nav>
+          </footer>
+        )}
       </div>
     </AstryxRoot>
   );

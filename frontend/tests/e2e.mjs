@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { verifyWechatQr } from "../scripts/verify-wechat-qr.mjs";
 import { serve } from "./static-server.mjs";
 
 const poster = "guiyang-yizhong.webp";
@@ -426,6 +427,63 @@ async function addresses(page, expectAssets) {
   assert.equal(new URL(page.url()).hash, "");
 }
 
+async function homeFooter(page, expectAssets) {
+  const address = "xinhuawinshare@foxmail.com";
+  // Exercise the clipboard paths without replacing the user's clipboard.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(text) {
+          if (location.pathname === "/en/") throw new Error("Permission denied");
+          window.copied = text;
+        },
+      },
+    });
+  });
+  for (const zh of [true, false]) {
+    await page.setViewportSize(zh ? { width: 1280, height: 800 } : { width: 320, height: 640 });
+    await page.goto(zh ? "/" : "/en/");
+    const footer = page.getByRole("contentinfo");
+    const email = footer.getByRole("button", { name: zh ? "邮箱" : "Email", exact: true });
+    await email.waitFor();
+    const stack = footer.getByRole("navigation", { name: zh ? "技术栈" : "Built with" });
+    await stack.getByText(zh ? "技术栈" : "Built with").waitFor();
+    assert.deepEqual(await stack.getByRole("link").evaluateAll(links => links.map(a => a.href)), [
+      "https://nextjs.org/", "https://bun.com/", "https://astryx.atmeta.com/", "https://threejs.org/",
+    ]);
+    const logos = await stack.boundingBox();
+    const contact = await footer.locator(".footer-contact").boundingBox();
+    assert.ok(contact.x + contact.width < logos.x && logos.x + logos.width <= page.viewportSize().width);
+    await email.click();
+    const dialog = page.getByRole("dialog");
+    assert.equal(await dialog.getByRole("link").getAttribute("href"), "mailto:" + address);
+    const copy = dialog.getByRole("button", { name: zh ? "复制邮箱" : "Copy email" });
+    const addressBox = await dialog.getByText(address).boundingBox();
+    const copyBox = await copy.boundingBox();
+    assert.ok(addressBox.x + addressBox.width <= copyBox.x);
+    assert.ok(Math.abs(addressBox.y + addressBox.height / 2 - copyBox.y - copyBox.height / 2) < 2);
+    await copy.click();
+    const feedback = dialog.getByRole("status").filter({ hasText: zh ? /已复制/ : /manually/ });
+    await feedback.waitFor();
+    if (zh) assert.equal(await page.evaluate(() => window.copied), address);
+    await page.keyboard.press("Escape");
+    await email.click();
+    await dialog.waitFor();
+    assert.equal(await feedback.count(), 0);
+    await page.keyboard.press("Escape");
+    await footer.getByRole("button", { name: zh ? "添加微信" : "Add on WeChat" }).click();
+    const preview = dialog.getByRole("img");
+    await preview.evaluate(image => image.decode());
+    assert.equal(await preview.getAttribute("src"), "/contact/wechat.svg");
+    await verifyWechatQr(await preview.screenshot(), "Rendered WeChat popover");
+    const href = await dialog.getByRole("link").getAttribute("href");
+    assert.equal(href, "/contact/wechat.png");
+    await verifyWechatQr(await (await page.request.get(href)).body(), "Exported PNG");
+    await page.keyboard.press("Escape");
+    expectAssets();
+  }
+}
+
 async function navigation(page) {
   const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   await page.goto("/");
@@ -455,6 +513,7 @@ const { server, base } = await serve();
 try {
   const browser = await chromium.launch();
   try {
+    await check(browser, base, "homepage contact and stack links", { reducedMotion: "reduce" }, homeFooter);
     await check(browser, base, "map marker visibility across views and languages", {
       viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
     }, markerToggle);
