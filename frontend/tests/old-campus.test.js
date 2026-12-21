@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
 import { fragment, readView } from "../src/scenes/campus-address";
-import { neighbors, showPin, zoomDestination } from "../src/scenes/campus-navigation";
+import {
+  neighbors,
+  showPin,
+  zoomDestination,
+} from "../src/scenes/campus-navigation";
 import { buildSearchIndex, searchCampus } from "../src/scenes/campus-search";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldCampus } from "../src/scenes/old-campus";
@@ -10,8 +14,21 @@ const zh = oldCampus("zh", path);
 const en = oldCampus("en", path);
 const guanshanhu = guiyangCampus("zh", path);
 const byArea = {
-  river: ["yizhong-bridge", "bridge-deck", "old-gate", "ribbon-block", "promenade"],
-  class: ["old-main", "old-fountain", "old-fruit", "right-wing", "left-wing", "square-block"],
+  river: [
+    "yizhong-bridge",
+    "bridge-deck",
+    "old-gate",
+    "ribbon-block",
+    "promenade",
+  ],
+  class: [
+    "old-main",
+    "old-fountain",
+    "old-fruit",
+    "right-wing",
+    "left-wing",
+    "square-block",
+  ],
   field: ["old-track", "old-pitch", "tree-walk"],
   hall: ["old-gym", "old-courts", "old-pool"],
 };
@@ -37,8 +54,16 @@ test("Xingtan Lane keeps the same four areas, 17 stops and cameras across locale
     expect(name).not.toBe(label);
     expect(text).not.toBe(summary);
   }
-  for (const [i, { label, description, closeup, ...view }] of zh.landmarks.entries()) {
-    const { label: name, description: text, closeup: detail, ...other } = en.landmarks[i];
+  for (const [
+    i,
+    { label, description, closeup, ...view },
+  ] of zh.landmarks.entries()) {
+    const {
+      label: name,
+      description: text,
+      closeup: detail,
+      ...other
+    } = en.landmarks[i];
     expect(other).toEqual(view);
     expect(name).not.toBe(label);
     expect(text).not.toBe(description);
@@ -74,7 +99,9 @@ test("area pins reveal top-level stops before the bridge and fountain reveal the
   for (const area of zh.areas) {
     expect(showPin(area)).toBe(true);
     const visible = zh.landmarks.filter((pin) => showPin(pin, area.id));
-    expect(ids(visible)).toEqual(byArea[area.id].filter((id) => !childIds.includes(id)));
+    expect(ids(visible)).toEqual(
+      byArea[area.id].filter((id) => !childIds.includes(id)),
+    );
   }
   for (const child of children) {
     const parent = zh.landmarks.find(({ id }) => id === child.parent);
@@ -99,25 +126,42 @@ test("shared links survive language changes and foreign campus fragments reset t
     expect(readView(fragment(view), en)).toBe(view);
     expect(readView(fragment(view), guanshanhu)).toBe("overview");
   }
-  for (const view of views(guanshanhu)) expect(readView(fragment(view), zh)).toBe("overview");
+  for (const view of views(guanshanhu))
+    expect(readView(fragment(view), zh)).toBe("overview");
 });
 
 test("old names, pinyin and alternate labels resolve within the active campus", () => {
-  for (const [local, other] of [[zh, en], [en, zh]]) {
-    const index = buildSearchIndex(local.landmarks, [...other.landmarks].reverse());
+  for (const [local, other] of [
+    [zh, en],
+    [en, zh],
+  ]) {
+    const index = buildSearchIndex(
+      local.landmarks,
+      [...other.landmarks].reverse(),
+    );
     const lookup = (query) => ids(searchCampus(index, query));
     for (const { id, label } of [...local.landmarks, ...other.landmarks]) {
       expect(lookup(label)[0]).toBe(id);
     }
     for (const [query, id] of [
-      ["蟾宫桥", "yizhong-bridge"], ["chán gōng qiáo", "yizhong-bridge"],
-      ["Xingtan Lane", "old-gate"], ["南明河", "promenade"], ["校训", "old-main"],
-      ["喷泉", "old-fountain"], ["石榴", "old-fruit"], ["soccer", "old-pitch"],
-      ["tyg", "old-gym"], ["swimming pool", "old-pool"],
-    ]) expect(lookup(query)[0]).toBe(id);
+      ["蟾宫桥", "yizhong-bridge"],
+      ["chán gōng qiáo", "yizhong-bridge"],
+      ["Xingtan Lane", "old-gate"],
+      ["南明河", "promenade"],
+      ["校训", "old-main"],
+      ["喷泉", "old-fountain"],
+      ["石榴", "old-fruit"],
+      ["soccer", "old-pitch"],
+      ["tyg", "old-gym"],
+      ["swimming pool", "old-pool"],
+    ])
+      expect(lookup(query)[0]).toBe(id);
     expect(lookup("丫丫湖")).toEqual([]);
   }
-  const modern = buildSearchIndex(guanshanhu.landmarks, guiyangCampus("en", path).landmarks);
+  const modern = buildSearchIndex(
+    guanshanhu.landmarks,
+    guiyangCampus("en", path).landmarks,
+  );
   expect(ids(searchCampus(modern, "喷泉"))).toEqual(["entrance"]);
   expect(searchCampus(modern, "蟾宫桥")).toEqual([]);
 });

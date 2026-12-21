@@ -4,7 +4,10 @@ export const metadata = {
   title: "Browser compatibility · Guiyang No. 1 High School",
   robots: { index: false },
   alternates: {
-    languages: { "zh-Hans": "/unsupported/", en: "/en/unsupported/" },
+    languages: {
+      "zh-Hans": "https://gyyz-3d.github.io/unsupported/",
+      en: "https://gyyz-3d.github.io/en/unsupported/",
+    },
   },
 };
 

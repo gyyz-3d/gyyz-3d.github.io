@@ -11,7 +11,7 @@
 
 ## 本地启动
 
-仓库使用 [Pixi](https://pixi.sh/) 统一管理 Python 3.13 和 [Bun 1.4.5](https://prefix.dev/channels/github-releases/packages/bun)。`pixi.lock` 包含 Apple Silicon macOS 和 Linux x64 两个平台。Bun 在 `frontend/` 中使用独立的 `bun.lock`。
+仓库使用 [Pixi](https://pixi.sh/) 统一管理 Python 3.13 和 [Bun 1.5.0](https://prefix.dev/channels/github-releases/packages/bun)。`pixi.lock` 包含 Apple Silicon macOS 和 Linux x64 两个平台。Bun 在 `frontend/` 中使用独立的 `bun.lock`。
 
 在仓库根目录执行以下命令，打开终端输出的本地地址。
 
@@ -59,7 +59,7 @@ pixi run build
 pixi run verify-assets
 ```
 
-`check` 执行 TypeScript、ESLint 和 Bun 单元测试。`verify-assets` 对比最新静态导出的十二份校园资源与源文件，无需启动浏览器。
+`check` 依次执行 `bun check`、`bun lint`、`bun fmt --check` 和 `bun test`。单独检查代码可运行 `pixi run lint`，写入格式化结果可运行 `pixi run fmt`。`verify-assets` 对比最新静态导出的十二份校园资源与源文件，无需启动浏览器。
 
 静态文件输出到 `frontend/out/`，适用于域名根路径。静态托管时保留 `.nojekyll` 与 `_next/`。站点运行无需 Python 或后端服务。
 
@@ -87,3 +87,11 @@ SLOW_GLB=1 pixi run benchmark
 需要截图时，在命令后追加路径前缀，例如 `pixi run benchmark /tmp/campus`。相对路径以 `frontend/` 为基准。
 
 脚本针对观山湖校区，分别用桌面和手机模拟窗口测试五次，每次使用新的浏览器上下文，关闭镜头过渡。输出导航至全景就绪、点击至南明广场就绪、切到德忠楼和返回南明广场的耗时中位数，以及各阶段的模型请求次数和字节数。就绪以网页的 `ready` 状态为准，未测量 GPU 完成显示的时间。`SLOW_GLB=1` 只对 GLB 响应增加 50 毫秒和按 10 Mbit/s 计算的整包传输等待，其他资源仍从本机加载。
+
+## 校园图志与自然搜索
+
+首页下滑可按分区浏览地标。四个中英文专题由 [内容清单](frontend/src/content/guides.ts) 静态生成，正文和镜头来自现有场景。新增专题时同步核对两种语言、图源、地标 ID 和导出测试清单。开发和构建命令会生成预览图及二维码卡片，并解码验证目标地址。
+
+模型改变后，在完成一次静态导出并安装浏览器的环境下，从 frontend 目录运行 `bun scripts/capture-guides.mjs`。检查 src/content/photos 下的取景，再重新构建。专题图独立于校园模型和全景海报。
+
+[统计设置和发布验收](docs/measurement.md) 说明可选的 Umami 统计、站长验证和年度曝光口径。公开仓库只保存空白模板。

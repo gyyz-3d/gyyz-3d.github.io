@@ -4,14 +4,14 @@
   "private": true,
   "scripts": {
     "generate-wechat-qr": "bun scripts/generate-wechat-qr.mjs",
-    "dev": "bun run generate-wechat-qr && bun --bun next dev",
-    "build": "bun run generate-wechat-qr && bun --bun next build",
+    "dev": "bun run generate-wechat-qr && bun scripts/generate-guide-images.mjs && bun --bun next dev",
+    "build": "bun run generate-wechat-qr && bun scripts/generate-guide-images.mjs && bun --bun next build",
     "poster": "bun scripts/campus-poster.mjs",
     "test": "bun test",
     "test:e2e": "bun tests/e2e.mjs",
     "test:export": "bun tests/check-export.mjs",
-    "lint": "bun --bun x eslint",
-    "typecheck": "bun --bun x tsc --noEmit"
+    "lint": "bun lint --no-script",
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.25",
@@ -37,7 +37,7 @@
     "sharp": "0.35.5",
     "typescript": "^5"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "ignoreScripts": [
     "sharp",
     "unrs-resolver"

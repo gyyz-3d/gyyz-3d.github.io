@@ -1,3 +1,4 @@
+import { CampusDiscovery } from "./campus-discovery";
 import { campusHome, type Locale } from "../locale";
 import { guiyangCampus } from "../scenes/guiyang-campus";
 import { oldCampus } from "../scenes/old-campus";
@@ -27,7 +28,13 @@ export function Landing({
   if (!unsupported) {
     return (
       <AstryxRoot locale={locale}>
-        <CampusHome locale={locale}>
+        <CampusHome
+          locale={locale}
+          discovery={[
+            <CampusDiscovery key="new" locale={locale} old={false} />,
+            <CampusDiscovery key="old" locale={locale} old />,
+          ]}
+        >
           <footer className="home-footer">
             <FooterContact locale={locale} />
             <span className="site-notice">
@@ -39,7 +46,10 @@ export function Landing({
               <span id="stack-label">{zh ? "技术栈" : "Built with"}</span>
               {technologies.map(({ name, href, icon }) => (
                 <a key={name} href={href} aria-label={name} title={name}>
-                  <span aria-hidden style={{ maskImage: `url(/stack/${icon}.svg)` }} />
+                  <span
+                    aria-hidden
+                    style={{ maskImage: `url(/stack/${icon}.svg)` }}
+                  />
                 </a>
               ))}
             </nav>
@@ -56,9 +66,15 @@ export function Landing({
       <div className="landing" data-campus={campus.id}>
         <SiteHeader locale={locale} old={old} page="unsupported" />
         <main className="compatibility">
-          <p>{old
-            ? zh ? "杏坛巷老校区" : "Old campus · Xingtan Lane"
-            : zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+          <p>
+            {old
+              ? zh
+                ? "杏坛巷老校区"
+                : "Old campus · Xingtan Lane"
+              : zh
+                ? "观山湖校区"
+                : "Guanshanhu Campus"}
+          </p>
           <h1>
             {zh
               ? "当前浏览器无法开启 3D 导览"
@@ -71,6 +87,9 @@ export function Landing({
           </p>
           <nav>
             <a href={tour}>{zh ? "重新检测" : "Check again"}</a>
+            <a href={campusHome(locale, old) + "#explore-title"}>
+              {zh ? "浏览校园图志" : "Read campus guides"}
+            </a>
             <a href={campus.poster}>
               {zh ? "查看静态全景" : "View campus image"}
             </a>
@@ -84,7 +103,9 @@ export function Landing({
               : `${campus.areas.length} areas · ${campus.landmarks.length} landmarks`}
           </span>
           <span>
-            {zh ? "校园示意模型 · 非等比例" : "Illustrative model · Not to scale"}
+            {zh
+              ? "校园示意模型 · 非等比例"
+              : "Illustrative model · Not to scale"}
           </span>
         </footer>
       </div>

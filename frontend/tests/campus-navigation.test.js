@@ -1,7 +1,19 @@
 import { expect, test } from "bun:test";
-import { OrthographicCamera, PerspectiveCamera, Raycaster, Vector3 } from "three/webgpu";
+import {
+  OrthographicCamera,
+  PerspectiveCamera,
+  Raycaster,
+  Vector3,
+} from "three/webgpu";
 import { loadModel } from "../src/scenes/graphics-load";
-import { bearing, edgePosition, neighbors, showPin, sightline, zoomDestination } from "../src/scenes/campus-navigation";
+import {
+  bearing,
+  edgePosition,
+  neighbors,
+  showPin,
+  sightline,
+  zoomDestination,
+} from "../src/scenes/campus-navigation";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
 const { landmarks } = guiyangCampus("zh", (url) => url);
@@ -18,7 +30,9 @@ test("every campus stop has a return route and is reachable from the gate", () =
     }
   }
   expect([...reached].sort()).toEqual(landmarks.map((v) => v.id).sort());
-  expect(neighbors.get("entrance")).toEqual(new Set(["admin", "dezhong", "courts"]));
+  expect(neighbors.get("entrance")).toEqual(
+    new Set(["admin", "dezhong", "courts"]),
+  );
   expect(neighbors.get("admin").has("academy")).toBe(true);
   expect(neighbors.get("skybridge")).toEqual(new Set(["courts", "senxun"]));
   expect(neighbors.get("courts").has("senxun")).toBe(true);
@@ -47,13 +61,18 @@ test("edge buttons stay inside a short phone view and clear other controls", () 
     expect(box.x).toBeWithin(22, 303);
     expect(box.y).toBeWithin(22, 100);
     for (const { x, y } of occupied)
-      expect(Math.max(Math.abs(box.x - x), Math.abs(box.y - y))).toBeGreaterThanOrEqual(44);
+      expect(
+        Math.max(Math.abs(box.x - x), Math.abs(box.y - y)),
+      ).toBeGreaterThanOrEqual(44);
     occupied.push(box);
   }
 });
 
 async function load(name) {
-  const file = new URL(`../public/campus-preview/guiyang-${name}.glb`, import.meta.url);
+  const file = new URL(
+    `../public/campus-preview/guiyang-${name}.glb`,
+    import.meta.url,
+  );
   const { scene } = await loadModel(
     Promise.resolve(new Response(Bun.file(file))),
     new AbortController().signal,
@@ -72,7 +91,10 @@ test("Dezhong's paired windows stay recessed below both rooflines in both models
   for (const name of ["yizhong", "courts"]) {
     const model = await load(name);
     const bay = (south) => {
-      const wall = new Raycaster(point(36, 15.3, south), new Vector3(-c, 0, -s));
+      const wall = new Raycaster(
+        point(36, 15.3, south),
+        new Vector3(-c, 0, -s),
+      );
       const roof = new Raycaster(point(29, 25, south), new Vector3(0, -1, 0));
       return {
         depth: wall.intersectObject(model)[0].distance,
@@ -95,7 +117,8 @@ test("the real Yiqun facade blocks the academy, including during the detail swap
   camera.position.set(...target).add(new Vector3(...offset));
   camera.lookAt(...target);
   camera.updateMatrixWorld(true);
-  const project = (...solids) => sightline(camera, solids)(stop("academy").anchor, "academy");
+  const project = (...solids) =>
+    sightline(camera, solids)(stop("academy").anchor, "academy");
   expect(project()).toBeDefined();
   expect(project(model)).toBeUndefined();
   model.getObjectByName("zone_plaza").visible = false;
@@ -104,12 +127,14 @@ test("the real Yiqun facade blocks the academy, including during the detail swap
 });
 
 test("only the selected group exposes child pins, regardless of adjacency or lens", () => {
-  const childPins = landmarks.filter(pin => pin.parent);
+  const childPins = landmarks.filter((pin) => pin.parent);
   for (const pin of childPins) {
     expect(showPin(pin)).toBe(false);
     expect(showPin(pin, pin.area)).toBe(false);
     for (const selected of landmarks) {
-      expect(showPin(pin, selected.area, selected)).toBe(pin.parent === selected.id);
+      expect(showPin(pin, selected.area, selected)).toBe(
+        pin.parent === selected.id,
+      );
     }
   }
   expect(showPin(stop("dezhong"), "study", stop("entrance"))).toBe(true);
@@ -121,9 +146,13 @@ test("only the selected group exposes child pins, regardless of adjacency or len
 test("zoom changes only one level and leaves a neutral range around the new pose", () => {
   expect(zoomDestination(1.6, undefined, undefined, "life")).toBeUndefined();
   expect(zoomDestination(2, undefined, undefined, "life")).toBe("area-life");
-  expect(zoomDestination(2, "life", undefined, "residences")).toBe("residences");
+  expect(zoomDestination(2, "life", undefined, "residences")).toBe(
+    "residences",
+  );
   expect(zoomDestination(2, "life", undefined, undefined)).toBeUndefined();
-  expect(zoomDestination(3, "life", stop("residences"), "dorm-1")).toBe("dorm-1");
+  expect(zoomDestination(3, "life", stop("residences"), "dorm-1")).toBe(
+    "dorm-1",
+  );
   expect(zoomDestination(3, "life", stop("dorm-1"), "dorm-2")).toBeUndefined();
   expect(zoomDestination(0.8, "life", stop("residences"))).toBeUndefined();
   expect(zoomDestination(0.7, "life", stop("dorm-1"))).toBe("residences");

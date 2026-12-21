@@ -40,7 +40,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.13-9_cp313.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - conda: https://prefix.dev/github-releases/linux-64/bun-1.4.5-hb0f4dca_0.conda
+      - conda: https://prefix.dev/github-releases/linux-64/bun-1.5.0-hb0f4dca_0.conda
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.13-9_cp313.conda
@@ -58,7 +58,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/python-3.13.18-h7ab1b9b_101_cp313.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-hf868849_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
-      - conda: https://prefix.dev/github-releases/osx-arm64/bun-1.4.5-h60d57d3_0.conda
+      - conda: https://prefix.dev/github-releases/osx-arm64/bun-1.5.0-h60d57d3_0.conda
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -541,19 +541,19 @@ packages:
     - tk >=8.6.13,<8.7.0a0
   size: 3342183
   timestamp: 1787272852357
-- conda: https://prefix.dev/github-releases/linux-64/bun-1.4.5-hb0f4dca_0.conda
-  sha256: bcc9763ade6a687b68088a0d8299afa36757bf352d10f90b455801a468e699c2
-  md5: 0cd85cc59893aa0632bd862b528d3ad1
-  attestations_sha256: 29124b287cc27eb1d18ae8a8c2a3e535d5f8913bbb76f0ea714537659630e8e3
+- conda: https://prefix.dev/github-releases/linux-64/bun-1.5.0-hb0f4dca_0.conda
+  sha256: 01b72442f54ee4f712058e50f25613c82d9b41e98a2824c0296e432cf291c07f
+  md5: 657701509f32c845cf34cf0e906e4d62
+  attestations_sha256: dd777931486c9d15ee9b573392cf3025004eb45dd49c6213afa2127a110f5b0d
   license: NOASSERTION
   run_exports: {}
-  size: 41906781
-  timestamp: 1795105134695
-- conda: https://prefix.dev/github-releases/osx-arm64/bun-1.4.5-h60d57d3_0.conda
-  sha256: fbf956f9cb78830e6f583c2fb35197f0506006c51b7f78528e36043c425b2369
-  md5: acfaaee243c55df3c457bc28c9abf97c
-  attestations_sha256: 9048dbbbb437cbef2c2e3d2bbad84a649bcf5a8107e870708cbdb5a616b1250e
+  size: 62950939
+  timestamp: 1797675284713
+- conda: https://prefix.dev/github-releases/osx-arm64/bun-1.5.0-h60d57d3_0.conda
+  sha256: b6840459609b127406dc222caa0f2cf7a76421fa3266dc723927e157ca465f80
+  md5: 21bc17e63516ea09d319326382bd9746
+  attestations_sha256: c595187a65e1b7e38aaeab9603ea5a8d36d0887f5d14b609fefe294dab1a33c5
   license: NOASSERTION
   run_exports: {}
-  size: 33257602
-  timestamp: 1795105115936
+  size: 56921282
+  timestamp: 1797675261414

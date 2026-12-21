@@ -8,8 +8,16 @@ test("Guiyang has five localized areas and 55 stops sharing four detail assets",
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
-  expect(en.areas.map(({ id }) => id)).toEqual(["life", "west", "study", "east", "intl"]);
-  expect(en.areas.map(({ anchor }) => anchor)).toEqual(zh.areas.map(({ anchor }) => anchor));
+  expect(en.areas.map(({ id }) => id)).toEqual([
+    "life",
+    "west",
+    "study",
+    "east",
+    "intl",
+  ]);
+  expect(en.areas.map(({ anchor }) => anchor)).toEqual(
+    zh.areas.map(({ anchor }) => anchor),
+  );
   expect(zh.landmarks.filter((v) => v.pinLabel).map((v) => v.label)).toEqual([
     "高三组团 · 德忠楼",
     "高二组团 · 其毅楼",
@@ -19,34 +27,54 @@ test("Guiyang has five localized areas and 55 stops sharing four detail assets",
     expect(campus.overview.id).toBe("overview");
     expect(campus.landmarks).toHaveLength(55);
     expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(55);
-    expect(new Set(campus.landmarks.map(({ target }) => target.join(","))).size).toBe(55);
+    expect(
+      new Set(campus.landmarks.map(({ target }) => target.join(","))).size,
+    ).toBe(55);
     const bridge = campus.landmarks.findIndex(({ id }) => id === "skybridge");
     const route = campus.landmarks.slice(bridge - 1, bridge + 2);
-    expect(route.map(({ id }) => id)).toEqual(["courts", "skybridge", "senxun"]);
-    expect(route.every(({ zone, area }) => zone === "courts" && area === "study")).toBe(true);
+    expect(route.map(({ id }) => id)).toEqual([
+      "courts",
+      "skybridge",
+      "senxun",
+    ]);
+    expect(
+      route.every(({ zone, area }) => zone === "courts" && area === "study"),
+    ).toBe(true);
     expect(route[1].perspective).toBe(true);
     const entrances = campus.landmarks.filter((item) => item.gate);
     expect(entrances.map((item) => item.id)).toEqual(["international"]);
     const [{ gate, zone }] = entrances;
     expect(zone).toBe("courts");
     expect(gate.label).toBe(campus === en ? "Entrance" : "看门廊");
-    expect(gate.description).toContain("International Department of Guiyang No.1 High School");
+    expect(gate.description).toContain(
+      "International Department of Guiyang No.1 High School",
+    );
     expect(gate.description).toContain("贵阳一中国际部");
-    const dining = campus.landmarks.find((item) => item.id === "international-dining");
+    const dining = campus.landmarks.find(
+      (item) => item.id === "international-dining",
+    );
     expect(dining.zone).toBe(zone);
-    expect(dining.closeup.label).toBe(campus === en ? "Hall 6 stairs" : "六食堂外梯");
+    expect(dining.closeup.label).toBe(
+      campus === en ? "Hall 6 stairs" : "六食堂外梯",
+    );
     for (const pose of [gate, dining.closeup]) {
       expect(pose.perspective).toBe(true);
       expect(pose.pinClearance).toHaveLength(4);
     }
     const yards = campus.landmarks.filter((item) => item.yard);
-    expect(yards.map((item) => item.id)).toEqual(["dezhong", "courts", "senxun"]);
+    expect(yards.map((item) => item.id)).toEqual([
+      "dezhong",
+      "courts",
+      "senxun",
+    ]);
     for (const { yard, zone } of yards) {
       expect(zone).toBe("courts");
       expect(yard.perspective).toBe(true);
       expect(yard.label).toBe(campus === en ? "See courts" : "看球场");
     }
-    expect(campus.landmarks.filter((item) => item.closeup).map((item) => item.id)).toEqual([
+    expect(
+      campus.landmarks.filter((item) => item.closeup).map((item) => item.id),
+    ).toEqual([
       "lake",
       "dining",
       "history",
@@ -64,13 +92,19 @@ test("Guiyang has five localized areas and 55 stops sharing four detail assets",
       "international",
       "international-dining",
     ]);
-    expect([...new Set(campus.landmarks.map(({ zone }) => zone))].sort()).toEqual(zones);
     expect(
-      campus.areas.map(({ id }) => campus.landmarks.filter((stop) => stop.area === id).length),
+      [...new Set(campus.landmarks.map(({ zone }) => zone))].sort(),
+    ).toEqual(zones);
+    expect(
+      campus.areas.map(
+        ({ id }) => campus.landmarks.filter((stop) => stop.area === id).length,
+      ),
     ).toEqual([19, 8, 15, 5, 8]);
     for (const { anchor, summary, pose } of campus.areas) {
       expect(
-        [...pose.target, ...pose.offset, pose.span, pose.minHeight].every(Number.isFinite),
+        [...pose.target, ...pose.offset, pose.span, pose.minHeight].every(
+          Number.isFinite,
+        ),
       ).toBe(true);
       expect(pose.minHeight).toBeGreaterThan(0);
       expect(anchor).toHaveLength(3);
@@ -81,9 +115,12 @@ test("Guiyang has five localized areas and 55 stops sharing four detail assets",
       expect(stop.anchor).toHaveLength(3);
       expect(stop.anchor.every(Number.isFinite)).toBe(true);
       expect(stop.url).toBe(path(`/campus-preview/guiyang-${stop.zone}.glb`));
-      for (const { target, offset, span } of [stop, stop.closeup, stop.yard, stop.gate].filter(
-        Boolean,
-      )) {
+      for (const { target, offset, span } of [
+        stop,
+        stop.closeup,
+        stop.yard,
+        stop.gate,
+      ].filter(Boolean)) {
         expect([...target, ...offset, span].every(Number.isFinite)).toBe(true);
         expect(span).toBeGreaterThan(0);
       }
@@ -125,7 +162,8 @@ const campuses = [
   ["guiyang", zones],
   ["xingtan", oldZones],
 ];
-const fixture = (prefix, name) => new URL(`../public/campus-preview/${prefix}-${name}`, import.meta.url);
+const fixture = (prefix, name) =>
+  new URL(`../public/campus-preview/${prefix}-${name}`, import.meta.url);
 
 beforeAll(() => MeshoptDecoder.ready);
 
@@ -162,7 +200,13 @@ function readModel(prefix, name, maxPrimitives, maxTriangles) {
     expect(byteStride * count).toBe(view.byteLength);
     expect(mode).toBe(view.target === 34963 ? "TRIANGLES" : "ATTRIBUTES");
     const bytes = bin.subarray(byteOffset, byteOffset + byteLength);
-    MeshoptDecoder.decodeGltfBuffer(new Uint8Array(view.byteLength), count, byteStride, bytes, mode);
+    MeshoptDecoder.decodeGltfBuffer(
+      new Uint8Array(view.byteLength),
+      count,
+      byteStride,
+      bytes,
+      mode,
+    );
   }
   expect(model.images ?? []).toHaveLength(0);
   const primitives = model.meshes.flatMap((mesh) => mesh.primitives);
@@ -178,51 +222,70 @@ function readModel(prefix, name, maxPrimitives, maxTriangles) {
 }
 
 for (const [prefix, details] of campuses) {
-  test.each(details)(`${prefix} %s detail replaces its overview group within budget`, (zone) => {
-    const { model, glb } = readModel(prefix, zone, 24, 60_000);
-    expect(glb.byteLength).toBeLessThanOrEqual(1.5 * 1024 * 1024);
-    expect(model.nodes.map((node) => node.name)).toEqual([`detail_${zone}`]);
-  });
+  test.each(details)(
+    `${prefix} %s detail replaces its overview group within budget`,
+    (zone) => {
+      const { model, glb } = readModel(prefix, zone, 24, 60_000);
+      expect(glb.byteLength).toBeLessThanOrEqual(1.5 * 1024 * 1024);
+      expect(model.nodes.map((node) => node.name)).toEqual([`detail_${zone}`]);
+    },
+  );
 }
 
-test.each(campuses)("%s keeps the authored hero camera and fits scene budgets", (prefix, details) => {
-  const { model, glb, jsonEnd } = readModel(prefix, "yizhong", 40, 80_000);
-  const poster = readFileSync(fixture(prefix, "yizhong.webp"));
-  expect(poster.toString("ascii", 0, 4)).toBe("RIFF");
-  expect(poster.toString("ascii", 8, 12)).toBe("WEBP");
-  expect(poster.readUInt32LE(4) + 8).toBe(poster.byteLength);
-  const initial = glb.byteLength + poster.byteLength;
-  expect(initial).toBeLessThanOrEqual(2 * 1024 * 1024);
-  expect(poster.byteLength).toBeLessThanOrEqual(160 * 1024);
-  expect(
-    details.reduce((bytes, zone) => bytes + statSync(fixture(prefix, `${zone}.glb`)).size, initial),
-  ).toBeLessThanOrEqual(8 * 1024 * 1024);
-  const groups = model.nodes.filter(({ name }) => name.startsWith("zone_"));
-  expect(groups.map(({ name }) => name.slice(5)).sort()).toEqual(details);
-  const hero = model.nodes.find((node) => node.name === "Hero_Camera");
-  expect(model.cameras[hero.camera].type).toBe("orthographic");
-  const clip = model.animations.find((animation) => animation.name === "Hero_Orbit_4s");
-  const channelValues = (channel, width) => {
-    const sampler = clip.samplers[channel.sampler];
-    expect(model.accessors[sampler.input].max).toEqual([4]);
-    expect(model.nodes[channel.target.node]).toBe(hero);
-    const accessor = model.accessors[sampler.output];
-    const start = jsonEnd + 8 + model.bufferViews[accessor.bufferView].byteOffset;
-    return (key) =>
-      Array.from({ length: width }, (_, i) => glb.readFloatLE(start + 4 * (key * width + i)));
-  };
-  for (const channel of clip.channels) {
-    const sample = channelValues(channel, channel.target.path === "rotation" ? 4 : 3);
-    const sampler = clip.samplers[channel.sampler];
-    const last = model.accessors[sampler.output].count - 1;
-    expect(sample(0)).toEqual(sample(last));
-    expect(sample(Math.floor(last / 2))).not.toEqual(sample(0));
-  }
-});
+test.each(campuses)(
+  "%s keeps the authored hero camera and fits scene budgets",
+  (prefix, details) => {
+    const { model, glb, jsonEnd } = readModel(prefix, "yizhong", 40, 80_000);
+    const poster = readFileSync(fixture(prefix, "yizhong.webp"));
+    expect(poster.toString("ascii", 0, 4)).toBe("RIFF");
+    expect(poster.toString("ascii", 8, 12)).toBe("WEBP");
+    expect(poster.readUInt32LE(4) + 8).toBe(poster.byteLength);
+    const initial = glb.byteLength + poster.byteLength;
+    expect(initial).toBeLessThanOrEqual(2 * 1024 * 1024);
+    expect(poster.byteLength).toBeLessThanOrEqual(160 * 1024);
+    expect(
+      details.reduce(
+        (bytes, zone) => bytes + statSync(fixture(prefix, `${zone}.glb`)).size,
+        initial,
+      ),
+    ).toBeLessThanOrEqual(8 * 1024 * 1024);
+    const groups = model.nodes.filter(({ name }) => name.startsWith("zone_"));
+    expect(groups.map(({ name }) => name.slice(5)).sort()).toEqual(details);
+    const hero = model.nodes.find((node) => node.name === "Hero_Camera");
+    expect(model.cameras[hero.camera].type).toBe("orthographic");
+    const clip = model.animations.find(
+      (animation) => animation.name === "Hero_Orbit_4s",
+    );
+    const channelValues = (channel, width) => {
+      const sampler = clip.samplers[channel.sampler];
+      expect(model.accessors[sampler.input].max).toEqual([4]);
+      expect(model.nodes[channel.target.node]).toBe(hero);
+      const accessor = model.accessors[sampler.output];
+      const start =
+        jsonEnd + 8 + model.bufferViews[accessor.bufferView].byteOffset;
+      return (key) =>
+        Array.from({ length: width }, (_, i) =>
+          glb.readFloatLE(start + 4 * (key * width + i)),
+        );
+    };
+    for (const channel of clip.channels) {
+      const sample = channelValues(
+        channel,
+        channel.target.path === "rotation" ? 4 : 3,
+      );
+      const sampler = clip.samplers[channel.sampler];
+      const last = model.accessors[sampler.output].count - 1;
+      expect(sample(0)).toEqual(sample(last));
+      expect(sample(Math.floor(last / 2))).not.toEqual(sample(0));
+    }
+  },
+);
 
 test("only international residences use labels 10 and 11", () => {
   const campus = guiyangCampus("zh", (url) => url);
-  const addresses = new Map(campus.landmarks.filter((v) => v.dorms).map((v) => [v.id, v.dorms]));
+  const addresses = new Map(
+    campus.landmarks.filter((v) => v.dorms).map((v) => [v.id, v.dorms]),
+  );
   expect([...addresses.keys()]).toEqual(["residences", "international-life"]);
   const west = addresses.get("residences");
   const east = addresses.get("international-life");
@@ -230,5 +293,7 @@ test("only international residences use labels 10 and 11", () => {
   expect(west.some(([, x, , z]) => x === 340 && z === -16)).toBe(false);
   expect(east.map(([n]) => n)).toEqual([10, 11]);
   expect(east[1][3]).toBeLessThan(east[0][3]);
-  expect(new Set([...west, ...east].map(([, x, , z]) => [x, z].join(","))).size).toBe(11);
+  expect(
+    new Set([...west, ...east].map(([, x, , z]) => [x, z].join(","))).size,
+  ).toBe(11);
 });
