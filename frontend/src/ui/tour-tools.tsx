@@ -1,4 +1,8 @@
+import { guides } from "../content/guides";
+import { guidePath, shareUrl } from "../site-urls";
+import { track } from "../analytics";
 import {
+  BookOpen as GuideIcon,
   Check,
   Eye,
   EyeSlash,
@@ -23,6 +27,7 @@ type SearchProps = {
 };
 
 type Props = SearchProps & {
+  view: string;
   currentLabel: string;
   pinsVisible: boolean;
   onTogglePins: () => void;
@@ -62,6 +67,7 @@ const copy = {
 };
 
 export function TourTools({
+  view,
   locale,
   campus,
   alternate,
@@ -71,6 +77,7 @@ export function TourTools({
   onTogglePins,
 }: Props) {
   const t = copy[locale];
+  const guide = guides.find((g) => g.stops.includes(view));
   const PinIcon = pinsVisible ? Eye : EyeSlash;
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -109,7 +116,8 @@ export function TourTools({
 
   async function share(native: boolean) {
     dismiss();
-    const url = window.location.href;
+    track("share_action");
+    const url = shareUrl(window.location.href);
     if (native) {
       try {
         await navigator.share({
@@ -119,13 +127,17 @@ export function TourTools({
         setFeedback(t.shared);
         return;
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return;
+        if (error instanceof Error && error.name === "AbortError") {
+          track("share_cancel");
+          return;
+        }
         setManual(url);
         return;
       }
     }
     try {
       await navigator.clipboard.writeText(url);
+      track("share_copy");
       setFeedback(t.copied);
     } catch {
       setManual(url);
@@ -197,6 +209,19 @@ export function TourTools({
             <ShareNetwork size={20} />
           </button>
         )}
+      {guide && (
+        <a
+          className="guide-link"
+          title={guide[locale].title}
+          aria-label={
+            (locale === "zh" ? "分享专题 · " : "Share guide · ") +
+            guide[locale].title
+          }
+          href={guidePath(locale, guide.slug) + "#share"}
+        >
+          <GuideIcon size={20} aria-hidden />
+        </a>
+      )}
       <span role="status" className="tour-feedback">
         {feedback}
       </span>

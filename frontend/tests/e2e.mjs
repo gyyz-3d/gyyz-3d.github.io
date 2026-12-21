@@ -1,3 +1,4 @@
+import { checkAnalytics } from "./analytics-browser.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { verifyWechatQr } from "../scripts/verify-wechat-qr.mjs";
@@ -205,7 +206,10 @@ async function oldCampusTour(page, expectAssets) {
   const menuPosition = await page.locator(".tour-menu summary").boundingBox();
   await page.tap('.campus-choice a[href="/old/"]');
   await page.waitForURL("/old/");
-  await page.getByText(/2005/).waitFor();
+  await page
+    .locator(".reconstruction-note")
+    .filter({ hasText: /2005/ })
+    .waitFor();
   await page.tap("a.language");
   await page.waitForURL("/en/old/");
   await page
@@ -776,6 +780,20 @@ async function campusSwitch(page, expectAssets) {
         window.artTransitions.includes(layer),
       ),
     );
+    await page.waitForFunction(
+      (path) =>
+        document.querySelector("link[rel=canonical]").href ===
+        "https://gyyz-3d.github.io" + path,
+      old,
+    );
+    assert.equal(
+      await page.locator('meta[property="og:url"]').getAttribute("content"),
+      "https://gyyz-3d.github.io" + old,
+    );
+    assert.equal(
+      await page.locator(".discovery .reading > details").count(),
+      4,
+    );
     await page.click(".campus-choice [aria-current]");
     await page.goBack();
     await selected(path);
@@ -821,6 +839,66 @@ async function campusSwitch(page, expectAssets) {
     assert.equal(await menu.getAttribute("open"), null);
     expectAssets();
   }
+}
+
+async function guides(page, expectAssets) {
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(width === 320 ? "/en/" : "/");
+    await page.locator(".stories a").first().scrollIntoViewIfNeeded();
+    assert.equal(
+      await page.locator(".discovery .reading > details").count(),
+      5,
+    );
+    await page.locator(".discovery summary").first().click();
+    assert.ok(
+      await page.locator('.discovery a[href$="#landmark=lake"]').isVisible(),
+    );
+    await page.locator(".stories a").first().click();
+    await page.locator(".essay h1").waitFor();
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    );
+    assert.equal(await page.locator(".stop").count(), 4);
+    await page.click("a.language");
+    await page.locator(".essay h1").waitFor();
+    assert.equal(
+      new URL(page.url()).pathname,
+      (width === 320 ? "/" : "/en/") + "guides/nanming-lake/",
+    );
+    expectAssets();
+  }
+  const response = await page.goto("/guides/not-a-guide/");
+  assert.equal(response.status(), 404);
+}
+
+async function guideShare(page, expectAssets) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (url) => {
+          window.copyResult = url;
+        },
+      },
+    });
+  });
+  await page.goto("/guides/spring-fruit/?query=private#share");
+  await page.locator("#share button").click();
+  await page.waitForFunction(() => window.copyResult);
+  assert.equal(
+    await page.evaluate(() => window.copyResult),
+    new URL(page.url()).origin + "/guides/spring-fruit/?via=share",
+  );
+  const download = page.waitForEvent("download");
+  await page.locator("#share a[download]").click();
+  assert.equal(
+    (await download).suggestedFilename(),
+    "zh-spring-fruit-card.jpg",
+  );
+  expectAssets();
 }
 
 async function staticHome(page, expectAssets) {
@@ -870,6 +948,22 @@ const { server, base } = await serve();
 try {
   const browser = await chromium.launch();
   try {
+    await checkAnalytics(browser);
+    await check(
+      browser,
+      base,
+      "topic clipboard fallback and QR download",
+      {},
+      guideShare,
+    );
+    console.log("Passed analytics consent, queue and redaction");
+    await check(
+      browser,
+      base,
+      "static bilingual guides and landmark links",
+      { javaScriptEnabled: false },
+      guides,
+    );
     await check(
       browser,
       base,

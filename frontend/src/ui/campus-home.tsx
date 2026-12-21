@@ -25,17 +25,39 @@ function switchCampus(event: MouseEvent<HTMLAnchorElement>) {
 export function CampusHome({
   locale,
   children,
+  discovery,
 }: {
   locale: Locale;
   children: ReactNode;
+  discovery: [ReactNode, ReactNode];
 }) {
   const zh = locale === "zh";
   const old = /\/old\/?$/.test(usePathname());
 
   // Native history changes keep the artwork mounted and retain the initial page's head.
   useEffect(() => {
-    const { title, description, alternates } = homeMetadata(locale, old);
+    const { title, description, alternates, openGraph } = homeMetadata(
+      locale,
+      old,
+    );
     document.title = title;
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute("href", alternates.canonical);
+    for (const [name, value] of Object.entries({
+      title,
+      description,
+      url: alternates.canonical,
+      image: openGraph.images[0].url,
+      "image:alt": title,
+    })) {
+      document
+        .querySelector('meta[property="og:' + name + '"]')
+        ?.setAttribute("content", value);
+      document
+        .querySelector('meta[name="twitter:' + name + '"]')
+        ?.setAttribute("content", value);
+    }
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute("content", description);
@@ -47,50 +69,60 @@ export function CampusHome({
   }, [locale, old]);
 
   return (
-    <div className="landing" data-campus={old ? "xingtan" : "guiyang"}>
-      <SiteHeader locale={locale} old={old} page="home" />
-      <main>
-        <nav
-          className="campus-choice"
-          aria-label={zh ? "选择校区" : "Choose campus"}
-        >
-          {campusLabels(locale).map((item) => (
-            <a
-              key={item.label}
-              href={campusHome(locale, item.old)}
-              aria-current={item.old === old ? "page" : undefined}
-              onClick={switchCampus}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <h1>{zh ? "校园漫游" : "Campus tour"}</h1>
-        <p className="campus-description" aria-live="polite" aria-atomic="true">
-          <span aria-hidden={old}>
+    <>
+      <div className="landing" data-campus={old ? "xingtan" : "guiyang"}>
+        <SiteHeader locale={locale} old={old} page="home" />
+        <main>
+          <nav
+            className="campus-choice"
+            aria-label={zh ? "选择校区" : "Choose campus"}
+          >
+            {campusLabels(locale).map((item) => (
+              <a
+                key={item.label}
+                href={campusHome(locale, item.old)}
+                aria-current={item.old === old ? "page" : undefined}
+                onClick={switchCampus}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <h1>{zh ? "校园漫游" : "Campus tour"}</h1>
+          <p
+            className="campus-description"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <span aria-hidden={old}>
+              {zh
+                ? "从南明门出发，走到丫丫湖畔。"
+                : "From Nanming Gate to the shores of Yaya Lake."}
+            </span>
+            <span aria-hidden={!old}>
+              {zh
+                ? "重走一中桥，回到南明河畔的杏坛巷 1 号。"
+                : "Cross Yizhong Bridge to 1 Xingtan Lane."}
+            </span>
+          </p>
+          <a
+            className="viewer-trigger"
+            href={campusHome(locale, old) + "tour/"}
+          >
+            {zh ? "进入 3D 导览" : "Explore in 3D"}{" "}
+            <ArrowRight size={20} aria-hidden />
+          </a>
+        </main>
+        <div className="campus-art">
+          <p className="reconstruction-note" aria-hidden={!old}>
             {zh
-              ? "从南明门出发，走到丫丫湖畔。"
-              : "From Nanming Gate to the shores of Yaya Lake."}
-          </span>
-          <span aria-hidden={!old}>
-            {zh
-              ? "重走一中桥，回到南明河畔的杏坛巷 1 号。"
-              : "Cross Yizhong Bridge to 1 Xingtan Lane."}
-          </span>
-        </p>
-        <a className="viewer-trigger" href={campusHome(locale, old) + "tour/"}>
-          {zh ? "进入 3D 导览" : "Explore in 3D"}{" "}
-          <ArrowRight size={20} aria-hidden />
-        </a>
-      </main>
-      <div className="campus-art">
-        <p className="reconstruction-note" aria-hidden={!old}>
-          {zh
-            ? "约 2005 年 · 依据老照片推测复原"
-            : "Circa 2005 · Approximation based on historic photos"}
-        </p>
+              ? "约 2005 年 · 依据老照片推测复原"
+              : "Circa 2005 · Approximation based on historic photos"}
+          </p>
+        </div>
+        {children}
       </div>
-      {children}
-    </div>
+      {discovery[old ? 1 : 0]}
+    </>
   );
 }

@@ -1,0 +1,30 @@
+import { test, expect } from "bun:test";
+import { guides } from "../src/content/guides";
+import { guiyangCampus } from "../src/scenes/guiyang-campus";
+import { oldCampus } from "../src/scenes/old-campus";
+import { readView, fragment } from "../src/scenes/campus-address";
+import { shareUrl } from "../src/site-urls";
+test("both translations resolve all guide photos and stops to unique campus views", () => {
+  expect(new Set(guides.map((g) => g.slug)).size).toBe(guides.length);
+  for (const lang of ["zh", "en"]) {
+    const campuses = [guiyangCampus, oldCampus].map((fn) => fn(lang, (x) => x));
+    for (const g of guides) {
+      expect(g[lang].intro.length).toBeGreaterThan(25);
+      expect(g.photos.length).toBe(2);
+      for (const id of g.photos) expect(g.stops).toContain(id);
+      for (const id of g.stops) {
+        const matches = campuses.filter(
+          (c) => readView(fragment(id), c) === id,
+        );
+        expect(matches).toHaveLength(1);
+        if (g.old !== null) expect(matches[0].id === "xingtan").toBe(g.old);
+      }
+    }
+  }
+});
+test("share URLs retain camera and language without campaign parameters", () => {
+  for (const hash of ["#landmark=lake", "#zone=life", ""])
+    expect(shareUrl("https://example.org/en/tour/?source=private" + hash)).toBe(
+      "https://example.org/en/tour/" + hash,
+    );
+});
