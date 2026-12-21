@@ -6,4 +6,6 @@ ignorePatterns = [
   ".next/",
   "out/",
   "build/",
+  # Preserve the exact verification response supplied by Google.
+  "public/google56328bca11c0b6db.html",
 ]
