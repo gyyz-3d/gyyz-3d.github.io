@@ -9,7 +9,7 @@ export function SiteHeader({ locale, page }: {
   const zh = locale === "zh";
   const home = zh ? "/" : "/en/";
   const alternate = zh ? "en" : "zh-Hans";
-  const repositoryLabel = zh ? "在 GitHub 上查看项目（新标签页）" : "View project on GitHub (opens in a new tab)";
+  const githubLabel = zh ? "在 GitHub 上查看校友项目（新标签页）" : "View the alumni project on GitHub (opens in a new tab)";
   return (
     <header className="site-header">
       <a className="wordmark" href={home} aria-label={zh ? "贵阳一中" : "Guiyang No. 1 High School"}>
@@ -30,11 +30,11 @@ export function SiteHeader({ locale, page }: {
       </nav>
       <div>
         <a
-          href="https://github.com/gyyz-3d/gyyz-3d.github.io"
+          href="https://github.com/gyyz-3d"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={repositoryLabel}
-          title={repositoryLabel}
+          aria-label={githubLabel}
+          title={githubLabel}
         >
           <GithubLogoIcon size={22} weight="fill" aria-hidden />
         </a>

@@ -452,6 +452,12 @@ async function homeFooter(page, expectAssets) {
       "https://nextjs.org/", "https://bun.com/", "https://astryx.atmeta.com/", "https://threejs.org/",
     ]);
     const logos = await stack.boundingBox();
+    const github = page.getByRole("link", { name: /GitHub/ });
+    assert.equal(await github.getAttribute("href"), "https://github.com/gyyz-3d");
+    const notice = footer.getByText(zh ? "校友开发 · 非贵阳一中官网" : "Alumni-built · Not the school’s official website");
+    const box = await notice.boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+    assert.ok(zh ? box.x + box.width <= logos.x : box.y >= logos.y + logos.height);
     const contact = await footer.locator(".footer-contact").boundingBox();
     assert.ok(contact.x + contact.width < logos.x && logos.x + logos.width <= page.viewportSize().width);
     await email.click();
