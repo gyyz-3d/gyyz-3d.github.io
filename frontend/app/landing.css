@@ -20,6 +20,7 @@
 
   .landing main {
     position: relative;
+    z-index: 1;
     margin: auto;
     padding: 1.6rem 1rem 1rem;
   }
@@ -29,13 +30,27 @@
     text-wrap: balance;
   }
   .campus-choice {
-    display: inline-flex;
+    display: inline-grid;
+    grid-template-columns: repeat(2, 1fr);
     padding: .2rem;
     border: 1px solid light-dark(#173f392b,#fff5de42);
     background: light-dark(#173f3909,#00192245);
     border-radius: 2rem;
   }
+  .campus-choice::before {
+    content: "";
+    grid-area: 1 / 1;
+    border-radius: inherit;
+    background: var(--ink);
+    transition: transform .3s cubic-bezier(.22,.7,.25,1);
+  }
+  [data-campus="xingtan"] .campus-choice::before {
+    transform: translateX(100%);
+  }
+  .campus-choice a:first-child { grid-area: 1 / 1; }
   .campus-choice a {
+    position: relative;
+    transition: color .24s;
     display: grid;
     place-items: center;
     padding-inline: clamp(.7rem, 2.8vw, 1.4rem);
@@ -47,7 +62,6 @@
     font-size: .95rem;
   }
   .campus-choice a[aria-current] {
-    background: var(--ink);
     color: light-dark(#fff5de,#173f39);
   }
   .campus-choice a:not([aria-current]):hover {
@@ -56,13 +70,19 @@
   .landing main .campus-choice a:focus-visible {
     outline-color: light-dark(#913313,#ffbc82);
   }
-  .landing main .reconstruction-note {
-    font-size: .8125rem;
-    margin-top: .25rem;
-    color: light-dark(#94401f,#ffbd85);
+  .campus-description {
+    display: grid;
+    align-items: center;
   }
-  .landing[data-campus="xingtan"] .viewer-trigger {
-    margin-top: 1.1rem;
+  .campus-description span {
+    grid-area: 1 / 1;
+    transition: opacity .2s .15s, transform .2s .15s;
+  }
+  .campus-description [aria-hidden="true"] {
+    opacity: 0;
+    transform: translateY(.35rem);
+    user-select: none;
+    transition: opacity .15s, transform .15s;
   }
   .landing main p:first-child {
     display: flex;
@@ -120,18 +140,55 @@
     transform: translateY(3px);
     box-shadow: 0 2px 0 #813415;
   }
-  .landing::after {
-    content: "";
+  .campus-art {
+    --art-width: max(100%, 46.16rem);
     grid-row: 3;
-    filter: var(--illustration);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     height: clamp(12rem, min(50svh, 39vw, 89svh - 22rem), 44rem);
     margin-top: max(-2.5rem, -3vw);
-    background: url("/guanshanhu.svg") center bottom / max(100%, 46.16rem) 100%
-      no-repeat;
     pointer-events: none;
   }
-  .landing[data-campus="xingtan"]::after {
+  .campus-art::before, .campus-art::after {
+    content: "";
+    position: absolute;
+    inset: 0 -16px;
+    background: url("/guanshanhu.svg") center bottom / var(--art-width) 100% no-repeat;
+    filter: var(--illustration);
+    mix-blend-mode: plus-lighter;
+    transition: opacity .6s ease-in-out, transform .6s ease-in-out;
+  }
+  .campus-art::after {
     background-image: url("/xingtan.svg");
+  }
+  [data-campus="guiyang"] .campus-art::after {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  [data-campus="xingtan"] .campus-art::before {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  .reconstruction-note {
+    position: absolute;
+    z-index: 1;
+    bottom: 1rem;
+    left: 5vw;
+    margin: 0;
+    padding: .3rem .8rem;
+    font-size: .8125rem;
+    font-weight: 500;
+    border: 1px solid light-dark(#fff8,#fff3);
+    border-radius: 1rem;
+    background: light-dark(#fff9e9e8,#0b2531e8);
+    text-wrap: balance;
+    transition: opacity .45s;
+  }
+  .reconstruction-note[aria-hidden="true"] {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .45s, visibility 0s .45s;
   }
   .landing footer {
     grid-row: 4;
@@ -234,10 +291,18 @@
     }
   }
   @media (max-width: 640px) {
-    .landing::after {
+    .campus-art {
       height: min(36svh, 25rem);
-      background-size: max(100%, min(123svh, 76.92rem)) 100%;
+      --art-width: max(100%, min(123svh, 76.92rem));
       margin-top: 0;
+    }
+    .reconstruction-note {
+      width: max-content;
+      max-width: 92%;
+      left: 50%;
+      translate: -50% 0;
+      bottom: .75rem;
+      font-size: .75rem;
     }
     .landing h1:lang(en) {
       font-size: clamp(2.25rem, 11vw, 3rem);
@@ -282,7 +347,7 @@
       margin-top: 0.5rem;
     }
 
-    .landing::after {
+    .campus-art {
       height: 8rem;
     }
   }
