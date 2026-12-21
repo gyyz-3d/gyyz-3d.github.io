@@ -48,7 +48,7 @@ function tour({ path, launch, area, first, nearby, model, touch = false, retry =
     if (touch) await activate(trigger);
     else await trigger.press("Enter");
     await page.waitForURL(path + "tour/");
-    await page.locator('nav [aria-current="page"][href="' + path + 'tour/"]').waitFor();
+    await page.locator('.tour-menu[data-active] [aria-current="page"][href="' + path + 'tour/"]').waitFor({ state: "attached" });
     await at("overview");
     await viewer.locator("canvas").waitFor();
     assert.equal(await viewer.locator("button[data-pin]:visible").count(), 5);
@@ -161,6 +161,7 @@ async function oldCampusTour(page, expectAssets) {
     Object.defineProperty(navigator, "share", { value: async ({ url }) => { window.shared = url; } });
   });
   await page.goto("/");
+  const menuPosition = await page.locator(".tour-menu summary").boundingBox();
   await page.tap('.campus-choice a[href="/old/"]');
   await page.waitForURL("/old/");
   await page.getByText(/2005/).waitFor();
@@ -193,6 +194,8 @@ async function oldCampusTour(page, expectAssets) {
   await page.tap("[data-landmark=old-gate]");
   await at("old-gate", "ready");
   expectAssets(...oldOverview, river, ...oldOverview, river);
+  assert.deepEqual(await page.locator(".tour-menu summary").boundingBox(), menuPosition);
+  await page.tap(".tour-menu summary");
   await page.tap('header nav a[href="/tour/"]');
   await page.waitForURL("/tour/");
   await at("overview");
@@ -553,6 +556,79 @@ async function homeFooter(page, expectAssets) {
   }
 }
 
+async function campusSwitch(page, expectAssets) {
+  const layout = () => page.locator("header, .campus-choice, h1, .viewer-trigger, .campus-art, footer")
+    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
+  const menu = page.locator(".tour-menu");
+  const trigger = menu.locator("summary");
+  const links = menu.locator("a");
+  const selected = (path) => page.locator(`.campus-choice [aria-current=page][href="${path}"]`).waitFor();
+  for (const [path, width, height] of [["/", 1440, 900], ["/en/", 320, 640]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.artTransitions = [];
+      document.querySelector(".campus-art").addEventListener("transitionrun", (event) => {
+        if (event.propertyName === "opacity") window.artTransitions.push(event.pseudoElement);
+      });
+    });
+    const initial = await layout();
+    const origin = await page.evaluate(() => performance.timeOrigin);
+    const old = path + "old/";
+    await page.click(`.campus-choice [href="${old}"]`);
+    await selected(old);
+    assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
+    assert.deepEqual(await layout(), initial);
+    assert.equal(await page.getAttribute(".viewer-trigger", "href"), old + "tour/");
+    assert.equal(await page.getAttribute("header nav > a", "href"), old);
+    assert.equal(await page.getAttribute(".language", "href"), path === "/" ? "/en/old/" : "/old/");
+    await page.waitForFunction(() => /杏坛巷|Xingtan/.test(document.title));
+    await page.waitForFunction(() => ["::before", "::after"].every((layer) => window.artTransitions.includes(layer)));
+    await page.click(".campus-choice [aria-current]");
+    await page.goBack();
+    await selected(path);
+    await page.goForward();
+    await selected(old);
+    await page.reload();
+    await selected(old);
+    await trigger.hover();
+    await links.first().waitFor();
+    assert.equal(await menu.locator("[aria-current]").getAttribute("href"), old + "tour/");
+    assert.equal(await links.first().getAttribute("href"), path + "tour/");
+    const box = await menu.locator(".tour-links").boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    assert.ok(await page.evaluate(() => document.querySelector("header").scrollWidth <= innerWidth));
+    await page.mouse.move(3, height - 5);
+    await page.locator(".tour-menu[open]").waitFor({ state: "detached" });
+    await trigger.click();
+    await links.first().waitFor();
+    await trigger.click();
+    assert.equal(await menu.getAttribute("open"), null);
+    await trigger.press("ArrowDown");
+    assert.ok(await links.first().evaluate((link) => link === document.activeElement));
+    await page.keyboard.press("Tab");
+    assert.ok(await links.last().evaluate((link) => link === document.activeElement));
+    await page.keyboard.press("Escape");
+    assert.ok(await trigger.evaluate((element) => element === document.activeElement));
+    await trigger.press("Enter");
+    await page.locator(".tour-menu[open]").waitFor();
+    await page.mouse.click(3, height - 5);
+    assert.equal(await menu.getAttribute("open"), null);
+    expectAssets();
+  }
+}
+
+async function staticHome(page, expectAssets) {
+  await page.goto("/en/");
+  await page.click('.campus-choice [href="/en/old/"]');
+  await page.waitForURL("/en/old/");
+  await page.locator(".reconstruction-note").waitFor();
+  await page.click(".tour-menu summary");
+  await page.locator('.tour-links [href="/en/old/tour/"]').waitFor();
+  expectAssets();
+}
+
 async function navigation(page) {
   const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   await page.goto("/");
@@ -582,6 +658,8 @@ const { server, base } = await serve();
 try {
   const browser = await chromium.launch();
   try {
+    await check(browser, base, "campus switch, history and tour menu", {}, campusSwitch);
+    await check(browser, base, "static campus links without JavaScript", { javaScriptEnabled: false }, staticHome);
     await check(browser, base, "homepage contact and stack links", { reducedMotion: "reduce" }, homeFooter);
     await check(browser, base, "map marker visibility across views and languages", {
       viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
