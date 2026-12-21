@@ -13,6 +13,9 @@ try {
     reducedMotion: "reduce",
     colorScheme: "light",
   });
+  await page.addInitScript(() =>
+    localStorage.setItem("campus-statistics", "no"),
+  );
   for (const id of [
     "lake",
     "dezhong",

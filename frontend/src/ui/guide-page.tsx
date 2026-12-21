@@ -54,7 +54,7 @@ export function GuidePage({ locale, slug }: { locale: Locale; slug: string }) {
               }),
             }}
           />
-          <a className="folio" href={campusHome(locale, old)}>
+          <a className="folio" href={campusHome(locale, old) + "guides/"}>
             ← {zh ? "贵阳一中 · 校园图志" : "Guiyang No. 1 · Field notes"}
           </a>
           <h1>{g[locale].title}</h1>

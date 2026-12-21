@@ -16,7 +16,11 @@ export function pageMetadata(
   return {
     title,
     description,
-    other: { dateUpdate: contentUpdated },
+    other: {
+      dateUpdate: /^\/(old\/)?(guides\/)?$/.test(path)
+        ? "2026-12-22"
+        : contentUpdated,
+    },
     alternates: {
       canonical,
       languages: { "zh-Hans": origin + path, en: origin + "/en" + path },
