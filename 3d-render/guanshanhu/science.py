@@ -7,8 +7,10 @@ back elevation and dimensions hidden in the plaza photograph are illustrative.
 from itertools import pairwise
 from math import cos, pi, sin, tau
 
-import architecture
-from sports import LIGHT, STEEL, Frame, panel
+import facade
+from court import STEEL, panel
+
+from .sports import LIGHT, Frame
 
 BRICK, RETURN, CAP = "#b76b53", "#955642", "#cf8065"
 FASCIA, ALUMINIUM, CILL = "#f8f4e9", "#c1cece", "#839498"
@@ -24,7 +26,7 @@ STOREYS = (
 STAIRS = (3.84, 4.98, 16.16, 17.3)
 ENTRANCE = (9.18, 12.22)
 
-# Hand-drawn paths in the same 16-unit square as architecture.strokes.
+# Hand-drawn paths in the same 16-unit square as facade.strokes.
 SIGN = {
     "科": ("51 03", "06 65", "32 3F", "36 29 0C", "37 59", "81 A3", "76 98", "D0 DF", "6C FA"),
     "技": ("14 64", "40 4E 2D", "0A 78", "74 F3", "B0 B7", "77 E7 CB 9E 6F", "88 BB FE"),
@@ -227,7 +229,7 @@ def portal(f):
     f.box(0, 18.6, -0.8, 18.55, 0.18, 20.87, "#b4b7b4")
     for i, letter in enumerate("科技艺术馆"):
         glyph = [[(int(x, 16), int(y, 16), 1.08) for x, y in path.split()] for path in SIGN[letter]]
-        architecture.strokes(f, glyph, (i - 2) * 1.68, 16.99, 9.716, 1.28, 1.42, "#ffdf82", "#623927")
+        facade.strokes(f, glyph, (i - 2) * 1.68, 16.99, 9.716, 1.28, 1.42, "#ffdf82", "#623927")
 
     for y in (9.75, 14.05):
         windows(f, 0, y, 9.626, 13.86, 2.65, 12, entry=True)
@@ -279,7 +281,7 @@ def wing(m, detail, a, b, stair):
     """
     half = 0.023 * (b - a) / 2
     yaw = 0.029 - 0.023 * (a + b) / 2
-    f = architecture.Frame(m, detail, 328, 155, yaw)
+    f = facade.Frame(m, detail, 328, 155, yaw)
 
     def span(offset):
         radius = 244 + offset
@@ -379,5 +381,5 @@ def science_arts(m, detail):
     for i in (24, 24.4, 24.8):
         m.box(*site(i, 10, -9.27), 0.79, 15, 0.23, GLASS, -0.53)
     x, _, z = site(10.7)
-    portal(architecture.Frame(m, detail, x, z, -0.2171))
+    portal(facade.Frame(m, detail, x, z, -0.2171))
     dome(m, x, z, 18.69, 7.28, detail)

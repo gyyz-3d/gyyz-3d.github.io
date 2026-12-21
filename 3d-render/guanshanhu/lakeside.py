@@ -3,9 +3,11 @@
 from itertools import pairwise
 from math import atan2, cos, hypot, sin, tau
 
-from architecture import Frame, roof, window
+from facade import Frame
 from mesh import ring
-from pool import cycad
+
+from .architecture import roof, window
+from .pool import cycad
 
 STONE = "#f2e8d9"
 BRICK = "#ce7351"

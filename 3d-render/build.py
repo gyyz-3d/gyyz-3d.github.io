@@ -1,38 +1,16 @@
-"""Rebuild the campus and all four interchangeable close-ups."""
+"""Rebuild both campuses and their interchangeable close-ups."""
 
 import argparse
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import architecture
-import arts
-import international
-import landscape
-import sports
-import west
-from mesh import Glb, Mesh
+import guanshanhu
+import xingtan
+from mesh import Glb
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 ASSETS = FRONTEND / "public/campus-preview"
-
-
-def region(zone, detail):
-    m = Mesh()
-    if zone == "hill":
-        landscape.north(m, detail)
-        landscape.lake(m, detail)
-        west.build(m, detail)
-        arts.foothills(m, detail)
-    if zone in ("plaza", "courts"):
-        architecture.build(m, zone, detail)
-    if zone == "courts":
-        international.build(m, zone, detail)
-    if zone == "sport":
-        sports.build(m, detail)
-    if not m.triangles:
-        raise ValueError(f"Missing geometry for {zone}")
-    return m
 
 
 def check(glb, path, overview=False):
@@ -53,32 +31,34 @@ def check(glb, path, overview=False):
     print(f"  {triangles} triangles, {count} primitives")
 
 
+def write_campus(folder, prefix, ground, zones, draw, camera):
+    def model():
+        glb = Glb()
+        if prefix == "xingtan":
+            glb.model["asset"]["generator"] = "Xingtan Lane campus miniature"
+        return glb
+
+    campus = model()
+    campus.add("base", ground)
+    for zone in zones:
+        campus.add("zone_" + zone, draw(zone, False))
+        close = model()
+        close.add("detail_" + zone, draw(zone, True))
+        path = folder / f"{prefix}-{zone}.glb"
+        close.write(path)
+        check(close, path)
+    campus.hero(**camera)
+    path = folder / f"{prefix}-yizhong.glb"
+    campus.write(path)
+    check(campus, path, overview=True)
+
+
 def build(output):
     output.mkdir(parents=True, exist_ok=True)
-    campus = Glb()
-    ground = Mesh()
-    for part in (
-        landscape.slab,
-        landscape.roads,
-        landscape.planting,
-        landscape.mountain,
-    ):
-        part(ground)
-    campus.add("base", ground)
-
     # Finish all budgets before replacing any previously published model.
     with TemporaryDirectory(dir=output) as tmp:
-        for zone in ("hill", "sport", "plaza", "courts"):
-            campus.add("zone_" + zone, region(zone, False))
-            close = Glb()
-            close.add("detail_" + zone, region(zone, True))
-            path = Path(tmp) / f"guiyang-{zone}.glb"
-            close.write(path)
-            check(close, path)
-        campus.hero()
-        path = Path(tmp) / "guiyang-yizhong.glb"
-        campus.write(path)
-        check(campus, path, overview=True)
+        write_campus(Path(tmp), "guiyang", guanshanhu.ground(), guanshanhu.ZONES, guanshanhu.region, {})
+        write_campus(Path(tmp), "xingtan", xingtan.ground(), xingtan.ZONES, xingtan.region, xingtan.HERO)
         assets = sorted(Path(tmp).glob("*.glb"))
         subprocess.run(["bun", FRONTEND / "scripts/compress-campus.mjs", *assets], check=True)
         for asset in assets:
