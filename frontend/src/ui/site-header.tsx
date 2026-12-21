@@ -1,29 +1,92 @@
-import { Cube, GithubLogoIcon, Globe } from "@phosphor-icons/react/dist/ssr";
-import { campusHome, type Locale } from "../locale";
+"use client";
+
+import { useEffect, useRef } from "react";
+import { CaretDown, Check, Cube, GithubLogoIcon, Globe } from "@phosphor-icons/react/dist/ssr";
+import { campusHome, campusLabels, type Locale } from "../locale";
 import { ThemeToggle } from "./theme-toggle";
 
-export function CampusLinks({ locale, old, tour = false }: {
-  locale: Locale;
-  old: boolean;
-  tour?: boolean;
-}) {
-  const zh = locale === "zh";
-  const path = tour ? "tour/" : "";
-  const campuses = [
-    { old: false, label: zh ? "观山湖校区" : "Guanshanhu", short: zh ? "观山湖" : "New" },
-    { old: true, label: zh ? "杏坛巷老校区" : "Old campus", short: zh ? "老校区" : "Old" },
-  ];
-  return campuses.map((item) => (
-    <a
-      key={item.label}
-      href={campusHome(locale, item.old) + path}
-      aria-current={old === item.old ? "page" : undefined}
-      aria-label={tour && !zh && !item.old ? "Guanshanhu · New campus" : item.label}
+function TourMenu({ locale, old, active }: { locale: Locale; old: boolean; active: boolean }) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const hovering = useRef(false);
+
+  useEffect(() => {
+    const details = menu.current!;
+    function dismiss(event: PointerEvent) {
+      if (!details.contains(event.target as Node)) details.open = false;
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      clearTimeout(hoverTimer.current);
+      if (!details.open) return;
+      if (details.contains(document.activeElement)) details.querySelector("summary")?.focus();
+      details.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      clearTimeout(hoverTimer.current);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+
+  return (
+    <details
+      className="tour-menu"
+      ref={menu}
+      data-active={active || undefined}
+      onPointerEnter={(event) => {
+        const details = event.currentTarget;
+        if (event.pointerType !== "mouse" || details.open) return;
+        hoverTimer.current = window.setTimeout(() => {
+          hovering.current = true;
+          details.open = true;
+        }, 140);
+      }}
+      onPointerLeave={(event) => {
+        clearTimeout(hoverTimer.current);
+        if (hovering.current) event.currentTarget.open = false;
+        hovering.current = false;
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
     >
-      <span>{item.label}</span>
-      {tour && <b aria-hidden>{item.short}</b>}
-    </a>
-  ));
+      <summary
+        onClick={(event) => {
+          clearTimeout(hoverTimer.current);
+          // Clicking an already visible hover preview keeps it open for selection.
+          if (hovering.current && menu.current?.open && event.detail) event.preventDefault();
+          hovering.current = false;
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown" || !menu.current) return;
+          event.preventDefault();
+          clearTimeout(hoverTimer.current);
+          hovering.current = false;
+          menu.current.open = true;
+          menu.current.querySelector("a")?.focus();
+        }}
+      >
+        <Cube size={18} aria-hidden />
+        {locale === "zh" ? "校园漫游" : "Campus tour"}
+        <CaretDown size={14} weight="bold" aria-hidden />
+      </summary>
+      <div className="tour-links" onFocus={() => { hovering.current = false; }}>
+        {campusLabels(locale).map((item) => (
+          <a
+            key={item.label}
+            href={campusHome(locale, item.old) + "tour/"}
+            aria-current={old === item.old ? active ? "page" : "true" : undefined}
+          >
+            {item.label}
+            {old === item.old && <Check size={16} weight="bold" aria-hidden />}
+          </a>
+        ))}
+      </div>
+    </details>
+  );
 }
 
 export function SiteHeader({ locale, page, old }: {
@@ -50,13 +113,7 @@ export function SiteHeader({ locale, page, old }: {
         <a href={home} aria-current={page === "home" ? "page" : undefined}>
           {zh ? "首页" : "Home"}
         </a>
-        {page === "tour" ? (
-          <CampusLinks locale={locale} old={old} tour />
-        ) : (
-          <a href={home + "tour/"}>
-            <Cube size={18} aria-hidden />{zh ? "校园漫游" : "Campus tour"}
-          </a>
-        )}
+        <TourMenu locale={locale} old={old} active={page === "tour"} />
       </nav>
       <div>
         <a
