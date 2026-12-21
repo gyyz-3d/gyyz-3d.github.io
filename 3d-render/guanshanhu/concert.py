@@ -3,7 +3,9 @@
 from itertools import pairwise
 from math import atan2, copysign, cos, pi, radians, sin
 
-from sports import PAVING, STEEL, Frame, layer, panel, rect, strip
+from court import STEEL, layer, panel, rect, strip
+
+from .sports import PAVING, Frame
 
 CLAY = "#ce805f"
 BRICK = "#ae614d"

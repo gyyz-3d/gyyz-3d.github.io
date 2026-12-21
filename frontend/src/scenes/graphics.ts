@@ -20,7 +20,11 @@ import { loadModel, releaseModel, type ViewerProgress } from "./graphics-load";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export type { ViewerProgress };
-const zones = ["plaza", "courts", "hill", "sport"] as const;
+const zoneSets = {
+  guiyang: ["plaza", "courts", "hill", "sport"],
+  xingtan: ["river", "class", "field", "hall"],
+} as const;
+export type CampusId = keyof typeof zoneSets;
 export type CampusPose = {
   target: readonly [number, number, number];
   offset: readonly [number, number, number];
@@ -41,7 +45,7 @@ export type CampusView = CampusPose & {
   parent?: string;
   area: string;
   id: string;
-  zone: (typeof zones)[number];
+  zone: (typeof zoneSets)[CampusId][number];
   url: string;
 };
 type Report = (progress: ViewerProgress) => void;
@@ -319,10 +323,9 @@ const KEY_PITCH = 6;
 
 // Spend the same shadow pixels on a smaller footprint at a landmark. Leave
 // enough room for orbiting and keep a constant sun direction across swaps.
-function frameShadows(key: DirectionalLight, pose?: CampusPose) {
-  const extent = pose ? Math.min(490, Math.max(105, pose.span * 1.8)) : 490;
-  if (pose) key.target.position.set(...pose.target);
-  else key.target.position.set(350, 0, 320);
+function frameShadows(key: DirectionalLight, overview: Pick<CampusPose, "target" | "span">, pose?: CampusPose) {
+  const extent = pose ? Math.min(490, Math.max(105, pose.span * 1.8)) : Math.min(490, overview.span * 0.6);
+  key.target.position.set(...(pose ?? overview).target);
   key.position.set(-890, 830, 605).add(key.target.position);
   const texel = (2 * extent) / key.shadow.mapSize.x;
   key.shadow.bias = -0.00034 * texel;
@@ -351,6 +354,7 @@ export async function openCampusViewer(
   onReset: () => void,
   onNavigate: (name: string) => void,
   pins: CampusPin[],
+  campus: CampusId,
 ): Promise<CampusViewer> {
   signal.throwIfAborted();
   const renderer = new WebGPURenderer({ alpha: true, antialias: true });
@@ -381,6 +385,7 @@ export async function openCampusViewer(
   let hero: OrthographicCamera;
   let position: Vector3;
   let target: Vector3;
+  let shadowFrame: Pick<CampusPose, "target" | "span">;
   // One entry per visited asset (four at most), owned by this viewer alone.
   const visited = new Map<CampusView["zone"], Group>();
   let detail: { base: Object3D; model: Group } | undefined;
@@ -406,7 +411,7 @@ export async function openCampusViewer(
     );
   };
   const render = (lens: typeof camera, aim = controls!.target) => {
-    if (key.shadow.needsUpdate) frameShadows(key, detail && stop ? view : undefined);
+    if (key.shadow.needsUpdate) frameShadows(key, shadowFrame, detail && stop ? view : undefined);
     // Keep the subject crisp as the dolly changes distance during a flight.
     const distance = lens.position.distanceTo(aim);
     haze.near = distance + 10;
@@ -835,7 +840,7 @@ export async function openCampusViewer(
     canvas.addEventListener("webglcontextlost", lost);
     // Earlier single-file exports share the hero camera name but use an
     // incompatible world scale. Never frame those with the new close-ups.
-    if (zones.some((zone) => !decoded.scene.getObjectByName("zone_" + zone))) {
+    if (zoneSets[campus].some((zone) => !decoded.scene.getObjectByName("zone_" + zone))) {
       throw new Error("Incompatible campus overview");
     }
     const authored = decoded.cameras.find((item) => item.name === "Hero_Camera");
@@ -849,7 +854,10 @@ export async function openCampusViewer(
     const forward = hero.getWorldDirection(new Vector3());
     // Orbit around the point on the view ray nearest the model's centre.
     const center = new Box3().setFromObject(model).getCenter(new Vector3());
-    target = position.clone().addScaledVector(forward, center.sub(position).dot(forward));
+    target = position.clone().addScaledVector(forward, center.clone().sub(position).dot(forward));
+    shadowFrame = campus === "guiyang"
+      ? { target: [350, 0, 320], span: 855 }
+      : { target: [center.x, 0, center.z], span: hero.right - hero.left };
     overview.near = hero.near;
     overview.far = hero.far;
     renderer.shadowMap.enabled = true;

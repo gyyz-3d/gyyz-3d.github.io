@@ -8,15 +8,16 @@ declare global {
 // This script contains no interpolated user or URL data.
 export const compatibilityCheck = `
 (function () {
+  var script = document.currentScript;
   function unsupported() {
-    location.replace(document.documentElement.lang === 'en' ? '/en/unsupported/' : '/unsupported/');
+    location.replace(script.getAttribute("data-unsupported"));
   }
   if (!window.WebAssembly || !window.ResizeObserver || !window.AbortController || !window.AbortSignal ||
       !AbortSignal.prototype.throwIfAborted) {
     unsupported();
     return;
   }
-  var model = document.currentScript.dataset.model;
+  var model = script.dataset.model;
   function ready() {
     // Start before hydration. Unlike link preload, fetch can revalidate
     // the stable filename even if a previous release is still fresh.

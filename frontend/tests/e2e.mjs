@@ -5,6 +5,8 @@ import { serve } from "./static-server.mjs";
 
 const poster = "guiyang-yizhong.webp";
 const overview = ["guiyang-yizhong.glb", poster];
+const oldPoster = "xingtan-yizhong.webp";
+const oldOverview = ["xingtan-yizhong.glb", oldPoster];
 
 async function check(browser, baseURL, name, options, run) {
   const context = await browser.newContext({ baseURL, ...options });
@@ -135,6 +137,67 @@ async function staticImage(page, expectAssets) {
   await page.waitForURL("/campus-preview/" + poster);
   await page.waitForFunction(() => document.images[0]?.naturalWidth > 0);
   expectAssets(poster);
+}
+
+async function oldCampusFallback(page, expectAssets) {
+  await page.addInitScript(() => { window.ResizeObserver = undefined; });
+  await page.goto("/old/tour/", { waitUntil: "commit" });
+  await page.waitForURL("/old/unsupported/");
+  await page.click("a.language");
+  await page.waitForURL("/en/old/unsupported/");
+  assert.equal(await page.getByRole("link", { name: "Check again" }).getAttribute("href"), "/en/old/tour/");
+  expectAssets();
+  await page.getByRole("link", { name: "View campus image" }).click();
+  await page.waitForURL("/campus-preview/" + oldPoster);
+  await page.waitForFunction(() => document.images[0]?.naturalWidth > 0);
+  expectAssets(oldPoster);
+}
+
+async function oldCampusTour(page, expectAssets) {
+  const at = (id, detail = "idle") =>
+    page.locator(`[data-status=ready][data-view="${id}"][data-detail-status="${detail}"] canvas`).waitFor();
+  const river = "xingtan-river.glb";
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: async ({ url }) => { window.shared = url; } });
+  });
+  await page.goto("/");
+  await page.tap('.campus-choice a[href="/old/"]');
+  await page.waitForURL("/old/");
+  await page.getByText(/2005/).waitFor();
+  await page.tap("a.language");
+  await page.waitForURL("/en/old/");
+  await page.locator('.campus-choice [aria-current=page][href="/en/old/"]').waitFor();
+  expectAssets();
+  await page.tap(".viewer-trigger");
+  await page.waitForURL("/en/old/tour/");
+  await at("overview");
+  await page.locator("[data-pin=river]").waitFor();
+  assert.equal(await page.locator("button[data-pin]:visible").count(), 4);
+  assert.equal(await page.locator("button[data-landmark]:visible").count(), 0);
+  await page.tap("[data-pin=river]");
+  await at("area-river");
+  await page.tap("[data-tour-search]");
+  const search = page.getByRole("combobox");
+  await search.fill("一中桥");
+  await page.locator("[data-result=yizhong-bridge]").waitFor();
+  expectAssets(...oldOverview);
+  await search.press("Enter");
+  await at("yizhong-bridge", "ready");
+  await page.tap("[data-tour-share]");
+  assert.equal(await page.evaluate(() => window.shared), page.url());
+  expectAssets(...oldOverview, river);
+  await page.tap("a.language");
+  await page.waitForURL("/old/tour/#landmark=yizhong-bridge");
+  await at("yizhong-bridge", "ready");
+  await page.tap("[data-back=area]");
+  await page.tap("[data-landmark=old-gate]");
+  await at("old-gate", "ready");
+  expectAssets(...oldOverview, river, ...oldOverview, river);
+  await page.tap('header nav a[href="/tour/"]');
+  await page.waitForURL("/tour/");
+  await at("overview");
+  await page.locator("[data-pin=study]").waitFor();
+  expectAssets(...oldOverview, river, ...oldOverview, river, ...overview);
 }
 
 async function overviewFailure(page, expectAssets) {
@@ -531,6 +594,10 @@ try {
     await check(browser, base, "theme and direct navigation", { colorScheme: "dark" }, navigation);
     await check(browser, base, "unsupported browser and retry", {}, unsupported);
     await check(browser, base, "missing browser API and static panorama", {}, staticImage);
+    await check(browser, base, "old campus compatibility and poster", {}, oldCampusFallback);
+    await check(browser, base, "old campus entry, sharing, search and campus switch", {
+      viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    }, oldCampusTour);
     await check(browser, base, "early overview failure", {}, overviewFailure);
     await check(browser, base, "cancel, revisit and reset", { reducedMotion: "reduce" }, revisit);
     await check(browser, base, "lakeside close-up reuses the hill model", { reducedMotion: "reduce" }, lakeside);

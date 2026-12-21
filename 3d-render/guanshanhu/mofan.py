@@ -2,8 +2,9 @@
 
 from math import cos, pi, sin, tau
 
-from architecture import LETTERS, Frame, strokes
-from landscape import grade
+from facade import LETTERS, Frame, strokes
+
+from .landscape import grade
 
 STONE, JOINT = "#e6d8bf", "#948675"
 STEEL, GLASS = "#343f43", "#507786"

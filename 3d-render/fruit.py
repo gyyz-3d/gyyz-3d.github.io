@@ -308,11 +308,13 @@ def _overflow(f, rng, sx, sz):
             )
 
 
-def sculpture(f):
+def sculpture(f, *, running=True):
     _stand(f)
     for k in range(3):
         _petal(f, k)
     _arils(f)
+    if not running:
+        return
     rng = Random(1906)
     for sx in (-1, 1):
         for sz in (-1, 1):

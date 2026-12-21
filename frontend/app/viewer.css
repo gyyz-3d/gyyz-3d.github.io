@@ -10,6 +10,12 @@
     container: campus / inline-size;
     min-height: 0;
   }
+  .tour noscript a {
+    display: block;
+    padding: 1rem;
+    text-align: center;
+  }
+  .tour noscript:has(a) + .viewer-content { display: none; }
   .viewer-foot {
     display: flex;
     justify-content: space-between;

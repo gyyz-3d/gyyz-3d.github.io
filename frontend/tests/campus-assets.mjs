@@ -3,7 +3,11 @@ import { readFile } from "node:fs/promises";
 
 // Intentionally independent of the scene manifest.
 export const zones = ["courts", "hill", "plaza", "sport"];
+export const oldZones = ["class", "field", "hall", "river"];
 const names = [
+  "xingtan-yizhong.glb",
+  "xingtan-yizhong.webp",
+  ...oldZones.map((zone) => `xingtan-${zone}.glb`),
   "guiyang-yizhong.glb",
   "guiyang-yizhong.webp",
   ...zones.map((zone) => `guiyang-${zone}.glb`),
@@ -13,7 +17,7 @@ export function checkCampusFiles(exported) {
   assert.deepEqual(
     exported.filter((name) => /^campus-preview\//.test(name)).sort(),
     names.map((name) => `campus-preview/${name}`).sort(),
-    "only the six approved Guiyang assets ship",
+    "only the twelve approved campus assets ship",
   );
 }
 

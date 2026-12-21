@@ -238,7 +238,7 @@ def admin_name(f):
 
 
 # Yiqun roof only. Hand-drawn after the rooftop photograph, with the same
-# 16-unit (x, y, pressure) convention as architecture.strokes. Keep the
+# 16-unit (x, y, pressure) convention as facade.strokes. Keep the
 # rising crossbars and narrow centres distinct from the stone inscription.
 ROOF_NAME = "貴陽第一中學"
 ROOF_SIZE = {
