@@ -15,17 +15,29 @@ type EventName =
   | "landmark_open";
 export const website = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 export const preference = "campus-statistics";
-export function allowed() {
+let storageFailed = false;
+export function choice() {
+  if (storageFailed) return "blocked";
   try {
-    return (
-      !!website &&
-      location.origin === origin &&
-      navigator.doNotTrack !== "1" &&
-      localStorage.getItem(preference) === "yes"
-    );
+    if (navigator.doNotTrack === "1") return "dnt";
+    const saved = localStorage.getItem(preference);
+    if (saved === null) return "new";
+    if (saved === "seen") return "seen";
+    return saved === "yes" ? "yes" : "no";
   } catch {
-    return false;
+    return "blocked";
   }
+}
+export function isEnabled(state: ReturnType<typeof choice> | null) {
+  return state === "new" || state === "seen" || state === "yes";
+}
+export function allowed() {
+  return (
+    !!website &&
+    typeof location !== "undefined" &&
+    location.origin === origin &&
+    isEnabled(choice())
+  );
 }
 export function payload(name: EventName, path: string) {
   const bare = path.replace(/^\/en\//, "/");
@@ -52,6 +64,15 @@ declare global {
   }
 }
 let pending: Hit[] = [];
+export function saveChoice(value: "yes" | "no" | "seen") {
+  try {
+    localStorage.setItem(preference, value);
+  } catch {
+    storageFailed = true;
+  }
+  if (!allowed()) pending = [];
+  window.dispatchEvent(new Event("campus-privacy"));
+}
 function send(hit: Hit) {
   try {
     void Promise.resolve(window.umami?.track(hit)).catch(() => {});

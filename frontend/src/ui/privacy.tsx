@@ -31,8 +31,8 @@ export function Privacy({ locale }: { locale: Locale }) {
               </h2>
               <p>
                 {zh
-                  ? "允许 Umami Cloud 统计页面访问、分享和模型加载情况。默认关闭，随时可更改。"
-                  : "Allow Umami Cloud to measure page visits, sharing and model loading. Off by default. Change it anytime."}
+                  ? "默认开启。Umami Cloud 统计页面访问、分享和模型加载情况，你可以随时关闭。"
+                  : "On by default. Umami Cloud measures page visits, sharing and model loading. You can turn it off anytime."}
               </p>
             </div>
             <PrivacyChoice locale={locale} />

@@ -10,7 +10,19 @@ const oldPoster = "xingtan-yizhong.webp";
 const oldOverview = ["xingtan-yizhong.glb", oldPoster];
 
 async function check(browser, baseURL, name, options, run) {
-  const context = await browser.newContext({ baseURL, ...options });
+  const context = await browser.newContext({
+    baseURL,
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: "campus-statistics", value: "no" }],
+        },
+      ],
+    },
+    ...options,
+  });
   console.log("Testing", name);
   try {
     const page = await context.newPage();
@@ -896,6 +908,80 @@ async function guides(page, expectAssets) {
   assert.equal(response.status(), 404);
 }
 
+async function firstVisit(page, expectAssets) {
+  const notice = page.locator(".privacy-notice");
+  const enabled = page.locator('.privacy-switch[aria-checked="true"]');
+  const disabled = page.locator(
+    '.privacy-switch[aria-checked="false"]:enabled',
+  );
+  await page.goto("/privacy/");
+  if (!(await page.locator(".privacy-switch").count())) {
+    await page.locator(".choice-status").waitFor();
+    assert.equal(await notice.count(), 0);
+    return;
+  }
+  await notice.getByText("访问统计已开启").waitFor();
+  await enabled.waitFor();
+  assert.ok(await notice.evaluate((n) => !n.contains(document.activeElement)));
+  await notice.getByText("保持开启").click();
+  await notice.waitFor({ state: "hidden" });
+  await page.goto("/en/privacy/");
+  await enabled.waitFor();
+  assert.equal(await notice.count(), 0);
+  await enabled.click();
+  await disabled.waitFor();
+  await page.reload();
+  await disabled.waitFor();
+  assert.equal(await notice.count(), 0);
+
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/en/old/");
+  await notice.getByText("Analytics is on").waitFor();
+  assert.ok(
+    await notice.evaluate(
+      (d) => d.scrollWidth <= d.clientWidth && d.scrollHeight <= d.clientHeight,
+    ),
+  );
+  const mobile = await notice.boundingBox();
+  assert.ok(Math.abs(mobile.x + mobile.width / 2 - 160) <= 1);
+  assert.ok(mobile.y > 284);
+  await notice.getByText("Turn off").click();
+  await page.goto("/privacy/");
+  await disabled.waitFor();
+  assert.equal(await notice.count(), 0);
+
+  await page.evaluate(() => localStorage.clear());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await notice.waitFor();
+  const desktop = await notice.boundingBox();
+  assert.ok(desktop.x > 1000 && desktop.y > 540);
+  await page.locator(".campus-choice a").last().click();
+  await page.waitForURL("**/old/");
+  await notice.waitFor({ state: "hidden" });
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("campus-statistics")),
+    "seen",
+  );
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/");
+  await notice.waitFor();
+  await page.keyboard.press("Escape");
+  await notice.waitFor({ state: "hidden" });
+  await page.goto("/privacy/");
+  await enabled.waitFor();
+  assert.equal(await notice.count(), 0);
+  await page.evaluate(() => localStorage.clear());
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "doNotTrack", { value: "1" }),
+  );
+  await page.reload();
+  await page.locator(".choice-reason").waitFor();
+  assert.equal(await notice.count(), 0);
+  assert.equal(await page.locator("#campus-analytics").count(), 0);
+  expectAssets();
+}
+
 async function privacy(page, expectAssets) {
   const requests = [];
   page.on("request", (request) => {
@@ -1043,6 +1129,17 @@ try {
   const browser = await chromium.launch();
   try {
     await checkAnalytics(browser);
+    console.log("Passed analytics defaults, queue and redaction");
+    await check(
+      browser,
+      base,
+      "first visit analytics notice",
+      {
+        viewport: { width: 320, height: 568 },
+        storageState: { cookies: [], origins: [] },
+      },
+      firstVisit,
+    );
     await check(
       browser,
       base,
@@ -1057,7 +1154,6 @@ try {
       {},
       guideShare,
     );
-    console.log("Passed analytics consent, queue and redaction");
     await check(
       browser,
       base,
