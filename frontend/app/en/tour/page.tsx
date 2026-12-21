@@ -4,7 +4,7 @@ import { Tour } from "../../../src/ui/tour";
 export const metadata = pageMetadata(
   "en",
   "/tour/",
-  "Campus tour · Guiyang No. 1 High School",
+  "Guiyang No. 1 · 3D Campus Tour",
   homeMetadata("en", false).description,
   "nanming-lake",
 );

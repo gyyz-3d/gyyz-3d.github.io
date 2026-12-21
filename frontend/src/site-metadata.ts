@@ -1,6 +1,9 @@
 import type { Locale } from "./locale";
 import { origin, localized } from "./site-urls";
 
+// Date of the bilingual campus content revision, not the build timestamp.
+const contentUpdated = "2026-12-21";
+
 export function pageMetadata(
   locale: Locale,
   path: string,
@@ -13,6 +16,7 @@ export function pageMetadata(
   return {
     title,
     description,
+    other: { dateUpdate: contentUpdated },
     alternates: {
       canonical,
       languages: { "zh-Hans": origin + path, en: origin + "/en" + path },

@@ -11,6 +11,7 @@ export const guides = [
     },
     en: {
       title: "From Nanming Gate to Yaya Lake",
+      searchTitle: "Nanming Gate to Yaya Lake",
       intro:
         "Find the school name at the gate, then look across the plaza to Yiqun Building. Jump to the foot of Yucui Hill and look for the dinosaur by the water.",
     },
@@ -27,6 +28,7 @@ export const guides = [
     },
     en: {
       title: "Classrooms and campus life",
+      searchTitle: "Campus Life · Guiyang No. 1",
       intro:
         "The model groups the three grades around Senxun, Qiyi and Dezhong buildings. Find each one, then locate the library, athletics field and dining hall.",
     },
@@ -43,6 +45,9 @@ export const guides = [
     },
     en: {
       title: "Across the bridge to Xingtan Lane",
+      searchTitle: "Yizhong Bridge to Xingtan Lane",
+      searchDescription:
+        "Cross the Nanming River to explore the old gate and main building of Guiyang No. 1 High School in a photo-based reconstruction of Xingtan Lane around 2005.",
       intro:
         "Look across the Nanming River, step onto the bridge and find the motto on the main building. This reconstruction of the campus around 2005 relies on old photos. Dimensions and obscured details remain approximate.",
     },
@@ -59,6 +64,9 @@ export const guides = [
     },
     en: {
       title: "Spring blossoms, autumn fruit",
+      searchTitle: "Spring Blossoms, Autumn Fruit",
+      searchDescription:
+        "Compare the pomegranate sculptures and fountains at the Guanshanhu and Xingtan Lane campuses of Guiyang No. 1 High School.",
       intro:
         "Compare the red bridge beside the Guanshanhu fountain with the diamond-shaped pool by the old main building. These views show the settings of the two sculptures, without establishing whether one was moved.",
     },

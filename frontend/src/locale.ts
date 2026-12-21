@@ -18,10 +18,10 @@ export function homeMetadata(locale: Locale, old: boolean) {
   const title = old
     ? zh
       ? "杏坛巷老校区 3D 导览 · 贵阳一中"
-      : "Xingtan Lane · Old campus · Guiyang No. 1 High School"
+      : "Xingtan Lane · Guiyang No. 1"
     : zh
       ? "贵阳一中 · 观山湖校区 3D 导览"
-      : "Guiyang No. 1 High School · 3D Campus Tour";
+      : "Guiyang No. 1 · Guanshanhu";
   const description = old
     ? zh
       ? "重走一中桥，探索贵阳一中杏坛巷老校区。依据老照片推测复原 2005 年前后的校园。"

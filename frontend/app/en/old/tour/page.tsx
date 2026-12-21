@@ -4,7 +4,7 @@ import { Tour } from "../../../../src/ui/tour";
 export const metadata = pageMetadata(
   "en",
   "/old/tour/",
-  "Old campus tour · Guiyang No. 1 High School",
+  "Xingtan Lane · 3D Campus Tour",
   homeMetadata("en", true).description,
   "xingtan-memory",
 );

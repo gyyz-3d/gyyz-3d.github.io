@@ -13,8 +13,8 @@ export function metadataForGuide(locale: Locale, slug: string) {
   return pageMetadata(
     locale,
     guidePath("zh", slug),
-    g[locale].title + (locale === "zh" ? " · 贵阳一中" : " · Guiyang No. 1"),
-    g[locale].intro,
+    locale === "zh" ? g.zh.title + " · 贵阳一中" : g.en.searchTitle,
+    locale === "zh" ? g.zh.intro : (g.en.searchDescription ?? g.en.intro),
     slug,
   );
 }

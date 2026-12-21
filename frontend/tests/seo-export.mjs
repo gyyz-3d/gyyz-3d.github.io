@@ -41,6 +41,11 @@ for (const lang of ["", "/en"]) {
       assert.match(html, /<meta name="robots" content="noindex/);
       continue;
     }
+    const description = html.match(
+      /<meta name="description" content="([^"]+)"/,
+    )?.[1];
+    assert.ok([...title].length <= 32, file);
+    assert.ok(description && [...description].length <= 200, file);
     assert.ok(html.includes('rel="canonical" href="' + url + '"'), url);
     assert.ok(html.includes('property="og:url" content="' + url + '"'), url);
     for (const [locale, prefix] of [
@@ -60,11 +65,24 @@ for (const lang of ["", "/en"]) {
     ).metadata();
     assert.equal(width, 1200);
     assert.equal(height, 630);
-    if (!indexed.includes(path)) continue;
+    const dates = [
+      ...html.matchAll(/<meta name="dateUpdate" content="([^"]+)"/g),
+    ];
+    assert.equal(dates.length, 1, file);
+    const date = dates[0][1];
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/, file);
+    assert.equal(new Date(date).toISOString().slice(0, 10), date, file);
     const schema = html.match(
       /<script type="application\/ld\+json">(.*?)<\/script>/,
     )?.[1];
-    assert.equal(JSON.parse(schema).url, url);
+    const data = JSON.parse(schema);
+    assert.equal(data.url, url, file);
+    assert.ok(data.name?.trim(), file);
+    if (path.endsWith("/tour/")) {
+      assert.equal(data["@type"], "WebApplication", file);
+      assert.equal(data.inLanguage, lang ? "en" : "zh-Hans", file);
+      continue;
+    }
     for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
       const target = new URL(href, origin).pathname;
       await access("out" + target + (target.endsWith("/") ? "index.html" : ""));
