@@ -15,7 +15,7 @@
 
 楼号沿用场景的 `dorms` 标签，取景时需下移至楼体。1–3 栋依次为 (177, 88)、(174, 47)、(240, 43)，4–6 栋为 (243, 84)、(247, 122)、(297, 136)，7–9 栋为 (353, 145)、(229, 0)、(283, -7)。
 
-模型依据见 [landscape.py](../3d-render/landscape.py) 的 `north`、`dining`、`dining_stair`、`dining_door`，以及 [history.py](../3d-render/history.py) 和 [mofan.py](../3d-render/mofan.py)。挂牌入口由楼梯局部坐标正侧门框换算，不能据此推定整栋用途。
+模型依据见 [landscape.py](../3d-render/guanshanhu/landscape.py) 的 `north`、`dining`、`dining_stair`、`dining_door`，以及 [history.py](../3d-render/guanshanhu/history.py) 和 [mofan.py](../3d-render/guanshanhu/mofan.py)。挂牌入口由楼梯局部坐标正侧门框换算，不能据此推定整栋用途。
 
 ## 西运动区 west
 
@@ -24,7 +24,7 @@
 | 体育馆与大夏体育馆 `sport` | sport | 大夏体育馆 (122, 384)，椭圆形体育馆与游泳馆共用建筑 (117, 477)，外梯 [118.4, 9.8, 440] |
 | 大田径场 `west` | sport | 场内足球场 (116.5, 273)，南端旗杆 [120.05, 7.8, 341.2]，两侧看台 |
 
-见 [sports.py](../3d-render/sports.py) 的 `field_house`、`oval_hall`、`build` 和 `track`。按[参考资料](guanshanhu/references.md)的合馆说明，游泳馆可从北侧、体育馆从南侧看外观，室内分界及入口未知。
+见 [sports.py](../3d-render/guanshanhu/sports.py) 的 `field_house`、`oval_hall`、`build` 和 `track`。按[参考资料](guanshanhu/references.md)的合馆说明，游泳馆可从北侧、体育馆从南侧看外观，室内分界及入口未知。
 
 ## 教学文艺 study
 
@@ -41,7 +41,7 @@
 | 正本书院 `academy` | hill | 匾额作正本書院。方亭 [287.8, 6.1, 414.5]、木栈道与叠瀑 |
 | 图书馆 `library` | hill | 正面 [204.58, 6, 269.21]，百年之娇雕塑 (195.67, 267.81) |
 
-[architecture.py](../3d-render/architecture.py) 的 `plaza` 以 (291, 458) 为原点，旋转 0.035 弧度。[west.py](../3d-render/west.py) 的 `build` 将雕塑放在图书馆立面局部 (0, 20.35)。楼名、年级与院内场地的证据强度见[参考资料](guanshanhu/references.md)的教学组团及北院说明。
+[architecture.py](../3d-render/guanshanhu/architecture.py) 的 `plaza` 以 (291, 458) 为原点，旋转 0.035 弧度。[west.py](../3d-render/guanshanhu/west.py) 的 `build` 将雕塑放在图书馆立面局部 (0, 20.35)。楼名、年级与院内场地的证据强度见[参考资料](guanshanhu/references.md)的教学组团及北院说明。
 
 ## 东运动区 east
 
@@ -51,7 +51,7 @@
 | 篮球场 `basketball` | sport | 下沉球场、台阶及栏杆，栏杆镜头 [594, -0.35, 465] |
 | 网球场 `south-courts` | sport | 南弯道外侧球场组 [538.49, 1.05, 562.78] |
 
-见 [landscape.py](../3d-render/landscape.py) 的 `EAST_TRACK` 与 [sports.py](../3d-render/sports.py) 的 `east_grounds`。球场排布为模型示意，不据此给单片场地编号。
+见 [landscape.py](../3d-render/guanshanhu/landscape.py) 的 `EAST_TRACK` 与 [sports.py](../3d-render/guanshanhu/sports.py) 的 `east_grounds`。球场排布为模型示意，不据此给单片场地编号。
 
 ## 国际部 intl
 
@@ -61,7 +61,7 @@
 | 五、六食堂 `international-dining` | courts | 第五食堂可看建筑外观 [578, 5, 366]，第六食堂可看二楼外梯 [582.2, 3, 367.71] |
 | 国际部宿舍 `international-life` | courts | 10 栋 (643, 298)，11 栋 (653, 256)，取自楼号标签 |
 
-见 [international.py](../3d-render/international.py) 与[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。
+见 [international.py](../3d-render/guanshanhu/international.py) 与[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。
 
 ## 新增目的地
 
@@ -77,7 +77,7 @@
 
 ## 校门及待核事项
 
-基线的 [landscape.py](../3d-render/landscape.py) 第 293–309 行已经生成以下三座示意门楼。[校门编号资料](guanshanhu/references.md)给出相对位置，路端只用于布置入口示意。补建写实门楼前需核对正面、侧面、题字与尺度。
+基线的 [landscape.py](../3d-render/guanshanhu/landscape.py) 第 293–309 行已经生成以下三座示意门楼。[校门编号资料](guanshanhu/references.md)给出相对位置，路端只用于布置入口示意。补建写实门楼前需核对正面、侧面、题字与尺度。
 
 | 校门 | 模型门楼中心 (x, z) | 证据边界 |
 | --- | --- | --- |
