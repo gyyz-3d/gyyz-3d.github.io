@@ -10,8 +10,8 @@
     "test": "bun test",
     "test:e2e": "bun tests/e2e.mjs",
     "test:export": "bun tests/check-export.mjs",
-    "lint": "bun --bun x eslint",
-    "typecheck": "bun --bun x tsc --noEmit"
+    "lint": "bun lint --no-script",
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.25",
@@ -37,7 +37,7 @@
     "sharp": "0.35.5",
     "typescript": "^5"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "ignoreScripts": [
     "sharp",
     "unrs-resolver"

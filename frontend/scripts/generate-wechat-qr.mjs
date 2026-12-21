@@ -20,8 +20,12 @@ for (let y = 0; y < modules.size; y++) {
 }
 
 // Embed the Simple Icons WeChat mark so the SVG also works offline as an image.
-const mark = await readFile(new URL("./wechat-logo.svg", import.meta.url), "utf8");
-const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${pixels}" height="${pixels}" viewBox="0 0 ${size} ${size}">
+const mark = await readFile(
+  new URL("./wechat-logo.svg", import.meta.url),
+  "utf8",
+);
+const svg =
+  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${pixels}" height="${pixels}" viewBox="0 0 ${size} ${size}">
   <rect width="100%" height="100%" fill="white"/>
   <path d="${rows.join("")}" fill="#173F39" shape-rendering="crispEdges"/>
   <g transform="translate(${center} ${center})">
@@ -32,7 +36,10 @@ const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${pixels
 </svg>\n`);
 const png = await sharp(svg).png().toBuffer();
 await verifyWechatQr(png, "HD PNG");
-await verifyWechatQr(await sharp(svg).resize(208).png().toBuffer(), "SVG preview");
+await verifyWechatQr(
+  await sharp(svg).resize(208).png().toBuffer(),
+  "SVG preview",
+);
 
 const output = new URL("../public/contact/", import.meta.url);
 await mkdir(output, { recursive: true });

@@ -16,13 +16,59 @@ import type { CampusPose, CampusView } from "./graphics";
 // independently of the numbered tour and the four model downloads.
 const paths = [
   // The two campuses are separate graphs, including the two sculpture stops.
-  ["yizhong-bridge", "bridge-deck", "old-gate", "tree-walk", "old-fountain", "old-main"],
-  ["old-gate", "yizhong-bridge", "promenade", "ribbon-block", "old-gate", "old-track"],
-  ["old-track", "old-pitch", "tree-walk", "old-track", "square-block", "left-wing", "old-main"],
-  ["left-wing", "old-fountain", "old-fruit", "old-main", "right-wing", "old-gym"],
-  ["old-fountain", "right-wing", "old-courts", "old-pool", "old-gym", "old-courts", "ribbon-block"],
+  [
+    "yizhong-bridge",
+    "bridge-deck",
+    "old-gate",
+    "tree-walk",
+    "old-fountain",
+    "old-main",
+  ],
+  [
+    "old-gate",
+    "yizhong-bridge",
+    "promenade",
+    "ribbon-block",
+    "old-gate",
+    "old-track",
+  ],
+  [
+    "old-track",
+    "old-pitch",
+    "tree-walk",
+    "old-track",
+    "square-block",
+    "left-wing",
+    "old-main",
+  ],
+  [
+    "left-wing",
+    "old-fountain",
+    "old-fruit",
+    "old-main",
+    "right-wing",
+    "old-gym",
+  ],
+  [
+    "old-fountain",
+    "right-wing",
+    "old-courts",
+    "old-pool",
+    "old-gym",
+    "old-courts",
+    "ribbon-block",
+  ],
   ["entrance", "admin", "academy", "science", "music", "east", "basketball"],
-  ["sport", "dezhong", "entrance", "courts", "senxun", "east", "south-courts", "basketball"],
+  [
+    "sport",
+    "dezhong",
+    "entrance",
+    "courts",
+    "senxun",
+    "east",
+    "south-courts",
+    "basketball",
+  ],
   ["dezhong", "admin", "courts", "science"],
   ["courts", "skybridge", "senxun"],
   ["music", "senxun"],
@@ -30,20 +76,51 @@ const paths = [
   ["west", "history", "dining", "residences", "lake", "library"],
   ["history", "residences"],
   ["west", "dining"],
-  ["music", "international-dining", "international", "international-life", "international-dining"],
+  [
+    "music",
+    "international-dining",
+    "international",
+    "international-life",
+    "international-dining",
+  ],
   ["international-dining", "east"],
   ["basketball", "international"],
-  ["admin", "plaza-flags", "spring-fruit", "nanming", "daxia-gate", "east-football", "east"],
+  [
+    "admin",
+    "plaza-flags",
+    "spring-fruit",
+    "nanming",
+    "daxia-gate",
+    "east-football",
+    "east",
+  ],
   ["nanming", "plaza-flags"],
   ["academy", "pavilion", "library", "centenary", "clinic", "lake"],
-  ["international", "intl-gate", "hall-6", "hall-5", "international-dining", "hall-6"],
+  [
+    "international",
+    "intl-gate",
+    "hall-6",
+    "hall-5",
+    "international-dining",
+    "hall-6",
+  ],
   ["history", "history-wall", "mofan", "history"],
   ["history-wall", "clinic", "dining", "hall-2", "zhongshan-gate", "dorm-1"],
   ["west", "west-football", "west-flags", "daxia-gym", "pool", "gym", "sport"],
   ["sport", "daxia-gym", "west"],
   ["pool", "shiyuan-gate", "gym"],
   ["east-football", "basketball"],
-  ["residences", "dorm-1", "dorm-2", "dorm-3", "dorm-4", "dorm-5", "dorm-6", "dorm-7", "lake"],
+  [
+    "residences",
+    "dorm-1",
+    "dorm-2",
+    "dorm-3",
+    "dorm-4",
+    "dorm-5",
+    "dorm-6",
+    "dorm-7",
+    "lake",
+  ],
   ["lake", "faculty-residence", "residences"],
   ["dorm-4", "dorm-8", "dorm-9", "residences"],
   ["international-life", "dorm-10", "dorm-11", "international-life"],
@@ -185,13 +262,21 @@ function occluder(mesh: Mesh) {
   const local = new Ray();
   return (ray: Ray, end: Vector3) => {
     local.copy(ray).applyMatrix4(inverse);
-    const far = local.origin.distanceToSquared(hit.copy(end).applyMatrix4(inverse));
+    const far = local.origin.distanceToSquared(
+      hit.copy(end).applyMatrix4(inverse),
+    );
     for (let j = 0; j < boxes.length; j++) {
       if (!local.intersectsBox(boxes[j])) continue;
       const limit = Math.min((j + 1) * run, count);
       for (let i = j * run; i < limit; i += 3) {
         if (
-          local.intersectTriangle(vertex(a, i), vertex(b, i + 1), vertex(c, i + 2), false, hit) &&
+          local.intersectTriangle(
+            vertex(a, i),
+            vertex(b, i + 1),
+            vertex(c, i + 2),
+            false,
+            hit,
+          ) &&
           local.origin.distanceToSquared(hit) < far
         )
           return true;
@@ -208,10 +293,18 @@ export function sightline(camera: Camera, solids: Object3D[]) {
     point = new Vector3();
   const blockers: ReturnType<typeof occluder>[] = [];
   return (anchor: Anchor, landmark?: string) => {
-    for (const sample of [anchor, ...(landmark ? (sights[landmark] ?? []) : [])]) {
+    for (const sample of [
+      anchor,
+      ...(landmark ? (sights[landmark] ?? []) : []),
+    ]) {
       world.set(...sample);
       point.copy(world).project(camera);
-      if (!(Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && Math.abs(point.z) <= 1)) continue;
+      if (!(
+        Math.abs(point.x) <= 1 &&
+        Math.abs(point.y) <= 1 &&
+        Math.abs(point.z) <= 1
+      ))
+        continue;
       if (landmark) {
         if (!blockers.length) {
           for (const object of solids)
@@ -234,22 +327,40 @@ export type PinBox = { x: number; y: number; w: number; h: number };
 
 // Intersect the bearing with an inset rectangle. Slide along its perimeter
 // when another control occupies the ideal spot, keeping the true arrow angle.
-export function edgePosition(angle: number, width: number, height: number, occupied: PinBox[]) {
+export function edgePosition(
+  angle: number,
+  width: number,
+  height: number,
+  occupied: PinBox[],
+) {
   const dx = Math.sin(angle),
     dy = -Math.cos(angle);
   const padX = Math.max(26, Math.min(66, width * 0.105));
   const padY = Math.max(26, Math.min(50, height * 0.09));
-  const reach = Math.min((width / 2 - padX) / Math.abs(dx), (height / 2 - padY) / Math.abs(dy));
+  const reach = Math.min(
+    (width / 2 - padX) / Math.abs(dx),
+    (height / 2 - padY) / Math.abs(dy),
+  );
   const left = width / 2 + dx * reach,
     top = height / 2 + dy * reach;
   let best: PinBox | undefined;
   let distance = Infinity;
   function consider(x: number, y: number) {
     let d = (x - left) ** 2 + (y - top) ** 2;
-    if (d >= distance || x < 22 || y < 22 || x > width - 22 || y > height - 22) return;
-    if (occupied.some((b) => Math.abs(b.x - x) < b.w + 25 && Math.abs(b.y - y) < b.h + 25)) return;
+    if (d >= distance || x < 22 || y < 22 || x > width - 22 || y > height - 22)
+      return;
+    if (
+      occupied.some(
+        (b) => Math.abs(b.x - x) < b.w + 25 && Math.abs(b.y - y) < b.h + 25,
+      )
+    )
+      return;
     // Prefer enough separation for a caption between two stacked controls.
-    if (occupied.some((b) => Math.abs(b.x - x) < b.w + 42 && Math.abs(b.y - y) < b.h + 58))
+    if (
+      occupied.some(
+        (b) => Math.abs(b.x - x) < b.w + 42 && Math.abs(b.y - y) < b.h + 58,
+      )
+    )
       d += 32 ** 2;
     if (d >= distance) return;
     best = { x, y, w: 22, h: 22 };
@@ -282,7 +393,8 @@ export function showPin(
   if (pin.parent) return pin.parent === stop?.id;
   if (!stop) return pin.area === area;
   // The unnumbered faculty building shares the north bank with residences 8 and 9.
-  if (stop.dorms) return stop.id === "residences" && pin.id === "faculty-residence";
+  if (stop.dorms)
+    return stop.id === "residences" && pin.id === "faculty-residence";
   return !stop.parent && !!neighbors.get(stop.id)?.has(pin.id);
 }
 
@@ -298,5 +410,6 @@ export function zoomDestination(
     if (!stop) return "overview";
     return stop.parent ?? "area-" + area;
   }
-  if (scale >= 1.7 && !stop?.parent && nearest) return area ? nearest : "area-" + nearest;
+  if (scale >= 1.7 && !stop?.parent && nearest)
+    return area ? nearest : "area-" + nearest;
 }

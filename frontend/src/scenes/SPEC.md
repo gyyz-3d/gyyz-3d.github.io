@@ -2,10 +2,10 @@
 
 ## Campuses
 
-| Scene | Home (Chinese / English) | Tour (Chinese / English) | Areas | Stops |
-| --- | --- | --- | --- | --- |
-| [Guanshanhu](guiyang-campus.ts) | `/`, `/en/` | `/tour/`, `/en/tour/` | 5 | 55 |
-| [Xingtan Lane](old-campus.ts) | `/old/`, `/en/old/` | `/old/tour/`, `/en/old/tour/` | 4 | 17 |
+| Scene                           | Home (Chinese / English) | Tour (Chinese / English)      | Areas | Stops |
+| ------------------------------- | ------------------------ | ----------------------------- | ----- | ----- |
+| [Guanshanhu](guiyang-campus.ts) | `/`, `/en/`              | `/tour/`, `/en/tour/`         | 5     | 55    |
+| [Xingtan Lane](old-campus.ts)   | `/old/`, `/en/old/`      | `/old/tour/`, `/en/old/tour/` | 4     | 17    |
 
 The Xingtan Lane tour follows Riverside (`river`), Classrooms (`class`), Track (`field`) and Gym & pool (`hall`). The home page and overview identify this as a [photograph-based reconstruction](../../../docs/xingtan/references.md) of the old campus around 2005. Captions flag inferred features and provisional building names.
 
