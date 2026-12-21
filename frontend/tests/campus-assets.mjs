@@ -27,7 +27,10 @@ export async function checkCampusAssets() {
     const poster = name.endsWith(".webp");
     const actual = await readFile("out" + path);
     assert.ok(actual.length > 1000, name);
-    assert.ok(actual.equals(await readFile(`public/campus-preview/${name}`)), name);
+    assert.ok(
+      actual.equals(await readFile(`public/campus-preview/${name}`)),
+      name,
+    );
     assert.equal(actual.subarray(0, 4).toString(), poster ? "RIFF" : "glTF");
     if (poster) assert.equal(actual.subarray(8, 12).toString(), "WEBP");
   }

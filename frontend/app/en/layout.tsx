@@ -8,7 +8,9 @@ export const metadata = homeMetadata("en", false);
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-astryx-theme="site" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body>{children}</body>
     </html>
   );

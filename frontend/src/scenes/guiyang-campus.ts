@@ -29,7 +29,10 @@ export type Campus = {
   landmarks: Landmark[];
 };
 
-export function guiyangCampus(locale: Locale, path: (url: string) => string): Campus {
+export function guiyangCampus(
+  locale: Locale,
+  path: (url: string) => string,
+): Campus {
   const zh = locale === "zh";
   // Regional aerial views use the base mesh. Only a landmark pin requests detail.
   // Area order also sets the keyboard and guided tour sequence.
@@ -41,14 +44,24 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string): Ca
         ? "丫丫湖、学生宿舍、食堂、校史墙和模范门（3号门）"
         : "Yaya Lake, residences, student dining, history wall and Mofan Gate (Gate 3)",
       anchor: [245, 26, 84],
-      pose: { target: [210, 9, 97], offset: [50, 308, 206], span: 338, minHeight: 204 },
+      pose: {
+        target: [210, 9, 97],
+        offset: [50, 308, 206],
+        span: 338,
+        minHeight: 204,
+      },
     },
     {
       id: "west",
       label: zh ? "西运动区" : "West sports",
       summary: zh ? "体育馆、游泳馆和大田径场" : "Gyms, pool and main track",
       anchor: [120, 24, 400],
-      pose: { target: [117, 8, 337], offset: [-470, 485, 95], span: 421, minHeight: 224 },
+      pose: {
+        target: [117, 8, 337],
+        offset: [-470, 485, 95],
+        span: 421,
+        minHeight: 224,
+      },
     },
     {
       id: "study",
@@ -83,7 +96,9 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string): Ca
     {
       id: "intl",
       label: zh ? "国际部" : "International",
-      summary: zh ? "内院、五六食堂和宿舍" : "Courtyard, dining halls and residences",
+      summary: zh
+        ? "内院、五六食堂和宿舍"
+        : "Courtyard, dining halls and residences",
       anchor: [638, 19, 303],
       pose: {
         target: [612, 11, 319],
@@ -97,8 +112,13 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string): Ca
   // The names face east on the projecting stair bays of the south wings.
   const c = Math.cos(0.075),
     s = Math.sin(0.075);
-  const courtPoint = (x: number, z: number, east: number, y: number, south: number) =>
-    [x + east * c - south * s, y, z + south * c + east * s] as const;
+  const courtPoint = (
+    x: number,
+    z: number,
+    east: number,
+    y: number,
+    south: number,
+  ) => [x + east * c - south * s, y, z + south * c + east * s] as const;
   const stairName = (x: number, z: number) => ({
     target: courtPoint(x, z, 31.016, 16.8, 36.48),
     label: zh ? "近看楼名" : "Read name",
@@ -120,7 +140,11 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string): Ca
     return {
       label: zh ? "看球场" : "See courts",
       target: courtPoint(x, z, tx, ty, tz - 17.5),
-      offset: [(ex - tx) * c - (ez - tz) * s, ey - ty, (ez - tz) * c + (ex - tx) * s] as const,
+      offset: [
+        (ex - tx) * c - (ez - tz) * s,
+        ey - ty,
+        (ez - tz) * c + (ex - tx) * s,
+      ] as const,
       span,
       minHeight: span * 0.64,
       perspective: true,
@@ -137,7 +161,9 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string): Ca
     [492.2, 5, 421.2],
     [494.2, 1, 422.5],
   ] as const;
-  const views: (Omit<Landmark, "url"> & { area: (typeof areas)[number]["id"] })[] = [
+  const views: (Omit<Landmark, "url"> & {
+    area: (typeof areas)[number]["id"];
+  })[] = [
     {
       id: "entrance",
       area: "study",
@@ -717,76 +743,279 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string): Ca
   // A child has its own pose and address but reuses its group's detail asset.
   // Place pins above solid roofs. Camera targets remain inside the buildings.
   const roofs: Record<string, number> = {
-    clinic: 10, "hall-2": 14, "hall-5": 16, "hall-6": 13, "intl-gate": 8,
-    "daxia-gym": 26, pool: 24, gym: 24, pavilion: 13, centenary: 7,
-    "daxia-gate": 8, "zhongshan-gate": 5, "shiyuan-gate": 8, mofan: 6,
+    clinic: 10,
+    "hall-2": 14,
+    "hall-5": 16,
+    "hall-6": 13,
+    "intl-gate": 8,
+    "daxia-gym": 26,
+    pool: 24,
+    gym: 24,
+    pavilion: 13,
+    centenary: 7,
+    "daxia-gate": 8,
+    "zhongshan-gate": 5,
+    "shiyuan-gate": 8,
+    mofan: 6,
   };
   const stop = (id: string) => views.find((item) => item.id === id)!;
   type Location = Pick<(typeof views)[number], "area" | "zone">;
-  function add(location: string | Location, id: string, cn: string, en: string, pose: CampusPose,
-    note?: [string, string] | string, height = roofs[id]) {
+  function add(
+    location: string | Location,
+    id: string,
+    cn: string,
+    en: string,
+    pose: CampusPose,
+    note?: [string, string] | string,
+    height = roofs[id],
+  ) {
     const group = typeof location === "string" ? stop(location) : location;
     const label = zh ? cn : en;
-    const context = "label" in group ? group.label : areas.find((a) => a.id === group.area)!.label;
+    const context =
+      "label" in group
+        ? group.label
+        : areas.find((a) => a.id === group.area)!.label;
     views.push({
-      ...pose, id, label, area: group.area, zone: group.zone,
+      ...pose,
+      id,
+      label,
+      area: group.area,
+      zone: group.zone,
       parent: typeof location === "string" ? location : undefined,
       anchor: [pose.target[0], height ?? pose.target[1], pose.target[2]],
-      description: typeof note === "string" ? note : note ? note[zh ? 0 : 1] :
-        (zh ? `从${context}附近看${label}。` : `${label} near ${context}.`),
+      description:
+        typeof note === "string"
+          ? note
+          : note
+            ? note[zh ? 0 : 1]
+            : zh
+              ? `从${context}附近看${label}。`
+              : `${label} near ${context}.`,
     });
   }
-  function aerial(target: CampusPose["target"], span: number,
-    offset: CampusPose["offset"] = [32, 93, 65]): CampusPose {
+  function aerial(
+    target: CampusPose["target"],
+    span: number,
+    offset: CampusPose["offset"] = [32, 93, 65],
+  ): CampusPose {
     return { target, offset, span, minHeight: span * 0.7 };
   }
 
   const gate = stop("international").gate!;
   const gatePose: CampusPose = {
-    target: gate.target, offset: gate.offset, span: gate.span, minHeight: gate.minHeight,
-    maxFov: gate.maxFov, perspective: gate.perspective, yawLimit: gate.yawLimit,
+    target: gate.target,
+    offset: gate.offset,
+    span: gate.span,
+    minHeight: gate.minHeight,
+    maxFov: gate.maxFov,
+    perspective: gate.perspective,
+    yawLimit: gate.yawLimit,
     pinClearance: gate.pinClearance,
   };
-  add("entrance", "nanming", "南明门", "Nanming Gate", aerial([287.7, 2, 552.29], 36, [0, 25, 64]),
-    ["一号门位于南明广场南端。", "Gate 1 is at the south end of Nanming Square."]);
-  add("entrance", "spring-fruit", "春华秋实", "Spring Blossoms, Autumn Fruit", stop("entrance").closeup!);
-  add("entrance", "plaza-flags", "南明广场旗台", "Nanming flag platform", aerial([288.56, 5, 527.57], 35));
-  add("academy", "pavilion", "方亭", "Garden pavilion", stop("academy").closeup!);
-  add("library", "centenary", "百年之娇", "Centenary sculpture", aerial([195.67, 3, 267.81], 24, [-52, 32, 12]));
-  add({ area: "life", zone: "hill" }, "clinic", "医疗站", "Medical station", aerial([205, 4, 176], 42, [-38, 36, 70]),
-    ["食堂东南的路口旁，玻璃端墙外有白色挑架。", "Look for the white trellis by the glazed end wall southeast of the dining halls."]);
-  add({ area: "life", zone: "hill" }, "faculty-residence", "教师宿舍", "Faculty residence",
+  add(
+    "entrance",
+    "nanming",
+    "南明门",
+    "Nanming Gate",
+    aerial([287.7, 2, 552.29], 36, [0, 25, 64]),
+    [
+      "一号门位于南明广场南端。",
+      "Gate 1 is at the south end of Nanming Square.",
+    ],
+  );
+  add(
+    "entrance",
+    "spring-fruit",
+    "春华秋实",
+    "Spring Blossoms, Autumn Fruit",
+    stop("entrance").closeup!,
+  );
+  add(
+    "entrance",
+    "plaza-flags",
+    "南明广场旗台",
+    "Nanming flag platform",
+    aerial([288.56, 5, 527.57], 35),
+  );
+  add(
+    "academy",
+    "pavilion",
+    "方亭",
+    "Garden pavilion",
+    stop("academy").closeup!,
+  );
+  add(
+    "library",
+    "centenary",
+    "百年之娇",
+    "Centenary sculpture",
+    aerial([195.67, 3, 267.81], 24, [-52, 32, 12]),
+  );
+  add(
+    { area: "life", zone: "hill" },
+    "clinic",
+    "医疗站",
+    "Medical station",
+    aerial([205, 4, 176], 42, [-38, 36, 70]),
+    [
+      "食堂东南的路口旁，玻璃端墙外有白色挑架。",
+      "Look for the white trellis by the glazed end wall southeast of the dining halls.",
+    ],
+  );
+  add(
+    { area: "life", zone: "hill" },
+    "faculty-residence",
+    "教师宿舍",
+    "Faculty residence",
     aerial([340, 9, -16], 64, [-30, 22, 54]),
-    ["教师宿舍位于丫丫湖北岸、9 栋东侧。临湖一侧的低楼后方是带开放式外廊的高楼。",
-      "The faculty residence stands east of Residence 9 on the north bank of Yaya Lake. An open gallery overlooks the lower lakeside wing."], 23);
-  add("dining", "hall-2", "第二食堂", "Dining Hall 2", aerial([96.21, 5.93, 99.22], 26, [62, 23, 20]));
-  add("international", "intl-gate", "国际部入口连廊", "International entrance walkway", gatePose, gate.description);
-  add("international-dining", "hall-5", "第五食堂", "Dining Hall 5", aerial([568, 8, 355], 54),
-    ["按校图展示食堂楼外观，一层分界尚未核实。", "Exterior view based on the map. Ground-floor boundaries are unconfirmed."]);
-  add("international-dining", "hall-6", "第六食堂", "Dining Hall 6", stop("international-dining").closeup!,
-    ["从西侧外梯上二楼可到六食堂。", "The west stairs lead to Hall 6 on the second floor."]);
-  add("history", "history-wall", "校史墙", "History wall",
-    { target: [104, 0.45, 180], offset: [8, 1.6, -8], span: 26, perspective: true });
-  add("history", "mofan", "模范门", "Mofan Gate", stop("history").closeup!,
-    ["三号门位于校史墙西侧。", "Gate 3 stands west of the history wall."]);
-  add("sport", "daxia-gym", "大夏体育馆", "Daxia Gymnasium", aerial([122, 10, 384], 103, [-110, 88, -72]));
-  add("sport", "pool", "游泳馆", "Swimming pool", aerial([117, 10, 457], 82, [-94, 82, -64]),
-    ["从北侧看合馆外观。游泳馆与体育馆共用银色屋顶。", "North exterior of the shared building. The pool and gym share the silver roof."]);
-  add("sport", "gym", "体育馆", "Gymnasium", aerial([117, 10, 496], 82, [-94, 82, 64]),
-    ["从南侧看体育馆与游泳馆所在的合馆。", "South exterior of the shared gym and pool building."]);
-  add("west", "west-flags", "西场旗杆", "Main track flagpoles", stop("west").closeup!);
-  add("east", "east-football", "东足球场", "East football pitch", aerial([551, 1, 487], 120));
-  add("west", "west-football", "西足球场", "West football pitch", aerial([116.5, 1, 273], 141));
-  const gateNote: [string, string] = ["入口按校图定位，门楼外观为示意。", "Map-based entrance with an illustrative gatehouse."];
-  add({ area: "east", zone: "sport" }, "daxia-gate", "大夏门", "Daxia Gate", aerial([500, 3, 586], 36, [0, 33, 66]), gateNote);
-  add({ area: "life", zone: "hill" }, "zhongshan-gate", "中山门", "Zhongshan Gate", aerial([54, 0, 44], 36, [-70, 32, 0]), gateNote);
-  add({ area: "west", zone: "sport" }, "shiyuan-gate", "师院门", "Shiyuan Gate", aerial([50, 3, 475], 36, [-70, 32, 0]),
-    ["五号门按校图示意，名称、牌匾和准确位置待核实。", "Gate 5 is illustrative. Its name, sign and exact position remain unverified."]);
+    [
+      "教师宿舍位于丫丫湖北岸、9 栋东侧。临湖一侧的低楼后方是带开放式外廊的高楼。",
+      "The faculty residence stands east of Residence 9 on the north bank of Yaya Lake. An open gallery overlooks the lower lakeside wing.",
+    ],
+    23,
+  );
+  add(
+    "dining",
+    "hall-2",
+    "第二食堂",
+    "Dining Hall 2",
+    aerial([96.21, 5.93, 99.22], 26, [62, 23, 20]),
+  );
+  add(
+    "international",
+    "intl-gate",
+    "国际部入口连廊",
+    "International entrance walkway",
+    gatePose,
+    gate.description,
+  );
+  add(
+    "international-dining",
+    "hall-5",
+    "第五食堂",
+    "Dining Hall 5",
+    aerial([568, 8, 355], 54),
+    [
+      "按校图展示食堂楼外观，一层分界尚未核实。",
+      "Exterior view based on the map. Ground-floor boundaries are unconfirmed.",
+    ],
+  );
+  add(
+    "international-dining",
+    "hall-6",
+    "第六食堂",
+    "Dining Hall 6",
+    stop("international-dining").closeup!,
+    [
+      "从西侧外梯上二楼可到六食堂。",
+      "The west stairs lead to Hall 6 on the second floor.",
+    ],
+  );
+  add("history", "history-wall", "校史墙", "History wall", {
+    target: [104, 0.45, 180],
+    offset: [8, 1.6, -8],
+    span: 26,
+    perspective: true,
+  });
+  add("history", "mofan", "模范门", "Mofan Gate", stop("history").closeup!, [
+    "三号门位于校史墙西侧。",
+    "Gate 3 stands west of the history wall.",
+  ]);
+  add(
+    "sport",
+    "daxia-gym",
+    "大夏体育馆",
+    "Daxia Gymnasium",
+    aerial([122, 10, 384], 103, [-110, 88, -72]),
+  );
+  add(
+    "sport",
+    "pool",
+    "游泳馆",
+    "Swimming pool",
+    aerial([117, 10, 457], 82, [-94, 82, -64]),
+    [
+      "从北侧看合馆外观。游泳馆与体育馆共用银色屋顶。",
+      "North exterior of the shared building. The pool and gym share the silver roof.",
+    ],
+  );
+  add(
+    "sport",
+    "gym",
+    "体育馆",
+    "Gymnasium",
+    aerial([117, 10, 496], 82, [-94, 82, 64]),
+    [
+      "从南侧看体育馆与游泳馆所在的合馆。",
+      "South exterior of the shared gym and pool building.",
+    ],
+  );
+  add(
+    "west",
+    "west-flags",
+    "西场旗杆",
+    "Main track flagpoles",
+    stop("west").closeup!,
+  );
+  add(
+    "east",
+    "east-football",
+    "东足球场",
+    "East football pitch",
+    aerial([551, 1, 487], 120),
+  );
+  add(
+    "west",
+    "west-football",
+    "西足球场",
+    "West football pitch",
+    aerial([116.5, 1, 273], 141),
+  );
+  const gateNote: [string, string] = [
+    "入口按校图定位，门楼外观为示意。",
+    "Map-based entrance with an illustrative gatehouse.",
+  ];
+  add(
+    { area: "east", zone: "sport" },
+    "daxia-gate",
+    "大夏门",
+    "Daxia Gate",
+    aerial([500, 3, 586], 36, [0, 33, 66]),
+    gateNote,
+  );
+  add(
+    { area: "life", zone: "hill" },
+    "zhongshan-gate",
+    "中山门",
+    "Zhongshan Gate",
+    aerial([54, 0, 44], 36, [-70, 32, 0]),
+    gateNote,
+  );
+  add(
+    { area: "west", zone: "sport" },
+    "shiyuan-gate",
+    "师院门",
+    "Shiyuan Gate",
+    aerial([50, 3, 475], 36, [-70, 32, 0]),
+    [
+      "五号门按校图示意，名称、牌匾和准确位置待核实。",
+      "Gate 5 is illustrative. Its name, sign and exact position remain unverified.",
+    ],
+  );
   for (const parent of ["residences", "international-life"]) {
     for (const [number, x, y, z] of stop(parent).dorms!) {
-      add(parent, "dorm-" + number, `宿舍 ${number} 栋`, `Residence ${number}`,
+      add(
+        parent,
+        "dorm-" + number,
+        `宿舍 ${number} 栋`,
+        `Residence ${number}`,
         aerial([x, y / 2, z], 66, [24, 125, 48]),
-        [`校图标注的 ${number} 号宿舍楼。`, `Residence ${number} on the campus map.`], y);
+        [
+          `校图标注的 ${number} 号宿舍楼。`,
+          `Residence ${number} on the campus map.`,
+        ],
+        y,
+      );
     }
   }
   return {
@@ -806,7 +1035,9 @@ export function guiyangCampus(locale: Locale, path: (url: string) => string): Ca
       })),
     id: "guiyang",
     school: zh ? "贵阳一中" : "Guiyang No. 1 High School",
-    caption: zh ? "贵阳一中 · 观山湖校区全景" : "Guiyang No. 1 High School · Guanshanhu campus",
+    caption: zh
+      ? "贵阳一中 · 观山湖校区全景"
+      : "Guiyang No. 1 High School · Guanshanhu campus",
     alt: zh
       ? "俯瞰校园微缩景：红砖教学楼围合主广场，两侧有田径场和椭圆体育馆，山麓有丫丫湖"
       : "Aerial campus miniature with red-brick teaching courts, two tracks, an oval gym and Yaya Lake by the wooded slope",

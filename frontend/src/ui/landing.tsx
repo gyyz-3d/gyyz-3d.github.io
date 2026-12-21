@@ -39,7 +39,10 @@ export function Landing({
               <span id="stack-label">{zh ? "技术栈" : "Built with"}</span>
               {technologies.map(({ name, href, icon }) => (
                 <a key={name} href={href} aria-label={name} title={name}>
-                  <span aria-hidden style={{ maskImage: `url(/stack/${icon}.svg)` }} />
+                  <span
+                    aria-hidden
+                    style={{ maskImage: `url(/stack/${icon}.svg)` }}
+                  />
                 </a>
               ))}
             </nav>
@@ -56,9 +59,15 @@ export function Landing({
       <div className="landing" data-campus={campus.id}>
         <SiteHeader locale={locale} old={old} page="unsupported" />
         <main className="compatibility">
-          <p>{old
-            ? zh ? "杏坛巷老校区" : "Old campus · Xingtan Lane"
-            : zh ? "观山湖校区" : "Guanshanhu Campus"}</p>
+          <p>
+            {old
+              ? zh
+                ? "杏坛巷老校区"
+                : "Old campus · Xingtan Lane"
+              : zh
+                ? "观山湖校区"
+                : "Guanshanhu Campus"}
+          </p>
           <h1>
             {zh
               ? "当前浏览器无法开启 3D 导览"
@@ -84,7 +93,9 @@ export function Landing({
               : `${campus.areas.length} areas · ${campus.landmarks.length} landmarks`}
           </span>
           <span>
-            {zh ? "校园示意模型 · 非等比例" : "Illustrative model · Not to scale"}
+            {zh
+              ? "校园示意模型 · 非等比例"
+              : "Illustrative model · Not to scale"}
           </span>
         </footer>
       </div>

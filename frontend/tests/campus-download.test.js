@@ -38,9 +38,11 @@ test("encoded responses do not compare decoded bytes to a compressed length", as
 test("a truncated or cancelled response cannot reach the decoder", async () => {
   const abort = new AbortController();
   const source = stream({ "Content-Length": "8" });
-  await expect(downloadModel(source, abort.signal, () => {})).rejects.toThrow("Incomplete");
-  abort.abort();
-  await expect(downloadModel(stream({}), abort.signal, () => {})).rejects.toHaveProperty(
-    "name", "AbortError",
+  await expect(downloadModel(source, abort.signal, () => {})).rejects.toThrow(
+    "Incomplete",
   );
+  abort.abort();
+  await expect(
+    downloadModel(stream({}), abort.signal, () => {}),
+  ).rejects.toHaveProperty("name", "AbortError");
 });

@@ -18,10 +18,15 @@ async function check(browser, baseURL, name, options, run) {
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
-      if (pathname.startsWith("/campus-preview/")) requests.push(pathname.split("/").pop());
+      if (pathname.startsWith("/campus-preview/"))
+        requests.push(pathname.split("/").pop());
     });
     const expectAssets = (...files) =>
-      assert.deepEqual([...requests].sort(), files.sort(), name + " campus requests");
+      assert.deepEqual(
+        [...requests].sort(),
+        files.sort(),
+        name + " campus requests",
+      );
     await run(page, expectAssets);
     assert.deepEqual(errors, [], name + " uncaught exceptions");
     console.log("Passed", name);
@@ -30,15 +35,26 @@ async function check(browser, baseURL, name, options, run) {
   }
 }
 
-function tour({ path, launch, area, first, nearby, model, touch = false, retry = false }) {
+function tour({
+  path,
+  launch,
+  area,
+  first,
+  nearby,
+  model,
+  touch = false,
+  retry = false,
+}) {
   return async (page, expectAssets) => {
-    const activate = (locator) => touch ? locator.tap() : locator.click();
+    const activate = (locator) => (touch ? locator.tap() : locator.click());
     const viewer = page.locator("main.tour");
     const button = (selector) => activate(viewer.locator("button" + selector));
     const at = async (view, detail = "idle") => {
-      await viewer.locator(
-        `.viewer-body[data-status="ready"][data-view="${view}"][data-detail-status="${detail}"] .viewer-stage:not([data-moving])`,
-      ).waitFor();
+      await viewer
+        .locator(
+          `.viewer-body[data-status="ready"][data-view="${view}"][data-detail-status="${detail}"] .viewer-stage:not([data-moving])`,
+        )
+        .waitFor();
     };
 
     await page.goto(path);
@@ -48,7 +64,13 @@ function tour({ path, launch, area, first, nearby, model, touch = false, retry =
     if (touch) await activate(trigger);
     else await trigger.press("Enter");
     await page.waitForURL(path + "tour/");
-    await page.locator('.tour-menu[data-active] [aria-current="page"][href="' + path + 'tour/"]').waitFor({ state: "attached" });
+    await page
+      .locator(
+        '.tour-menu[data-active] [aria-current="page"][href="' +
+          path +
+          'tour/"]',
+      )
+      .waitFor({ state: "attached" });
     await at("overview");
     await viewer.locator("canvas").waitFor();
     assert.equal(await viewer.locator("button[data-pin]:visible").count(), 5);
@@ -59,8 +81,12 @@ function tour({ path, launch, area, first, nearby, model, touch = false, retry =
     expectAssets(...overview);
     if (retry) {
       // A damaged detail must leave the overview usable and allow a fresh download.
-      await page.route("**/campus-preview/" + model, (route) =>
-        route.fulfill({ contentType: "model/gltf-binary", body: "glTF" }), { times: 1 });
+      await page.route(
+        "**/campus-preview/" + model,
+        (route) =>
+          route.fulfill({ contentType: "model/gltf-binary", body: "glTF" }),
+        { times: 1 },
+      );
     }
     await button(`[data-landmark="${first}"]`);
     if (retry) {
@@ -127,7 +153,9 @@ async function unsupported(page, expectAssets) {
 }
 
 async function staticImage(page, expectAssets) {
-  await page.addInitScript(() => { window.ResizeObserver = undefined; });
+  await page.addInitScript(() => {
+    window.ResizeObserver = undefined;
+  });
   await page.goto("/tour/", { waitUntil: "commit" });
   await page.waitForURL("/unsupported/");
   const image = page.getByRole("link", { name: "查看静态全景" });
@@ -140,12 +168,17 @@ async function staticImage(page, expectAssets) {
 }
 
 async function oldCampusFallback(page, expectAssets) {
-  await page.addInitScript(() => { window.ResizeObserver = undefined; });
+  await page.addInitScript(() => {
+    window.ResizeObserver = undefined;
+  });
   await page.goto("/old/tour/", { waitUntil: "commit" });
   await page.waitForURL("/old/unsupported/");
   await page.click("a.language");
   await page.waitForURL("/en/old/unsupported/");
-  assert.equal(await page.getByRole("link", { name: "Check again" }).getAttribute("href"), "/en/old/tour/");
+  assert.equal(
+    await page.getByRole("link", { name: "Check again" }).getAttribute("href"),
+    "/en/old/tour/",
+  );
   expectAssets();
   await page.getByRole("link", { name: "View campus image" }).click();
   await page.waitForURL("/campus-preview/" + oldPoster);
@@ -155,10 +188,18 @@ async function oldCampusFallback(page, expectAssets) {
 
 async function oldCampusTour(page, expectAssets) {
   const at = (id, detail = "idle") =>
-    page.locator(`[data-status=ready][data-view="${id}"][data-detail-status="${detail}"] canvas`).waitFor();
+    page
+      .locator(
+        `[data-status=ready][data-view="${id}"][data-detail-status="${detail}"] canvas`,
+      )
+      .waitFor();
   const river = "xingtan-river.glb";
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, "share", { value: async ({ url }) => { window.shared = url; } });
+    Object.defineProperty(navigator, "share", {
+      value: async ({ url }) => {
+        window.shared = url;
+      },
+    });
   });
   await page.goto("/");
   const menuPosition = await page.locator(".tour-menu summary").boundingBox();
@@ -167,7 +208,9 @@ async function oldCampusTour(page, expectAssets) {
   await page.getByText(/2005/).waitFor();
   await page.tap("a.language");
   await page.waitForURL("/en/old/");
-  await page.locator('.campus-choice [aria-current=page][href="/en/old/"]').waitFor();
+  await page
+    .locator('.campus-choice [aria-current=page][href="/en/old/"]')
+    .waitFor();
   expectAssets();
   await page.tap(".viewer-trigger");
   await page.waitForURL("/en/old/tour/");
@@ -194,7 +237,10 @@ async function oldCampusTour(page, expectAssets) {
   await page.tap("[data-landmark=old-gate]");
   await at("old-gate", "ready");
   expectAssets(...oldOverview, river, ...oldOverview, river);
-  assert.deepEqual(await page.locator(".tour-menu summary").boundingBox(), menuPosition);
+  assert.deepEqual(
+    await page.locator(".tour-menu summary").boundingBox(),
+    menuPosition,
+  );
   await page.tap(".tour-menu summary");
   await page.tap('header nav a[href="/tour/"]');
   await page.waitForURL("/tour/");
@@ -204,10 +250,14 @@ async function oldCampusTour(page, expectAssets) {
 }
 
 async function overviewFailure(page, expectAssets) {
-  await page.route("**/campus-preview/" + overview[0], (route) => route.abort());
+  await page.route("**/campus-preview/" + overview[0], (route) =>
+    route.abort(),
+  );
   await page.goto("/tour/");
   await page.locator('.viewer-body[data-status="failed"]').waitFor();
-  await page.waitForFunction(() => document.querySelector(".viewer-poster").naturalWidth > 0);
+  await page.waitForFunction(
+    () => document.querySelector(".viewer-poster").naturalWidth > 0,
+  );
   assert.equal(await page.locator(".viewer-stage canvas").count(), 0);
   expectAssets(...overview);
 }
@@ -215,14 +265,22 @@ async function overviewFailure(page, expectAssets) {
 async function lakeside(page, expectAssets) {
   await page.goto("/tour/#landmark=lake");
   await page.getByRole("button", { name: "近看湖岸" }).click();
-  await page.locator('[data-view="lake"] .viewer-stage[data-perspective]').waitFor();
+  await page
+    .locator('[data-view="lake"] .viewer-stage[data-perspective]')
+    .waitFor();
   await page.locator("[data-closeup=true]").click();
-  await page.locator('[data-view="lake"] .viewer-stage:not([data-perspective])').waitFor();
+  await page
+    .locator('[data-view="lake"] .viewer-stage:not([data-perspective])')
+    .waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=lake");
   await page.click("[data-landmark=faculty-residence]");
   await page.waitForURL("/tour/#landmark=faculty-residence");
   await page.click("[data-landmark=residences]");
-  await page.locator("[data-view=residences] [data-landmark=faculty-residence]:not([data-arrow])").waitFor();
+  await page
+    .locator(
+      "[data-view=residences] [data-landmark=faculty-residence]:not([data-arrow])",
+    )
+    .waitFor();
   expectAssets(...overview, "guiyang-hill.glb");
 }
 
@@ -231,7 +289,9 @@ async function revisit(page, expectAssets) {
   const courts = "guiyang-courts.glb";
   const visit = async (id, state = "ready") => {
     await page.locator(`button[data-landmark="${id}"]`).click();
-    await page.locator(`[data-view="${id}"][data-detail-status="${state}"]`).waitFor();
+    await page
+      .locator(`[data-view="${id}"][data-detail-status="${state}"]`)
+      .waitFor();
   };
   const study = () => page.locator("button[data-pin=study]").click();
   await page.goto("/tour/");
@@ -274,14 +334,18 @@ async function markerToggle(page, expectAssets) {
     assert.equal(await layer.getByRole("button").count(), 0);
   };
   await page.goto("/tour/#landmark=history");
-  await page.locator('[data-detail-status=ready] [data-landmark=mofan][data-arrow]').waitFor();
+  await page
+    .locator("[data-detail-status=ready] [data-landmark=mofan][data-arrow]")
+    .waitFor();
   assert.equal(await toggle.getAttribute("aria-pressed"), "true");
   const url = page.url();
   const entries = await page.evaluate(() => history.length);
   await toggle.press("Space");
   await hidden();
   assert.equal(await toggle.getAttribute("aria-pressed"), "false");
-  assert.ok(await toggle.evaluate(button => document.activeElement === button));
+  assert.ok(
+    await toggle.evaluate((button) => document.activeElement === button),
+  );
   await page.keyboard.press("Enter");
   await page.locator("[data-landmark=mofan]").waitFor();
   assert.equal(page.url(), url);
@@ -292,7 +356,9 @@ async function markerToggle(page, expectAssets) {
   await page.tap("[data-tour-search]");
   await page.getByRole("combobox").fill("学生宿舍");
   await page.tap("[data-result=residences]");
-  await page.locator("[data-view=residences][data-detail-status=ready]").waitFor();
+  await page
+    .locator("[data-view=residences][data-detail-status=ready]")
+    .waitFor();
   await hidden();
   await page.reload();
   await toggle.waitFor();
@@ -306,7 +372,10 @@ async function markerToggle(page, expectAssets) {
     await page.setViewportSize({ width, height: 812 });
     const back = await page.locator("[data-back]").boundingBox();
     const tools = await page.locator(".tour-tools").boundingBox();
-    assert.ok(back.x + back.width <= tools.x, "English tools clear Back at " + width);
+    assert.ok(
+      back.x + back.width <= tools.x,
+      "English tools clear Back at " + width,
+    );
   }
   await english.tap();
   await page.locator("[data-landmark=dorm-1]").waitFor();
@@ -324,18 +393,34 @@ async function markerToggle(page, expectAssets) {
 
 async function levels(page, expectAssets) {
   const at = async (view, detail = "idle") => {
-    await page.locator(
-      `[data-view="${view}"][data-status=ready][data-detail-status="${detail}"] .viewer-stage:not([data-moving])`,
-    ).waitFor();
+    await page
+      .locator(
+        `[data-view="${view}"][data-status=ready][data-detail-status="${detail}"] .viewer-stage:not([data-moving])`,
+      )
+      .waitFor();
     // Pins are projected on the next paint after the controls have mounted.
-    if (view === "area-life") await page.locator("[data-landmark=history]").waitFor();
+    if (view === "area-life")
+      await page.locator("[data-landmark=history]").waitFor();
     if (view === "overview") await page.locator("[data-pin=life]").waitFor();
-    if (view === "residences") await page.locator("[data-landmark=dorm-1]").waitFor();
-    if (view === "dorm-1") await page.locator("[data-landmark=dorm-1]").waitFor({ state: "hidden" });
+    if (view === "residences")
+      await page.locator("[data-landmark=dorm-1]").waitFor();
+    if (view === "dorm-1")
+      await page.locator("[data-landmark=dorm-1]").waitFor({ state: "hidden" });
   };
   const pins = page.locator("button[data-landmark]:visible");
-  const visible = () => pins.evaluateAll(items => items.map(item => item.dataset.landmark).sort());
-  const life = ["clinic", "dining", "faculty-residence", "history", "lake", "residences", "zhongshan-gate"];
+  const visible = () =>
+    pins.evaluateAll((items) =>
+      items.map((item) => item.dataset.landmark).sort(),
+    );
+  const life = [
+    "clinic",
+    "dining",
+    "faculty-residence",
+    "history",
+    "lake",
+    "residences",
+    "zhongshan-gate",
+  ];
   const wheel = async (selector) => {
     await page.locator(selector).hover();
     await page.mouse.wheel(0, -1250);
@@ -363,8 +448,10 @@ async function levels(page, expectAssets) {
   await page.evaluate(async () => {
     const canvas = document.querySelector("canvas");
     for (let i = 0; i < 12; i++) {
-      canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: 1200, bubbles: true }));
-      await new Promise(resolve => setTimeout(resolve, 25));
+      canvas.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: 1200, bubbles: true }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 25));
     }
   });
   await at("residences", "ready");
@@ -392,36 +479,52 @@ async function pinch(page, expectAssets) {
   await pin.waitFor();
   const box = await pin.boundingBox();
   const session = await page.context().newCDPSession(page);
-  const send = (type, radius) => session.send("Input.dispatchTouchEvent", {
-    type,
-    touchPoints: radius ? [-1, 1].map((side, id) => ({
-      // The first finger starts on the pin, the second on the canvas.
-      x: box.x + box.width / 2 + 8 + side * radius, y: box.y + box.height / 2, id,
-    })) : [],
-  });
+  const send = (type, radius) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: radius
+        ? [-1, 1].map((side, id) => ({
+            // The first finger starts on the pin, the second on the canvas.
+            x: box.x + box.width / 2 + 8 + side * radius,
+            y: box.y + box.height / 2,
+            id,
+          }))
+        : [],
+    });
   await send("touchStart", 22);
   await send("touchMove", 45);
   await send("touchMove", 65);
   await send("touchEnd", 0);
-  await page.locator('[data-view="area-life"] [data-landmark="residences"]').waitFor();
+  await page
+    .locator('[data-view="area-life"] [data-landmark="residences"]')
+    .waitFor();
   assert.equal(await page.locator("[data-dorm]:visible").count(), 0);
   expectAssets(...overview);
 }
 
 async function addresses(page, expectAssets) {
   const at = (id, detail = "ready") =>
-    page.locator(`[data-status=ready][data-view="${id}"][data-detail-status="${detail}"]`).waitFor();
+    page
+      .locator(
+        `[data-status=ready][data-view="${id}"][data-detail-status="${detail}"]`,
+      )
+      .waitFor();
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, "clipboard", { value: {
-      async writeText(url) {
-        if (window.rejectCopy) throw new Error("denied");
-        window.copied = url;
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(url) {
+          if (window.rejectCopy) throw new Error("denied");
+          window.copied = url;
+        },
       },
-    } });
-    Object.defineProperty(navigator, "share", { value: async ({ url }) => {
-      if (window.shareError) throw new DOMException("failed", window.shareError);
-      window.shared = url;
-    } });
+    });
+    Object.defineProperty(navigator, "share", {
+      value: async ({ url }) => {
+        if (window.shareError)
+          throw new DOMException("failed", window.shareError);
+        window.shared = url;
+      },
+    });
   });
   await page.goto("/");
   await page.goto("/tour/#landmark=mofan");
@@ -430,17 +533,25 @@ async function addresses(page, expectAssets) {
   await page.waitForURL("/");
   await page.goto("/tour/#zone=life");
   await at("area-life", "idle");
-  for (const [width, height] of [[320, 640], [375, 812], [568, 320], [568, 480]]) {
-    await page.setViewportSize({width, height});
+  for (const [width, height] of [
+    [320, 640],
+    [375, 812],
+    [568, 320],
+    [568, 480],
+  ]) {
+    await page.setViewportSize({ width, height });
     await page.click("[data-tour-search]");
     const panel = await page.locator(".tour-panel").boundingBox();
     const back = await page.locator("[data-back]").boundingBox();
     const tools = await page.locator(".tour-tools").boundingBox();
-    assert.ok(panel.x >= 0 && panel.x + panel.width <= width, "search fits " + width);
+    assert.ok(
+      panel.x >= 0 && panel.x + panel.width <= width,
+      "search fits " + width,
+    );
     assert.ok(back.x + back.width <= tools.x, "tools clear back " + width);
     await page.keyboard.press("Escape");
   }
-  await page.setViewportSize({width: 1280, height: 800});
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.click("[data-tour-search]");
   const input = page.getByRole("combobox");
   await input.fill("mfm");
@@ -453,17 +564,24 @@ async function addresses(page, expectAssets) {
   assert.equal(await page.evaluate(() => window.copied), page.url());
   await page.click("[data-tour-share]");
   assert.equal(await page.evaluate(() => window.shared), page.url());
-  await page.evaluate(() => { window.shareError = "AbortError"; window.copied = null; });
+  await page.evaluate(() => {
+    window.shareError = "AbortError";
+    window.copied = null;
+  });
   await page.click("[data-tour-share]");
   assert.equal(await page.evaluate(() => window.copied), null);
-  await page.evaluate(() => { window.shareError = "NotAllowedError"; });
+  await page.evaluate(() => {
+    window.shareError = "NotAllowedError";
+  });
   await page.click("[data-tour-share]");
   const manual = page.locator(".tour-tools input[readonly]");
   await manual.waitFor();
   assert.equal(await manual.inputValue(), page.url());
   assert.equal(await page.evaluate(() => window.copied), null);
   await manual.press("Escape");
-  await page.evaluate(() => { window.rejectCopy = true; });
+  await page.evaluate(() => {
+    window.rejectCopy = true;
+  });
   await page.click("[data-tour-copy]");
   await manual.waitFor();
   assert.equal(await manual.inputValue(), page.url());
@@ -488,7 +606,9 @@ async function addresses(page, expectAssets) {
   await page.click("[data-closeup=false]");
   await at("mofan");
   assert.equal(new URL(page.url()).hash, "#landmark=mofan");
-  await page.evaluate(() => { location.hash = "landmark=missing"; });
+  await page.evaluate(() => {
+    location.hash = "landmark=missing";
+  });
   await at("overview", "idle");
   assert.equal(new URL(page.url()).hash, "");
 }
@@ -500,42 +620,83 @@ async function homeFooter(page, expectAssets) {
     Object.defineProperty(navigator, "clipboard", {
       value: {
         async writeText(text) {
-          if (location.pathname === "/en/") throw new Error("Permission denied");
+          if (location.pathname === "/en/")
+            throw new Error("Permission denied");
           window.copied = text;
         },
       },
     });
   });
   for (const zh of [true, false]) {
-    await page.setViewportSize(zh ? { width: 1280, height: 800 } : { width: 320, height: 640 });
+    await page.setViewportSize(
+      zh ? { width: 1280, height: 800 } : { width: 320, height: 640 },
+    );
     await page.goto(zh ? "/" : "/en/");
     const footer = page.getByRole("contentinfo");
-    const email = footer.getByRole("button", { name: zh ? "邮箱" : "Email", exact: true });
+    const email = footer.getByRole("button", {
+      name: zh ? "邮箱" : "Email",
+      exact: true,
+    });
     await email.waitFor();
-    const stack = footer.getByRole("navigation", { name: zh ? "技术栈" : "Built with" });
+    const stack = footer.getByRole("navigation", {
+      name: zh ? "技术栈" : "Built with",
+    });
     await stack.getByText(zh ? "技术栈" : "Built with").waitFor();
-    assert.deepEqual(await stack.getByRole("link").evaluateAll(links => links.map(a => a.href)), [
-      "https://nextjs.org/", "https://bun.com/", "https://astryx.atmeta.com/", "https://threejs.org/",
-    ]);
+    assert.deepEqual(
+      await stack
+        .getByRole("link")
+        .evaluateAll((links) => links.map((a) => a.href)),
+      [
+        "https://nextjs.org/",
+        "https://bun.com/",
+        "https://astryx.atmeta.com/",
+        "https://threejs.org/",
+      ],
+    );
     const logos = await stack.boundingBox();
     const github = page.getByRole("link", { name: /GitHub/ });
-    assert.equal(await github.getAttribute("href"), "https://github.com/gyyz-3d");
-    const notice = footer.getByText(zh ? "校友开发 · 非贵阳一中官网" : "Alumni-built · Not the school’s official website");
+    assert.equal(
+      await github.getAttribute("href"),
+      "https://github.com/gyyz-3d",
+    );
+    const notice = footer.getByText(
+      zh
+        ? "校友开发 · 非贵阳一中官网"
+        : "Alumni-built · Not the school’s official website",
+    );
     const box = await notice.boundingBox();
-    assert.ok(box && box.x >= 0 && box.x + box.width <= page.viewportSize().width);
-    assert.ok(zh ? box.x + box.width <= logos.x : box.y >= logos.y + logos.height);
+    assert.ok(
+      box && box.x >= 0 && box.x + box.width <= page.viewportSize().width,
+    );
+    assert.ok(
+      zh ? box.x + box.width <= logos.x : box.y >= logos.y + logos.height,
+    );
     const contact = await footer.locator(".footer-contact").boundingBox();
-    assert.ok(contact.x + contact.width < logos.x && logos.x + logos.width <= page.viewportSize().width);
+    assert.ok(
+      contact.x + contact.width < logos.x &&
+        logos.x + logos.width <= page.viewportSize().width,
+    );
     await email.click();
     const dialog = page.getByRole("dialog");
-    assert.equal(await dialog.getByRole("link").getAttribute("href"), "mailto:" + address);
-    const copy = dialog.getByRole("button", { name: zh ? "复制邮箱" : "Copy email" });
+    assert.equal(
+      await dialog.getByRole("link").getAttribute("href"),
+      "mailto:" + address,
+    );
+    const copy = dialog.getByRole("button", {
+      name: zh ? "复制邮箱" : "Copy email",
+    });
     const addressBox = await dialog.getByText(address).boundingBox();
     const copyBox = await copy.boundingBox();
     assert.ok(addressBox.x + addressBox.width <= copyBox.x);
-    assert.ok(Math.abs(addressBox.y + addressBox.height / 2 - copyBox.y - copyBox.height / 2) < 2);
+    assert.ok(
+      Math.abs(
+        addressBox.y + addressBox.height / 2 - copyBox.y - copyBox.height / 2,
+      ) < 2,
+    );
     await copy.click();
-    const feedback = dialog.getByRole("status").filter({ hasText: zh ? /已复制/ : /manually/ });
+    const feedback = dialog
+      .getByRole("status")
+      .filter({ hasText: zh ? /已复制/ : /manually/ });
     await feedback.waitFor();
     if (zh) assert.equal(await page.evaluate(() => window.copied), address);
     await page.keyboard.press("Escape");
@@ -543,35 +704,55 @@ async function homeFooter(page, expectAssets) {
     await dialog.waitFor();
     assert.equal(await feedback.count(), 0);
     await page.keyboard.press("Escape");
-    await footer.getByRole("button", { name: zh ? "添加微信" : "Add on WeChat" }).click();
+    await footer
+      .getByRole("button", { name: zh ? "添加微信" : "Add on WeChat" })
+      .click();
     const preview = dialog.getByRole("img");
-    await preview.evaluate(image => image.decode());
+    await preview.evaluate((image) => image.decode());
     assert.equal(await preview.getAttribute("src"), "/contact/wechat.svg");
     await verifyWechatQr(await preview.screenshot(), "Rendered WeChat popover");
     const href = await dialog.getByRole("link").getAttribute("href");
     assert.equal(href, "/contact/wechat.png");
-    await verifyWechatQr(await (await page.request.get(href)).body(), "Exported PNG");
+    await verifyWechatQr(
+      await (await page.request.get(href)).body(),
+      "Exported PNG",
+    );
     await page.keyboard.press("Escape");
     expectAssets();
   }
 }
 
 async function campusSwitch(page, expectAssets) {
-  const layout = () => page.locator("header, .campus-choice, h1, .viewer-trigger, .campus-art, footer")
-    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
+  const layout = () =>
+    page
+      .locator(
+        "header, .campus-choice, h1, .viewer-trigger, .campus-art, footer",
+      )
+      .evaluateAll((elements) =>
+        elements.map((element) => element.getBoundingClientRect().toJSON()),
+      );
   const menu = page.locator(".tour-menu");
   const trigger = menu.locator("summary");
   const links = menu.locator("a");
-  const selected = (path) => page.locator(`.campus-choice [aria-current=page][href="${path}"]`).waitFor();
-  for (const [path, width, height] of [["/", 1440, 900], ["/en/", 320, 640]]) {
+  const selected = (path) =>
+    page
+      .locator(`.campus-choice [aria-current=page][href="${path}"]`)
+      .waitFor();
+  for (const [path, width, height] of [
+    ["/", 1440, 900],
+    ["/en/", 320, 640],
+  ]) {
     await page.setViewportSize({ width, height });
     await page.goto(path);
     await page.evaluate(async () => {
       await document.fonts.ready;
       window.artTransitions = [];
-      document.querySelector(".campus-art").addEventListener("transitionrun", (event) => {
-        if (event.propertyName === "opacity") window.artTransitions.push(event.pseudoElement);
-      });
+      document
+        .querySelector(".campus-art")
+        .addEventListener("transitionrun", (event) => {
+          if (event.propertyName === "opacity")
+            window.artTransitions.push(event.pseudoElement);
+        });
     });
     const initial = await layout();
     const origin = await page.evaluate(() => performance.timeOrigin);
@@ -580,11 +761,21 @@ async function campusSwitch(page, expectAssets) {
     await selected(old);
     assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
     assert.deepEqual(await layout(), initial);
-    assert.equal(await page.getAttribute(".viewer-trigger", "href"), old + "tour/");
+    assert.equal(
+      await page.getAttribute(".viewer-trigger", "href"),
+      old + "tour/",
+    );
     assert.equal(await page.getAttribute("header nav > a", "href"), old);
-    assert.equal(await page.getAttribute(".language", "href"), path === "/" ? "/en/old/" : "/old/");
+    assert.equal(
+      await page.getAttribute(".language", "href"),
+      path === "/" ? "/en/old/" : "/old/",
+    );
     await page.waitForFunction(() => /杏坛巷|Xingtan/.test(document.title));
-    await page.waitForFunction(() => ["::before", "::after"].every((layer) => window.artTransitions.includes(layer)));
+    await page.waitForFunction(() =>
+      ["::before", "::after"].every((layer) =>
+        window.artTransitions.includes(layer),
+      ),
+    );
     await page.click(".campus-choice [aria-current]");
     await page.goBack();
     await selected(path);
@@ -594,11 +785,18 @@ async function campusSwitch(page, expectAssets) {
     await selected(old);
     await trigger.hover();
     await links.first().waitFor();
-    assert.equal(await menu.locator("[aria-current]").getAttribute("href"), old + "tour/");
+    assert.equal(
+      await menu.locator("[aria-current]").getAttribute("href"),
+      old + "tour/",
+    );
     assert.equal(await links.first().getAttribute("href"), path + "tour/");
     const box = await menu.locator(".tour-links").boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= width);
-    assert.ok(await page.evaluate(() => document.querySelector("header").scrollWidth <= innerWidth));
+    assert.ok(
+      await page.evaluate(
+        () => document.querySelector("header").scrollWidth <= innerWidth,
+      ),
+    );
     await page.mouse.move(3, height - 5);
     await page.locator(".tour-menu[open]").waitFor({ state: "detached" });
     await trigger.click();
@@ -606,11 +804,17 @@ async function campusSwitch(page, expectAssets) {
     await trigger.click();
     assert.equal(await menu.getAttribute("open"), null);
     await trigger.press("ArrowDown");
-    assert.ok(await links.first().evaluate((link) => link === document.activeElement));
+    assert.ok(
+      await links.first().evaluate((link) => link === document.activeElement),
+    );
     await page.keyboard.press("Tab");
-    assert.ok(await links.last().evaluate((link) => link === document.activeElement));
+    assert.ok(
+      await links.last().evaluate((link) => link === document.activeElement),
+    );
     await page.keyboard.press("Escape");
-    assert.ok(await trigger.evaluate((element) => element === document.activeElement));
+    assert.ok(
+      await trigger.evaluate((element) => element === document.activeElement),
+    );
     await trigger.press("Enter");
     await page.locator(".tour-menu[open]").waitFor();
     await page.mouse.click(3, height - 5);
@@ -630,7 +834,8 @@ async function staticHome(page, expectAssets) {
 }
 
 async function navigation(page) {
-  const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  const scheme = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   await page.goto("/");
   assert.equal(await scheme(), "dark");
   await page.getByRole("button", { name: "切换浅色模式" }).click();
@@ -646,11 +851,18 @@ async function navigation(page) {
   await page.getByRole("link", { name: "English" }).click();
   await page.waitForURL("/en/tour/");
   await canvas.waitFor();
-  for (const [width, height] of [[320, 640], [740, 360]]) {
+  for (const [width, height] of [
+    [320, 640],
+    [740, 360],
+  ]) {
     await page.setViewportSize({ width, height });
-    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
+    await page.waitForFunction(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    );
     const box = await canvas.boundingBox();
-    assert.ok(box.width > 180 && box.height > 100 && box.y + box.height <= height);
+    assert.ok(
+      box.width > 180 && box.height > 100 && box.y + box.height <= height,
+    );
   }
 }
 
@@ -658,40 +870,157 @@ const { server, base } = await serve();
 try {
   const browser = await chromium.launch();
   try {
-    await check(browser, base, "campus switch, history and tour menu", {}, campusSwitch);
-    await check(browser, base, "static campus links without JavaScript", { javaScriptEnabled: false }, staticHome);
-    await check(browser, base, "homepage contact and stack links", { reducedMotion: "reduce" }, homeFooter);
-    await check(browser, base, "map marker visibility across views and languages", {
-      viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
-    }, markerToggle);
-    await check(browser, base, "pinch to open a campus area", {
-      viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
-    }, pinch);
-    await check(browser, base, "progressive pins and zoom", { reducedMotion: "reduce" }, levels);
-    await check(browser, base, "shared presets and bilingual search", { reducedMotion: "reduce" }, addresses);
-    await check(browser, base, "theme and direct navigation", { colorScheme: "dark" }, navigation);
-    await check(browser, base, "unsupported browser and retry", {}, unsupported);
-    await check(browser, base, "missing browser API and static panorama", {}, staticImage);
-    await check(browser, base, "old campus compatibility and poster", {}, oldCampusFallback);
-    await check(browser, base, "old campus entry, sharing, search and campus switch", {
-      viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
-    }, oldCampusTour);
+    await check(
+      browser,
+      base,
+      "campus switch, history and tour menu",
+      {},
+      campusSwitch,
+    );
+    await check(
+      browser,
+      base,
+      "static campus links without JavaScript",
+      { javaScriptEnabled: false },
+      staticHome,
+    );
+    await check(
+      browser,
+      base,
+      "homepage contact and stack links",
+      { reducedMotion: "reduce" },
+      homeFooter,
+    );
+    await check(
+      browser,
+      base,
+      "map marker visibility across views and languages",
+      {
+        viewport: { width: 375, height: 812 },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: "reduce",
+      },
+      markerToggle,
+    );
+    await check(
+      browser,
+      base,
+      "pinch to open a campus area",
+      {
+        viewport: { width: 375, height: 812 },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: "reduce",
+      },
+      pinch,
+    );
+    await check(
+      browser,
+      base,
+      "progressive pins and zoom",
+      { reducedMotion: "reduce" },
+      levels,
+    );
+    await check(
+      browser,
+      base,
+      "shared presets and bilingual search",
+      { reducedMotion: "reduce" },
+      addresses,
+    );
+    await check(
+      browser,
+      base,
+      "theme and direct navigation",
+      { colorScheme: "dark" },
+      navigation,
+    );
+    await check(
+      browser,
+      base,
+      "unsupported browser and retry",
+      {},
+      unsupported,
+    );
+    await check(
+      browser,
+      base,
+      "missing browser API and static panorama",
+      {},
+      staticImage,
+    );
+    await check(
+      browser,
+      base,
+      "old campus compatibility and poster",
+      {},
+      oldCampusFallback,
+    );
+    await check(
+      browser,
+      base,
+      "old campus entry, sharing, search and campus switch",
+      {
+        viewport: { width: 375, height: 812 },
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: "reduce",
+      },
+      oldCampusTour,
+    );
     await check(browser, base, "early overview failure", {}, overviewFailure);
-    await check(browser, base, "cancel, revisit and reset", { reducedMotion: "reduce" }, revisit);
-    await check(browser, base, "lakeside close-up reuses the hill model", { reducedMotion: "reduce" }, lakeside);
-    await check(browser, base, "desktop tour and detail retry", {
-      viewport: { width: 1280, height: 800 },
-    }, tour({
-      path: "/en/", launch: "Explore in 3D", area: "intl", first: "international",
-      nearby: "international-dining", model: "guiyang-courts.glb", retry: true,
-    }));
-    await check(browser, base, "mobile touch tour", {
-      viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true,
-      reducedMotion: "reduce",
-    }, tour({
-      path: "/", launch: "进入 3D 导览", area: "study", first: "entrance",
-      nearby: "admin", model: "guiyang-plaza.glb", touch: true,
-    }));
+    await check(
+      browser,
+      base,
+      "cancel, revisit and reset",
+      { reducedMotion: "reduce" },
+      revisit,
+    );
+    await check(
+      browser,
+      base,
+      "lakeside close-up reuses the hill model",
+      { reducedMotion: "reduce" },
+      lakeside,
+    );
+    await check(
+      browser,
+      base,
+      "desktop tour and detail retry",
+      {
+        viewport: { width: 1280, height: 800 },
+      },
+      tour({
+        path: "/en/",
+        launch: "Explore in 3D",
+        area: "intl",
+        first: "international",
+        nearby: "international-dining",
+        model: "guiyang-courts.glb",
+        retry: true,
+      }),
+    );
+    await check(
+      browser,
+      base,
+      "mobile touch tour",
+      {
+        viewport: { width: 375, height: 812 },
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: "reduce",
+      },
+      tour({
+        path: "/",
+        launch: "进入 3D 导览",
+        area: "study",
+        first: "entrance",
+        nearby: "admin",
+        model: "guiyang-plaza.glb",
+        touch: true,
+      }),
+    );
   } finally {
     await browser.close();
   }
