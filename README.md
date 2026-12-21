@@ -18,6 +18,8 @@ pixi run dev
 
 模型和海报已纳入版本管理。日常前端开发可以直接启动，无需先生成模型。只修改前端时，也可以在 `frontend/` 中用 Bun 执行 `bun install --frozen-lockfile` 和 `bun run dev`。
 
+首页的微信二维码在启动开发服务器和构建静态站点时自动生成。更新联系人时，将[微信链接](frontend/scripts/wechat-url.txt)替换为新名片解码得到的完整公开链接，执行 `pixi run generate-wechat-qr` 即可单独生成。脚本将 [Simple Icons 微信标志](https://simpleicons.org/?q=wechat)嵌入 SVG，再导出高清 PNG，并校验两种尺寸的扫码内容。生成文件位于 `frontend/public/contact/`，无需提交。更换链接后还应使用微信确认联系人身份。
+
 ## 代码与资源
 
 - [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。进入校园漫游页时检测浏览器功能。两种图形接口均不可用或缺少必要功能时，进入中英文兼容性提示页，可重新检测或查看静态全景。
