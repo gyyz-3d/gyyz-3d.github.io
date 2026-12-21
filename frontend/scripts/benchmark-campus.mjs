@@ -63,6 +63,9 @@ async function visit(browser, baseURL, mobile, capture, old = false) {
     deviceScaleFactor: mobile ? 2 : 1,
   });
   try {
+    await context.addInitScript(() =>
+      localStorage.setItem("campus-statistics", "no"),
+    );
     await context.addInitScript(observeViewer);
     const page = await context.newPage();
     // Approximate time to receive a whole model at 10 Mbit/s plus 50 ms RTT.

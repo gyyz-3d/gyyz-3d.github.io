@@ -8,7 +8,13 @@ const slugs = [
   "xingtan-memory",
   "spring-fruit",
 ];
-const indexed = ["/", "/old/", ...slugs.map((s) => "/guides/" + s + "/")];
+const homes = ["/", "/old/"];
+const directories = homes.map((home) => home + "guides/");
+const indexed = [
+  ...homes,
+  ...directories,
+  ...slugs.map((s) => "/guides/" + s + "/"),
+];
 const map = await readFile("out/sitemap.xml", "utf8");
 const urls = Array.from(map.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
 assert.deepEqual(
@@ -86,13 +92,29 @@ for (const lang of ["", "/en"]) {
     for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
       const target = new URL(href, origin).pathname;
       await access("out" + target + (target.endsWith("/") ? "index.html" : ""));
-      if (!path.includes("guides")) links.add(target);
+      if (directories.includes(path)) links.add(target);
     }
-    if (path.includes("guides")) assert.match(html, /tour\/#landmark=/);
+    if (homes.includes(path)) {
+      assert.ok(html.includes('href="' + lang + path + 'guides/"'), file);
+      assert.ok(html.includes('href="' + lang + '/privacy/"'), file);
+      assert.doesNotMatch(
+        html,
+        /tour\/#landmark=|class="stories"|class="privacy-switch"/,
+      );
+    } else {
+      assert.match(html, /tour\/#landmark=/);
+      if (directories.includes(path)) {
+        assert.equal(data["@type"], "CollectionPage");
+        assert.equal(
+          [...html.matchAll(/href="[^"]*tour\/#landmark=/g)].length,
+          path === "/old/guides/" ? 17 : 55,
+        );
+      }
+    }
   }
   for (const slug of slugs)
     assert.ok(links.has(lang + "/guides/" + slug + "/"));
 }
 console.log(
-  "Verified 22 static pages, sitemap, local links and preview images",
+  "Verified 26 static pages, sitemap, local links and preview images",
 );

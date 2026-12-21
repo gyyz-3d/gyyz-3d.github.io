@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import {
+  BookOpen,
   CaretDown,
   Check,
   Cube,
@@ -108,6 +109,13 @@ function TourMenu({
             {old === item.old && <Check size={16} weight="bold" aria-hidden />}
           </a>
         ))}
+        <a
+          className="tour-directory"
+          href={campusHome(locale, old) + "guides/"}
+        >
+          {locale === "zh" ? "校园图志" : "Campus guides"}
+          <BookOpen size={17} aria-hidden />
+        </a>
       </div>
     </details>
   );

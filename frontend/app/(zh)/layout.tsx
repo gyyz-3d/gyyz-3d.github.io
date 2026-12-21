@@ -10,8 +10,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body>
-        <SiteAnalytics />
         {children}
+        <SiteAnalytics locale="zh" />
       </body>
     </html>
   );
