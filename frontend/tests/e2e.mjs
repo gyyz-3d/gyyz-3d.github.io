@@ -1013,10 +1013,19 @@ async function homeFooter(page, expectAssets) {
         .evaluateAll((links) => links.map((a) => a.href)),
       [
         "https://nextjs.org/",
-        "https://bun.com/",
+        "https://deno.com/",
         "https://astryx.atmeta.com/",
         "https://threejs.org/",
       ],
+    );
+    const deno = stack.getByRole("link", { name: "Deno", exact: true });
+    assert.equal(await deno.getAttribute("title"), "Deno");
+    assert.equal(await deno.getAttribute("href"), "https://deno.com/");
+    assert.equal(
+      await deno.locator("span").evaluate((icon) =>
+        getComputedStyle(icon).maskImage
+      ),
+      `url("${new URL("/stack/deno.svg", page.url())}")`,
     );
     const logos = await stack.boundingBox();
     const github = page.getByRole("link", { name: /GitHub/ });

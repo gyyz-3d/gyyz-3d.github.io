@@ -10,7 +10,7 @@ import { SiteHeader } from "./site-header";
 // SVGs from Simple Icons and the Astryx site favicon.
 const technologies = [
   { name: "Next.js", href: "https://nextjs.org/", icon: "nextdotjs" },
-  { name: "Bun", href: "https://bun.com/", icon: "bun" },
+  { name: "Deno", href: "https://deno.com/", icon: "deno" },
   { name: "Astryx", href: "https://astryx.atmeta.com/", icon: "astryx" },
   { name: "Three.js", href: "https://threejs.org/", icon: "threedotjs" },
 ];
