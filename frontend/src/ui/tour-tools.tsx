@@ -1,4 +1,8 @@
+import { guides } from "../content/guides";
+import { guidePath, shareUrl } from "../site-urls";
+import { track } from "../analytics";
 import {
+  BookOpen as GuideIcon,
   Check,
   Eye,
   EyeSlash,
@@ -23,6 +27,7 @@ type SearchProps = {
 };
 
 type Props = SearchProps & {
+  view: string;
   currentLabel: string;
   pinsVisible: boolean;
   onTogglePins: () => void;
@@ -62,6 +67,7 @@ const copy = {
 };
 
 export function TourTools({
+  view,
   locale,
   campus,
   alternate,
@@ -71,6 +77,7 @@ export function TourTools({
   onTogglePins,
 }: Props) {
   const t = copy[locale];
+  const guide = guides.find((g) => g.stops.includes(view));
   const PinIcon = pinsVisible ? Eye : EyeSlash;
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -107,9 +114,18 @@ export function TourTools({
     return () => window.clearTimeout(timeout);
   }, [feedback]);
 
-  async function share(native: boolean) {
+  const native = typeof navigator.share === "function";
+  const actionLabel = native ? t.share : t.copy;
+  const ActionIcon = native
+    ? ShareNetwork
+    : feedback === t.copied
+      ? Check
+      : LinkSimple;
+
+  async function share() {
     dismiss();
-    const url = window.location.href;
+    track("share_action");
+    const url = shareUrl(window.location.href);
     if (native) {
       try {
         await navigator.share({
@@ -119,13 +135,17 @@ export function TourTools({
         setFeedback(t.shared);
         return;
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return;
+        if (error instanceof Error && error.name === "AbortError") {
+          track("share_cancel");
+          return;
+        }
         setManual(url);
         return;
       }
     }
     try {
       await navigator.clipboard.writeText(url);
+      track("share_copy");
       setFeedback(t.copied);
     } catch {
       setManual(url);
@@ -178,25 +198,27 @@ export function TourTools({
       </button>
       <button
         type="button"
-        data-tour-copy=""
-        aria-label={t.copy}
-        title={t.copy + " · " + currentLabel}
-        onClick={() => void share(false)}
+        data-tour-share={native ? "" : undefined}
+        data-tour-copy={native ? undefined : ""}
+        aria-label={actionLabel}
+        title={actionLabel + " · " + currentLabel}
+        onClick={() => void share()}
       >
-        {feedback === t.copied ? <Check size={20} /> : <LinkSimple size={20} />}
+        <ActionIcon size={20} />
       </button>
-      {typeof navigator !== "undefined" &&
-        typeof navigator.share === "function" && (
-          <button
-            type="button"
-            data-tour-share=""
-            aria-label={t.share}
-            title={t.share + " · " + currentLabel}
-            onClick={() => void share(true)}
-          >
-            <ShareNetwork size={20} />
-          </button>
-        )}
+      {guide && (
+        <a
+          className="guide-link"
+          title={guide[locale].title}
+          aria-label={
+            (locale === "zh" ? "分享专题 · " : "Share guide · ") +
+            guide[locale].title
+          }
+          href={guidePath(locale, guide.slug) + "#share"}
+        >
+          <GuideIcon size={20} aria-hidden />
+        </a>
+      )}
       <span role="status" className="tour-feedback">
         {feedback}
       </span>

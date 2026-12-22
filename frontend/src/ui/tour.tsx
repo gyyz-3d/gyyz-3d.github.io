@@ -1,4 +1,5 @@
 import { campusHome, type Locale } from "../locale";
+import { origin } from "../site-urls";
 import { guiyangCampus } from "../scenes/guiyang-campus";
 import { oldCampus } from "../scenes/old-campus";
 import { AstryxRoot } from "./astryx-root";
@@ -24,6 +25,19 @@ export function Tour({
   );
   return (
     <AstryxRoot locale={locale}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: campus.caption,
+            url: origin + campusHome(locale, old) + "tour/",
+            inLanguage: zh ? "zh-Hans" : "en",
+            description: campus.overview.description,
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <script
         data-model={campus.model}
         data-unsupported={unsupported}

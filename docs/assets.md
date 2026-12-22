@@ -12,10 +12,10 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 
 | File | Overview group | Landmarks |
 | --- | --- | --- |
-| `xingtan-river.glb` | `zone_river` | Yizhong Bridge, view from the deck, school gate, riverside building and river walk |
-| `xingtan-class.glb` | `zone_class` | Main building, *Spring Blossoms, Autumn Fruit* fountain, pomegranate sculpture, right and left wings and square-windowed block |
+| `xingtan-river.glb` | `zone_river` | Yizhong Bridge, view from the deck, school gate with soffit lettering, riverside building and river walk |
+| `xingtan-class.glb` | `zone_class` | Main building, office steps and ribbon sculpture, *Spring Blossoms, Autumn Fruit* fountain, pomegranate sculpture, classroom wings, square-windowed block with lightwell and rear garden |
 | `xingtan-field.glb` | `zone_field` | Running track, football pitch and tree-lined walk |
-| `xingtan-hall.glb` | `zone_hall` | Gymnasium, basketball courts and outdoor pool |
+| `xingtan-hall.glb` | `zone_hall` | Gymnasium, relief and gallery, basketball courts and outdoor pool |
 
 ## Guanshanhu
 

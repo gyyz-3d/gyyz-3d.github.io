@@ -1,5 +1,6 @@
 [workspace]
 name = "gyyz-3d"
+license-file = "LICENSE"
 channels = ["conda-forge", "https://prefix.dev/github-releases"]
 platforms = ["osx-arm64", "linux-64"]
 

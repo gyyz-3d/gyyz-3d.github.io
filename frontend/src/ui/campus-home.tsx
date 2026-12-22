@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { usePathname } from "next/navigation";
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, type MouseEvent, type ReactNode } from "react";
 import { campusHome, campusLabels, homeMetadata, type Locale } from "../locale";
 import { SiteHeader } from "./site-header";
 
@@ -22,6 +22,41 @@ function switchCampus(event: MouseEvent<HTMLAnchorElement>) {
   }
 }
 
+// Native history updates keep the artwork mounted and retain the initial head.
+function syncHomeHead({
+  title,
+  description,
+  alternates,
+  openGraph,
+}: ReturnType<typeof homeMetadata>) {
+  document.title = title;
+  document
+    .querySelector('link[rel="canonical"]')
+    ?.setAttribute("href", alternates.canonical);
+  for (const [name, value] of Object.entries({
+    title,
+    description,
+    url: alternates.canonical,
+    image: openGraph.images[0].url,
+    "image:alt": title,
+  })) {
+    document
+      .querySelector('meta[property="og:' + name + '"]')
+      ?.setAttribute("content", value);
+    document
+      .querySelector('meta[name="twitter:' + name + '"]')
+      ?.setAttribute("content", value);
+  }
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute("content", description);
+  for (const [lang, href] of Object.entries(alternates.languages)) {
+    document
+      .querySelector(`link[hreflang="${lang}"]`)
+      ?.setAttribute("href", href);
+  }
+}
+
 export function CampusHome({
   locale,
   children,
@@ -32,22 +67,26 @@ export function CampusHome({
   const zh = locale === "zh";
   const old = /\/old\/?$/.test(usePathname());
 
-  // Native history changes keep the artwork mounted and retain the initial page's head.
+  const meta = useMemo(() => homeMetadata(locale, old), [locale, old]);
+
   useEffect(() => {
-    const { title, description, alternates } = homeMetadata(locale, old);
-    document.title = title;
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute("content", description);
-    for (const [lang, href] of Object.entries(alternates.languages)) {
-      document
-        .querySelector(`link[hreflang="${lang}"]`)
-        ?.setAttribute("href", href);
-    }
-  }, [locale, old]);
+    syncHomeHead(meta);
+  }, [meta]);
 
   return (
     <div className="landing" data-campus={old ? "xingtan" : "guiyang"}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": !old && zh ? "WebSite" : "WebPage",
+            url: meta.alternates.canonical,
+            name: meta.title,
+            description: meta.description,
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <SiteHeader locale={locale} old={old} page="home" />
       <main>
         <nav

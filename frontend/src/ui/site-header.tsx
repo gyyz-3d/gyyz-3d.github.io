@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import {
+  BookOpen,
   CaretDown,
   Check,
   Cube,
@@ -108,6 +109,13 @@ function TourMenu({
             {old === item.old && <Check size={16} weight="bold" aria-hidden />}
           </a>
         ))}
+        <a
+          className="tour-directory"
+          href={campusHome(locale, old) + "guides/"}
+        >
+          {locale === "zh" ? "校园图志" : "Campus guides"}
+          <BookOpen size={17} aria-hidden />
+        </a>
       </div>
     </details>
   );
@@ -116,10 +124,12 @@ function TourMenu({
 export function SiteHeader({
   locale,
   page,
+  alternatePath,
   old,
 }: {
   locale: Locale;
-  page: "home" | "tour" | "unsupported";
+  alternatePath?: string;
+  page: "guide" | "home" | "tour" | "unsupported";
   old: boolean;
 }) {
   const zh = locale === "zh";
@@ -165,7 +175,9 @@ export function SiteHeader({
         <ThemeToggle zh={zh} />
         <a
           className="language"
-          href={alternateHome + (page === "home" ? "" : page + "/")}
+          href={
+            alternatePath ?? alternateHome + (page === "home" ? "" : page + "/")
+          }
           lang={alternate}
           hrefLang={alternate}
           aria-label={zh ? "English" : "简体中文"}

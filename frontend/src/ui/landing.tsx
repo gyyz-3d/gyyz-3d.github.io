@@ -1,3 +1,4 @@
+import { localized } from "../site-urls";
 import { campusHome, type Locale } from "../locale";
 import { guiyangCampus } from "../scenes/guiyang-campus";
 import { oldCampus } from "../scenes/old-campus";
@@ -30,11 +31,16 @@ export function Landing({
         <CampusHome locale={locale}>
           <footer className="home-footer">
             <FooterContact locale={locale} />
-            <span className="site-notice">
-              {zh
-                ? "校友开发 · 非贵阳一中官网"
-                : "Alumni-built · Not the school’s official website"}
-            </span>
+            <div className="site-notice">
+              <span>
+                {zh
+                  ? "校友开发 · 非贵阳一中官网"
+                  : "Alumni-built · Not the school’s official website"}
+              </span>
+              <a href={localized(locale, "/privacy/")}>
+                {zh ? "隐私" : "Privacy"}
+              </a>
+            </div>
             <nav className="landing-stack" aria-labelledby="stack-label">
               <span id="stack-label">{zh ? "技术栈" : "Built with"}</span>
               {technologies.map(({ name, href, icon }) => (
@@ -80,6 +86,9 @@ export function Landing({
           </p>
           <nav>
             <a href={tour}>{zh ? "重新检测" : "Check again"}</a>
+            <a href={campusHome(locale, old) + "guides/"}>
+              {zh ? "浏览校园图志" : "Read campus guides"}
+            </a>
             <a href={campus.poster}>
               {zh ? "查看静态全景" : "View campus image"}
             </a>

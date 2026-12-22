@@ -223,6 +223,32 @@ MOTTO = (
 )
 
 
+class Soffit:
+    """Turn upright strokes onto the ceiling, with the tops towards the street."""
+
+    def __init__(self, frame, height):
+        self.frame = frame
+        self.height = height
+        self.detail = frame.detail
+
+    def quad(self, a, b, c, d, color):
+        self.frame.quad(*((x, self.height - relief * 0.5, z) for x, z, relief in (a, b, c, d)), color)
+
+
+def ink(f, x, y, z, width, color, path):
+    """Raised strips on the vertical surface of a sign or relief."""
+    for (a, b), (c, d) in pairwise(path):
+        k = width / (2 * hypot(d - b, c - a))
+        dx, dy = (b - d) * k, (c - a) * k
+        f.quad(
+            (x + a - dx, y + b - dy, z),
+            (x + c - dx, y + d - dy, z),
+            (x + c + dx, y + d + dy, z),
+            (x + a + dx, y + b + dy, z),
+            color,
+        )
+
+
 def strokes(f, glyph, x0, y0, z, w, h, color, shadow):
     for stroke in glyph:
         for (x, y, r), (u, v, t) in pairwise(stroke):
