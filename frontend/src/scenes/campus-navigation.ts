@@ -13,7 +13,7 @@ import {
 import type { CampusPose, CampusView } from "./graphics";
 
 // Walk both ways along each link. These connections follow the campus layout,
-// independently of the numbered tour and the four model downloads.
+// independently of the numbered tour and model downloads.
 const paths = [
   // The two campuses are separate graphs, including the two sculpture stops.
   [

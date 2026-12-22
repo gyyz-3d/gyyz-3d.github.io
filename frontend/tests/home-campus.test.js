@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldZones, zones } from "./campus-assets.mjs";
 
-test("Guiyang has five localized areas and 55 stops sharing four detail assets", () => {
+test("Guiyang has five localized areas and 55 stops sharing five detail assets", () => {
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
@@ -30,6 +30,15 @@ test("Guiyang has five localized areas and 55 stops sharing four detail assets",
     expect(
       new Set(campus.landmarks.map(({ target }) => target.join(","))).size,
     ).toBe(55);
+    for (const stop of campus.landmarks) {
+      if (stop.area === "east") expect(stop.zone).toBe("east-sport");
+      else expect(stop.zone).not.toBe("east-sport");
+      if (
+        stop.area === "west" ||
+        ["history", "history-wall", "mofan"].includes(stop.id)
+      )
+        expect(stop.zone).toBe("sport");
+    }
     const bridge = campus.landmarks.findIndex(({ id }) => id === "skybridge");
     const route = campus.landmarks.slice(bridge - 1, bridge + 2);
     expect(route.map(({ id }) => id)).toEqual([

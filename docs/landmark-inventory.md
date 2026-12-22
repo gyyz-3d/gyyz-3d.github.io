@@ -47,9 +47,9 @@
 
 | 原站 | 近景 | 关联设施与定位 |
 | --- | --- | --- |
-| 小田径场 `east` | sport | 足球场 (551, 487)，与外圈跑道共用场地 |
-| 篮球场 `basketball` | sport | 下沉球场、台阶及栏杆，栏杆镜头 [594, -0.35, 465] |
-| 网球场 `south-courts` | sport | 南弯道外侧球场组 [538.49, 1.05, 562.78] |
+| 小田径场 `east` | east-sport | 足球场 (551, 487)，与外圈跑道共用场地 |
+| 篮球场 `basketball` | east-sport | 下沉球场、台阶及栏杆，栏杆镜头 [594, -0.35, 465] |
+| 网球场 `south-courts` | east-sport | 南弯道外侧球场组 [538.49, 1.05, 562.78] |
 
 见 [landscape.py](../3d-render/guanshanhu/landscape.py) 的 `EAST_TRACK` 与 [sports.py](../3d-render/guanshanhu/sports.py) 的 `east_grounds`。球场排布为模型示意，不据此给单片场地编号。
 

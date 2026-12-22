@@ -39,7 +39,7 @@ pixi run dev
 
 - [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。进入校园漫游页时检测浏览器功能。两种图形接口均不可用或缺少必要功能时，进入中英文兼容性提示页，可重新检测或查看静态全景。
 - [3d-render/](3d-render/README.md) 使用 Python 标准库离线建模，再通过 Bun 和 meshoptimizer 压缩几何数据。坐标、生成步骤和各建筑对应的模块见目录说明。
-- [frontend/public/campus-preview/](frontend/public/campus-preview/) 为每个校区保存一份全景、四份近景和一张透明海报。详见[资源映射](docs/assets.md)和[导览交互说明](frontend/src/scenes/SPEC.md)。
+- [frontend/public/campus-preview/](frontend/public/campus-preview/) 为每个校区保存一份全景和一张透明海报，另有观山湖五份近景和杏坛巷四份近景。详见[资源映射](docs/assets.md)和[导览交互说明](frontend/src/scenes/SPEC.md)。
 
 全景只显示分区黄点。点击黄点，或对准它滚轮放大、双指张开，即可逐级进入分区、地标和下属设施。例如在观山湖生活区点开学生宿舍，才会看到各栋楼号。老校区分为河畔校门、教学区、田径场和体育馆区，可从一中桥走上桥面，在主楼前近看石榴雕塑。点左上角返回或缩小可回到上一级。键盘 `+`、`-` 和工具栏缩放以画面中心为准。
 
@@ -47,7 +47,7 @@ pixi run dev
 
 在漫游页右上角按中英文名称、简称、拼音、首字母或别名搜索当前校区。观山湖可试“模范门”“三号门”“mfm”，老校区可试“一中桥”“yzq”。回车前往，Esc 收起。右上角可复制当前预设链接，支持系统分享的设备还可直接分享。分区示例为 `/tour/#zone=life`、`/old/tour/#zone=river`，地标示例为 `/en/tour/#landmark=mofan`、`/old/tour/#landmark=old-main`。刷新恢复预设，旋转角度和缩放倍率不写入链接。参见[观山湖地标清单](docs/landmark-inventory.md)和[老校区地标与镜头](frontend/src/scenes/old-campus.ts)。
 
-打开导览前不请求模型、海报或渲染模块。普通入口打开校园全景。分区浏览和搜索不下载近景，点选地标或打开地标链接后才加载对应文件。本次漫游中已到访的近景会保留在内存里，最多四份。重置全景或离开漫游页会释放它们。每份 GLB 的传输上限为 640 KiB，海报上限为 160 KiB。浏览器需支持 WebAssembly 以解码模型。
+打开导览前不请求模型、海报或渲染模块。普通入口打开校园全景。分区浏览和搜索不下载近景，点选地标或打开地标链接后才加载对应文件。本次漫游中已到访的近景会保留在内存里，观山湖最多五份，杏坛巷最多四份。重置全景或离开漫游页会释放它们。每份 GLB 的传输上限为 640 KiB，海报上限为 160 KiB。浏览器需支持 WebAssembly 以解码模型。
 
 ## 重建模型
 
@@ -69,7 +69,7 @@ pixi run build
 pixi run verify-assets
 ```
 
-`check` 依次执行 `bun check`、`bun lint`、`bun fmt --check` 和 `bun test`。单独检查代码可运行 `pixi run lint`，写入格式化结果可运行 `pixi run fmt`。`verify-assets` 对比最新静态导出的十二份校园资源与源文件，无需启动浏览器。
+`check` 依次执行 `bun check`、`bun lint`、`bun fmt --check` 和 `bun test`。单独检查代码可运行 `pixi run lint`，写入格式化结果可运行 `pixi run fmt`。`verify-assets` 对比最新静态导出的十三份校园资源与源文件，无需启动浏览器。
 
 静态文件输出到 `frontend/out/`，适用于域名根路径。静态托管时保留 `.nojekyll` 与 `_next/`。站点运行无需 Python 或后端服务。
 

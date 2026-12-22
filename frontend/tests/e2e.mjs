@@ -321,6 +321,55 @@ async function revisit(page, expectAssets) {
   expectAssets(...overview, plaza, courts, courts, plaza);
 }
 
+async function sportsRoute(page, expectAssets, path) {
+  const east = "guiyang-east-sport.glb";
+  const west = "guiyang-sport.glb";
+  const visit = async (id, status = "ready") => {
+    await page.evaluate((id) => {
+      location.hash = "landmark=" + id;
+    }, id);
+    await page
+      .locator(`[data-view="${id}"][data-detail-status="${status}"]`)
+      .waitFor();
+  };
+  await page.goto(path + "#zone=east");
+  await page.locator("[data-view=area-east][data-status=ready]").waitFor();
+  expectAssets(...overview);
+  await visit("east");
+  expectAssets(...overview, east);
+  await visit("basketball");
+  await visit("south-courts");
+  expectAssets(...overview, east);
+  await visit("west");
+  await visit("mofan");
+  await visit("east");
+  expectAssets(...overview, east, west);
+
+  await page.locator(".viewer-stage").press("Home");
+  await page.locator("[data-view=overview]").waitFor();
+  const pending = Promise.withResolvers();
+  await page.route("**/campus-preview/" + east, pending.resolve, { times: 1 });
+  await page.click("[data-pin=east]");
+  await page.click("[data-landmark=east]");
+  const route = await pending.promise;
+  await page.locator("[data-view=east][data-detail-status=loading]").waitFor();
+  await page.click("[data-tour-search]");
+  await page.getByRole("combobox").fill("大田径场");
+  await page.click("[data-result=west]");
+  await page.locator("[data-view=west][data-detail-status=ready]").waitFor();
+  await route.continue();
+  await page.route("**/campus-preview/" + east, (request) => request.abort(), {
+    times: 1,
+  });
+  await page.click("[data-tour-search]");
+  await page.getByRole("combobox").fill("小田径场");
+  await page.click("[data-result=east]");
+  await page.locator("[data-view=east][data-detail-status=failed]").waitFor();
+  await page.click(".viewer-retry");
+  await page.locator("[data-view=east][data-detail-status=ready]").waitFor();
+  expectAssets(...overview, east, west, east, west, east, east);
+}
+
 async function markerToggle(page, expectAssets) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: async () => {} });
@@ -969,6 +1018,24 @@ try {
       },
       oldCampusTour,
     );
+    for (const path of ["/tour/", "/en/tour/"]) {
+      for (const mobile of [false, true]) {
+        await check(
+          browser,
+          base,
+          `sports route ${path} mobile=${mobile}`,
+          {
+            reducedMotion: "reduce",
+            viewport: mobile
+              ? { width: 390, height: 844 }
+              : { width: 1280, height: 800 },
+            hasTouch: mobile,
+            isMobile: mobile,
+          },
+          (page, expectAssets) => sportsRoute(page, expectAssets, path),
+        );
+      }
+    }
     await check(browser, base, "early overview failure", {}, overviewFailure);
     await check(
       browser,

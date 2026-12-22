@@ -1211,7 +1211,6 @@ def build(mesh, detail):
     west_shelter(west, detail)
     field_house(mesh, detail)
     oval_hall(mesh, detail)
-    east_grounds(mesh, detail)
     west_forecourt(mesh, detail)
     for z in range(363, 412, 7):
         mesh.tree(64, z, 7 + z % 3, 0, detail)

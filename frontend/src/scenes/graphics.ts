@@ -28,7 +28,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export type { ViewerProgress };
 const zoneSets = {
-  guiyang: ["plaza", "courts", "hill", "sport"],
+  guiyang: ["plaza", "courts", "hill", "sport", "east-sport"],
   xingtan: ["river", "class", "field", "hall"],
 } as const;
 export type CampusId = keyof typeof zoneSets;
@@ -429,7 +429,7 @@ export async function openCampusViewer(
   let position: Vector3;
   let target: Vector3;
   let shadowFrame: Pick<CampusPose, "target" | "span">;
-  // One entry per visited asset (four at most), owned by this viewer alone.
+  // One entry per visited asset, owned by this viewer alone.
   const visited = new Map<CampusView["zone"], Group>();
   let detail: { base: Object3D; model: Group } | undefined;
   let pending:

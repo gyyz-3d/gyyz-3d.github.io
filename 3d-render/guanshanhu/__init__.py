@@ -4,7 +4,7 @@ from mesh import Mesh
 
 from . import architecture, arts, international, landscape, sports, west
 
-ZONES = ("hill", "sport", "plaza", "courts")
+ZONES = ("hill", "sport", "east-sport", "plaza", "courts")
 
 
 def region(zone, detail):
@@ -20,6 +20,8 @@ def region(zone, detail):
         international.build(m, zone, detail)
     if zone == "sport":
         sports.build(m, detail)
+    if zone == "east-sport":
+        sports.east_grounds(m, detail)
     if not m.triangles:
         raise ValueError(f"Missing geometry for {zone}")
     return m
