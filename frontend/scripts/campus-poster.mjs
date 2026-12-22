@@ -3,11 +3,12 @@
 import { chromium } from "playwright";
 import { writeFile } from "node:fs/promises";
 
-const { outputs } = await Bun.build({
+const { outputFiles } = await Deno.bundle({
   entrypoints: ["src/scenes/graphics.ts"],
-  target: "browser",
+  platform: "browser",
+  write: false,
 });
-const runtime = await outputs[0].text();
+const runtime = outputFiles[0].text();
 const browser = await chromium.launch({ args: ["--disable-webgpu"] });
 try {
   const page = await browser.newPage({

@@ -61,7 +61,7 @@ def build(output):
         write_campus(Path(tmp), "guiyang", guanshanhu.ground(), guanshanhu.ZONES, guanshanhu.region, {})
         write_campus(Path(tmp), "xingtan", xingtan.ground(), xingtan.ZONES, xingtan.region, xingtan.HERO)
         assets = sorted(Path(tmp).glob("*.glb"))
-        subprocess.run(["bun", FRONTEND / "scripts/compress-campus.mjs", *assets], check=True)
+        subprocess.run(["deno", "run", "-A", FRONTEND / "scripts/compress-campus.mjs", *assets], check=True)
         for asset in assets:
             if asset.stat().st_size > BUDGETS["transferKiB"] * 1024:
                 raise ValueError(f"Compressed size budget exceeded for {asset.name}")
