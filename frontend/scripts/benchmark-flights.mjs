@@ -22,20 +22,33 @@ async function sample(browser, baseURL, mobile) {
     for (const id of ["east", "basketball", "west", "east"]) {
       const frames = await page.evaluate(async (id) => {
         const stage = document.querySelector(".viewer-stage");
+        const canvas = stage.querySelector("canvas");
         const samples = [];
+        let minRatio = Infinity;
         const start = performance.now();
         let last;
         location.hash = "landmark=" + id;
         while (performance.now() - start < 5000) {
           const now = await new Promise(requestAnimationFrame);
           if (last !== undefined) samples.push(now - last);
-          if (stage.hasAttribute("data-moving")) last = now;
-          else if (last !== undefined) return samples;
+          const ratio = canvas.width / canvas.clientWidth;
+          if (stage.hasAttribute("data-moving")) {
+            minRatio = Math.min(minRatio, ratio);
+            last = now;
+          } else if (last !== undefined) {
+            return { samples, minRatio, ratio };
+          }
         }
         throw new Error("Missing or incomplete flight to " + id);
       }, id);
-      assert.ok(frames.length);
-      intervals.push(...frames);
+      assert.ok(frames.samples.length);
+      const ratio = mobile ? 2 : 1;
+      assert.ok(Math.abs(frames.ratio - ratio) < 0.01, "sharp resting frame");
+      assert.ok(
+        Math.abs(frames.minRatio - Math.min(ratio, 1.25)) < 0.01,
+        "flight resolution",
+      );
+      intervals.push(...frames.samples);
       await page
         .locator(`[data-view="${id}"][data-detail-status=ready]`)
         .waitFor();

@@ -488,7 +488,6 @@ export async function openCampusViewer(
     if (disposed || document.hidden) return;
     // Captions can resize the stage between the click and the first frame.
     // Use the final layout now, before ResizeObserver would force a redraw.
-    resize();
     if (origin) {
       project();
       flight = fly(origin, framing(camera, controls!.target));
@@ -500,6 +499,9 @@ export async function openCampusViewer(
           now,
           canvas.clientWidth / Math.max(1, canvas.clientHeight),
         );
+    // Only intermediate frames use the flight resolution. The final frame
+    // and interrupted flights return to the normal ratio before rendering.
+    resize(!!next);
     if (next) render(next, flight!.current.aim);
     else render(camera);
     if (next) schedule();
@@ -709,12 +711,12 @@ export async function openCampusViewer(
   let lastWidth = 0,
     lastHeight = 0,
     lastRatio = 0;
-  const resize = () => {
+  const resize = (moving = false) => {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
     const ratio = Math.min(
       devicePixelRatio,
-      2,
+      moving && campus === "guiyang" ? 1.25 : 2,
       Math.sqrt(2_500_000 / (width * height)),
     );
     if (width === lastWidth && height === lastHeight && ratio === lastRatio)
