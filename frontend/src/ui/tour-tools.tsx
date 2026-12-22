@@ -119,8 +119,8 @@ export function TourTools({
   const ActionIcon = native
     ? ShareNetwork
     : feedback === t.copied
-      ? Check
-      : LinkSimple;
+    ? Check
+    : LinkSimple;
 
   async function share() {
     dismiss();
@@ -210,10 +210,8 @@ export function TourTools({
         <a
           className="guide-link"
           title={guide[locale].title}
-          aria-label={
-            (locale === "zh" ? "分享专题 · " : "Share guide · ") +
-            guide[locale].title
-          }
+          aria-label={(locale === "zh" ? "分享专题 · " : "Share guide · ") +
+            guide[locale].title}
           href={guidePath(locale, guide.slug) + "#share"}
         >
           <GuideIcon size={20} aria-hidden />
@@ -299,8 +297,9 @@ function CampusSearch({
               event.nativeEvent.isComposing ||
               event.keyCode === 229 ||
               !results.length
-            )
+            ) {
               return;
+            }
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               const step = event.key === "ArrowDown" ? 1 : -1;
@@ -336,14 +335,17 @@ function CampusSearch({
             ref={active === i ? highlighted : undefined}
             aria-selected={active === i}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => onVisit(id)}
+            onClick={() =>
+              onVisit(id)}
           >
             <span>
               {label}
               {parent && <small>{parent}</small>}
             </span>
             <small>
-              {campus.areas.find((item) => item.id === area)?.label}
+              {campus.areas.find((item) =>
+                item.id === area
+              )?.label}
             </small>
           </li>
         ))}

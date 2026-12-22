@@ -1,5 +1,5 @@
 import type { Locale } from "./locale";
-import { origin, localized } from "./site-urls";
+import { localized, origin } from "./site-urls";
 
 // Date of the bilingual campus content revision, not the build timestamp.
 const contentUpdated = "2026-12-21";

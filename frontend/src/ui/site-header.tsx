@@ -34,8 +34,9 @@ function TourMenu({
       if (event.key !== "Escape") return;
       clearTimeout(hoverTimer.current);
       if (!details.open) return;
-      if (details.contains(document.activeElement))
+      if (details.contains(document.activeElement)) {
         details.querySelector("summary")?.focus();
+      }
       details.open = false;
     }
     document.addEventListener("pointerdown", dismiss);
@@ -66,16 +67,18 @@ function TourMenu({
         hovering.current = false;
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
+        if (!event.currentTarget.contains(event.relatedTarget)) {
           event.currentTarget.open = false;
+        }
       }}
     >
       <summary
         onClick={(event) => {
           clearTimeout(hoverTimer.current);
           // Clicking an already visible hover preview keeps it open for selection.
-          if (hovering.current && menu.current?.open && event.detail)
+          if (hovering.current && menu.current?.open && event.detail) {
             event.preventDefault();
+          }
           hovering.current = false;
         }}
         onKeyDown={(event) => {
@@ -101,9 +104,9 @@ function TourMenu({
           <a
             key={item.label}
             href={campusHome(locale, item.old) + "tour/"}
-            aria-current={
-              old === item.old ? (active ? "page" : "true") : undefined
-            }
+            aria-current={old === item.old
+              ? (active ? "page" : "true")
+              : undefined}
           >
             {item.label}
             {old === item.old && <Check size={16} weight="bold" aria-hidden />}
@@ -175,9 +178,8 @@ export function SiteHeader({
         <ThemeToggle zh={zh} />
         <a
           className="language"
-          href={
-            alternatePath ?? alternateHome + (page === "home" ? "" : page + "/")
-          }
+          href={alternatePath ??
+            alternateHome + (page === "home" ? "" : page + "/")}
           lang={alternate}
           hrefLang={alternate}
           aria-label={zh ? "English" : "简体中文"}

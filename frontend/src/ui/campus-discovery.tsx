@@ -15,19 +15,17 @@ export function campusData(locale: Locale, old: boolean) {
 export function directoryMetadata(locale: Locale, old: boolean) {
   const zh = locale === "zh";
   const title = old
-    ? zh
-      ? "杏坛巷老校区图志 · 贵阳一中"
-      : "Xingtan Lane · Campus guides"
+    ? zh ? "杏坛巷老校区图志 · 贵阳一中" : "Xingtan Lane · Campus guides"
     : zh
-      ? "观山湖校区图志 · 贵阳一中"
-      : "Guanshanhu · Campus guides";
+    ? "观山湖校区图志 · 贵阳一中"
+    : "Guanshanhu · Campus guides";
   const description = old
     ? zh
       ? "从一中桥到老校门，浏览贵阳一中杏坛巷老校区的照片复原图、专题与分区地标。"
       : "Explore the old campus from Yizhong Bridge to the main building through illustrated guides and a directory of landmarks."
     : zh
-      ? "从中心广场到丫丫湖，通过图文专题和分区地标浏览贵阳一中观山湖校区。"
-      : "Explore Guanshanhu from Central Square to Yaya Lake through illustrated guides and a directory of landmarks.";
+    ? "从中心广场到丫丫湖，通过图文专题和分区地标浏览贵阳一中观山湖校区。"
+    : "Explore Guanshanhu from Central Square to Yaya Lake through illustrated guides and a directory of landmarks.";
   return pageMetadata(
     locale,
     campusHome("zh", old) + "guides/",
@@ -76,25 +74,20 @@ export function CampusDiscovery({
           </p>
           <h1>
             {old
-              ? zh
-                ? "杏坛巷老校区"
-                : "Xingtan Lane"
+              ? zh ? "杏坛巷老校区" : "Xingtan Lane"
               : zh
-                ? "观山湖校区"
-                : "Guanshanhu Campus"}
+              ? "观山湖校区"
+              : "Guanshanhu Campus"}
           </h1>
           <a
             className="directory-switch"
             href={campusHome(locale, !old) + "guides/"}
           >
             {old
-              ? zh
-                ? "浏览观山湖校区"
-                : "Explore Guanshanhu"
+              ? zh ? "浏览观山湖校区" : "Explore Guanshanhu"
               : zh
-                ? "浏览杏坛巷老校区"
-                : "Explore Xingtan Lane"}{" "}
-            →
+              ? "浏览杏坛巷老校区"
+              : "Explore Xingtan Lane"} →
           </a>
           <div className="stories">
             {selected.map((g, i) => (
@@ -104,11 +97,9 @@ export function CampusDiscovery({
                   loading={i === 0 ? "eager" : "lazy"}
                   width={800}
                   height={420}
-                  src={
-                    "/guide-images/" +
+                  src={"/guide-images/" +
                     (g.slug === "nanming-lake" ? "lake" : g.photos[0]) +
-                    ".webp"
-                  }
+                    ".webp"}
                   alt={g[locale].title}
                 />
                 <span className="folio">
@@ -175,19 +166,15 @@ export function Notes({
           .map((v) => (
             <a
               key={String(v)}
-              href={
-                "https://github.com/gyyz-3d/gyyz-3d.github.io/blob/main/docs/" +
+              href={"https://github.com/gyyz-3d/gyyz-3d.github.io/blob/main/docs/" +
                 (v ? "xingtan" : "guanshanhu") +
-                "/references.md"
-              }
+                "/references.md"}
             >
               {v
-                ? zh
-                  ? "杏坛巷复原依据"
-                  : "Xingtan sources"
+                ? zh ? "杏坛巷复原依据" : "Xingtan sources"
                 : zh
-                  ? "观山湖建模依据"
-                  : "Guanshanhu sources"}
+                ? "观山湖建模依据"
+                : "Guanshanhu sources"}
             </a>
           ))}
         <a href={localized(locale, "/privacy/")}>

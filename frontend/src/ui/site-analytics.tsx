@@ -37,20 +37,24 @@ export function SiteAnalytics({ locale }: { locale: Locale }) {
       ["qr", "share"].includes(
         new URLSearchParams(location.search).get("via") ?? "",
       )
-    )
+    ) {
       track("share_arrival");
+    }
   }, [path, enabled]);
   useEffect(() => {
     function click(e: MouseEvent) {
-      if (e.target instanceof Element && e.target.closest('a[href*="/tour/"]'))
+      if (
+        e.target instanceof Element && e.target.closest('a[href*="/tour/"]')
+      ) {
         track("tour_open");
+      }
     }
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
   }, []);
-  return website ? (
-    <PrivacyNotice locale={locale} show={state === "new"} />
-  ) : null;
+  return website
+    ? <PrivacyNotice locale={locale} show={state === "new"} />
+    : null;
 }
 
 function PrivacyNotice({ locale, show }: { locale: Locale; show: boolean }) {
@@ -66,13 +70,13 @@ function PrivacyNotice({ locale, show }: { locale: Locale; show: boolean }) {
       const link = document
         .querySelector(".site-notice a")
         ?.getBoundingClientRect();
-      const target =
-        link && link.top >= 0 && link.bottom <= innerHeight ? link : null;
+      const target = link && link.top >= 0 && link.bottom <= innerHeight
+        ? link
+        : null;
       const x = target
         ? target.left + target.width / 2 - from.left - from.width / 2
         : 0;
-      const y =
-        (target ? target.top + target.height / 2 : innerHeight) -
+      const y = (target ? target.top + target.height / 2 : innerHeight) -
         from.top -
         from.height / 2;
       setLeaving(true);
@@ -105,8 +109,9 @@ function PrivacyNotice({ locale, show }: { locale: Locale; show: boolean }) {
       if (choice() === "new") saveChoice("seen");
     }
     const timer = window.setInterval(() => {
-      if (!document.hidden && !card.matches(":hover, :focus-within"))
+      if (!document.hidden && !card.matches(":hover, :focus-within")) {
         dismiss("seen");
+      }
     }, 10000);
     document.addEventListener("click", outside);
     document.addEventListener("keydown", escape);
@@ -162,16 +167,18 @@ export function PrivacyChoice({ locale }: { locale: Locale }) {
   const zh = locale === "zh";
   const state = useSyncExternalStore(subscribe, choice, () => null);
   const checked = isEnabled(state);
-  if (!website)
+  if (!website) {
     return (
       <span className="choice-status">{zh ? "未启用" : "Unavailable"}</span>
     );
-  if (state === "blocked")
+  }
+  if (state === "blocked") {
     return (
       <span role="status" className="choice-status">
         {zh ? "无法存储偏好" : "Storage blocked"}
       </span>
     );
+  }
   return (
     <>
       <button

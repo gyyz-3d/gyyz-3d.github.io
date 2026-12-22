@@ -6,9 +6,9 @@ import {
   Group,
   HemisphereLight,
   Object3D,
+  OrthographicCamera,
   PCFShadowMap,
   PerspectiveCamera,
-  OrthographicCamera,
   Scene,
   Spherical,
   Vector3,
@@ -18,10 +18,10 @@ import { fly, framing } from "./campus-flight";
 import {
   bearing,
   edgePosition,
+  type PinBox,
   showPin,
   sightline,
   zoomDestination,
-  type PinBox,
 } from "./campus-navigation";
 import { loadModel, releaseModel, type ViewerProgress } from "./graphics-load";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -101,9 +101,11 @@ function placePins(
   const shown: { x: number; y: number; element: HTMLElement }[] = [];
   const occupied: PinBox[] = [];
   if (area) {
-    for (const control of canvas.parentElement?.querySelectorAll<HTMLElement>(
-      "[data-back], [data-closeup], [data-yard], [data-gate]",
-    ) ?? []) {
+    for (
+      const control of canvas.parentElement?.querySelectorAll<HTMLElement>(
+        "[data-back], [data-closeup], [data-yard], [data-gate]",
+      ) ?? []
+    ) {
       const w = control.offsetWidth / 2,
         h = control.offsetHeight / 2;
       occupied.push({
@@ -114,8 +116,9 @@ function placePins(
       });
     }
   }
-  const tools =
-    canvas.parentElement?.parentElement?.querySelector(".tour-tools");
+  const tools = canvas.parentElement?.parentElement?.querySelector(
+    ".tour-tools",
+  );
   if (tools) {
     const rect = tools.getBoundingClientRect();
     const stage = canvas.getBoundingClientRect();
@@ -128,8 +131,9 @@ function placePins(
   }
   const hide = (element: HTMLElement) => {
     // Keep arrow keys and Home working when zoom moves a focused pin offscreen.
-    if (document.activeElement === element)
+    if (document.activeElement === element) {
       canvas.parentElement?.focus({ preventScroll: true });
+    }
     element.hidden = true;
   };
   for (const pin of pins) {
@@ -158,8 +162,8 @@ function placePins(
     const size = stop?.dorms
       ? Math.min(44, Math.max(32, Math.floor(width * 0.13)))
       : area === "study" && !stop
-        ? Math.min(44, Math.max(24, Math.floor(height * 0.21)))
-        : 44;
+      ? Math.min(44, Math.max(24, Math.floor(height * 0.21)))
+      : 44;
     element.style.setProperty("--pin-size", size + "px");
     const back = occupied[0];
     if (area && back) {
@@ -188,8 +192,9 @@ function placePins(
       if (Math.max(Math.abs(dx), Math.abs(dy)) >= size) continue;
       // Allow a few pixels for compressed landscape layouts, never shift a
       // building pin all the way onto the next roof.
-      if (region && (stop || Math.max(Math.abs(dx), Math.abs(dy)) < size - 6))
+      if (region && (stop || Math.max(Math.abs(dx), Math.abs(dy)) < size - 6)) {
         break;
+      }
       if (Math.abs(dx) > Math.abs(dy)) x = other.x + Math.sign(dx) * size;
       else y = other.y + Math.sign(dy) * size;
     }
@@ -244,8 +249,7 @@ function placePins(
   }
   for (const { element, angle } of arrows) {
     // Even at maximum zoom navigation takes priority over the subject.
-    const box =
-      edgePosition(angle, width, height, occupied) ??
+    const box = edgePosition(angle, width, height, occupied) ??
       (subject &&
         edgePosition(
           angle,
@@ -275,8 +279,8 @@ function placePins(
   // may collapse a label on a narrow screen, but its arrow stays available.
   const captionClearance = view?.captionClearance;
   if (captionClearance && camera instanceof OrthographicCamera) {
-    const r =
-      (captionClearance * width * camera.zoom) / (camera.right - camera.left);
+    const r = (captionClearance * width * camera.zoom) /
+      (camera.right - camera.left);
     occupied.push({ x: width / 2, y: height / 2, w: r, h: r });
   }
   for (const { x, y, element } of shown) {
@@ -317,15 +321,16 @@ function placePins(
           w,
           h: 15,
           extra,
-        })),
-      ),
+        }))
+      )
     );
     // When two routes share a bearing, the inner side may be the only free
     // space for a name. Leave the entire button clear and the text upright.
     for (const sign of [-1, 1]) {
       const side = x + sign * (w + (arrow ? 28 : 20));
-      if (side >= w + 4 && side <= width - w - 4)
+      if (side >= w + 4 && side <= width - w - 4) {
         candidates.push({ x: side, y, w, h: 15, extra: 0 });
+      }
     }
     const label = candidates.find(
       (candidate) =>
@@ -449,11 +454,11 @@ export async function openCampusViewer(
   let detail: { base: Object3D; model: Group } | undefined;
   let pending:
     | {
-        zone: string;
-        abort: AbortController;
-        report: Report;
-        ready: Promise<void>;
-      }
+      zone: string;
+      abort: AbortController;
+      report: Report;
+      ready: Promise<void>;
+    }
     | undefined;
   renderer.setClearColor(0, 0);
   canvas.setAttribute("aria-hidden", "true");
@@ -475,8 +480,9 @@ export async function openCampusViewer(
     );
   };
   const render = (lens: typeof camera, aim = controls!.target) => {
-    if (key.shadow.needsUpdate)
+    if (key.shadow.needsUpdate) {
       frameShadows(key, shadowFrame, detail && stop ? view : undefined);
+    }
     // Keep the subject crisp as the dolly changes distance during a flight.
     const distance = lens.position.distanceTo(aim);
     haze.near = distance + 10;
@@ -493,12 +499,10 @@ export async function openCampusViewer(
       flight = fly(origin, framing(camera, controls!.target));
       origin = undefined;
     }
-    const next = motion.matches
-      ? undefined
-      : flight?.sample(
-          now,
-          canvas.clientWidth / Math.max(1, canvas.clientHeight),
-        );
+    const next = motion.matches ? undefined : flight?.sample(
+      now,
+      canvas.clientWidth / Math.max(1, canvas.clientHeight),
+    );
     // Only intermediate frames use the flight resolution. The final frame
     // and interrupted flights return to the normal ratio before rendering.
     resize(!!next);
@@ -556,8 +560,9 @@ export async function openCampusViewer(
         Math.abs(screen.x) > 1 ||
         Math.abs(screen.y) > 1 ||
         Math.abs(screen.z) > 1
-      )
+      ) {
         continue;
+      }
       const d = Math.hypot(
         ((1 + screen.x) * rect.width) / 2 - x,
         ((1 - screen.y) * rect.height) / 2 - y,
@@ -570,8 +575,9 @@ export async function openCampusViewer(
     return nearest;
   };
   const magnification = () => {
-    if (camera instanceof OrthographicCamera)
+    if (camera instanceof OrthographicCamera) {
       return camera.zoom / (view ? 1 : hero.zoom);
+    }
     // Close-ups cannot pull back through walls. Treat their safe outer
     // dolly limit as the same exit threshold as an aerial view.
     const distance = controls!.getDistance();
@@ -682,16 +688,16 @@ export async function openCampusViewer(
     event.preventDefault();
   };
   const project = () => {
-    const aspect =
-      Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight);
+    const aspect = Math.max(1, canvas.clientWidth) /
+      Math.max(1, canvas.clientHeight);
     const span = view?.span ?? (hero.right - hero.left) * 1.06;
     // A short landscape phone needs less sky to separate 44px building pins.
     const minHeight =
       view?.minHeight && !view.dorms && canvas.clientHeight < 210
         ? (view.shortHeight ?? Math.min(view.minHeight, span / 2.45))
         : view
-          ? (view.minHeight ?? span / 1.75)
-          : (hero.top - hero.bottom) * 1.06;
+        ? (view.minHeight ?? span / 1.75)
+        : (hero.top - hero.bottom) * 1.06;
     const halfHeight = Math.max(minHeight, span / aspect) / 2;
     if (camera instanceof PerspectiveCamera && view) {
       // Keep the selected facade in frame without a fisheye view on tall phones.
@@ -719,8 +725,9 @@ export async function openCampusViewer(
       moving && campus === "guiyang" ? 1.25 : 2,
       Math.sqrt(2_500_000 / (width * height)),
     );
-    if (width === lastWidth && height === lastHeight && ratio === lastRatio)
+    if (width === lastWidth && height === lastHeight && ratio === lastRatio) {
       return false;
+    }
     lastWidth = width;
     lastHeight = height;
     lastRatio = ratio;
@@ -757,8 +764,7 @@ export async function openCampusViewer(
     container.addEventListener("pointerdown", releaseButton);
     controls.target.copy(aim);
     controls.enablePan = false;
-    controls.zoomToCursor =
-      !stop ||
+    controls.zoomToCursor = !stop ||
       (!stop.parent &&
         !next?.perspective &&
         pins.some((pin) => pin.parent === stop?.id));
@@ -968,15 +974,17 @@ export async function openCampusViewer(
     const authored = decoded.cameras.find(
       (item) => item.name === "Hero_Camera",
     );
-    if (!(authored instanceof OrthographicCamera))
+    if (!(authored instanceof OrthographicCamera)) {
       throw new Error("Missing authored camera");
+    }
     hero = authored;
     // The clip starts and ends on the poster pose; sample it for the Reset pose.
     const clip = decoded.animations.find(
       (item) => item.name === "Hero_Orbit_4s",
     );
-    if (clip)
+    if (clip) {
       new AnimationMixer(model).clipAction(clip).play().getMixer().setTime(0);
+    }
     model.updateMatrixWorld(true);
     position = hero.getWorldPosition(new Vector3());
     const forward = hero.getWorldDirection(new Vector3());
@@ -985,10 +993,9 @@ export async function openCampusViewer(
     target = position
       .clone()
       .addScaledVector(forward, center.clone().sub(position).dot(forward));
-    shadowFrame =
-      campus === "guiyang"
-        ? { target: [350, 0, 320], span: 855 }
-        : { target: [center.x, 0, center.z], span: hero.right - hero.left };
+    shadowFrame = campus === "guiyang"
+      ? { target: [350, 0, 320], span: 855 }
+      : { target: [center.x, 0, center.z], span: hero.right - hero.left };
     overview.near = hero.near;
     overview.far = hero.far;
     renderer.shadowMap.enabled = true;

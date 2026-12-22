@@ -45,8 +45,9 @@ export function payload(name: EventName, path: string) {
     !/^\/(old\/)?(tour\/|guides\/|unsupported\/)?$/.test(bare) &&
     bare !== "/privacy/" &&
     !guides.some((g) => bare === "/guides/" + g.slug + "/")
-  )
+  ) {
     return;
+  }
   const url = origin + path;
   return {
     website,

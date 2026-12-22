@@ -14,18 +14,20 @@ try {
     colorScheme: "light",
   });
   await page.addInitScript(() =>
-    localStorage.setItem("campus-statistics", "no"),
+    localStorage.setItem("campus-statistics", "no")
   );
-  for (const id of [
-    "lake",
-    "dezhong",
-    "yizhong-bridge",
-    "spring-fruit",
-    "old-fountain",
-    "nanming",
-    "old-main",
-    "library",
-  ]) {
+  for (
+    const id of [
+      "lake",
+      "dezhong",
+      "yizhong-bridge",
+      "spring-fruit",
+      "old-fountain",
+      "nanming",
+      "old-main",
+      "library",
+    ]
+  ) {
     const old = id.startsWith("old-") || id === "yizhong-bridge";
     await page.goto((old ? "/old/" : "/") + "tour/#landmark=" + id);
     await page

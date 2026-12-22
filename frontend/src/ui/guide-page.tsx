@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { guides, guideBySlug } from "../content/guides";
-import { campusLabels, campusHome, type Locale } from "../locale";
+import { guideBySlug, guides } from "../content/guides";
+import { campusHome, campusLabels, type Locale } from "../locale";
 import { pageMetadata } from "../site-metadata";
 import { guidePath } from "../site-urls";
 import { AstryxRoot } from "./astryx-root";
@@ -88,10 +88,10 @@ export function GuidePage({ locale, slug }: { locale: Locale; slug: string }) {
                             ? "观山湖 · 中心广场"
                             : "Guanshanhu · Central Square"
                           : s.id === "old-fountain"
-                            ? zh
-                              ? "杏坛巷 · 主楼前"
-                              : "Xingtan Lane · Main building"
-                            : s.label}
+                          ? zh
+                            ? "杏坛巷 · 主楼前"
+                            : "Xingtan Lane · Main building"
+                          : s.label}
                       </h2>
                       <p>
                         {s.id === "spring-fruit"
@@ -101,9 +101,8 @@ export function GuidePage({ locale, slug }: { locale: Locale; slug: string }) {
                           : s.description}
                       </p>
                       <a
-                        href={
-                          campusHome(locale, s.old) + "tour/#landmark=" + s.id
-                        }
+                        href={campusHome(locale, s.old) + "tour/#landmark=" +
+                          s.id}
                       >
                         {zh ? "进入 3D 视角" : "Open in 3D"} ↗
                       </a>
