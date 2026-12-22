@@ -21,6 +21,7 @@
 | `pixi run browser` | 在首次运行端到端测试、性能评估或生成海报前安装 Chromium |
 | `pixi run e2e` | 构建并用 Playwright 测试静态站点 |
 | `pixi run benchmark` | 构建静态站点并评估桌面和模拟手机的模型加载性能 |
+| `pixi run benchmark-flights` | 采集观山湖运动区镜头过渡的动画帧间隔 |
 | `pixi run verify-assets` | 对比最新导出与仓库中的十三份校园资源 |
 
 修改模型几何后执行 `pixi run render`。全景发生变化时用 `pixi run poster` 更新海报。生成器和对应资源一并提交。
