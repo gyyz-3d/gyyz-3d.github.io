@@ -2,18 +2,18 @@ import {
   Box3,
   Matrix4,
   Mesh,
+  type Object3D,
+  type OrthographicCamera,
+  type PerspectiveCamera,
   Ray,
   Raycaster,
   Vector2,
   Vector3,
-  type Object3D,
-  type OrthographicCamera,
-  type PerspectiveCamera,
 } from "three/webgpu";
 import type { CampusPose, CampusView } from "./graphics";
 
 // Walk both ways along each link. These connections follow the campus layout,
-// independently of the numbered tour and the four model downloads.
+// independently of the numbered tour and model downloads.
 const paths = [
   // The two campuses are separate graphs, including the two sculpture stops.
   [
@@ -72,9 +72,13 @@ const paths = [
   ["dezhong", "admin", "courts", "science"],
   ["courts", "skybridge", "senxun"],
   ["music", "senxun"],
+  ["science", "yucui", "library"],
   ["academy", "library", "west", "sport"],
   ["west", "history", "dining", "residences", "lake", "library"],
   ["history", "residences"],
+  ["history", "campus-supermarket", "dining", "hall-3"],
+  ["campus-supermarket", "hall-3"],
+  ["residences", "changhong-boya", "clinic"],
   ["west", "dining"],
   [
     "music",
@@ -83,6 +87,7 @@ const paths = [
     "international-life",
     "international-dining",
   ],
+  ["international-dining", "intl-services", "international-life"],
   ["international-dining", "east"],
   ["basketball", "international"],
   [
@@ -95,6 +100,7 @@ const paths = [
     "east",
   ],
   ["nanming", "plaza-flags"],
+  ["academy", "bi-garden", "centenary-roots", "li-duanfen", "academy"],
   ["academy", "pavilion", "library", "centenary", "clinic", "lake"],
   [
     "international",
@@ -278,8 +284,9 @@ function occluder(mesh: Mesh) {
             hit,
           ) &&
           local.origin.distanceToSquared(hit) < far
-        )
+        ) {
           return true;
+        }
       }
     }
     return false;
@@ -293,24 +300,30 @@ export function sightline(camera: Camera, solids: Object3D[]) {
     point = new Vector3();
   const blockers: ReturnType<typeof occluder>[] = [];
   return (anchor: Anchor, landmark?: string) => {
-    for (const sample of [
-      anchor,
-      ...(landmark ? (sights[landmark] ?? []) : []),
-    ]) {
+    for (
+      const sample of [
+        anchor,
+        ...(landmark ? (sights[landmark] ?? []) : []),
+      ]
+    ) {
       world.set(...sample);
       point.copy(world).project(camera);
-      if (!(
-        Math.abs(point.x) <= 1 &&
-        Math.abs(point.y) <= 1 &&
-        Math.abs(point.z) <= 1
-      ))
+      if (
+        !(
+          Math.abs(point.x) <= 1 &&
+          Math.abs(point.y) <= 1 &&
+          Math.abs(point.z) <= 1
+        )
+      ) {
         continue;
+      }
       if (landmark) {
         if (!blockers.length) {
-          for (const object of solids)
+          for (const object of solids) {
             object.traverseVisible((child) => {
               if (child instanceof Mesh) blockers.push(occluder(child));
             });
+          }
         }
         ray.setFromCamera(ndc.set(point.x, point.y), camera);
         // Allow for eaves and trim at the destination, but never mark a
@@ -347,21 +360,26 @@ export function edgePosition(
   let distance = Infinity;
   function consider(x: number, y: number) {
     let d = (x - left) ** 2 + (y - top) ** 2;
-    if (d >= distance || x < 22 || y < 22 || x > width - 22 || y > height - 22)
+    if (
+      d >= distance || x < 22 || y < 22 || x > width - 22 || y > height - 22
+    ) {
       return;
+    }
     if (
       occupied.some(
         (b) => Math.abs(b.x - x) < b.w + 25 && Math.abs(b.y - y) < b.h + 25,
       )
-    )
+    ) {
       return;
+    }
     // Prefer enough separation for a caption between two stacked controls.
     if (
       occupied.some(
         (b) => Math.abs(b.x - x) < b.w + 42 && Math.abs(b.y - y) < b.h + 58,
       )
-    )
+    ) {
       d += 32 ** 2;
+    }
     if (d >= distance) return;
     best = { x, y, w: 22, h: 22 };
     distance = d;
@@ -392,9 +410,14 @@ export function showPin(
   if (!pin.area) return false;
   if (pin.parent) return pin.parent === stop?.id;
   if (!stop) return pin.area === area;
-  // The unnumbered faculty building shares the north bank with residences 8 and 9.
-  if (stop.dorms)
-    return stop.id === "residences" && pin.id === "faculty-residence";
+  // Keep the adjacent named destinations separate from the numbered roofs.
+  if (stop.dorms) {
+    return (
+      (stop.id === "residences" &&
+        (pin.id === "faculty-residence" || pin.id === "changhong-boya")) ||
+      (stop.id === "international-life" && pin.id === "intl-services")
+    );
+  }
   return !stop.parent && !!neighbors.get(stop.id)?.has(pin.id);
 }
 
@@ -410,6 +433,7 @@ export function zoomDestination(
     if (!stop) return "overview";
     return stop.parent ?? "area-" + area;
   }
-  if (scale >= 1.7 && !stop?.parent && nearest)
+  if (scale >= 1.7 && !stop?.parent && nearest) {
     return area ? nearest : "area-" + nearest;
+  }
 }

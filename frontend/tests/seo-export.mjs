@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import sharp from "sharp";
 const origin = "https://gyyz-3d.github.io";
 const slugs = [
@@ -26,28 +26,32 @@ assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml"));
 const groups = robots
   .split(/\n\n+/)
   .map((group) => group.toLowerCase().split("\n"));
-for (const agent of [
-  "claudebot",
-  "claude-web",
-  "claude-user",
-  "claude-searchbot",
-  "anthropic-ai",
-  "*",
-]) {
+for (
+  const agent of [
+    "claudebot",
+    "claude-web",
+    "claude-user",
+    "claude-searchbot",
+    "anthropic-ai",
+    "*",
+  ]
+) {
   const group = groups.find((lines) => lines.includes("user-agent: " + agent));
   assert.ok(group?.includes(agent === "*" ? "allow: /" : "disallow: /"), agent);
 }
 const titles = new Set();
 for (const lang of ["", "/en"]) {
   const links = new Set();
-  for (const path of [
-    ...indexed,
-    "/tour/",
-    "/old/tour/",
-    "/unsupported/",
-    "/old/unsupported/",
-    "/privacy/",
-  ]) {
+  for (
+    const path of [
+      ...indexed,
+      "/tour/",
+      "/old/tour/",
+      "/unsupported/",
+      "/old/unsupported/",
+      "/privacy/",
+    ]
+  ) {
     const file = "out" + lang + path + "index.html";
     const html = await readFile(file, "utf8");
     const url = origin + lang + path;
@@ -65,16 +69,19 @@ for (const lang of ["", "/en"]) {
     assert.ok(description && [...description].length <= 200, file);
     assert.ok(html.includes('rel="canonical" href="' + url + '"'), url);
     assert.ok(html.includes('property="og:url" content="' + url + '"'), url);
-    for (const [locale, prefix] of [
-      ["zh-Hans", ""],
-      ["en", "/en"],
-    ])
+    for (
+      const [locale, prefix] of [
+        ["zh-Hans", ""],
+        ["en", "/en"],
+      ]
+    ) {
       assert.ok(
         html.includes(
           'hrefLang="' + locale + '" href="' + origin + prefix + path + '"',
         ),
         url,
       );
+    }
     const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
     assert.ok(image?.startsWith(origin + "/guide-images/"));
     const { width, height } = await sharp(
@@ -118,13 +125,14 @@ for (const lang of ["", "/en"]) {
         assert.equal(data["@type"], "CollectionPage");
         assert.equal(
           [...html.matchAll(/href="[^"]*tour\/#landmark=/g)].length,
-          path === "/old/guides/" ? 17 : 55,
+          path === "/old/guides/" ? 17 : 63,
         );
       }
     }
   }
-  for (const slug of slugs)
+  for (const slug of slugs) {
     assert.ok(links.has(lang + "/guides/" + slug + "/"));
+  }
 }
 console.log(
   "Verified 26 static pages, sitemap, local links and preview images",

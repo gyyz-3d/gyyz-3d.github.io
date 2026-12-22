@@ -79,14 +79,35 @@ def hedge(f, a, b):
             row.m.crown(*row.p(i + 0.5, 1.1, 0), 0.68, 0.78, "#6b9b4a", 5, 1.47 * i)
 
 
+def entrance_tree(f, x, z, h, phase):
+    """Narrow evergreen crowns frame the view from below the gate canopy."""
+    f.m.cyl(x, h * 0.29, z, h * 0.016, h * 0.58, "#605038", 6)
+    for i in range(6):
+        radius = h * (0.116 - 0.015 * i)
+        y = h * (0.39 + i * 0.108)
+        for k in range(4):
+            a = phase + i * 0.9 + k * pi / 2
+            f.m.crown(
+                x + radius * 0.52 * cos(a),
+                y + h * 0.026 * sin(a),
+                z + radius * 0.52 * sin(a),
+                radius * 0.67,
+                h * (0.27 - i * 0.015),
+                ("#345e4e", "#487642", "#2c5d4c", "#527e42")[k],
+                5,
+                a,
+            )
+
+
 def landscaping(f):
     rng = Random(1906)
     # The tree-lined drive curves away from the track and forks before the fountain.
     drive = [
-        (63, 181),
-        (64, 168),
-        (70, 154),
-        (79, 141),
+        (57, 181),
+        (63, 168),
+        (68, 161),
+        (77, 152),
+        (81, 140),
         (85, 128),
         (88, 111),
         (86, 94),
@@ -95,50 +116,76 @@ def landscaping(f):
         (62, 52),
         (10, 52),
     ]
-    side = [(66, 164), (79, 146), (96, 127), (114, 112), (135, 97)]
+    side = [(77, 152), (84, 141), (96, 127), (114, 112), (135, 97)]
     for path in [drive, side]:
         strip(f, [(x, 0.067, z) for x, z in path], 7.8, "#f9e4bd")
         strip(f, [(x, 0.078, z) for x, z in path], 6.9, "#c6b597")
-    for patch in [[(92, 96), (126, 96), (94, 121)], [(79, 152), (100, 128), (129, 107), (130, 147)]]:
+    # The 2002 approach shows a Y-shaped fork, a triangular bed and a
+    # second row of trees continuing towards the gym. Keep the apron open.
+    for patch in [[(92, 96), (126, 96), (94, 121)], [(84, 153), (102, 129), (129, 109), (104, 144)]]:
         layer(f, patch, 0.092, "#9da952")
         for a, b in zip(patch, patch[1:] + patch[:1]):
             hedge(f, a, b)
+    # Two triplets of low square shapes on the paving, visible around 00:02.
+    # Their contents are indistinct. Show them as planters beside the courts.
+    for i in range(3):
+        for j in range(2):
+            x, z = 123 + 4.4 * i, 121 + j * 4.8
+            f.box(x, 0.26, z, 2.8, 0.52, 2.8, "#cdb398")
+            f.tile(x, 0.53, z, 2.54, 2.54, "#526940")
+            f.m.crown(x, 0.97, z, 1.32, 1.57, "#5b883f", 7, i + j)
+
+    for i, (x, z, height) in enumerate(
+        [
+            (49, 166, 10.6),
+            (55, 164, 12.2),
+            (60, 162, 11.3),
+            (64, 159, 9.9),
+            (77, 128, 10.5),
+            (75, 165, 10.5),
+            (79, 160, 14.5),
+            (83, 154, 10),
+            (88, 147, 14.4),
+        ]
+    ):
+        entrance_tree(f, x, z, height, i)
     for row in [
         [(x, 49) for x in range(16, 63, 6)],
         [(12, z) for z in range(50, 181, 9)],
         [
-            (65, 68),
-            (70, 77),
-            (75, 86),
+            (61, 59),
+            (68, 65),
+            (73, 74),
+            (76, 84),
             (78, 95),
             (78, 104),
             (79, 113),
             (78, 122),
-            (76, 131),
-            (73, 139),
-            (66, 148),
-            (61, 155),
-            (57, 162),
-            (54, 170),
         ],
         [
-            (95, 101),
-            (99, 111),
-            (104, 101),
-            (111, 99),
-            (84, 151),
+            (96, 101),
+            (98, 111),
+            (83, 158),
             (91, 145),
             (99, 136),
             (111, 129),
             (120, 121),
             (125, 111),
-            (49, 169),
-            (38, 168),
-            (78, 173),
+            (90, 149),
+            (102, 137),
+            (113, 124),
+            (123, 115),
+            (41, 166),
+            (33, 164),
+            (78, 168),
         ],
     ]:
         for x, z in row:
             height = rng.uniform(7.3, 13.8)
+            if 135 < z and x > 38:
+                height *= 0.78
+            elif 85 < z < 135 and 75 <= x < 100:
+                height *= 0.72
             f.tree(x, z, height, 0.17)
             # Tall trees form a continuous canopy on the track side of the walk.
             if x < 85:

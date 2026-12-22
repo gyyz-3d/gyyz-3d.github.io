@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { mkdir, writeFile } from "node:fs/promises";
 import { guides } from "../src/content/guides.ts";
-import { origin, guidePath } from "../src/site-urls.ts";
+import { guidePath, origin } from "../src/site-urls.ts";
 const dir = "public/guide-images/";
 await mkdir(dir, { recursive: true });
 for (const g of guides) {
@@ -36,8 +36,9 @@ for (const g of guides) {
       .toBuffer({ resolveWithObject: true });
     if (
       jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data !== url
-    )
+    ) {
       throw Error("Invalid card " + name);
+    }
     await writeFile(name + "-card.jpg", card);
   }
 }

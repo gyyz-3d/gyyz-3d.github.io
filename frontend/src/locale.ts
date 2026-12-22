@@ -16,19 +16,17 @@ export function campusLabels(locale: Locale) {
 export function homeMetadata(locale: Locale, old: boolean) {
   const zh = locale === "zh";
   const title = old
-    ? zh
-      ? "杏坛巷老校区 3D 导览 · 贵阳一中"
-      : "Xingtan Lane · Guiyang No. 1"
+    ? zh ? "杏坛巷老校区 3D 导览 · 贵阳一中" : "Xingtan Lane · Guiyang No. 1"
     : zh
-      ? "贵阳一中 · 观山湖校区 3D 导览"
-      : "Guiyang No. 1 · Guanshanhu";
+    ? "贵阳一中 · 观山湖校区 3D 导览"
+    : "Guiyang No. 1 · Guanshanhu";
   const description = old
     ? zh
       ? "重走一中桥，探索贵阳一中杏坛巷老校区。依据老照片推测复原 2005 年前后的校园。"
       : "Cross Yizhong Bridge to the old campus of Guiyang No. 1 High School, reconstructed from historic photos to approximate its appearance around 2005."
     : zh
-      ? "从南明门到丫丫湖，在微缩校园中探索贵阳一中观山湖校区。"
-      : "Explore the Guanshanhu campus in miniature, from Nanming Gate to Yaya Lake.";
+    ? "从南明门到丫丫湖，在微缩校园中探索贵阳一中观山湖校区。"
+    : "Explore the Guanshanhu campus in miniature, from Nanming Gate to Yaya Lake.";
   return pageMetadata(
     locale,
     campusHome("zh", old),

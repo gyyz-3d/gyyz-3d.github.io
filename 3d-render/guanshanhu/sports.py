@@ -21,8 +21,8 @@ from court import (
     strip,
 )
 
-from . import history
 from .landscape import BASKETBALL_BOUNDS, EAST_TRACK
+from .school_flag import school_flag
 
 BRICK = "#bb6750"
 LIGHT = "#f6e2bf"
@@ -70,6 +70,17 @@ def practice_goals(m, detail):
                     m.quad((x, 2.31, edge), (x, 2.17, edge), (back, 0.35, edge), (back, 0.49, edge), WHITE)
             if detail:
                 m.box(back, 0.39, z, 0.08, 0.08, 4.25, WHITE)
+                # Open netting follows the sloping rear stays.
+                for j in range(1, 9):
+                    t = j / 9
+                    panel_x = x + (back - x) * t
+                    y = 2.32 - 1.93 * t
+                    m.quad((panel_x, y, z - 2.08), (panel_x, y, z + 2.08),
+                           (panel_x, y - 0.032, z + 2.08), (panel_x, y - 0.032, z - 2.08), WHITE)
+                for j in range(-8, 9):
+                    edge = z + j * 0.23
+                    m.quad((x, 2.32, edge), (back, 0.39, edge),
+                           (back, 0.39, edge + 0.03), (x, 2.32, edge + 0.03), WHITE)
                 for side in (-1, 1):
                     rect(m, x - sign * 3.12, 0.38, z + side * 6.1, 6.24, 0.065, WHITE)
                 rect(m, x - sign * 6.24, 0.38, z, 0.067, 12.21, WHITE)
@@ -154,6 +165,22 @@ def track(m, east, detail):
             m.box(x, 1.31, z, 6.1, 0.2, 3.6, "#e2dac8")
 
 
+def aisle_step(m, s, x, z, low, high):
+    """Fit two walking steps to each seat row, leaving a full landing at the back."""
+    mid = (low + high) / 2
+    left, right = z - 0.58, z + 0.58
+    front, back = x - 0.52 * s, x - 0.02 * s
+    for face, bottom, top in ((front, low, mid), (back, mid, high)):
+        # The inset step projects over the previous row. Stay clear of the
+        # original riser and pick out the tread nose in pale stone.
+        m.quad((face, bottom, left), (face, top, left),
+               (face, top, right), (face, bottom, right), SHADOW)
+        rect(m, face + 0.05 * s, top, z, 0.1, 1.16, "#fff0cd")
+        rect(m, face + 0.3 * s, top, z, 0.4, 1.16, PAVING)
+    for side in (left, right):
+        m.quad((front, low, side), (front, mid, side), (back, mid, side), (back, low, side), SHADOW)
+
+
 def bleachers(m, s, detail):
     """Two stepped banks flank a level centre deck on each long side."""
     east = s > 0
@@ -176,24 +203,73 @@ def bleachers(m, s, detail):
             if y > deck + 0.03:
                 m.quad((x, deck, a), (x, y, a), (x + s, y, a), (x + s, deck, a), SHADOW)
             if detail:
+                # Two seating blocks, separated by the original three aisles.
+                # Fold each run into a seat and back with individual joints.
+                for side in (-1, 1):
+                    center = (a + b) / 2 + side * (end - gap) / 4
+                    length = (end - gap) / 2 - 2.5
+                    seats = round(length / 0.74)
+                    for k in range(seats):
+                        z = center + (k + 0.5 - seats / 2) * length / seats
+                        half = length / seats * 0.46
+                        rim = x + 0.71 * s
+                        color = ("#538ccb" if east else "#ec9658") if k % 5 else tread
+                        rect(m, x + 0.46 * s, y + 0.045, z, 0.5, 2 * half, color)
+                        m.quad(
+                            (rim, y + 0.045, z - half), (rim, y + 0.045, z + half),
+                            (rim + 0.1*s, y + 0.38, z + half), (rim + 0.1*s, y + 0.38, z - half),
+                            (face, face, color, color),
+                        )
                 for z in (a + 0.6 * sign, (a + b) / 2, b - 0.6 * sign):
-                    rect(m, x + 0.5 * s, y + 0.02, z, 1, 1.16, PAVING)
-                    m.quad(
-                        (x - 0.02 * s, height, z - 0.58),
-                        (x - 0.02 * s, y, z - 0.58),
-                        (x - 0.02 * s, y, z + 0.58),
-                        (x - 0.02 * s, height, z + 0.58),
-                        SHADOW,
-                    )
+                    aisle_step(m, s, x, z, height + 0.02 if i else height, y + 0.02)
+                    if i == 7:
+                        rect(m, x + 0.74 * s, y + 0.02, z, 0.52, 1.16, PAVING)
             height = y
         m.quad((rear, 0, a), (rear, height, a), (rear, height, b), (rear, 0, b), SHADOW)
     if detail:
+        if not east:
+            west_deck(m, front, deck, gap)
         for x, h, span in ((front, deck, gap), (rear, height, end)):
+            if not east and x == front:
+                continue
             for y in (h + 0.5, h + 1.02):
                 m.box(x, y, 0, 0.09, 0.08, span * 2, SLATE)
             for j in range(-int(span), int(span) + 1, 2):
                 floor = deck if abs(j) <= gap else h
                 picket(m, x, (floor + h + 1) / 2, j, 0.09, h + 1 - floor, STEEL)
+
+
+def west_deck(m, front, deck, gap):
+    """Orange fascia and bowed white guardrail visible in the 2017 parade."""
+    # Run the orange apron into a darker recessed toe above the turf.
+    for lo, hi, a, b, shade in (
+        (0.18, 0.62, 0.02, 0.4, "#994524"),
+        (0.62, 1.24, 0.4, 0.78, "#c76b27"),
+        (1.24, deck, 0.78, 0.86, "#ed933a"),
+    ):
+        m.quad((front + a, lo, -gap), (front + a, lo, gap),
+               (front + b, hi, gap), (front + b, hi, -gap), shade)
+        for z in (-gap, gap):
+            m.quad((front, lo, z), (front + a, lo, z), (front + b, hi, z), (front, hi, z), shade)
+    rect(m, front + 0.43, deck + 0.028, 0, 0.86, gap * 2, PAVING)
+    # Follow the folds with a narrow reveal and a rolled orange lip.
+    for x, y, color in ((0.41, 0.62, "#ad5426"), (0.79, 1.24, "#df7e2e"), (0.86, deck - 0.07, "#ffbf68")):
+        m.box(front + x, y, 0, 0.11, 0.09, 2 * gap, color)
+    # Return the guardrail along each raised edge, stopping before the
+    # adjacent stairs reach the deck.
+    for z in (-gap, gap):
+        for j in range(4):
+            m.box(front - 0.55 - 1.38 * j, deck + 0.57, z, 0.1, 1.14, 0.1, WHITE)
+        for h in (0.16, 0.42, 0.68, 0.92, 1.14):
+            m.box(front - 1.9, deck + h, z, 5.68, 0.086, 0.095, WHITE)
+    for i in range(17):
+        z = gap * (i / 8 - 1)
+        for h, x, lift, dx in ((0, 0.79, 0.58, 0.18), (0.58, 0.97, 0.56, -0.1)):
+            m.quad((front + x, deck + h, z - 0.063), (front + x, deck + h, z + 0.063),
+                   (front + x + dx, deck + h + lift, z + 0.063),
+                   (front + x + dx, deck + h + lift, z - 0.063), WHITE)
+    for x, h in ((0.83, 0.16), (0.92, 0.42), (0.95, 0.68), (0.91, 0.92), (0.87, 1.14)):
+        m.box(front + x, deck + h, 0, 0.095, 0.086, 2 * gap, WHITE)
 
 
 def truss(m, line, depth, color):
@@ -295,12 +371,25 @@ def west_shelter(m, detail):
             z = a + (b - a) * i / count
             if sign and not i:
                 continue
-            picket(m, -54, (h + 0.1) / 2, z, 0.29, h + 0.1, SLATE)
             if detail:
+                m.box(-54, (h + 0.1) / 2, z, 0.29, h + 0.1, 0.29, SLATE)
+                m.box(-54, h - 0.4, z, 0.42, 0.38, 0.43, trim)
                 if i and i < count:
                     truss(m, arch(z, h, rise), 0.29, trim)
                 y = h + 0.92 * rise
                 m.quad((-54, h - 2.3, z), (-51, y, z), (-51, y - 0.26, z), (-54, h - 2.56, z), SLATE)
+            else:
+                picket(m, -54, (h + 0.1) / 2, z, 0.29, h + 0.1, SLATE)
+        if detail:
+            # Long purlins underneath the arches. Keep the central bay blue.
+            for x, y, _ in arch(0, h, rise)[1:-1:2]:
+                m.box(x, y - 0.18, (a + b) / 2, 0.12, 0.16, abs(b - a), trim)
+            if not sign:
+                for j in range(n):
+                    x, y, _ = left[j]
+                    u, v, _ = left[j + 1]
+                    m.quad((x, y - 0.05, a), (x, y - 0.05, b),
+                           (u, v - 0.05, b), (u, v - 0.05, a), "#2c4f82")
         for edge in (left, right):
             for (x, y, z), (u, v, _) in pairwise(edge):
                 m.quad((x, y, z), (u, v, z), (u, v - 0.34, z), (x, y - 0.34, z), trim)
@@ -370,7 +459,20 @@ def court(m, tennis, detail):
                     rect(m, side * 5.38, 0.32, s * 11.2, lw, 1.6, line)
                     for mark in (8.4, 9.2, 10.4):
                         rect(m, side * 2.24, 0.32, s * mark, 0.28, lw, line)
-            basket(Frame(m, 0, s * 11, pi if s > 0 else 0), detail)
+            hoop = Frame(m, 0, s * 11, pi if s > 0 else 0)
+            basket(hoop, detail)
+            if detail:
+                arc(hoop, 0, 0.32, 0.49, 1.08, 0.085, line, 16, 0, pi)
+                for side in (-1, 1):
+                    rect(hoop, side * 1.08, 0.32, 0.22, 0.085, 0.54, line)
+                    # Paired diagonal stays on the rear of the backboard.
+                    a, b = side * 0.06, side * 0.65
+                    hoop.quad((a, 3.5, -1.04), (a, 3.39, -1.04),
+                              (b, 3.69, -0.04), (b, 3.8, -0.04), STEEL)
+                    hoop.box(side * 0.22, 1.37, -1.54, 0.09, 1.68, 0.53, "#20575c")
+                for y in (0.65, 2.05):
+                    panel(hoop, 0, y, -1.26, 0.5, 0.055, STEEL)
+                hoop.box(0, 3.21, 0.08, 1.96, 0.13, 0.12, "#245876")
 
 
 def basketball_terrace(m, detail):
@@ -440,10 +542,21 @@ def basketball_terrace(m, detail):
                 [(u, bottom + y, start + run) for u, y in section],
                 STEEL,
             )
-        # Cap the foot of the long wall and articulate its stone bays.
-        m.box(left + 0.06, bottom + 0.12, (south + north) / 2, 0.14, 0.25, south - north, "#816f64")
-        for z in range(-54, 62, 5):
-            m.box(left + 0.035, top - 1.12, z, 0.1, 2.22, 0.34, "#998879")
+        # Follow the parapet bays along both walls, inside the run-off.
+        span = south - north
+        bays = round((span + 0.4) / 5)
+        for x, inward in ((left, 1), (right, -1)):
+            for y, h, color in ((bottom + 0.12, 0.25, "#816f64"), (top - 0.16, 0.22, stone)):
+                m.box(x + inward * 0.06, y, (south + north) / 2, 0.14, h, span, color)
+            for i in range(1, bays):
+                z = north - 0.2 + (span + 0.4) * i / bays
+                m.box(x + inward * 0.05, (top + bottom) / 2, z, 0.12, 2.16, 0.32, "#998879")
+                for dz in (-0.6, 0.6):
+                    m.box(x + inward * 0.04, bottom + 0.44, z + dz, 0.1, 0.12, 0.18, SLATE)
+        for i in range(steps - 1):
+            y = top - COURT_DROP * (i + 1) / steps
+            rect(m, (left + end) / 2, y + 0.025, start + run * (i + 1) / (steps - 1) - 0.05,
+                 end - left, 0.09, LIGHT)
 
 
 def east_grounds(mesh, detail):
@@ -472,7 +585,7 @@ def east_grounds(mesh, detail):
         rect(m, 81, 0.19, 76.5 + i * 5.6, 12, 7, "#525580")
     for z in range(-45, 61, 10):
         x, _, b = m.pos(68, 0, z)
-        mesh.tree(x, b, 5.5 + (z % 4), 0, False)
+        mesh.tree(x, b, 5.5 + (z % 4), 0, detail)
 
 
 def track_flag(m, detail):
@@ -493,31 +606,29 @@ def track_flag(m, detail):
             join(m, section(x, 0.45, 0.23), section(x, 0.77, 0.157), SLATE)
             join(m, section(x, 0.77, 0.157), section(x, 0.81, 0.093), STEEL)
             panel(m, x + 0.132, top / 2 + 0.3, 0, 0.025, top - 0.82, STEEL)
+        school_flag(m, detail, x + 0.06, top - 0.16, 2.29 if i else 2.73, i)
 
-    # The upper hoist stays flat for the five stars. The free end folds down.
-    def cloth(u, v, bias=0):
-        t = max(0, (u - 13) / 17)
-        return (
-            0.06 + 0.091 * u - 0.86 * t**2,
-            17.34 - 0.091 * v - 1.39 * t,
-            0.01 * u - 0.13 * sin(7 * t) - 0.77 * t + bias,
-        )
 
-    points = (0, 13, 16, 20, 23, 26, 30) if detail else (0, 13, 23, 30)
-    for a, b in pairwise(points):
-        m.quad(cloth(a, 0), cloth(b, 0), cloth(b, 20), cloth(a, 20), "#ff2325")
-    for u, v, r in ((5, 5, 3), (10, 2, 1), (12, 4, 1), (12, 7, 1), (10, 9, 1)):
-        angle = -pi / 2 if r == 3 else atan2(5 - v, 5 - u)
-        for bias in (-0.026, 0.026):
-            star = []
-            for i in range(10):
-                a = angle + i * pi / 5
-                d = r * (0.382 if i % 2 else 1)
-                star.append(cloth(u + d * cos(a), v + d * sin(a), bias))
-            for i in range(0, 10, 2):
-                m.tri(star[i - 1], star[i], star[i + 1], "#ffde4d")
-            for i in (3, 5, 7):
-                m.tri(star[1], star[i], star[i + 2], "#ffde4d")
+def floodlight(f, detail):
+    """Paired banks of round lamps on a tapered mast facing the field."""
+    if not detail:
+        f.box(0, 8.65, 0, 0.2, 17.22, 0.2, STEEL)
+        f.box(0, 17.2, 0, 2.04, 1.16, 0.16, SLATE)
+        return
+
+    def mast(y, r):
+        return [(r * cos(i * pi / 3), y, r * sin(i * pi / 3)) for i in range(6)]
+
+    join(f, mast(0.1, 0.19), mast(17.64, 0.085), STEEL)
+    f.box(0, 0.36, 0, 0.64, 0.56, 0.64, "#a39f92")
+    for y in (16.86, 17.52):
+        f.box(0, y, 0, 1.84, 0.13, 0.14, SLATE)
+        for x in (-0.74, 0, 0.74):
+            rim = [(x + 0.31 * cos(tau * i / 8), y + 0.31 * sin(tau * i / 8), 0.41) for i in range(8)]
+            join(f, [(a, b, 0.06) for a, b, _ in rim], rim, "#647583")
+            for i in range(2, 8):
+                f.tri(rim[0], rim[i - 1], rim[i], "#f5ebce")
+                f.tri(*[(a, b, 0.06) for a, b, _ in (rim[0], rim[i], rim[i - 1])], SLATE)
 
 
 def daxia_north(m, detail):
@@ -586,16 +697,23 @@ def daxia_north(m, detail):
         for i in range(-160, 161):
             if i % 16:
                 panel(m, 4.3 * i / 16, 0.91, 26, 0.06, 1.16, SLATE)
+        # Sills, recessed window heads and the top reveal in the flagpole view.
+        for y in (5.06, 11.22, 15.16):
+            m.box(0, y, 22.91, 36.4, 0.14, 0.32, "#933723")
+        m.box(0, 17.44, 22.83, 68.65, 0.15, 0.38, "#863825")
+        for i in range(-8, 9):
+            panel(m, i * 3.95, 16.38, 22.865, 0.047, 1.98, "#baafa1")
+        for sign in (-1, 1):
+            for x in (19.75, 23.41):
+                for y in (2.14, 3.62, 7.1, 9.3, 11.4, 13.58):
+                    panel(m, sign * x, y, 22.91, 0.62, 0.085, frame)
+            for x in (18.44, 28.47):
+                m.box(sign * x, 8.04, 22.96, 0.13, 15.13, 0.18, "#923c29")
+            m.box(sign * 31.42, 13.89, 23, 5.75, 0.18, 0.34, white)
+            for i in range(1, 5):
+                panel(m, sign * 31.42, 13.89 + 0.28 * i, 22.91, 5.55, 0.035, "#b9b4ac")
     for s in (-1, 1):
-        flood = Frame(m, s * 38, 32, s * pi / 4)
-        flood.box(0, 8.65, 0, 0.18, 17.22, 0.18, STEEL)
-        flood.box(0, 17.2, 0, 2, 1.07, 0.13, SLATE)
-        if detail:
-            for x in (-0.7, 0, 0.7):
-                for y in (16.92, 17.48):
-                    flood.box(x, y, 0.17, 0.52, 0.47, 0.4, STEEL)
-                    panel(flood, x, y, 0.39, 0.39, 0.34, frame)
-                    panel(flood, x, y, 0.41, 0.21, 0.17, white)
+        floodlight(Frame(m, s * 38, 32, s * pi / 4), detail)
 
 
 def daxia_south(m, detail):
@@ -785,6 +903,9 @@ def field_house(mesh, detail):
     for i in range(-24, 25, 1 if detail else 4):
         strip(m, [roof(2 * i, 2 * j / n - 1, 0.05) for j in range(n + 1)], 0.094, "#c0c9cf")
     if detail:
+        # Folded metal verges follow Daxia's shallow barrel profile.
+        for x in (-50, 50):
+            strip(m, [roof(x, 2 * i / n - 1, 0.11) for i in range(n + 1)], 0.42, WHITE)
         for x in (-0.5, 0.5):
             for t in (-1, 1):
                 m.box(x * 86, 11.66, 22 * t, 0.16, 14.61, 0.23, STEEL)
@@ -799,7 +920,9 @@ def field_house(mesh, detail):
 def oval_roof(m, detail):
     """Two silver shells separated by a saddle of glazing, on one elliptic rim."""
     n = 48 if detail else 20
-    depth = 11 if detail else 4
+    silver = ("#e5eaeb", "#e0e6e8", "#dae2e6", "#d6dfe3", "#d2dce1", "#ced9df",
+              "#cbd6dd", "#c6d2da", "#c3cfd8", "#bfcbd5", "#bac7d1", "#b6c4ce")
+    depth = len(silver) - 1 if detail else 4
 
     def point(u, v, bias=0):
         # At v=±1 the glass and cladding share the same curved edge.
@@ -826,7 +949,8 @@ def oval_roof(m, detail):
                 point(u, b),
                 point(w, b),
                 point(w, a),
-                ("#4386a8", "#4f99ba", "#64a2bc")[(j // 3 + i // 3) % 3],
+                ("#236385", "#327fa2", "#4895b7")[(j // 3 + i // 3) % 3] if detail
+                else ("#4386a8", "#4f99ba", "#64a2bc")[(j // 3 + i // 3) % 3],
             )
         if detail and i:
             strip(m, row(a, 0.056), 0.11, "#a6c5ce")
@@ -844,11 +968,16 @@ def oval_roof(m, detail):
             a, b = row(s * (1 + i / depth)), row(s * (1 + (i + 1) / depth))
             for j in range(n):
                 color = ("#dae0e3", "#d3dadd", "#dbe2e5")[j % 3]
+                if detail:
+                    # Let the silver cladding darken towards the eaves.
+                    color = silver[i]
                 if j == 0:
                     m.tri(a[0], b[1], a[1], color)
                 elif j == n - 1:
                     m.tri(a[j], b[j], a[n], color)
                 else:
+                    if detail:
+                        color = (silver[i], silver[i + 1], silver[i + 1], silver[i])
                     m.quad(a[j], b[j], b[j + 1], a[j + 1], color)
         strip(m, row(s, 0.12), 0.87, SLATE)
         strip(m, row(s, 0.18), 0.26, WHITE)
@@ -864,6 +993,12 @@ def oval_roof(m, detail):
     skirt = [(x * 0.97, 14.73, z * 0.97) for x, _, z in rim]
     join(m, skirt, rim, "#d6d9d7")
     if detail:
+        # Raise the glazing caps over the curved saddle, with dark returns.
+        for sign in (-1, 1):
+            edge = row(sign, 0.22)
+            for a, b in pairwise(edge):
+                m.quad(a, b, (b[0], b[1] + 0.15, b[2]), (a[0], a[1] + 0.15, a[2]), SLATE)
+            strip(m, row(sign, 0.38), 0.23, WHITE)
         # Fold the edges of the cladding over the two curved roof lobes.
         def seam(edge, at, top):
             (x, _, z), (u, _, v) = edge
@@ -891,6 +1026,11 @@ def oval_roof(m, detail):
 
 def oval_south_entry(m):
     w = 15
+    # Bridge the rounded plinth and the straight top tread at one level.
+    threshold, stair = 38.58, 43 - 0.69 / 2
+    m.box(0, 0.61, (threshold + stair) / 2, 16, 0.83, stair - threshold, PAVING)
+    for j in range(6):
+        rect(m, 0, 1.04 - j * 0.13, 43.26 + j * 0.65, 15.8 + j * 0.7, 0.12, LIGHT)
     m.box(0, 2.95, 37.49, w, 4.05, 2.19, "#365669")
     m.box(0, 4.96, 38.58, w + 0.4, 0.28, 0.74, STEEL)
     for i in range(11):
@@ -922,6 +1062,9 @@ def stair_run(m, a, b, detail, *, open_back=False, tile="#bb7650"):
             t, u = i / steps, (i + 1) / steps
             low, high = sorted((a[1] + rise * t, a[1] + rise * u))
             edge = t if rise > 0 else u
+            inset = edge + (u - t if rise > 0 else t - u) * 0.22
+            m.quad(pt(edge, 0.07, 0.018, high), pt(edge, 0.93, 0.018, high),
+                   pt(inset, 0.93, 0.018, high), pt(inset, 0.07, 0.018, high), "#f7e2b6")
             m.quad(
                 pt(t, 0, level=high), pt(t, 1, level=high), pt(u, 1, level=high), pt(u, 0, level=high), PAVING
             )
@@ -939,6 +1082,14 @@ def stair_run(m, a, b, detail, *, open_back=False, tile="#bb7650"):
         for low, high, color in ((-0.34, -0.08, cap), (-0.08, 1.04, tile), (1.04, 1.23, cap)):
             m.quad(pt(0, edge, low), pt(1, edge, low), pt(1, edge, high), pt(0, edge, high), color)
         if detail:
+            # Tile joints on the exposed brick parapet follow the stair slope.
+            if tile == "#bb7650":
+                count = max(2, round(sqrt((a[0]-b[0])**2 + (a[2]-b[2])**2) / 1.5))
+                outer = -0.008 if edge == 0 else 1.008
+                for j in range(1, count):
+                    u, v = (j - 0.02) / count, (j + 0.02) / count
+                    m.quad(pt(u, outer, -0.08), pt(v, outer, -0.08),
+                           pt(v, outer, 1.04), pt(u, outer, 1.04), "#914830")
             inside = 0.065 if edge == 0 else 0.935
             m.quad(pt(0, inside), pt(0, inside, 1.23), pt(1, inside, 1.23), pt(1, inside), tile)
             m.quad(pt(0, edge, 1.23), pt(0, inside, 1.23), pt(1, inside, 1.23), pt(1, edge, 1.23), cap)
@@ -1019,7 +1170,7 @@ def oval_hall(mesh, detail):
         (4, 0.22, 3, 0.62, "#baad96"),
         (3, 0.62, 2, 0.97, LIGHT),
         (2, 0.97, -4, 1, "#b9ad99"),
-        (-4, 1, -4, 8.62, "#284451"),
+        (-4, 1, -4, 8.62, ("#193444", "#537f8a", "#537f8a", "#193444") if detail else "#284451"),
         (-4, 8.62, -1.2, 8.84, "#474d51"),
         (-1.2, 8.84, -0.54, 9.77, "#899296"),
         (-0.54, 9.77, -1.4, 10.78, "#c6cfd1"),
@@ -1047,6 +1198,16 @@ def oval_hall(mesh, detail):
         if sin((a + b) / 2) < -0.7:
             m.quad(pt(a, 4.89, -3.8), pt(b, 4.89, -3.8), pt(b, 8.48, -3.8), pt(a, 8.48, -3.8), "#d5d6cf")
             if detail:
+                # Recesses between the pale panels and a continuous
+                # projecting sill above the lower glass seen from the stairs.
+                m.quad(pt(a, 4.89, -3.77), pt(a + 0.002, 4.89, -3.77),
+                       pt(a + 0.002, 8.48, -3.77), pt(a, 8.48, -3.77), "#99a4a5")
+                for y, r, h, d, shade in (
+                    (4.71, -4, 4.82, -3.62, SLATE),
+                    (4.82, -3.62, 4.96, -3.62, "#eef0e6"),
+                    (4.96, -3.62, 4.96, -3.82, STEEL),
+                ):
+                    m.quad(pt(a, y, r), pt(b, y, r), pt(b, h, d), pt(a, h, d), shade)
                 for y in (6.06, 7.28):
                     m.quad(
                         pt(a, y, -3.76),
@@ -1067,7 +1228,13 @@ def oval_hall(mesh, detail):
         if detail:
             # The inset upper gallery alternates blue and slate tinted panes.
             shade = ("#315566", "#365969", "#305366", "#274859", "#2a5060")[i % 5]
-            m.quad(pt(a, 10.87, -2.79), pt(b, 10.87, -2.79), pt(b, 14.7, -2.79), pt(a, 14.7, -2.79), shade)
+            m.quad(pt(a, 10.87, -2.79), pt(b, 10.87, -2.79), pt(b, 14.7, -2.79), pt(a, 14.7, -2.79),
+                   ("#162d40", "#1c3848", shade, shade))
+            # Continuous folded metal lip above the upper ribbon windows.
+            m.quad(pt(a, 14.56, -1.11), pt(b, 14.56, -1.11),
+                   pt(b, 14.83, -0.89), pt(a, 14.83, -0.89), "#e1e8e6")
+            m.quad(pt(a, 14.56, -1.11), pt(b, 14.56, -1.11),
+                   pt(b, 14.66, -2.8), pt(a, 14.66, -2.8), "#63737f")
             for t in (a, (a + b) / 2):
                 m.quad(
                     pt(t - 0.001, 8.88, -1.15),
@@ -1091,10 +1258,16 @@ def oval_hall(mesh, detail):
     pool_stairs(Frame(m, 0, 0, pi), detail)
     for s in (-1, 1):
         m.box(33.8 * s, 4.6, 0, 8.2, 0.6, 15, SLATE)
+        if detail:
+            m.box(33.8 * s, 0.56, 0, 4.25, 0.9, 14, PAVING)
+            m.box(37.9 * s, 4.6, 0, 0.17, 0.24, 15.1, LIGHT)
         for z in (-6.5, 6.5):
             m.box(37 * s, 2.42, z, 0.66, 4.42, 0.66, LIGHT)
-        for i in range(5):
-            m.box((36.25 + i * 0.65) * s, 0.56 - i * 0.055, 0, 0.69, 0.9 - i * 0.11, 14, PAVING)
+        count, tread = (7, 0.65) if detail else (5, 0.69)
+        for i in range(count):
+            m.box((36.25 + i * 0.65) * s, 0.56 - i * 0.055, 0, tread, 0.9 - i * 0.11, 14, PAVING)
+            if detail:
+                rect(m, (36.5 + i * 0.65) * s, 1.025 - i * 0.11, 0, 0.12, 13.9, LIGHT)
     # Broad southern entrance and short returns at the foot of the steps.
     m.box(0, 5.64, 40.78, 16.6, 0.43, 6.77, SLATE)
     m.box(0, 5.64, 44.14, 16.7, 0.24, 0.25, LIGHT)
@@ -1201,17 +1374,30 @@ def west_forecourt(mesh, detail):
 
 
 def build(mesh, detail):
-    history.build(mesh, detail)
     west = Frame(mesh, 116.5, 273, -0.033)
     track(west, False, detail)
     track_flag(Frame(west, 0, 67, pi), detail)
     for side in (-1, 1):
         bleachers(west, side, detail)
+        # The northern pair follows qualiawu's four-corner layout. Set them
+        # beyond the ends of the stands, outside lane eight and the tree row.
+        floodlight(Frame(west, side * 43, -59, side * pi / 4), detail)
+    # Pale wall against the tree belt behind the flags in the 2025 photo.
+    # Length and setback are illustrative. End it before the Daxia approach.
+    wall = Frame(mesh, 61, 344, -pi / 2)
+    wall.box(0, 1.42, 0, 30, 2.84, 0.42, "#d8d3bd")
+    if detail:
+        for i in range(-5, 6):
+            wall.box(2.94 * i, 1.45, 0, 0.29, 2.9, 0.58, "#e1ddcb")
+        for i in range(-3, 4):
+            mesh.tree(58.9, 344 + i * 4.3, 7.6 + i % 3, 0, True)
+        wall.box(0, 2.86, 0, 30.05, 0.13, 0.53, LIGHT)
+        for y in (0.39, 1.12, 1.85, 2.58):
+            panel(wall, 0, y, 0.23, 30, 0.04, "#bdb69d")
     library_shelter(west, detail)
     west_shelter(west, detail)
     field_house(mesh, detail)
     oval_hall(mesh, detail)
-    east_grounds(mesh, detail)
     west_forecourt(mesh, detail)
     for z in range(363, 412, 7):
         mesh.tree(64, z, 7 + z % 3, 0, detail)

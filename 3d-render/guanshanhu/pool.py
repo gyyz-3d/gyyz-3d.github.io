@@ -1,4 +1,4 @@
-"""Nanming Square pool and its two red timber bridges. South is local +z."""
+"""Central Square pool and its two red timber bridges. South is local +z."""
 
 from itertools import pairwise
 from math import cos, pi, sin, sqrt, tau
@@ -31,7 +31,12 @@ def bridge(f):
             y = height(z)
             f.box(x, y + 0.51, z, 0.204, 1.18, 0.204, RED)
             if f.detail:
-                f.tile(x, y + 1.106, z, 0.204, 0.204, GLAZE)
+                f.box(x, y + 1.1, z, 0.26, 0.08, 0.26, DARK)
+                f.box(x, y + 1.16, z, 0.23, 0.06, 0.23, GLAZE)
+                for side in (-1, 1):
+                    f.face(x, y + 0.91, z + 0.111 * side, 0.062, 0.062, "#e8b875")
+                # Continue the post down to the boarded arch, with a dark foot.
+                f.box(x, y - 0.166, z, 0.276, 0.29, 0.184, "#902723")
                 f.box(x, y + 0.048, z, 0.224, 0.096, 0.224, "#ae302b")
         for a, b in pairwise(stations):
             y, t = height(a), height(b)
@@ -89,12 +94,12 @@ def north_bank(f):
     """Paving meets the stone coping and gently grades back into the square."""
     y, ground = 0.12 + NORTH_RISE, 0.124
     edge, back, foot = -3.06, -9.25, -17.25
-    w = 13
+    w, verge = 13, 18.5
     f.tile(0, y, (edge + back) / 2, 2 * w, edge - back, "#dad5c9")
     f.quad((-w, y, back), (w, y, back), (w, ground, foot), (-w, ground, foot), "#ded9ce")
     for s in (-1, 1):
         # Let the sides fall away outside the bridge paths.
-        x, end = s * w, s * 18.5
+        x, end = s * w, s * verge
         f.quad((x, y, edge), (x, y, back), (end, ground, back), (end, ground, edge), "#d7d2c7")
         f.tri((x, y, back), (x, ground, foot), (end, ground, back), "#d9d4c9")
         f.tri((x, y, edge), (x, 0.12, edge), (end, 0.12, edge), "#a7a397")
@@ -115,17 +120,27 @@ def north_bank(f):
         z = back + i * 0.5 - 7.74
         level = y - max(0, back - z) * (y - ground) / (back - foot)
         f.tile(0, level + 0.014, z, 2 * w, 0.022, "#b5afa5")
+    # Each strip meets the diagonal seam of the side slope at a different z.
+    # Continue the paired bands without floating above the triangular returns.
     for s in (-1, 1):
-        x = 12.3 * s
-        f.quad(
-            (x, y + 0.022, back),
-            (x + 0.13 * s, y + 0.022, back),
-            (x + 0.13 * s, ground + 0.022, foot),
-            (x, ground + 0.022, foot),
-            "#b58476",
-        )
-        f.tile(x + 0.065 * s, y + 0.022, back + 1.66, 0.13, 3.32, "#b58476")
-    f.tile(0, y - (back + 13.75) * (y - ground) / (back - foot) + 0.035, -13.75, 26, 0.13, "#b58476")
+        for x in (12.3, 14.3):
+            sides = []
+            for u in (x - 0.065, x + 0.065):
+                fraction = max(0, u - w) / (verge - w)
+                start = foot + fraction * (back - foot)
+                top = y - fraction * (y - ground) + 0.029
+                sides.append(((s * u, 0.153, start), (s * u, top, back), (s * u, top, -5.95)))
+            left, right = sides
+            for i in range(2):
+                f.quad(left[i], right[i], right[i + 1], left[i + 1], "#b58476")
+        for z in (-15.75, -13.75):
+            level = y - (back - z) * (y - ground) / (back - foot) + 0.036
+            end = w + (verge - w) * (z - foot) / (back - foot)
+            f.tile(s * w / 2, level, z, w, 0.13, "#b58476")
+            f.quad(
+                (s * w, level, z - 0.065), (s * w, level, z + 0.065),
+                (s * end, 0.16, z + 0.065), (s * end, 0.16, z - 0.065), "#b58476",
+            )
 
 
 def basin(f):
@@ -142,12 +157,16 @@ def basin(f):
             wall.box(0, 0.781, -0.19, length, 0.148, 0.38, "#586e64")
             wall.box(0, 0.888, -0.19, length, 0.076, 0.401, "#b7ad9b")
             if f.detail:
-                wall.face(0, 0.837, 0.006, length, 0.027, "#44534c")
+                # Turquoise lining under a segmented stone lip, visible from the flags.
+                wall.face(0, 0.785, 0.004, length, 0.105, "#319895")
+                wall.face(0, 0.837, 0.016, length, 0.027, "#44534c")
                 wall.face(0, 0.779, 0.006, length, 0.012, "#9aab99")
                 for i in range(1, int(length / 0.2)):
                     wall.face(i * 0.2 - length / 2, 0.788, 0.01, 0.011, 0.124, "#79887c")
                 for i in range(1, int(length)):
-                    wall.tile(i - length / 2, 0.931, -0.19, 0.019, 0.395, "#948e84")
+                    x = i - length / 2
+                    wall.tile(x, 0.931, -0.19, 0.019, 0.395, "#948e84")
+                    wall.face(x, 0.888, 0.021, 0.019, 0.076, "#877f73")
         f.tile(10.75 * s, 0.733, 0, 2.8, 5.36, "#335a4e")
         if not f.detail:
             continue
@@ -185,6 +204,13 @@ def spray(f, seed):
         return
     f.m.cyl(*f.p(0, 1.16, 0), 0.035, 0.89, "#878778", 6)
     f.m.crown(*f.p(0, hub, 0), 0.086, 0.165, "#8a7e67", 5)
+    # Broken concentric ripples at the foot of the dandelion sprays.
+    for i in range(24):
+        if (i + seed) % 5:
+            a, b = i * pi / 12, (i + 0.86) * pi / 12
+            r = 0.84 + 0.04 * sin(3 * a)
+            f.quad(*[(q * cos(t), WATER + 0.032, q * sin(t))
+                     for q, t in ((r, a), (r, b), (r + 0.05, b), (r + 0.05, a))], "#dbf5ee")
     # Evenly distribute spokes over a sphere, leaving a gap around the stem.
     for i in range(36):
         a = i * 2.39996

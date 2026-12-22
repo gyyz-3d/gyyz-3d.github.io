@@ -1,0 +1,59 @@
+{
+  "compilerOptions": {
+    "lib": [
+      "deno.window",
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ]
+  },
+  "nodeModulesDir": "manual",
+  "unstable": [
+    "sloppy-imports",
+    "bundle"
+  ],
+  "imports": {
+    "@std/expect": "jsr:@std/expect@1"
+  },
+  "exclude": [
+    ".next",
+    "out",
+    "build"
+  ],
+  "fmt": {
+    "exclude": [
+      "src/themes/site/site.*",
+      "next-env.d.ts",
+      "public",
+      "**/*.svg",
+      "**/*.md",
+      "**/*.css"
+    ]
+  },
+  "tasks": {
+    "generate-wechat-qr": "deno run -A scripts/generate-wechat-qr.mjs",
+    "images": "deno task generate-wechat-qr && deno run -A scripts/generate-guide-images.mjs",
+    "dev": "deno task images && deno run -A npm:next dev",
+    "build": "deno task images && deno run -A npm:next build",
+    "test": "deno test -A tests/*.test.js",
+    "test:export": "deno run -A tests/check-export.mjs",
+    "test:e2e": "deno run -A tests/e2e.mjs",
+    "poster": "deno run -A scripts/campus-poster.mjs",
+    "lint": "deno lint && deno run -A npm:eslint .",
+    "typecheck": "deno run -A npm:typescript/tsc --noEmit"
+  },
+  "lint": {
+    "exclude": [
+      "src/themes/site/site.*",
+      "next-env.d.ts"
+    ],
+    "rules": {
+      "exclude": [
+        "no-sloppy-imports",
+        "no-window",
+        "no-window-prefix",
+        "require-await"
+      ]
+    }
+  }
+}

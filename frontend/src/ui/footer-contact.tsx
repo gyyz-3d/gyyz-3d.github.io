@@ -119,41 +119,41 @@ export function FooterContact({ locale }: { locale: Locale }) {
   return (
     <HStack className="footer-contact" vAlign="center" gap={0}>
       <span>{zh ? "联系我们" : "Contact us"}</span>
-      {enhanced ? (
-        <EmailPopover label={emailLabel} zh={zh}>
-          {emailButton}
-        </EmailPopover>
-      ) : (
-        emailButton
-      )}
-      {enhanced ? (
-        <Popover
-          placement="above"
-          label={wechatLabel}
-          content={
-            <Stack className="contact-panel" gap={2}>
-              <Image
-                unoptimized
-                width={208}
-                height={208}
-                src="/contact/wechat.svg"
-                alt={zh ? "微信联系二维码" : "WeChat contact QR code"}
-              />
-              <Button
-                variant="secondary"
-                href={wechat}
-                target="_blank"
-                rel="noopener noreferrer"
-                label={zh ? "打开高清二维码" : "Open high-resolution QR"}
-              />
-            </Stack>
-          }
-        >
-          {wechatButton}
-        </Popover>
-      ) : (
-        wechatButton
-      )}
+      {enhanced
+        ? (
+          <EmailPopover label={emailLabel} zh={zh}>
+            {emailButton}
+          </EmailPopover>
+        )
+        : emailButton}
+      {enhanced
+        ? (
+          <Popover
+            placement="above"
+            label={wechatLabel}
+            content={
+              <Stack className="contact-panel" gap={2}>
+                <Image
+                  unoptimized
+                  width={208}
+                  height={208}
+                  src="/contact/wechat.svg"
+                  alt={zh ? "微信联系二维码" : "WeChat contact QR code"}
+                />
+                <Button
+                  variant="secondary"
+                  href={wechat}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  label={zh ? "打开高清二维码" : "Open high-resolution QR"}
+                />
+              </Stack>
+            }
+          >
+            {wechatButton}
+          </Popover>
+        )
+        : wechatButton}
     </HStack>
   );
 }

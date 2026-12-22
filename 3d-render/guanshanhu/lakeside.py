@@ -2,16 +2,95 @@
 
 from itertools import pairwise
 from math import atan2, cos, hypot, sin, tau
+from random import Random
 
-from facade import Frame
+from facade import FRAME, GLASS, Frame
 from mesh import ring
 
 from .architecture import roof, window
+from .garden_gate import branch
 from .pool import cycad
 
 STONE = "#f2e8d9"
 BRICK = "#ce7351"
 SLATE = "#375777"
+
+
+def gallery(rear):
+    """Set the gallery doors back behind a continuous rail and a lit soffit."""
+    for y, w, shade in ((11.67, 0.08, "#767c7c"), (12.21, 0.1, "#b1bdbb")):
+        rear.box(0, y, 5.09, 39.2, w, 0.13, shade)
+    for i in range(6):
+        x = (i - 2.5) * 6.5
+        for side in (-1, 1):
+            bay = x + side * 1.82
+            window(rear, bay, 12.74, 3.08, 2.36, 2.95, 2, GLASS)
+            for j in range(7):
+                rear.box(bay + (j - 3) * 0.36, 11.94, 5.09, 0.039, 0.51, 0.07, "#788789")
+            rear.m.cyl(*rear.p(bay, 14.56, 4.11), 0.22, 0.09, "#ffeecc", 9)
+        rear.box(x, 13.01, 4.94, 0.89, 1.48, 0.16, "#a95238")
+        for j in range(5):
+            rear.face(x, 12.54 + j * 0.235, 5.054, 0.78, 0.056, "#d88862")
+    for x in (-19.12, 19.12):
+        rear.m.cyl(*rear.p(x, 14.21, 5.33), 0.086, 7.16, "#bdc6c2", 8)
+
+
+def faculty_steps(front):
+    # West flight. The first tread starts at the path and the last meets
+    # a full landing and a glazed doorway in the low wing.
+    for j in range(18):
+        top = 0.1 + (j + 1) * 0.196
+        x = -19.58 + j * 0.32
+        front.box(x, top / 2, 5.41, 0.32, top, 1.81, "#a19385")
+        front.tile(x, top + 0.016, 5.41, 0.29, 1.87, "#ddcebc")
+        if j % 3 == 0:
+            for z in (4.51, 6.31):
+                front.m.cyl(*front.p(x, top + 0.51, z), 0.045, 1.01, FRAME, 6)
+    for z in (4.51, 6.31):
+        for h in (0.52, 1.01):
+            front.quad(
+                (-19.7, h + 0.18, z),
+                (-13.98, h + 3.67, z),
+                (-13.98, h + 3.75, z),
+                (-19.7, h + 0.26, z),
+                FRAME,
+            )
+        front.box(-12.79, 4.69, z, 2.41, 0.1, 0.1, FRAME)
+        for x in (-13.98, -11.6):
+            front.box(x, 4.13, z, 0.08, 1.14, 0.08, FRAME)
+    front.box(-12.79, 3.496, 5.2, 2.41, 0.264, 2.4, STONE)
+    front.box(-12.79, 5.01, 4.28, 2.23, 2.8, 0.21, "#654739")
+    front.face(-12.79, 5.13, 4.41, 1.95, 2.45, GLASS)
+    front.face(-12.79, 5.13, 4.44, 0.08, 2.48, FRAME)
+    front.box(-12.79, 6.54, 5.12, 2.93, 0.17, 2.43, STONE)
+
+
+def forecourt(f):
+    """Recessed main door, stone walk and informal planting below the windows."""
+    f.box(0, 1.62, 0.31, 4.37, 3.24, 0.24, "#433731")
+    f.face(0, 1.74, 0.47, 4.12, 2.94, GLASS)
+    f.box(0, 3.4, 1.41, 6.04, 0.27, 3.1, STONE)
+    f.face(0, 3.43, 2.98, 6.05, 0.14, SLATE)
+    for i in range(5):
+        f.box((i - 2) * 1.01, 1.72, 0.51, 0.071, 2.97, 0.08, FRAME)
+    f.face(0, 2.71, 0.56, 4.1, 0.09, FRAME)
+    f.box(0, 0.175, 1.36, 5.7, 0.32, 2.71, "#c0b5a3")
+    f.box(0, 0.104, 2.87, 5.7, 0.19, 0.37, "#cabfb0")
+    f.tile(0, 0.058, 5.36, 5.7, 5.42, "#d1bfaa")
+    for side in (-1, 1):
+        f.box(side * 2.58, 1.75, 2.56, 0.23, 3.14, 0.28, BRICK)
+        f.box(side * 0.12, 1.56, 0.65, 0.055, 0.48, 0.12, "#e9c794")
+        for i in range(8):
+            x = side * (4.21 + i * 1.29)
+            f.m.crown(*f.p(x, 0.51, 3.5), 0.89, 1.24, "#567449" if i % 3 else "#78924e", 7, x)
+            for j in range(3):
+                f.m.crown(
+                    *f.p(x + 0.44 * cos(j), 0.99, 3.5 + 0.48 * sin(j)),
+                    0.117,
+                    0.18,
+                    "#ffd199" if i % 3 else "#f9b39f",
+                    4,
+                )
 
 
 def north_block(m, detail):
@@ -30,10 +109,12 @@ def north_block(m, detail):
         x = (i - 3) * 6.5
         rear.box(x, 14.3, 4.82, 0.56, 7.2, 0.8, STONE)
         if i < 6:
-            window(rear, x + 3.25, 16.32, 5, 5.76, 1.96, 5)
+            window(rear, x + 3.25, 16.32, 5, 5.76, 1.96, 5, deep=detail)
             rear.box(x + 3.25, 12.96, 4.76, 1.32, 2.52, 0.46, BRICK)
     for y in (11.73, 14.62, 17.62):
         rear.beam(0, y, 5, 40, 0.16, 0.26, STONE)
+    if detail:
+        gallery(rear)
     roof(rear, 41.3, 11.4, 18.26, 1.63, SLATE)
     for x, h in [(-17.7, 22.2), (12.8, 21.3)]:
         rear.box(x, h / 2, -3.5, 4.7, h, 4.6, "#c06646")
@@ -60,18 +141,21 @@ def north_block(m, detail):
             if detail:
                 window(front, x + 2.45, 1.82, 4.16, 4.12, 2.8, 4)
             for y in (5.16, 8.92):
-                window(front, x + 2.45, y, 4, 4.38, 2.28, 4)
+                window(front, x + 2.45, y, 4, 4.38, 2.28, 4, deep=detail)
             if detail:
                 front.beam(x, 7, 4, 0.42, 7.2, 0.26, BRICK)
     for y in (3.57, 4, 7.76, 10.58):
         front.beam(0, y, 4, 35.2, 0.2 if y < 10 else 0.78, 0.44, STONE)
     if detail:
-        # A short flight visible through the trees at the west end.
-        for i in range(12):
-            front.box(-14.2 - i * 0.4, 3.45 - i * 0.29, 5.25, 0.42, 0.3, 1.6, "#c7b7aa")
-        for z in (4.46, 6.04):
-            front.quad((-19, 0, z), (-14, 3.52, z), (-14, 4.24, z), (-19, 0.72, z), STONE)
-        front.beam(-13.04, 3.46, 4, 1.98, 0.28, 2.1, STONE)
+        faculty_steps(front)
+        forecourt(front.at(0, 4))
+        for x in (-17.34, 17.34):
+            m.cyl(*front.p(x, 5.42, 4.36), 0.094, 10.83, STONE, 8)
+        for i in range(7):
+            for y in (5.16, 8.92):
+                x = (i - 3) * 4.9
+                front.face(x + 1.6, y - 0.21, 4.13, 0.89, 1.37, "#3d5761")
+                front.face(x, y + 0.4, 4.2, 4.34, 0.087, FRAME)
     roof(front, 36.1, 9, 11.19, 1.4, SLATE)
     for s in (-1, 1):
         end = front.at(17.5 * s, 0, -s * tau / 4)
@@ -81,23 +165,68 @@ def north_block(m, detail):
 
 
 def balustrade(m, rim, detail):
-    """Pale inset panels, open slots and square posts along the coping."""
+    """Close the limestone posts with stepped caps and inset panels on both faces."""
+
+    def post(x, z):
+        m.box(x, 1.13, z, 0.32, 1.2, 0.32, STONE)
+        m.box(x, 0.68, z, 0.44, 0.23, 0.44, "#c7b9a9")
+        m.box(x, 1.63, z, 0.36, 0.057, 0.36, "#b3a699")
+        m.box(x, 1.73, z, 0.404, 0.13, 0.404, "#fff6e4")
+        m.band(ring(x, 1.795, z, 0.284, 4, tau / 8), ring(x, 1.87, z, 0.19, 4, tau / 8), STONE)
+        m.box(x, 1.876, z, 0.27, 0.02, 0.27, STONE)
+
     for (x, _, z), (u, _, v) in pairwise(rim):
         length = hypot(u - x, v - z)
         f = Frame(m, detail, x, z, atan2(v - z, u - x))
-        f.face(length / 2, 0.94, 0, length, 0.74, "#e4d8ce")
-        if detail:
-            f.box(0, 1.12, 0, 0.31, 1.14, 0.32, STONE)
-            f.tile(0, 1.69, 0, 0.37, 0.38, "#fff5df")
-            f.box(length / 2, 1.49, 0, length, 0.13, 0.19, STONE)
-            f.face(length / 2, 0.97, 0.04, length - 0.5, 0.47, "#fff1e5")
-            f.face(length / 2, 1.37, 0, 0.1, 0.2, STONE)
+        if not detail:
+            f.face(length / 2, 0.94, 0, length, 0.74, "#e4d8ce")
+            f.face(length / 2, 1.53, 0, length, 0.13, STONE)
+            f.face(0, 1.16, 0, 0.32, 1.21, STONE)
+            continue
+        post(x, z)
+        f.box(length / 2, 0.96, 0, length - 0.22, 0.78, 0.17, "#d5cabe")
+        f.box(length / 2, 1.56, 0, length - 0.19, 0.13, 0.21, STONE)
+        f.box(length / 2, 1.31, 0, length - 0.2, 0.09, 0.22, STONE)
+        sections = max(1, round(length / 2))
+        for j in range(sections):
+            w = length / sections
+            mid = (j + 0.5) * w
+            f.box(mid, 1.416, 0, 0.101, 0.17, 0.14, STONE)
+            for side in (-1, 1):
+                f.face(mid, 0.98, side * 0.099, w - 0.52, 0.5, "#ac9d90")
+                f.face(mid, 0.96, side * 0.115, w - 0.6, 0.45, "#eee3d4")
+    if detail:
+        post(rim[-1][0], rim[-1][2])
+
+
+def blossom_tree(f, h, seed):
+    """Sunlit tufts over a branching crown, clear below the blossom line."""
+    rng = Random(seed)
+    f.m.cyl(*f.p(0, 0.66, 0), 0.16, 1.32, STONE, 7)
+    branch(f, [(0, 1.3, 0, 0.155), (-0.13, h * 0.38, 0, 0.139), (0, h * 0.68, 0, 0.055)], 7)
+    for j in range(9):
+        b = f.at(0, 0, j * 2.4)
+        reach = h * (0.38 - 0.029 * j)
+        y = h * (0.51 + j * 0.042) + 0.37 * sin(j * 2)
+        branch(
+            b,
+            [(-0.1, h * 0.35, 0, 0.085), (reach * 0.58, y - 0.56, 0, 0.067), (reach, y + 0.21, 0, 0.038)],
+            5,
+        )
+        for k in range(3):
+            x, v = reach * (0.63 + 0.24 * k), (k - 1) * 0.65
+            b.m.crown(*b.p(x, y, v), h * 0.16, h * 0.205, rng.choice(("#dc8e94", "#e79d99", "#f5b7b4")), 6, j)
+            for i in range(5):
+                p = b.p(x + 0.6 * cos(2.4 * i), y + rng.uniform(0.13, 0.8), v + 0.55 * sin(2.4 * i))
+                b.m.crown(
+                    *p, rng.uniform(0.25, 0.53), 0.57, rng.choice(("#ffd5c5", "#fff0da", "#ffbfbd")), 4, i
+                )
 
 
 def sculpture(f):
     """Tapered tail, arched back and upturned open jaws of the garden figure."""
     m = f.m
-    count = 12
+    count = 24 if f.detail else 8
     # Cross-sections along the spine. Warm belly, green patina and pale highlights.
     spine = [
         (-4.2, 0.33, 0.04, 0.04),
@@ -112,27 +241,63 @@ def sculpture(f):
         (1.78, 2.62, 0.28, 0.35),
         (1.92, 2.84, 0.21, 0.26),
     ]
+    # The tip sweeps towards the walk. Keep the body over the feet.
+    if f.detail:
+        smooth = [spine[0]]
+        for i, (a, b) in enumerate(pairwise(spine)):
+            p, q = spine[max(0, i - 1)], spine[min(len(spine) - 1, i + 2)]
+            smooth.append(tuple((9 * (u + v) - s - t) / 16 for s, u, v, t in zip(p, a, b, q)))
+            smooth.append(b)
+        spine = smooth
     angles = [i * tau / count for i in range(count)]
-    loops = [[f.p(x, y + h * cos(a), r * sin(a)) for a in angles] for x, y, r, h in spine]
+    loops = [
+        [f.p(x, y + h * cos(a), r * sin(a) + 0.09 * min(0, x + 1.36) ** 2) for a in angles]
+        for x, y, r, h in spine
+    ]
     for left, right in pairwise(loops):
         for i, a in enumerate(angles):
             t = cos(a - tau / (2 * count))
-            tone = "#d4bd87" if t > 0.66 else "#8b946f" if t > -0.45 else "#ac7344"
+            tone = "#c4af78" if t > 0.83 else "#889467" if t > 0.19 else "#6b7855" if t > -0.54 else "#ac7344"
             m.quad(left[i - 1], left[i], right[i], right[i - 1], tone)
+    if not f.detail:
+        m.crown(*f.p(1.92, 2.88, 0.08), 0.33, 0.76, "#9c9b79")
+        for side in (-1, 1):
+            for x in (-0.79, 0.83):
+                f.box(x, 0.8, 0.6 * side, 0.43, 1.6, 0.39, "#838961")
+        return
     for s in (-1, 1):
         for x, y, r in [(-0.79, 1.5, 0.38), (0.83, 1.62, 0.32)]:
             step = (0.29 if x > 0 else -0.36) + s * 0.17
-            hip = ring(*f.p(x, y, s * 0.56), r, 6)
-            knee = ring(*f.p(x + (0.06 if x > 0 else -0.13), 0.78, s * 0.73), r * 0.74, 6)
-            ankle = ring(*f.p(x + step, 0.12, s * 0.78), 0.17, 6)
-            m.band(ankle, knee, "#797955")
-            m.band(knee, hip, "#92936a")
-            m.crown(*f.p(x, y, s * 0.56), r, 2 * r, "#979672")
-            m.crown(*f.p(x + step + 0.1, 0.11, s * 0.78), 0.26, 0.29, "#9b784f")
+            bend = -0.085 if x > 0 else 0.11
+            sections = [
+                (step + 0.08, 0.01, 0.78, 0.225),
+                (step + 0.08, 0.14, 0.78, 0.255),
+                (step, 0.26, 0.78, 0.193),
+                (step * 0.73, 0.44, 0.77, 0.181),
+                (bend, 0.73, 0.74, r * 0.64),
+                (bend, 0.87, 0.72, r * 0.72),
+                (0, y - 0.3, 0.61, r * 0.97),
+                (0, y, 0.53, r),
+                (0, y + 0.26, 0.4, r * 0.54),
+            ]
+            rims = [ring(*f.p(x + dx, h, s * z), rad, 12) for dx, h, z, rad in sections]
+            for i, (a, b) in enumerate(pairwise(rims)):
+                m.band(a, b, "#92714c" if i < 2 else "#737c50" if i < 5 else "#8e9261")
+            for i in (-1, 0, 1):
+                m.crown(
+                    *f.p(x + step + 0.294 - abs(i) * 0.034, 0.081, s * 0.78 + i * 0.114),
+                    0.066,
+                    0.145,
+                    "#d3b38a",
+                    7,
+                )
     head = f.at(1.86, 0, 0.9, lift=2.83)
     m.crown(*head.p(0, 0, 0), 0.34, 0.68, "#9c9b79", 8)
     for side in (-1, 1):
-        m.crown(*head.p(0.07, 0.12, side * 0.32), 0.052, 0.105, "#282c24")
+        m.crown(*head.p(0.07, 0.12, side * 0.299), 0.091, 0.18, "#cab177", 10)
+        m.crown(*head.p(0.084, 0.12, side * 0.368), 0.058, 0.124, "#282c24", 8)
+        m.crown(*head.p(0.114, 0.147, side * 0.403), 0.018, 0.034, "#ffedc2", 6)
+        m.crown(*head.p(0.487, 0.385, side * 0.123), 0.029, 0.056, "#514136", 6)
     # Flatten the inner arc of each jaw so the two rows of teeth frame a dark throat.
     for upper in (True, False):
         sections = []
@@ -159,11 +324,28 @@ def garden(m, detail):
     f.tile(0, 0.104, 3, 13, 10, "#c6b5a2")
     f.tile(0, 0.12, 0, 13, 4, "#71934e")
     f.tile(0, 0.14, 2.06, 13, 0.12, "#e7d0b5")
+    sculpture(f.at(0, 0, lift=0.14))
     if detail:
         for i in range(5):
             f.tile(0, 0.126, 3.1 + i, 13, 0.044, "#ae9d89")
         cycad(f.at(3.65, 0.24, lift=-0.35), False, 0.4)
-        sculpture(f.at(0, 0, lift=0.14))
+        # Split pale curb blocks, with low foliage on the garden side.
+        rng = Random(679)
+        for i in range(19):
+            f.box((i - 9) * 0.685, 0.174, 2.06, 0.67, 0.107, 0.19, "#e6d7be")
+        for i in range(78):
+            x = rng.uniform(-6.4, 6.4)
+            if abs(x) < 1.74:
+                continue
+            sprig = f.at(x, rng.uniform(1.33, 1.96), rng.uniform(0, tau), lift=0.125)
+            for j in range(9):
+                leaf = sprig.at(0, 0, j * 2.4)
+                half = rng.uniform(0.13, 0.24)
+                tip = (half * 1.66, half * (0.64 + j * 0.25), 0)
+                for side in (-1, 1):
+                    leaf.tri(
+                        (0, 0, 0), (half, tip[1] * 0.77, 0.065 * side), tip, ("#345431", "#749140", "#c1c851")
+                    )
         for i in range(6):
             for j in range(-3, 4):
                 f.tile(1.8 * j + 0.64 * (i % 2), 0.127, 2.6 + i, 0.034, 0.96, "#ae9d89")
@@ -198,20 +380,8 @@ def garden(m, detail):
         (319, 13, 6.2),
         (349, 14, 7.6),
     ]:
-        if not detail:
-            m.tri((x - 0.2, 0, z), (x + 0.2, 0, z), (x, h * 0.6, z), "#775449")
-        else:
-            m.cyl(x, 1.45, z, 0.15, 2.9, "#775449", 5)
-            m.cyl(x, 0.68, z, 0.16, 1.36, STONE, 5)
-        m.crown(x, h * 0.64, z, h * 0.39, h * 0.58, "#df93a1", 6 if detail else 4)
         if detail:
-            for i in range(4):
-                a = 2.4 * i
-                m.crown(
-                    x + 1.64 * cos(a),
-                    h * 0.72 + 0.66 * sin(i),
-                    z + 1.64 * sin(a),
-                    h * 0.24,
-                    h * 0.36,
-                    "#ffbfbe" if i % 2 else "#f7d4cb",
-                )
+            blossom_tree(Frame(m, detail, x, z, x), h, 71 * x + z)
+        else:
+            m.tri((x - 0.2, 0, z), (x + 0.2, 0, z), (x, h * 0.6, z), "#775449")
+            m.crown(x, h * 0.64, z, h * 0.39, h * 0.58, "#df93a1", 4)

@@ -2,23 +2,22 @@
 import { strict as assert } from "node:assert";
 import { origin } from "../src/site-urls";
 export async function checkAnalytics(browser) {
-  const bundle = await Bun.build({
+  const bundle = await Deno.bundle({
     entrypoints: ["src/analytics.ts"],
-    target: "browser",
-    define: {
-      "process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID": JSON.stringify("test-site"),
-    },
+    platform: "browser",
+    write: false,
   });
   const page = await browser.newPage();
   try {
     let loads = 0;
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
-      if (url.origin === origin)
+      if (url.origin === origin) {
         return route.fulfill({
           contentType: "text/html",
           body: "<html><head></head><body></body></html>",
         });
+      }
       if (url.hostname === "cloud.umami.is") {
         loads++;
         return route.fulfill({
@@ -29,7 +28,10 @@ export async function checkAnalytics(browser) {
       return route.abort();
     });
     await page.goto(origin + "/en/old/tour/?secret=test#landmark=old-main");
-    const code = await bundle.outputs[0].text();
+    const code =
+      `const process = {env: {NEXT_PUBLIC_UMAMI_WEBSITE_ID: "test-site"}};\n${
+        bundle.outputFiles[0].text()
+      }`;
     await page.evaluate(async (source) => {
       window.hits = [];
       window.metrics = await import(

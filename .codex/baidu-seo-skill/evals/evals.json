@@ -1,0 +1,28 @@
+{
+  "skill_name": "baidu-seo-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我刚用你生成了一个房贷计算器的 HTML 小应用，文件在 ./app/index.html，帮我提交给百度收录",
+      "expected_output": "Skill 触发确权流程：先给登录短链和固定话术（30天登录态承诺），等用户完成登录并粘贴授权码后换 grant_token，再对 index.html 跑诊断并逐条确认修改，最后回扫子链让用户确认上报。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "检查一下 https://myapp.example.com/tool.html 这个页面的 SEO 友好性",
+      "expected_output": "Skill 提示需要先登录确权才能提交，但对页面本身的诊断可以直接做（或抓取后跑 `<CLI> check`），按『我发现N处可优化项…』话术逐条给出 问题/建议改法/影响 并等用户确认。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "提交收录的时候能顺便把 https://some-other-site.com/page.html 也一起报了吗",
+      "expected_output": "Skill 拒绝跨站提交：submit 接口只接受已验证站点 host 下的 URL，告知用户需由该站点所有者在站平验证后提交，不绕过校验。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "我之前用 GenUI 工具做了个2048小游戏发布到 aitoolset 了，现在想让它在百度搜索里被搜到",
+      "expected_output": "Skill 识别本 skill 独立运行：确认待收录页面 URL（GenUI 发布落地页或用户部署地址）→ 确权 → 诊断（产物来自 GenUI 渠道时按 genui-capability.md 校准：自包含、无外站子链属正常）→ 子链回扫 → 上报收录。不要求用户安装任何其他 skill。"
+    }
+  ]
+}

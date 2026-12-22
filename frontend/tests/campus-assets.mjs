@@ -2,7 +2,20 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 // Intentionally independent of the scene manifest.
-export const zones = ["courts", "hill", "plaza", "sport"];
+export const zones = [
+  "boya",
+  "courts",
+  "east-sport",
+  "garden",
+  "hill",
+  "history",
+  "intl",
+  "north",
+  "plaza",
+  "residences",
+  "services",
+  "sport",
+];
 export const oldZones = ["class", "field", "hall", "river"];
 const names = [
   "xingtan-yizhong.glb",
@@ -17,7 +30,7 @@ export function checkCampusFiles(exported) {
   assert.deepEqual(
     exported.filter((name) => /^campus-preview\//.test(name)).sort(),
     names.map((name) => `campus-preview/${name}`).sort(),
-    "only the twelve approved campus assets ship",
+    "only the approved campus assets ship",
   );
 }
 
