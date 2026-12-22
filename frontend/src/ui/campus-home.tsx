@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, type MouseEvent, type ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useMemo } from "react";
 import { campusHome, campusLabels, homeMetadata, type Locale } from "../locale";
 import { SiteHeader } from "./site-header";
 
@@ -13,8 +13,9 @@ function switchCampus(event: MouseEvent<HTMLAnchorElement>) {
     event.metaKey ||
     event.shiftKey ||
     event.altKey
-  )
+  ) {
     return;
+  }
 
   event.preventDefault();
   if (event.currentTarget.pathname !== window.location.pathname) {
@@ -33,13 +34,15 @@ function syncHomeHead({
   document
     .querySelector('link[rel="canonical"]')
     ?.setAttribute("href", alternates.canonical);
-  for (const [name, value] of Object.entries({
-    title,
-    description,
-    url: alternates.canonical,
-    image: openGraph.images[0].url,
-    "image:alt": title,
-  })) {
+  for (
+    const [name, value] of Object.entries({
+      title,
+      description,
+      url: alternates.canonical,
+      image: openGraph.images[0].url,
+      "image:alt": title,
+    })
+  ) {
     document
       .querySelector('meta[property="og:' + name + '"]')
       ?.setAttribute("content", value);

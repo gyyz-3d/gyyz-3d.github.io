@@ -122,6 +122,12 @@ def street_tree(m, x, y, z, j, detail, *, lift=0):
     fork = ring(x + bend, fork_y, z + bend, 0.16, 5)
     m.band(foot, mid, "#eee7d5")
     m.band(mid, fork, bark)
+    # Stagger the smaller crowns above the whitewashed trunks. Keep the
+    # street-side approach to the soffit clear.
+    if x >= 69:
+        for k in (-1, 1):
+            m.crown(x + k * 2.53, y + h * 0.74 + 0.67 * k, z + 1.21 * sin(x + k),
+                    2.61, 4.8, ("#8da14a", "#54783e", "#799536")[(j + k) % 3], 5, x + k)
     # Fork across the footpath. Each branch finishes inside its own low crown.
     for side in (-1, 1):
         a = pi / 2 + 0.86 * cos(x + side) + (pi if side < 0 else 0)
@@ -228,8 +234,19 @@ def gate_walk(m, detail):
         m.box(53.75, ground + 0.105, z, 20.5, 0.124, 0.2, "#aaa397")
     for i in range(23):
         patch(m, 44 + i * 0.52, 167.14, 0.024, 2.3, "#997f69", y=0.097)
+        patch(m, 44 + i * 0.52, 177.74, 0.024, 4.04, "#997f69", y=0.097)
     for i in range(7):
         patch(m, 49.6, 166.06 + i * 0.35, 12.2, 0.017, "#927966", y=0.102)
+    for i in range(11):
+        patch(m, 49.6, 175.89 + i * 0.35, 12.2, 0.017, "#927966", y=0.102)
+    # Set the street tree into a smaller version of the uphill grates.
+    # The lamp base and the kerb cut down the available paving here.
+    patch(m, 53.32, 167.64, 1.44, 1.18, "#d4bda0", y=0.117)
+    patch(m, 53.32, 167.64, 1.24, 0.98, "#51483e", y=0.126)
+    for sign in (-1, 1):
+        for j in range(3):
+            patch(m, 53.32 + sign * (0.32 + 0.11 * j), 167.64, 0.052, 0.93, METAL, y=0.138)
+        patch(m, 53.32, 167.64 + sign * 0.36, 0.58, 0.06, METAL, y=0.138)
     patch(m, 50.95, 168.96, 0.89, 0.54, "#737775", y=0.112)
     for i in range(7):
         patch(m, 50.65 + i * 0.1, 168.96, 0.045, 0.425, "#3d4647", y=0.122)
@@ -252,7 +269,38 @@ def gate_walk(m, detail):
     )
 
 
+def slope_edges(m):
+    """Continue the gate kerbs uphill. Leave both north-side junctions open."""
+    def section(x, height, z, side):
+        y = grade(x, z)
+        return [
+            (x, y + h, z + side * d)
+            for d, h in ((0, 0.045), (0, height), (0.2, height), (0.2, 0.045))
+        ]
+
+    for side, spans in ((-1, ((64, 116.5), (123.5, 146.5))), (1, ((64, 150),))):
+        z = 172 + side * 3.5
+        for a, b in spans:
+            # Meet the level apron at full height, taper down at junctions.
+            start = [(a, 0.167)] if a == 64 else [(a, 0.08), (a + 1, 0.167)]
+            first = section(*start[0], z, side)
+            for x, height in [*start[1:], (b - 1, 0.167), (b, 0.08)]:
+                last = section(x, height, z, side)
+                for k, color in enumerate(("#897963", "#c7b69e", "#958777")):
+                    m.quad(first[k], last[k], last[k + 1], first[k + 1], color)
+                first = last
+            # Set back the paving seams from the tree grates and the wall.
+            for j in range(round((b - a) / 1.625)):
+                x = a + (j + 0.5) * 1.625
+                patch(m, x, z + side * 2.35, 0.035, 1.1, "#b4a084", y=0.069)
+                if a + 1 < x < b - 1:
+                    patch(m, x, z + side * 0.1, 0.044, 0.2, "#887562", y=0.184)
+            patch(m, (a + b) / 2, z + side * 2.94, b - a, 0.065, "#b29778", y=0.07)
+
+
 def build(m, detail):
+    if detail:
+        slope_edges(m)
     gate_walk(m, detail)
     mofan.build(m, detail)
     # The long wall retains the bank. Its plinth follows the road and the
@@ -267,6 +315,24 @@ def build(m, detail):
         m.box(x, top + 1.18, 180.41, 13, 0.075, 0.08, METAL)
         if detail:
             relief(m, x, bottom + 0.52, i)
+            # Dressed stone below the relief runs with the grade. Keep the
+            # narrow top band behind the figures and above the drain.
+            patch(m, x, 179.83, 13, 0.14, "#f0ddbc", y=0.45)
+            for j in range(10):
+                u = a + 1.3 * j
+                low = grade(u, 180)
+                m.quad((u, low + 0.09, 179.81), (u + 0.04, low + 0.09, 179.81),
+                       (u + 0.04, low + 0.44, 179.81), (u, low + 0.44, 179.81), "#aa947d")
+            m.box(x, top - 0.17, 179.92, 13, 0.09, 0.12, "#823c2a")
+            for u in (a + 0.14, b - 0.14):
+                base = grade(u, 180) + 0.44
+                m.box(u, (base + top) / 2, 179.92, 0.12, top - base, 0.11, "#cb8055")
+            # Sloping curb joints and a grated channel below the relief.
+            for j in range(13):
+                u = a + j + 0.5
+                patch(m, u, 179.63, 0.97, 0.3, "#86786a", y=0.107)
+                for slot in (-0.32, -0.16, 0, 0.16, 0.32):
+                    patch(m, u + slot, 179.63, 0.065, 0.21, "#484c48", y=0.13)
             for h in (0.21, 0.98):
                 m.box(x, top + h, 180.41, 13, 0.04, 0.045, METAL)
             for j in range(1, 64):
@@ -320,4 +386,12 @@ def build(m, detail):
             patch(m, x, z, 1.75, 1.75, "#ac9e88", y=0.083)
             if detail:
                 patch(m, x, z, 1.51, 1.51, "#665c4e", y=0.098)
+                # A light stone border surrounds the split cast-iron grate.
+                for sign in (-1, 1):
+                    patch(m, x, z + sign * 0.824, 1.81, 0.14, "#d4bda0", y=0.122)
+                    patch(m, x + sign * 0.826, z, 0.14, 1.5, "#d4bda0", y=0.122)
+                    for step in (3, 4, 5):
+                        patch(m, x, z + sign * step * 0.13, 0.67, 0.052, METAL, y=0.12)
+                for step in (-5, -4, -3, 3, 4, 5):
+                    patch(m, x + step * 0.13, z, 0.052, 1.42, METAL, y=0.12)
             street_tree(m, x, y + 0.078, z, j + side, detail)

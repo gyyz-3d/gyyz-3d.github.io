@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import { buildSearchIndex, searchCampus } from "../src/scenes/campus-search";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
@@ -11,11 +11,13 @@ const english = buildSearchIndex(en, [...zh].reverse());
 const ids = (query, index = chinese) =>
   searchCampus(index, query).map(({ id }) => id);
 
-test("all destinations have search terms, localized labels and ID-linked translations", () => {
-  for (const [index, local, other] of [
-    [chinese, zh, en],
-    [english, en, zh],
-  ]) {
+Deno.test("all destinations have search terms, localized labels and ID-linked translations", () => {
+  for (
+    const [index, local, other] of [
+      [chinese, zh, en],
+      [english, en, zh],
+    ]
+  ) {
     expect(ids("  ", index)).toEqual(local.map(({ id }) => id));
     for (const { label, id, parent, area, aliases } of index) {
       expect(aliases.length).toBeGreaterThan(0);
@@ -31,13 +33,21 @@ test("all destinations have search terms, localized labels and ID-linked transla
   }
 });
 
-test.each([
+Deno.test.each([
   ["  G11 · QIYI ", "courts"],
+  ["yucuishan", "yucui"],
+  ["山径", "yucui"],
   ["Science & Arts", "science"],
   ["高一·森璕楼", "senxun"],
   ["dé zhōng lóu", "dezhong"],
   ["ＤＺＬ", "dezhong"],
-  ["NAN-MING GUANG CHANG", "entrance"],
+  ["中心广场", "entrance"],
+  ["Central Square", "entrance"],
+  ["ZHONG-XIN GUANG CHANG", "entrance"],
+  ["zxgc", "entrance"],
+  ["zhong xin guang chang qi tai", "plaza-flags"],
+  ["Central Square flag platform", "plaza-flags"],
+  ["nan ming men", "nanming"],
   ["jsss", "faculty-residence"],
   ["教师公寓", "faculty-residence"],
   ["tsg", "library"],
@@ -46,17 +56,36 @@ test.each([
   ["三号门", "mofan"],
   ["gate 5", "shiyuan-gate"],
   ["2号食堂", "hall-2"],
+  ["第 三 食 堂", "hall-3"],
+  ["canteen 3", "hall-3"],
+  ["三号门超市", "campus-supermarket"],
+  ["校园超市", "campus-supermarket"],
+  ["gate 3 shop", "campus-supermarket"],
+  ["长虹博雅", "changhong-boya"],
+  ["changhongboya", "changhong-boya"],
+  ["第四学生宿舍", "dorm-4"],
   ["第六食堂", "hall-6"],
   ["bainianzhijiao", "centenary"],
+  ["百年之根", "centenary-roots"],
+  ["bainianzhigen", "centenary-roots"],
+  ["苾园", "bi-garden"],
+  ["biyuan", "bi-garden"],
+  ["moon gate", "bi-garden"],
+  ["li duanfen", "li-duanfen"],
+  ["李端棻铜像", "li-duanfen"],
   ["体育馆", "gym"],
   ["体育馆与大夏体育馆", "sport"],
   ["国际部门廊", "intl-gate"],
+  ["国际部超市", "intl-services"],
+  ["洗衣房", "intl-services"],
+  ["waijiaolou", "intl-services"],
+  ["laundry", "intl-services"],
 ])("bilingual lookup for %s prioritizes %s", (query, id) => {
   expect(ids(query)[0]).toBe(id);
   expect(ids(query, english)).toEqual(ids(query));
 });
 
-test("numbered buildings require whole numbers, even in aliases", () => {
+Deno.test("numbered buildings require whole numbers, even in aliases", () => {
   for (const q of ["１栋", "一栋", "宿舍1", "1号楼", "Residence 1", "dorm-1"]) {
     expect(ids(q)).toEqual(["dorm-1"]);
   }
@@ -65,7 +94,12 @@ test("numbered buildings require whole numbers, even in aliases", () => {
   }
 });
 
-test("aliases never duplicate destinations and equal matches keep tour order", () => {
+Deno.test("aliases never duplicate destinations and equal matches keep tour order", () => {
+  for (const term of ["校旗", "xiaoqi", "school flag"]) {
+    for (const index of [chinese, english]) {
+      expect(ids(term, index)).toEqual(["west-flags", "plaza-flags"]);
+    }
+  }
   expect(ids("soccer")).toEqual(["west-football", "east-football"]);
   expect(ids("足球场")).toEqual(["west-football", "east-football"]);
   expect(ids("图书馆")).toEqual(["library"]);

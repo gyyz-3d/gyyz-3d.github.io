@@ -2,24 +2,12 @@
 
 from math import cos, pi, sin, tau
 
-from facade import LETTERS, Frame, strokes
+from facade import LETTERS, Frame, Soffit, strokes
 
 from .landscape import grade
 
 STONE, JOINT = "#e6d8bf", "#948675"
 STEEL, GLASS = "#343f43", "#507786"
-
-
-class Soffit:
-    """Turn upright strokes onto the ceiling, with the tops towards the street."""
-
-    def __init__(self, frame, height):
-        self.frame = frame
-        self.height = height
-        self.detail = frame.detail
-
-    def quad(self, a, b, c, d, color):
-        self.frame.quad(*((x, self.height - relief * 0.5, z) for x, z, relief in (a, b, c, d)), color)
 
 
 def portal(f, y):
@@ -50,6 +38,15 @@ def portal(f, y):
     if not f.detail:
         return
 
+    # Let the courses wrap around the exposed corners of the lintel.
+    for sign in (-1, 1):
+        end = f.at(0, 0, sign * pi / 2)
+        for level in (0.21, 0.78):
+            end.face(0, h + level, 7.449, 4.4, 0.024, JOINT)
+        for j in (-1, 0, 1):
+            end.face(j * 1.1, h + 0.44, 7.449, 0.021, 0.88, JOINT)
+        f.beam(sign * 6.4, y + 0.16, 2.15, 2.04, 0.29, 0.065, "#b4a289")
+    f.beam(0, h + 0.845, 2.2, 14.9, 0.065, 0.085, "#c7b598")
     # Blue enamel address plate and intercom on the left pier.
     for depth, w, h_plate, color in (
         (2.18, 0.67, 0.43, "#103675"),
@@ -75,10 +72,16 @@ def portal(f, y):
             f.face(x - 0.54, h - 0.13, -1.285, 0.02, 0.26, JOINT)
             f.tile(x - 0.54, h - 0.27, -1.75, 0.02, 0.9, JOINT)
 
+    # Recessed lighting flanks the inscription without obscuring the strokes.
+    for s in (-1, 1):
+        for x in (-3.78, -1.62, 1.62, 3.78):
+            f.box(x, h - 0.046, 0.45 + s * 1.17, 0.76, 0.04, 0.24, STEEL)
+            f.tile(x, h - 0.078, 0.45 + s * 1.17, 0.65, 0.14, "#fff3ce")
     ceiling = Soffit(f, h)
     for i, index in enumerate((0, 1, 3, 4, 5, 6)):
         x = (i - 2.5) * 1.08
-        f.tile(x, h - 0.04, 0.45, 0.76, 1.13, "#934e30")
+        f.tile(x, h - 0.04, 0.45, 0.84, 1.15, "#c99a57")
+        f.tile(x, h - 0.049, 0.45, 0.78, 1.09, "#843923")
         strokes(ceiling, LETTERS[index], x, 0.55, 0.15, 0.63, 0.93, "#ffe1a6", "#43291e")
 
 
@@ -145,33 +148,52 @@ def booth(f, y):
         side.tri((-w, y + 2.5, d), (w, y + 2.5, d), (0, y + 3.09, 0), color)
         side.face(0, y + 2.43, d, w * 2, 0.14, "#214f79")
         if f.detail:
-            width, depth = (2.5, 0.88) if i % 2 else (1.76, 1.25)
+            # Close the overhanging soffit above the booth windows.
+            side.tri((-w, y + 2.36, d), (w, y + 2.36, d), (0, y + 2.36, 0), "#344b5b")
+            width, depth = (2.5, 0.91) if i % 2 else (1.76, 1.28)
+            side.face(0, y + 1.39, depth - 0.023, width - 0.08, 0.94,
+                      ("#223d48", "#345261", "#84acb9", "#709ba9"))
             side.face(0, y + 1.91, depth, width, 0.17, "#334b55")
             side.face(0, y + 1.38, depth, width, 0.045, "#9bb5bc")
             for j in (-1, 0, 1):
                 side.face(j * (width / 2 - 0.04), y + 1.46, depth + 0.015, 0.08, 1.08, STEEL)
             side.face(0, y + 2.04, depth + 0.045, width, 0.08, JOINT)
+            side.beam(0, y + 0.92, depth, width + 0.08, 0.086, 0.095, "#b9b4a7")
+            for h in (0.32, 0.6):
+                side.face(0, y + h, depth + 0.02, width, 0.025, JOINT)
+            side.beam(0, y + 2.37, d - 0.11, 2 * w + 0.04, 0.085, 0.14, "#193e69")
+            for j in range(-3, 4):
+                x = j * w / 4
+                side.quad((x - 0.018, y + 2.52, d), (x + 0.018, y + 2.52, d),
+                          (0.04 * x + 0.018, y + 3.084, 0.04 * d),
+                          (0.04 * x - 0.018, y + 3.084, 0.04 * d), "#5187ad")
 
 
 def mirror(f, y):
     """Orange hood and faceted convex reflector tilted toward the lane."""
     f.box(0, y + 0.93, 0, 0.065, 1.87, 0.065, "#aeb3a6")
     center = y + 1.82
-    for i in range(16):
-        a, b = i * tau / 16, (i + 1) * tau / 16
+    f.box(0, y + 0.16, 0, 0.14, 0.32, 0.14, STEEL)
+    f.box(0, center - 0.46, 0, 0.12, 0.1, 0.12, STEEL)
 
-        def pt(angle, r, z):
-            return r * cos(angle), center + r * sin(angle), z
+    def pt(angle, r, z):
+        return r * cos(angle), center + r * sin(angle), z
 
-        f.quad(
-            pt(a, 0.365, 0),
-            pt(b, 0.365, 0),
-            pt(b, 0.33, 0.12),
-            pt(a, 0.33, 0.12),
-            "#e05b2d",
-        )
-        shade = ("#afced8", "#d0e1dd", "#75998e", "#7a7970", "#baab93", "#808986")[i * 6 // 16]
-        f.tri(pt(a, 0.33, 0.12), pt(b, 0.33, 0.12), (0, center, 0.225), shade)
+    def tint(angle):
+        h = sin(angle)
+        if h > 0.36:
+            return "#c7e1e7"
+        if h > -0.15:
+            return "#507567"
+        return "#aa9580" if h > -0.56 else "#626a70"
+
+    for i in range(24):
+        a, b = i * tau / 24, (i + 1) * tau / 24
+        f.tri(pt(a, 0.37, 0.06), pt(b, 0.37, 0.06), (0, center, -0.12), "#b9411e")
+        f.quad(pt(a, 0.37, 0.06), pt(b, 0.37, 0.06), pt(b, 0.32, 0.12), pt(a, 0.32, 0.12), "#eb6029")
+        if 2 <= i < 10:
+            f.quad(pt(a, 0.37, 0.06), pt(b, 0.37, 0.06), pt(b, 0.37, 0.21), pt(a, 0.37, 0.21), "#ff803c")
+        f.tri(pt(a, 0.32, 0.12), pt(b, 0.32, 0.12), (0, center, 0.21), (tint(a), tint(b), "#a4b9b4"))
 
 
 def build(m, detail):

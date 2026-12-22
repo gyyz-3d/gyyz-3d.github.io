@@ -15,15 +15,36 @@ const terms: Record<string, string[]> = {
     "杏坛巷",
     "xing tan xiang",
     "xingtan lane",
+    "貴陽第一中學",
+    "贵阳第一中学",
+    "校名",
+    "gate plaques",
   ],
   "ribbon-block": ["lin he zhe lou", "折面楼", "zhe mian lou"],
   promenade: ["bin he bu dao", "南明河", "nan ming he", "nanming river"],
-  "old-main": ["lao xiao zhu lou", "主楼", "zhu lou", "校训", "xiao xun"],
+  "old-main": [
+    "lao xiao zhu lou",
+    "主楼",
+    "zhu lou",
+    "校训",
+    "xiao xun",
+    "办公楼",
+    "ban gong lou",
+    "office building",
+    "旗杆",
+    "qi gan",
+  ],
   "old-fountain": ["chun hua qiu shi", "喷泉", "pen quan", "fountain"],
   "old-fruit": ["shi liu diao su", "石榴", "shi liu"],
   "right-wing": ["zhu lou you yi", "右翼", "you yi"],
   "left-wing": ["zhu lou zuo yi", "左翼", "zuo yi"],
-  "square-block": ["fang chuang lou"],
+  "square-block": [
+    "fang chuang lou",
+    "天井",
+    "tian jing",
+    "lightwell",
+    "主楼背面",
+  ],
   "old-track": [
     "hong pao dao",
     "操场",
@@ -36,7 +57,7 @@ const terms: Record<string, string[]> = {
   "old-gym": ["yi zhong ti yu guan", "ti yu guan"],
   "old-courts": ["lan qiu chang"],
   "old-pool": ["lu tian you yong chi", "you yong chi", "swimming pool"],
-  entrance: ["nan ming guang chang", "喷泉", "pen quan", "fountain"],
+  entrance: ["zhong xin guang chang", "喷泉", "pen quan", "fountain"],
   admin: [
     "yi qun lou",
     "行政楼",
@@ -58,6 +79,7 @@ const terms: Record<string, string[]> = {
     "森璕楼",
   ],
   skybridge: ["bo li lian lang", "天桥", "tian qiao", "skybridge"],
+  yucui: ["yu cui shan", "后山", "山径", "forest trail"],
   science: [
     "ke ji yi shu guan",
     "科技馆",
@@ -75,6 +97,18 @@ const terms: Record<string, string[]> = {
     "国际部食堂",
     "guo ji bu shi tang",
   ],
+  "intl-services": [
+    "wai jiao lou",
+    "国际部超市",
+    "guo ji bu chao shi",
+    "国际部洗衣区",
+    "xi yi qu",
+    "洗衣房",
+    "xi yi fang",
+    "窄弧楼",
+    "supermarket",
+    "foreign teachers",
+  ],
   "international-life": ["guo ji bu su she", "international dorms"],
   east: ["xiao tian jing chang", "小操场", "xiao cao chang"],
   basketball: ["lan qiu chang"],
@@ -87,6 +121,23 @@ const terms: Record<string, string[]> = {
     "staff housing",
   ],
   lake: ["ya ya hu"],
+  "changhong-boya": [
+    "chang hong bo ya",
+    "博雅长廊",
+    "石柱长廊",
+    "坐像",
+    "pergola",
+    "seated statue",
+  ],
+  "campus-supermarket": [
+    "xiao yuan chao shi",
+    "贵阳一中校园超市",
+    "三号门超市",
+    "3号门超市",
+    "校史墙对面",
+    "gate 3 shop",
+    "campus store",
+  ],
   residences: ["xue sheng su she", "宿舍区", "dorms", "dormitories"],
   dining: ["xue sheng shi tang", "canteen", "cafeteria"],
   sport: ["ti yu guan yu da xia ti yu guan"],
@@ -94,6 +145,14 @@ const terms: Record<string, string[]> = {
   history: ["xiao shi qiang yu mo fan men"],
   nanming: ["nan ming men", "正门", "zheng men", "main gate"],
   "spring-fruit": ["chun hua qiu shi", "雕塑", "diao su"],
+  "bi-garden": ["bi yuan", "bi yuan yue men", "月洞门", "moon gate"],
+  "centenary-roots": ["bai nian zhi gen", "题名石", "centenary roots"],
+  "li-duanfen": [
+    "li duan fen",
+    "li duan fen diao xiang",
+    "李端棻铜像",
+    "bronze bust",
+  ],
   pavilion: ["fang ting"],
   centenary: ["bai nian zhi jiao"],
   clinic: [
@@ -114,10 +173,22 @@ const terms: Record<string, string[]> = {
   "daxia-gym": ["da xia ti yu guan"],
   pool: ["you yong guan", "游泳池", "you yong chi"],
   gym: ["ti yu guan"],
-  "west-flags": ["da tian jing chang qi gan", "西场旗杆", "xi chang qi gan"],
+  "west-flags": [
+    "da tian jing chang qi gan",
+    "西场旗杆",
+    "xi chang qi gan",
+    "西场校旗",
+    "校旗",
+    "xiao qi",
+    "school flag",
+  ],
   "plaza-flags": [
-    "nan ming guang chang qi tai",
+    "zhong xin guang chang qi tai",
     "广场旗杆",
+    "广场校旗",
+    "校旗",
+    "xiao qi",
+    "school flag",
     "guang chang qi gan",
   ],
   "east-football": [
@@ -167,7 +238,7 @@ numbers.forEach(([han, py], i) => {
       `gate ${n}`,
     );
   }
-  if ([2, 5, 6].includes(n))
+  if ([2, 3, 5, 6].includes(n)) {
     terms[`hall-${n}`] = [
       `${py} shi tang`,
       `di ${py} shi tang`,
@@ -178,11 +249,13 @@ numbers.forEach(([han, py], i) => {
       `dining hall ${n}`,
       `canteen ${n}`,
     ];
+  }
   terms[`dorm-${n}`] = [
     `${py} dong`,
     `${py} hao lou`,
     `su she ${py} dong`,
     `su she ${n} dong`,
+    `第${han}学生宿舍`,
     `${han}栋`,
     `${han}号楼`,
     `${n}栋`,
@@ -225,7 +298,7 @@ export function buildSearchIndex(
         term
           .split(" ")
           .map((word) => word[0])
-          .join(""),
+          .join("")
       );
     return {
       id,
@@ -257,8 +330,9 @@ export function searchCampus(
       if (
         digit.test(key[key.length - 1]) &&
         digit.test(term[position + key.length])
-      )
+      ) {
         continue;
+      }
       const quality = term === key ? 0 : position === 0 ? 2 : 4;
       best = Math.min(best, quality + priority);
     }

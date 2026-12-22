@@ -30,7 +30,9 @@ export function ShareGuide({ locale, slug }: { locale: Locale; slug: string }) {
   return (
     <>
       <div id="share" className="places">
-        <button onClick={share}>{zh ? "分享专题" : "Share guide"}</button>
+        <button type="button" onClick={share}>
+          {zh ? "分享专题" : "Share guide"}
+        </button>
         <a
           href={"/guide-images/" + locale + "-" + slug + "-card.jpg"}
           onClick={() => track("card_save")}

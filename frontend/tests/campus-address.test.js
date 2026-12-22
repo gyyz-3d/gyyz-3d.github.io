@@ -1,16 +1,20 @@
-import { expect, test } from "bun:test";
-import { readView, fragment } from "../src/scenes/campus-address";
+import { expect } from "@std/expect";
+import { fragment, readView } from "../src/scenes/campus-address";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
 const zh = guiyangCampus("zh", String);
 const en = guiyangCampus("en", String);
 
-test("shared addresses round trip across locales and distinct areas using the same model", () => {
+Deno.test("shared addresses round trip across locales and distinct areas using the same model", () => {
   const original =
     "lake residences dining history sport west entrance admin dezhong courts skybridge senxun science music academy library east basketball south-courts international international-dining international-life";
   const standalone = [
+    "yucui",
+    "intl-services",
     "faculty-residence",
     "clinic",
+    "changhong-boya",
+    "campus-supermarket",
     "zhongshan-gate",
     "shiyuan-gate",
     "daxia-gate",
@@ -34,13 +38,15 @@ test("shared addresses round trip across locales and distinct areas using the sa
     expect(readView(fragment(view), zh)).toBe(view);
     expect(readView(fragment(view), en)).toBe(view);
   }
-  for (const hash of [
-    "#zone=plaza",
-    "#landmark=%xx",
-    "#zone=life&landmark=lake",
-    "#landmark=",
-    "#foo",
-  ]) {
+  for (
+    const hash of [
+      "#zone=plaza",
+      "#landmark=%xx",
+      "#zone=life&landmark=lake",
+      "#landmark=",
+      "#foo",
+    ]
+  ) {
     expect(readView(hash, zh)).toBe("overview");
   }
 });

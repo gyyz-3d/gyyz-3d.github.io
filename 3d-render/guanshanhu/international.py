@@ -388,6 +388,8 @@ def wing(f, w):
                 for j in range(20):
                     f.face(w * (j / 20 - 0.49), y + 0.89, 0.085, 0.042, 0.34, METAL)
                 bunting(f, 0, y + 0.89, 0.25, w)
+                f.beam(0, y + 1.1, 0.04, w, 0.08, 0.24, WHITE)
+                f.face(0, y - 0.51, 0.237, w, 0.085, "#98604c")
         if f.detail:
             f.face(0, y + 1.79, -2.657, w, 3.51, "#c5b6a9")
         else:
@@ -459,6 +461,10 @@ def side_block(f, w, d, n, dorm=False, *, to_bridge=False):
                 f.box(s * (w / 2 - 2), h / 2, d / 2, 2.65, h - 0.6, 1.16, LIGHT)
             for j in range(7):
                 f.tile((j - 3) * 5, h + 0.2, 0, 0.095, d - 0.38, "#89939b")
+            # Twin edge flashings on the two numbered dormitory roofs.
+            for side in (-1, 1):
+                f.tile(0, h + 0.45, side * (d / 2 - 0.08), w, 0.37, "#a6b7c2")
+                f.face(0, h - 0.13, side * (d / 2 + 0.06), w, 0.16, SLATE)
             # The raised stair volume meets the roof walk beside the parapet.
             f.tile(0, h + 0.218, -1.49, w - 0.63, 1.33, "#c4c5bf")
             f.box(1.1 - w / 2, h + 1.02, -d * 0.12, 4.85, 1.42, 5.85, LIGHT)
@@ -474,7 +480,7 @@ def side_block(f, w, d, n, dorm=False, *, to_bridge=False):
             g.face(0, i * 3.5 + 1.99, d / 2 + 0.052, w - 1.28, 1.97, TEAL)
             if dorm and f.detail:
                 g.beam(0, i * 3.5 + 0.82, d / 2, w - 0.55, 0.24, 0.62, IVORY)
-                g.shade(0, i * 3.5 + 0.69, d / 2 + 0.035, w - 0.8, 0.45, DARK)
+                g.shade(0, i * 3.5 + 0.69, d / 2 + 0.19, w - 0.8, 0.45, DARK)
             else:
                 g.face(0, i * 3.5 + 0.82, d / 2 + 0.094, w - 1.28, 0.26, IVORY)
             if f.detail:
@@ -484,14 +490,16 @@ def side_block(f, w, d, n, dorm=False, *, to_bridge=False):
             x = w * (j / bays - 0.5)
             if dorm and f.detail:
                 g.beam(x, h / 2, d / 2, 1.26, h - 0.42, 0.65, LIGHT)
-                g.face(x + 0.8, h / 2, d / 2 + 0.156, 0.31, h - 0.47, DARK)
+                g.face(x + 0.8, h / 2, d / 2 + 0.216, 0.31, h - 0.47, DARK)
             else:
-                g.face(x, h / 2, d / 2 + 0.141, 1.26 if dorm else 0.71, h - 0.42, BRICK)
+                g.face(x, h / 2, d / 2 + (0.19 if f.detail else 0.141), 1.26 if dorm else 0.71, h - 0.42, BRICK)
         if f.detail:
             for j in range(bays):
                 x = w * ((j + 0.5) / bays - 0.5)
-                for i in range(n):
-                    g.face(x, i * 3.5 + 1.99, d / 2 + 0.13, 0.093, 1.96, WHITE)
+                # One mullion per bay, masked between floors by brick spandrels.
+                g.face(x, h / 2 + 0.24, d / 2 + 0.13, 0.093, h - 1.54, WHITE)
+            for i in range(1, n):
+                g.face(0, i * 3.5 + 0.08, d / 2 + 0.16, w - 1.28, 1.20, BRICK)
             if to_bridge and g is not f:
                 continue
             # On the west end the stair tower projects beyond the brick wall.
@@ -533,81 +541,179 @@ def side_block(f, w, d, n, dorm=False, *, to_bridge=False):
         return east
 
 
+def shop_shelf(g, x):
+    for row in range(3):
+        y = 0.57 + 0.37 * row
+        g.beam(x, y, 0.09, 0.88, 0.053, 0.095, "#b6ccca")
+        for j, color in enumerate(("#d7a060", "#b36252", "#719781")):
+            u = x + (j - 1) * 0.26
+            h = (0.29, 0.21, 0.26)[(j + row) % 3]
+            g.beam(u, y + 0.025 + h / 2, 0.09, 0.19, h, 0.06, color)
+            g.face(u, y + h * 0.64, 0.165, 0.19, 0.047, IVORY)
+
+
+def storefront(g, width, *, laundry, display=False):
+    """Illustrative pictograms, not a transcription of commercial signage."""
+    accent = "#267589" if laundry else "#ac493c"
+    g.face(0, 1.42, 0.05, width - 0.26, 2.58, BLUE)
+    g.face(0, 2.86, 0.12, width - 0.18, 0.64, accent)
+    if not g.detail:
+        return
+    g.face(0, 1.35, 0.08, width - 0.43, 2.31, ("#284458", "#365a62", "#80c0ca", "#599aaa"))
+    g.face(0, 2.49, 0.14, width - 0.25, 0.09, IVORY)
+    g.face(0, 1.02, 0.12, width - 0.39, 0.09, IVORY)
+    # Recessed lights and the slim returns below the continuous canopy.
+    g.beam(0, 2.52, 0.12, width - 0.2, 0.054, 0.13, METAL)
+    g.beam(0, 3.19, 0.12, width - 0.2, 0.044, 0.13, IVORY)
+    g.box(0, 3.24, 1.09, 1.32, 0.036, 0.36, METAL)
+    g.tile(0, 3.20, 1.09, 1.24, 0.28, "#fff2c4")
+    if display:
+        # The rightmost bay continues the shop fascia without a second door.
+        for x in (-0.92, 0, 0.92):
+            g.face(x, 1.34, 0.15, 0.06, 2.4, WHITE)
+        for x in (-1.38, -0.46, 0.46, 1.38):
+            shop_shelf(g, x)
+        return
+    for s in (-1, 1):
+        g.face(0.83 * s, 1.34, 0.15, 0.095, 2.4, WHITE)
+        g.face(0.12 * s, 1.24, 0.18, 0.054, 0.52, WHITE)
+    g.face(0, 1.34, 0.15, 0.045, 2.4, METAL)
+    g.tile(0, 0.19, 0.83, 1.82, 1.63, SLATE)
+
+    def disc(x, y, radius, color, depth=0.19):
+        def point(i):
+            a = i * pi / 4
+            return (x + radius * cos(a), y + radius * sin(a), depth)
+
+        for i in range(1, 7):
+            g.tri(point(0), point(i), point(i + 1), color)
+
+    # Keep the side lights legible at street level through the tinted glass.
+    for sign in (-1, 1):
+        x = sign * 1.36
+        if laundry:
+            g.face(x, 0.65, 0.13, 0.83, 0.88, "#aac0c2")
+            g.face(x, 0.97, 0.16, 0.59, 0.072, BLUE)
+            disc(x, 0.62, 0.288, IVORY)
+            disc(x, 0.62, 0.236, BLUE, 0.21)
+            disc(x - 0.032, 0.65, 0.145, "#518d9d", 0.23)
+            disc(x - 0.092, 0.71, 0.048, "#afd5da", 0.25)
+        else:
+            shop_shelf(g, x)
+    if laundry:
+        g.face(0, 2.85, 0.16, 0.41, 0.49, WHITE)
+        g.face(0, 3.035, 0.18, 0.29, 0.046, accent)
+        disc(0, 2.81, 0.14, accent)
+    else:
+        g.quad((-0.23, 2.77, 0.16), (0.23, 2.77, 0.16),
+               (0.32, 3, 0.16), (-0.32, 3, 0.16), WHITE)
+        g.face(-0.33, 3.04, 0.16, 0.16, 0.066, WHITE)
+        for s in (-1, 1):
+            g.face(s * 0.16, 2.69, 0.16, 0.085, 0.085, WHITE)
+
+
 def curved_wing(f):
-    """Concentric elevations and a split, slatted crown west of the dorms."""
+    """Foreign teachers' residence, with a sheltered shopping arcade."""
     bays, radius, turn = 6, 34, 0.91
+    step = turn / bays
+    half = 6.4
+    roof = 21
+    glass = ("#325b6d", "#3d7580", "#82c4c6", "#6eb2b8")
 
     def pt(i, y, z):
-        a = turn * (i / bays - 0.5)
+        a = step * (i - bays / 2)
         return (sin(a) * (radius - z), y, radius - cos(a) * (radius - z))
 
-    def strip(i, j, y, h, z, color):
-        if z < 0:
-            i, j = j, i
-        f.quad(pt(i, y, z), pt(j, y, z), pt(j, y + h, z), pt(i, y + h, z), color)
+    def deck(i, y, a, b, color):
+        f.quad(pt(i, y, b), pt(i + 1, y, b), pt(i + 1, y, a), pt(i, y, a), color)
 
-    def deck(i, j, y, a, b, color):
-        f.quad(pt(i, y, b), pt(j, y, b), pt(j, y, a), pt(i, y, a), color)
+    def strip(i, y, h, z, color):
+        j, k = (i, i + 1) if z > 0 else (i + 1, i)
+        f.quad(pt(j, y, z), pt(k, y, z), pt(k, y + h, z), pt(j, y + h, z), color)
 
     for i in range(bays):
-        # A shaded colonnade follows the courtyard edge of the curve.
-        deck(i, i + 1, 0.122, -7.51, 10.58, "#c4b9a7")
-        deck(i, i + 1, 3.46, 6.34, 8.61, IVORY)
-        strip(i, i + 1, 3.25, 0.24, 8.61, WHITE)
-        strip(i, i + 1, 0.07, 0.46, 6.57, SLATE)
+        # Fit each flat shopfront to the chord, keeping the column joints radial.
+        a = step * (i + 0.5 - bays / 2)
+        r = (radius - half) * cos(step / 2)
+        g = f.at(r * sin(a), radius - r * cos(a), a)
+        width = 2 * (radius - half) * sin(step / 2)
+        deck(i, 0.151, -7.51, 15.8, "#cfbfaa")
+        deck(i, 3.5, 6.34, 8.61, IVORY)
+        strip(i, 3.25, 0.25, 8.61, WHITE)
         if f.detail:
-            deck(i, i + 1, 3.25, 6.34, 8.61, EDGE)
-            strip(i, i + 1, 2.92, 0.35, 6.56, DARK)
-            strip(i, i + 1, 0.07, 0.46, -6.57, SLATE)
-            deck(i, i + 1, 0.147, 8.91, 9.14, IVORY)
-            f.box(*pt(i, 1.72, 8.27), 0.29, 3.39, 0.31, IVORY, turn * (i / bays - 0.5))
-        deck(i, i + 1, 17.52, -6.4, 6.4, "#697883")
-        for s in (-1, 1):
-            strip(i, i + 1, 0, 17.5, s * 6.4, BRICK)
-            strip(i, i + 1, 17.28, 0.31, s * 6.5, WHITE)
-            deck(i, i + 1, 17.63, s * 5 - 1.5, s * 5 + 1.5, IVORY)
-            for j in range(5):
-                y = 3.5 * j + 0.91
-                strip(i + 0.12, i + 0.88, y, 2.07, s * 6.47, TEAL)
-                if f.detail:
-                    strip(i + 0.49, i + 0.51, y, 2.07, s * 6.51, WHITE)
-                    if s > 0 and j > 0:
-                        # The upper balconies wrap around the inside of the arc.
-                        deck(i, i + 1, y - 0.86, 6.4, 7.78, IVORY)
-                        strip(i, i + 1, y - 1, 0.22, 7.78, WHITE)
-                        strip(i, i + 1, y - 0.78, 0.65, 7.75, "#b9c1af")
-                        strip(i, i + 1, y + 0.04, 0.07, 7.75, IVORY)
-                    else:
-                        strip(i + 0.1, i + 0.9, y - 0.2, 0.23, s * 6.54, IVORY)
+            deck(i, 3.25, 8.61, 6.34, EDGE)
+            deck(i, 0.164, 8.91, 9.14, IVORY)
+            deck(i, 0.166, half, 8.61, "#ae9e90")
+            for z in (10.55, 12.28, 14.01, 15.74):
+                deck(i, 0.17, z, z + 0.046, "#a59480")
+            f.quad(pt(i, 0.18, 8.61), pt(i + 0.014, 0.18, 8.61),
+                   pt(i + 0.014, 0.18, 15.8), pt(i, 0.18, 15.8), "#ac9a85")
+        # From the courtyard: one laundry bay, then shop doors and display.
+        if i in (2, 3, 4):
+            storefront(g, width, laundry=i == 2, display=i == 4)
+        else:
+            g.face(0, 1.64, 0.05, width - 0.32, 2.29, TEAL)
             if f.detail:
-                deck(i + 0.09, i + 0.91, 17.66, s * 2 - 0.79, s * 2 + 0.79, "#b7bfbd")
-                for k in range(2):
-                    u = i + k * 0.5
-                    deck(u, u + 0.061, 17.71, s * 2 - 1.51, s * 2 + 1.51, WHITE)
-                strip(i, i + 1, 17.595, 0.51, s * 6.4, WHITE)
-                deck(i, i + 1, 18.105, s * 6.28 - 0.12, s * 6.28 + 0.12, WHITE)
-        if f.detail:
-            deck(i, i + 1, 17.66, -0.39, 0.39, EDGE)
-    for i in (0, bays):
-        a = turn * (i / bays - 0.5)
-        f.box(*pt(i, 8.79, 0), 0.51, 17.58, 12.94, BRICK, a)
-        if f.detail:
-            # Pairs of corner lights and a slender service window face the drive.
-            x, _, z = pt(i, 0, 0)
-            end = f.at(x, z, a + (pi / 2 if i == 0 else -pi / 2))
-            for j in range(5):
-                y = 1.92 + 3.5 * j
-                end.face(2.25, y, 0.30, 1.05, 1.83, TEAL)
-                end.face(-3.58, y, 0.30, 3.97, 2.27, TEAL)
-                end.face(-3.58, y, 0.32, 0.087, 2.27, IVORY)
-                end.face(-3.58, y - 0.80, 0.34, 4.05, 0.16, WHITE)
-                end.face(-3.58, y - 1.2, 0.33, 4.15, 0.19, DARK)
-    if f.detail:
-        f.box(*pt(bays, 1.72, 8.27), 0.29, 3.39, 0.31, IVORY, turn * 0.5)
+                g.face(0, 1.64, 0.09, 0.09, 2.29, WHITE)
+                g.face(0, 2.46, 0.11, width - 0.32, 0.095, IVORY)
+                g.face(0, 0.36, 0.07, width, 0.35, SLATE)
+        deck(i, roof, -half, half, "#697883")
         for s in (-1, 1):
-            f.face(s * 0.66, 1.44, 6.64, 1.27, 2.59, BLUE)
-            f.face(s * 0.66, 1.75, 6.69, 1.12, 1.78, TEAL)
-            f.face(s * 0.16, 1.38, 6.72, 0.065, 0.49, IVORY)
+            strip(i, 0, roof, s * half, LIGHT)
+            strip(i, roof - 0.22, 0.58, s * 6.5, WHITE)
+            deck(i, roof + 0.36, s * 5 - 1.5, s * 5 + 1.5, IVORY)
+            if f.detail:
+                deck(i, roof + 0.04, s * 2 - 0.82, s * 2 + 0.82, "#b7bfbd")
+            # Continuous glazing and mullions sit behind the repeated spandrels.
+            start = 3.5 if s > 0 else 0
+            strip(i, start + 0.62, roof - start - 1.09, s * 6.45, glass)
+            if f.detail:
+                for u in (0.33, 0.67):
+                    x = i + u
+                    z = s * 6.50
+                    f.quad(pt(x, start + 0.62, z), pt(x + 0.021, start + 0.62, z),
+                           pt(x + 0.021, roof - 0.47, z), pt(x, roof - 0.47, z), WHITE)
+            for j in range(1 if s > 0 else 0, 6):
+                y = j * 3.5
+                strip(i, y, 0.64, s * 6.56, BRICK)
+                if s > 0:
+                    deck(i, y + 0.09, half, 7.78, IVORY)
+                    strip(i, y - 0.17, 0.26, 7.78, WHITE)
+                    if f.detail:
+                        strip(i, y + 0.09, 0.69, 7.75, "#93b0ad")
+                        strip(i, y + 0.91, 0.08, 7.75, IVORY)
+                        for jx in (0.25, 0.5, 0.75):
+                            f.quad(pt(i + jx, y + 0.09, 7.78), pt(i + jx + 0.014, y + 0.09, 7.78),
+                                   pt(i + jx + 0.014, y + 0.93, 7.78), pt(i + jx, y + 0.93, 7.78), METAL)
+                elif f.detail:
+                    strip(i, y + 0.54, 0.12, -6.59, IVORY)
+        if f.detail:
+            for side in (-1, 1):
+                g.face(side * (width / 2 - 0.31), 12.22, 0.23, 0.56, 16.95, LIGHT)
+            g.face(0, 12.24, 0.18, 0.12, 16.9, IVORY)
+            for j in range(1, 6):
+                g.face(0, j * 3.5 + 2.76, 0.21, width, 0.084, IVORY)
+                g.face(0, j * 3.5 + 3.03, 0.10, width, 0.41, BLUE)
+    for i in range(bays + 1):
+        a = step * (i - bays / 2)
+        f.box(*pt(i, 1.69, 8.27), 0.31, 3.21, 0.35, IVORY, a, cap_top=False, cap_bottom=False)
+        f.box(*pt(i, 12.16, 7.04), 0.39, 17.42, 1.46, IVORY, a, cap_bottom=False)
+        if f.detail:
+            f.box(*pt(i, 0.39, 8.27), 0.39, 0.5, 0.43, SLATE, a, cap_bottom=False)
+            f.box(*pt(i, 10.45, -6.43), 0.72, 20.9, 0.36, BRICK, a, cap_bottom=False)
+    for i in (0, bays):
+        a = step * (i - bays / 2)
+        f.box(*pt(i, roof / 2, 0), 0.51, roof, 12.94, BRICK, a)
+        x, _, z = pt(i, 0, 0)
+        end = f.at(x, z, a + (pi / 2 if i == 0 else -pi / 2))
+        for side, width in [(-3.58, 3.97), (2.25, 1.05)]:
+            end.face(side, 10.5, 0.30, width, 19.7, glass)
+            if f.detail:
+                end.face(side, 10.5, 0.34, 0.10, 19.7, IVORY)
+        for j in range(1, 6):
+            end.face(0, j * 3.5, 0.38, 12.94, 1.04, LIGHT)
+            if f.detail:
+                end.face(0, j * 3.5 + 0.49, 0.41, 12.94, 0.13, WHITE)
 
 
 def dining_hall(f, w, d, h, rise, south=False):
@@ -628,6 +734,10 @@ def dining_hall(f, w, d, h, rise, south=False):
     for i in range(n):
         u, v = i / n, (i + 1) / n
         f.quad(arch(u, b), arch(v, b), arch(v, -b), arch(u, -b), "#46596a" if i < n // 2 else "#536878")
+        if f.detail:
+            for edge in (-b, b):
+                f.quad(arch(u, edge, 0.056), arch(v, edge, 0.056),
+                       arch(v, edge * 0.965, 0.056), arch(u, edge * 0.965, 0.056), "#bac3c5")
         if f.detail and i:
             f.quad(
                 arch(u, b, 0.027),
@@ -898,9 +1008,7 @@ def entry_span(f, west, east):
     caption(f.at(0, 1.27), ENTRY_NAME, 3.842, 10.64, height=0.285, space=5)
 
 
-def build(m, zone, detail):
-    if zone != "courts":
-        return
+def build(m, detail):
     ground = Frame(m, detail, 629, 340, YAW)
     ground.box(0, 0.04, 0, 83, 0.13, 107, "#e1d5bf")
     ground.box(-59, 0.035, 25, 39, 0.117, 45, "#d3c9b6")

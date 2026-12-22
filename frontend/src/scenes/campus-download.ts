@@ -12,10 +12,9 @@ export async function downloadModel(
   report({ phase: "download" });
   // The exported GLBs have stable filenames. Revalidate before reusing a
   // cached version so an older campus layout cannot mix with new detail files.
-  const response =
-    typeof source === "string"
-      ? await fetch(source, { signal, cache: "no-cache" })
-      : await source;
+  const response = typeof source === "string"
+    ? await fetch(source, { signal, cache: "no-cache" })
+    : await source;
   signal.throwIfAborted();
   if (!response.ok) throw new Error(`Campus model HTTP ${response.status}`);
   const length = response.headers.get("content-length") ?? "";

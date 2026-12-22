@@ -24,16 +24,20 @@ const mark = await readFile(
   new URL("./wechat-logo.svg", import.meta.url),
   "utf8",
 );
-const svg =
-  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${pixels}" height="${pixels}" viewBox="0 0 ${size} ${size}">
+const svg = Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${pixels}" height="${pixels}" viewBox="0 0 ${size} ${size}">
   <rect width="100%" height="100%" fill="white"/>
   <path d="${rows.join("")}" fill="#173F39" shape-rendering="crispEdges"/>
   <g transform="translate(${center} ${center})">
     <rect width="9" height="9" rx="1.5" fill="white"/>
     <rect x="1" y="1" width="7" height="7" rx="1.5" fill="#07C160"/>
-    ${mark.replace("<svg ", '<svg x="1.75" y="1.75" width="5.5" height="5.5" ').replace("#07C160", "white")}
+    ${
+    mark.replace("<svg ", '<svg x="1.75" y="1.75" width="5.5" height="5.5" ')
+      .replace("#07C160", "white")
+  }
   </g>
-</svg>\n`);
+</svg>\n`,
+);
 const png = await sharp(svg).png().toBuffer();
 await verifyWechatQr(png, "HD PNG");
 await verifyWechatQr(
