@@ -1,6 +1,6 @@
 # Rebuilding the campus miniatures
 
-Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates an overview per campus and six Guanshanhu and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Bun compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
+Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates an overview per campus and seven Guanshanhu and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Bun compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
 
 When an overview changes, run `pixi run poster` to regenerate both transparent WebPs with the viewer's cameras and lighting. The poster script reads the public directory even after a preview build. Install Chromium with `pixi run browser` before the first run. Commit the generator and updated [assets](../docs/assets.md) together.
 
@@ -11,10 +11,13 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | Source | Contents |
 | --- | --- |
 | `__init__.py` | Terrain assembly and zone selection |
-| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, north, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts, Hall 6 landing, trail edges, terrace stairs and science portico. |
+| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, garden, north, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts, Hall 6 landing, trail edges, terrace stairs, science portico and both garden inscriptions. |
 | `landscape.py` | Base, ridges, roads, vegetation, interchangeable forest path, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
 | `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
-| `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk, cascades and bust |
+| `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk and cascades |
+| `garden_gate.py` | Bi Garden moon gate, fan-shaped tablet, fretwork, tiled eaves, flowering branches and path |
+| `garden_bust.py` | Li Duanfen bronze bust, collar, knotted fastenings, beard, plinth and flower bed |
+| `garden.py` | Roots of a Century stone with vertical brush lettering, ginkgo, reeds, floating leaves and koi |
 | `architecture.py` | Central Square, Yiqun facade and passage, teaching courts and the three glazed levels connecting Qiyi and Senxun |
 | `badminton.py` | Blue courts, singles and doubles markings, sagging nets, weighted posts, purple-leaf trees, conifer and lamps |
 | `yard_gallery.py` | Inward-facing galleries, hanging plants, lockers, glazed ground floor, raised path and paired stairs along the retaining wall |

@@ -38,10 +38,19 @@
 | 高一组团 · 森璕楼 `senxun` | courts | 北院球场及台阶，沿用本站楼名、球场镜头 |
 | 科技艺术馆 `science` | hill | 双穹顶建筑，双柱山形门廊 [383, 11.4, 404] |
 | 音乐厅 `music` | hill | 斜拉雨篷 [479, 9, 429] |
-| 正本书院 `academy` | hill | 匾额作正本書院。方亭 [287.8, 6.1, 414.5]、木栈道与叠瀑 |
+| 正本书院 `academy` | garden | 匾额作正本書院。方亭 [287.8, 6.1, 414.5]、木栈道与叠瀑 |
 | 图书馆 `library` | hill | 正面 [204.58, 6, 269.21]，百年之娇雕塑 (195.67, 267.81) |
 
-毓翠山 `yucui`、方亭 `pavilion` 和百年之娇 `centenary` 共用 `hill`。山径近景 [313, 29, 229]，方亭从书院沿栈道望向 [283.5, 5.3, 415.1]，雕塑从图书馆门口回望 [195.67, 4.38, 267.81]。
+毓翠山 `yucui` 和图书馆前的百年之娇 `centenary` 共用 `hill`。山径近景 [313, 29, 229]，从图书馆门口回望银带雕塑 [195.67, 4.38, 267.81]。
+
+正本书院及以下四站共用 `garden`。进入书院后可点选，也可搜索或直接打开中英文地标链接。
+
+| 书院子站 | 观察位置与镜头目标 |
+| --- | --- |
+| 苾园月门 `bi-garden` | 从栈道望向圆洞门 [273.08, 3.39, 426.46]，扇匾从左向右读作「苾园」 |
+| 百年之根 `centenary-roots` | 从池边看向 [280.38, 3.51, 421.45]，树下立石在左，亭前叠瀑在右 |
+| 李端棻雕像 `li-duanfen` | 从花坛前看铜像 [296.39, 3.36, 425.77]，身后可见方亭和水景 |
+| 方亭 `pavilion` | 从书院沿栈道望向 [283.5, 5.3, 415.1] |
 
 [architecture.py](../3d-render/guanshanhu/architecture.py) 的 `plaza` 以 (291, 458) 为原点，旋转 0.035 弧度。[west.py](../3d-render/guanshanhu/west.py) 的 `build` 将雕塑放在图书馆立面局部 (0, 20.35)。楼名、年级与院内场地的证据强度见[参考资料](guanshanhu/references.md)的教学组团及北院说明。
 
@@ -67,13 +76,13 @@
 
 ## 新增目的地
 
-共复用 22 个原站和 35 个独立视角，覆盖 57 个可搜索地标。
+共复用 22 个原站和 38 个独立视角，覆盖 60 个可搜索地标。
 
 | 分区 | 原站 + 新增 | 新增 ID |
 | --- | --- | --- |
 | 生活区 | 4 + 15 | `faculty-residence`、 `clinic`、`hall-2`、`history-wall`、`mofan`、`zhongshan-gate`、`dorm-1` 至 `dorm-9` |
 | 西运动区 | 2 + 6 | `gym`、`pool`、`daxia-gym`、`west-flags`、`west-football`、`shiyuan-gate` |
-| 教学文艺 | 10 + 6 | `yucui`、`nanming`、`spring-fruit`、`plaza-flags`、`pavilion`、`centenary` |
+| 教学文艺 | 10 + 9 | `yucui`、`nanming`、`spring-fruit`、`plaza-flags`、`bi-garden`、`centenary-roots`、`li-duanfen`、`pavilion`、`centenary` |
 | 东运动区 | 3 + 2 | `east-football`、`daxia-gate` |
 | 国际部 | 3 + 6 | `intl-services`、`intl-gate`、`hall-5`、`hall-6`、`dorm-10`、`dorm-11` |
 
