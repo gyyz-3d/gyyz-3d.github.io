@@ -4,7 +4,7 @@ Guiyang No. 1 High School has two illustrated miniatures. The [model generator](
 
 Guanshanhu has six GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
 
-All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 672 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all thirteen exported files against the originals.
+All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 768 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all thirteen exported files against the originals.
 
 ## Xingtan Lane
 
@@ -37,7 +37,7 @@ The shareable `#zone=` value identifies a visitor area. Only the selected landma
 
 | Per GLB | Triangles | Primitives | Uncompressed KiB | Transfer KiB |
 | --- | ---: | ---: | ---: | ---: |
-| Overview | 84,000 | 40 | 1,984 | 672 |
-| Detail | 63,000 | 24 | 1,616 | 672 |
+| Overview | 90,000 | 40 | 1,984 | 768 |
+| Detail | 90,000 | 24 | 1,616 | 768 |
 
-[Shared configuration](../3d-render/budgets.json) raises triangle and byte ceilings by about 5%. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. The 32 KiB increase in transfer allowance costs up to 26.2 ms of extra payload time at 10 Mbit/s per file. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.
+[Shared configuration](../3d-render/budgets.json) sets the same triangle and compressed file limits for overview and detail models. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. The 96 KiB increase in transfer allowance costs up to 78.6 ms of extra payload time at 10 Mbit/s per file. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.
