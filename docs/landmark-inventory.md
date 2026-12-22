@@ -61,7 +61,7 @@
 | 五、六食堂 `international-dining` | courts | 第五食堂可看建筑外观 [578, 5, 366]，第六食堂可看二楼外梯 [582.2, 3, 367.71] |
 | 国际部宿舍 `international-life` | courts | 10 栋 (643, 298)，11 栋 (653, 256)，取自楼号标签 |
 
-见 [international.py](../3d-render/guanshanhu/international.py) 与[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。外教楼 `intl-services` 位于五食堂北侧、宿舍西侧 (599, 306)，可近看底层超市与洗衣区。生活区的教师宿舍 `faculty-residence` 在湖北岸。
+见 [international.py](../3d-render/guanshanhu/international.py) 与[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。外教楼 `intl-services` 位于五食堂北侧、宿舍西侧 (599, 306)，面向底层柱廊时左侧为洗衣房，右侧为超市，模型门面宽度比为 1∶2。生活区的教师宿舍 `faculty-residence` 在湖北岸。
 
 ## 新增目的地
 
@@ -87,4 +87,4 @@
 
 - 生活区需核对第一食堂具体入口，9 栋东侧教师宿舍单独标注，不编学生宿舍楼号。
 - 教学区需核对德忠楼外墙原牌及三个北院球场分布。年级按校图展示，不作为永久楼名。
-- 国际部需核对第五食堂一层范围、外教楼超市与洗衣区的左右顺序和门面和丘成桐少年班独立楼界。入口门洞位置为示意。
+- 国际部需核对第五食堂一层范围、外教楼店面细节及丘成桐少年班独立楼界。入口门洞位置为示意。

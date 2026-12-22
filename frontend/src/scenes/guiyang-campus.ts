@@ -535,15 +535,21 @@ export function guiyangCampus(
       yawLimit: 10,
       label: zh ? "外教楼 · 超市与洗衣区" : "Faculty flats · Shop & laundry",
       description: zh
-        ? "五食堂北侧的弧形外教楼，一楼柱廊下是国际部超市和洗衣区。两处门面的左右顺序和图标为示意。"
-        : "The curved building north of Dining Hall 5 houses the international shop and laundry under its ground-floor arcade. The storefront order and icons are illustrative.",
+        ? "面向五食堂北侧的外教楼，左侧是洗衣房，右侧是超市。模型按 1∶2 设置门面宽度，图标与陈设为示意。"
+        : "Facing the curved building north of Dining Hall 5, the laundry is on the left and the shop on the right. The model gives the shop twice the frontage. Icons and fittings are illustrative.",
       closeup: {
         label: zh ? "近看店面" : "View storefronts",
-        target: [604.22, 1.87, 309.82],
-        offset: [8.08, 0.14, 5.9],
-        span: 10.5,
-        minHeight: 5.8,
-        maxFov: 87,
+        target: [605.54, 1.87, 308.2],
+        offset: [9.13, 0.14, 7.79],
+        span: 16,
+        minHeight: 6,
+        maxFov: 99,
+        pinClearance: [
+          [602.05, 0.15, 313.38],
+          [610.11, 0.15, 303.94],
+          [602.05, 3.2, 313.38],
+          [610.11, 3.2, 303.94],
+        ],
         yawLimit: 9,
         perspective: true,
       },

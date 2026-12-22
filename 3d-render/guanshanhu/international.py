@@ -541,7 +541,15 @@ def side_block(f, w, d, n, dorm=False, *, to_bridge=False):
         return east
 
 
-def storefront(g, width, laundry):
+def shop_shelf(g, x):
+    for row in range(3):
+        y = 0.57 + 0.37 * row
+        g.face(x, y, 0.14, 0.88, 0.053, "#b6ccca")
+        for j, color in enumerate(("#c99964", "#ac7770", "#739a87")):
+            g.face(x + (j - 1) * 0.26, y + 0.15, 0.13, 0.19, 0.23, color)
+
+
+def storefront(g, width, *, laundry, display=False):
     """Illustrative pictograms, not a transcription of commercial signage."""
     accent = "#267589" if laundry else "#ac493c"
     g.face(0, 1.42, 0.05, width - 0.26, 2.58, BLUE)
@@ -551,12 +559,19 @@ def storefront(g, width, laundry):
     g.face(0, 1.35, 0.08, width - 0.43, 2.31, ("#284458", "#365a62", "#80c0ca", "#599aaa"))
     g.face(0, 2.49, 0.14, width - 0.25, 0.09, IVORY)
     g.face(0, 1.02, 0.12, width - 0.39, 0.09, IVORY)
+    g.tile(0, 3.22, 1.09, 1.24, 0.28, "#fff2c4")
+    if display:
+        # The rightmost bay continues the shop fascia without a second door.
+        for x in (-0.92, 0, 0.92):
+            g.face(x, 1.34, 0.15, 0.06, 2.4, WHITE)
+        for x in (-1.38, -0.46, 0.46, 1.38):
+            shop_shelf(g, x)
+        return
     for s in (-1, 1):
         g.face(0.83 * s, 1.34, 0.15, 0.095, 2.4, WHITE)
         g.face(0.12 * s, 1.24, 0.18, 0.054, 0.52, WHITE)
     g.face(0, 1.34, 0.15, 0.045, 2.4, METAL)
     g.tile(0, 0.19, 0.83, 1.82, 1.63, SLATE)
-    g.tile(0, 3.22, 1.09, 1.24, 0.28, "#fff2c4")
 
     def disc(x, y, radius, color):
         def point(i):
@@ -574,11 +589,7 @@ def storefront(g, width, laundry):
             g.face(x, 0.97, 0.16, 0.59, 0.072, BLUE)
             disc(x, 0.62, 0.253, BLUE)
         else:
-            for row in range(3):
-                y = 0.57 + 0.37 * row
-                g.face(x, y, 0.14, 0.88, 0.053, "#b6ccca")
-                for j, color in enumerate(("#c99964", "#ac7770", "#739a87")):
-                    g.face(x + (j - 1) * 0.26, y + 0.15, 0.13, 0.19, 0.23, color)
+            shop_shelf(g, x)
     if laundry:
         g.face(0, 2.85, 0.16, 0.41, 0.49, WHITE)
         g.face(0, 3.035, 0.18, 0.29, 0.046, accent)
@@ -627,8 +638,9 @@ def curved_wing(f):
                 deck(i, 0.17, z, z + 0.046, "#a59480")
             f.quad(pt(i, 0.18, 8.61), pt(i + 0.014, 0.18, 8.61),
                    pt(i + 0.014, 0.18, 15.8), pt(i, 0.18, 15.8), "#ac9a85")
-        if i in (2, 3):
-            storefront(g, width, laundry=i == 3)
+        # From the courtyard: one laundry bay, then shop doors and display.
+        if i in (2, 3, 4):
+            storefront(g, width, laundry=i == 2, display=i == 4)
         else:
             g.face(0, 1.64, 0.05, width - 0.32, 2.29, TEAL)
             if f.detail:

@@ -14,20 +14,37 @@ class InternationalTests(unittest.TestCase):
         for detail in (False, True):
             mesh = Mesh()
             curved_wing(Frame(mesh, detail, 0, 0, 0))
-            # The two wide, ground-floor door panels flank the central pier.
-            doors = [
-                (a, b, c)
+            # Measure along the three chords, not the foreshortened street view.
+            signs = sorted(
+                (a[0], color, hypot(b[0] - a[0], b[2] - a[2]))
+                for a, b, c, color in mesh.triangles
+                if color in ("#267589", "#ac493c") and a[1] == b[1] and c[1] - a[1] > 0.6
+            )
+            self.assertEqual([color for _, color, _ in signs], ["#267589", "#ac493c", "#ac493c"])
+            self.assertAlmostEqual(signs[1][2] + signs[2][2], 2 * signs[0][2])
+            panels = [
+                (a, b)
                 for a, b, c, _ in mesh.triangles
                 if abs(a[1] - 0.13) < 1e-6
                 and abs(c[1] - 2.71) < 1e-6
                 and a[1] == b[1]
             ]
-            self.assertEqual(len(doors), 2)
-            for a, b, _ in doors:
+            self.assertEqual(len(panels), 3)
+            for a, b in panels:
                 self.assertGreater(hypot(a[0] - b[0], a[2] - b[2]), 3.5)
                 self.assertLess(max(a[2], b[2]), 8.27)
-            self.assertLess(doors[0][1][0], 0)
-            self.assertGreater(doors[1][0][0], 0)
+            if detail:
+                # Door handles occur in pairs only in the first two bays.
+                handles = sorted(
+                    a[0] for a, b, c, _ in mesh.triangles
+                    if a[1] == b[1] and abs(a[1] - 0.98) < 1e-6
+                    and abs(c[1] - 1.50) < 1e-6
+                )
+                self.assertEqual(len(handles), 4)
+                for i, x in enumerate(handles):
+                    left, right = panels[i // 2]
+                    self.assertLess(left[0], x)
+                    self.assertLess(x, right[0])
 
     def test_top_tread_landing_and_hall_six_threshold_meet(self):
         for detail in (False, True):
