@@ -1071,8 +1071,8 @@ export function guiyangCampus(
       ? "贵阳一中 · 观山湖校区全景"
       : "Guiyang No. 1 High School · Guanshanhu campus",
     alt: zh
-      ? "俯瞰校园微缩景：红砖教学楼围合主广场，两侧有田径场和椭圆体育馆，山麓有丫丫湖"
-      : "Aerial campus miniature with red-brick teaching courts, two tracks, an oval gym and Yaya Lake by the wooded slope",
+      ? "俯瞰微缩校园，红砖教学楼围合中心广场，两侧有田径场和椭圆体育馆，山麓有丫丫湖"
+      : "Aerial campus miniature with red-brick teaching buildings around Central Square, two tracks, an oval gym and Yaya Lake by the wooded slope",
     model: path("/campus-preview/guiyang-yizhong.glb"),
     poster: path("/campus-preview/guiyang-yizhong.webp"),
   } as const;

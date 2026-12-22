@@ -15,10 +15,10 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `landscape.py` | Base, ridges, roads, vegetation, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
 | `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
 | `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk, cascades and bust |
-| `architecture.py` | Plaza, entrance, teaching courts and the three glazed levels connecting Qiyi and Senxun |
+| `architecture.py` | Central Square, Yiqun facade and passage, teaching courts and the three glazed levels connecting Qiyi and Senxun |
 | `badminton.py` | Blue courts, singles and doubles markings, sagging nets, weighted posts, purple-leaf trees, conifer and lamps |
 | `yard_gallery.py` | Inward-facing galleries, hanging plants, lockers, glazed ground floor, raised path and paired stairs along the retaining wall |
-| `square.py` | Nanming Square paving, stone books, ginkgo trees, flag terrace, flower pots and garden walk |
+| `square.py` | Central Square paving, stone books, ginkgo trees, flag terrace, flower pots and garden walk |
 | `pool.py` | Transverse pool, red timber bridges, dandelion fountains, white stone panel and cycads |
 | `dezhong.py` | Stepped east wall at Dezhong, stair windows, recessed window pairs, roof railings and downpipes |
 | `building_names.py` | Geometry for the three teaching blocks’ east-facing names and Yiqun Building lettering |
