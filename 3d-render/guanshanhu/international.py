@@ -388,6 +388,8 @@ def wing(f, w):
                 for j in range(20):
                     f.face(w * (j / 20 - 0.49), y + 0.89, 0.085, 0.042, 0.34, METAL)
                 bunting(f, 0, y + 0.89, 0.25, w)
+                f.beam(0, y + 1.1, 0.04, w, 0.08, 0.24, WHITE)
+                f.face(0, y - 0.51, 0.237, w, 0.085, "#98604c")
         if f.detail:
             f.face(0, y + 1.79, -2.657, w, 3.51, "#c5b6a9")
         else:
@@ -459,6 +461,10 @@ def side_block(f, w, d, n, dorm=False, *, to_bridge=False):
                 f.box(s * (w / 2 - 2), h / 2, d / 2, 2.65, h - 0.6, 1.16, LIGHT)
             for j in range(7):
                 f.tile((j - 3) * 5, h + 0.2, 0, 0.095, d - 0.38, "#89939b")
+            # Twin edge flashings on the two numbered dormitory roofs.
+            for side in (-1, 1):
+                f.tile(0, h + 0.45, side * (d / 2 - 0.08), w, 0.37, "#a6b7c2")
+                f.face(0, h - 0.13, side * (d / 2 + 0.06), w, 0.16, SLATE)
             # The raised stair volume meets the roof walk beside the parapet.
             f.tile(0, h + 0.218, -1.49, w - 0.63, 1.33, "#c4c5bf")
             f.box(1.1 - w / 2, h + 1.02, -d * 0.12, 4.85, 1.42, 5.85, LIGHT)
@@ -628,6 +634,10 @@ def dining_hall(f, w, d, h, rise, south=False):
     for i in range(n):
         u, v = i / n, (i + 1) / n
         f.quad(arch(u, b), arch(v, b), arch(v, -b), arch(u, -b), "#46596a" if i < n // 2 else "#536878")
+        if f.detail:
+            for edge in (-b, b):
+                f.quad(arch(u, edge, 0.056), arch(v, edge, 0.056),
+                       arch(v, edge * 0.965, 0.056), arch(u, edge * 0.965, 0.056), "#bac3c5")
         if f.detail and i:
             f.quad(
                 arch(u, b, 0.027),
