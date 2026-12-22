@@ -41,7 +41,7 @@ export const guides = [
     zh: {
       title: "过一中桥，回到杏坛巷",
       intro:
-        "从南明河上望向校门，换到桥面视角，再抬头看主楼上的校训。这里依据老照片推测复原了约 2005 年的校园，建筑尺度和被遮挡的细节仍有不确定之处。",
+        "过一中桥，抬头看门檐下的六块校名字牌。穿过铁门，沿林荫路到主楼前读校训。漫游依据老照片和航拍影像推测复原约 2005 年的校园，建筑尺度与遮挡处的细节仍待核实。",
     },
     en: {
       title: "Across the bridge to Xingtan Lane",
@@ -49,7 +49,7 @@ export const guides = [
       searchDescription:
         "Cross the Nanming River to explore the old gate and main building of Guiyang No. 1 High School in a photo-based reconstruction of Xingtan Lane around 2005.",
       intro:
-        "Look across the Nanming River, step onto the bridge and find the motto on the main building. This reconstruction of the campus around 2005 relies on old photos. Dimensions and obscured details remain approximate.",
+        "Cross the bridge and look up at the six plaques under the canopy. Follow the tree-lined walk to the motto on the main building. This reconstruction of the campus around 2005 draws on photographs and aerial footage. Dimensions and obscured details remain approximate.",
     },
   },
   {

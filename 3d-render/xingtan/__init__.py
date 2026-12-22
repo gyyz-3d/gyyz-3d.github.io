@@ -11,7 +11,7 @@ from mesh import Mesh
 from . import bridge, field, gate, school, sports
 
 ZONES = ("river", "class", "field", "hall")
-HERO = {"target": (102, 3, 132), "span": 353, "azimuth": 14, "elevation": 34}
+HERO = {"target": (101, 3, 129), "span": 344, "azimuth": -9, "elevation": 32}
 BRIDGE = (75, 196, 0.265)
 # Upper embankment. The apron beside the bridge is offset from the gate.
 BANK = [
@@ -259,10 +259,6 @@ def ground():
         (158, 157),
         (168, 154),
         (27, 178),
-        (80, 166),
-        (79, 159),
-        (76, 156),
-        (75, 146),
     ]:
         f.tree(x, z, rng.uniform(7, 13))
     strip(
