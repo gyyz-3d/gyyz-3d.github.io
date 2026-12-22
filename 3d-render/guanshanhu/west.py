@@ -153,6 +153,10 @@ class Facade(Frame):
             for i in range(-4, 5):
                 self.box(i * 1.265, 6.43, 1.89, 0.105, 0.55, 3.55, "#687a7d")
             self.face(0, 6.76, 3.706, 10.52, 0.086, "#e0e3d9")
+            for i in range(-4, 4):
+                x = (i + 0.5) * 1.265
+                self.tile(x, 6.828, 1.82, 1.15, 3.44, "#90bcc2" if i % 2 else "#a2ced2")
+                self.tile(x, 6.594, 1.82, 0.24, 1.5, "#fff4cf")
 
     def entrance(self, setback):
         for side in (-1, 1):
@@ -769,7 +773,10 @@ def boardwalk(f):
     f.box(-1.83, 2.72, -0.95, 5.73, 0.2, 2.12, TEAK)
     if f.detail:
         for j in range(26):
-            f.tile(-4.59 + j * 0.216, 2.844, -0.95, 0.19, 2.06, ("#965342", "#88442f", "#b06948")[j % 3])
+            x = -4.59 + j * 0.216
+            f.tile(x, 2.844, -0.95, 0.19, 2.06, ("#965342", "#88442f", "#b06948")[j % 3])
+            for z in (-1.82, -0.08):
+                f.tile(x, 2.863, z, 0.046, 0.046, "#514337")
         for x in (-3.87, 0.62):
             f.box(x, 1.94, -0.94, 0.37, 1.66, 1.86, "#9e8e7c")
     railing(f.at(-1.85, 0.06), 5.6, 2.82)
@@ -832,6 +839,11 @@ def pavilion(f):
     for k in range(4):
         side = f.at(0, 0, k * pi / 2)
         side.box(0, 6.43, 2.57, 5.85, 0.28, 0.38, "#7c211c")
+        if f.detail:
+            for s in (-1, 1):
+                side.quad((s * 2.42, 5.47, 2.64), (s * 2.42, 5.76, 2.64),
+                          (s * 1.83, 6.31, 2.64), (s * 1.49, 6.31, 2.64), "#ad392d")
+                side.face(s * 2.19, 6.39, 2.79, 0.71, 0.074, "#daa95a")
         if k % 2 == 0:
             railing(side.at(0, 2.82), 5.82, 2.82)
         elif f.detail:

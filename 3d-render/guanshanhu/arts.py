@@ -25,10 +25,20 @@ def stairs(frame, width, depth, detail):
         y, z = TERRACE - (i + 1) * rise, i * run
         rect(frame, 0, y + rise, z + run / 2, width, run, "#cecac0")
         panel(frame, 0, y + rise / 2, z + run, width, rise, "#857e79")
+        if detail:
+            rect(frame, 0, y + rise + 0.018, z + run * 0.83, width - 0.38, 0.095, "#eee3c9")
     for x in (-half, half):
         frame.quad((x, 0, 0), (x, TERRACE, 0), (x, APRON, depth), (x, 0, depth), "#978d83")
         rim = [(x, TERRACE + rise + 0.05, 0), (x, APRON + rise + 0.05, depth)]
         strip(frame, rim, 0.32, CURB)
+        if detail:
+            for j in range(5):
+                y = TERRACE + rise + 0.05 - j * (TERRACE - APRON) / 4
+                panel(frame, x, y + 0.48, depth * j / 4, 0.1, 0.96, "#5d7078")
+            a, b = rim
+            frame.quad((x, a[1] + 0.9, 0), (x, a[1] + 1, 0),
+                       (x, b[1] + 1, depth), (x, b[1] + 0.9, depth), "#5d7078")
+            strip(frame, [(u, y + 1, v) for u, y, v in rim], 0.1, "#c6cccb")
         for dx in (-0.16, 0.16):
             a = (x + dx, TERRACE + rise + 0.05, 0)
             b = (x + dx, APRON + rise + 0.05, depth)

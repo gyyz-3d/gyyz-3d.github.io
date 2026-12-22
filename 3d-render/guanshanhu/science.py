@@ -104,6 +104,10 @@ def dome(m, x, z, base, r, detail):
             m.quad(point(i, u, y), point(i, v, h), point(i + 1, v, h), point(i + 1, u, y), color)
 
     if detail:
+        # Dark ventilation slots below the two differently sized shells.
+        for i in range(0, n, 2):
+            m.quad(point(i, r + 1.37, 0.04), point(i + 1, r + 1.37, 0.04),
+                   point(i + 1, r + 1.37, 0.17), point(i, r + 1.37, 0.17), "#405365")
         peak = base + 0.65 + 0.86 * r
         m.cyl(x, peak + 0.05, z, 0.31, 0.14, STEEL, 12)
         m.cyl(x, peak + 0.53, z, 0.033, 1.02, CILL, 5)
@@ -207,6 +211,8 @@ def canopy(f):
         f.tile(x, 7.667, 11.21, 1.074, 3.08, "#aec5be")
         if f.detail:
             f.tile(x, 7.387, 11.21, 1.074, 3.08, "#91ada9")
+            f.tile(x, 7.363, 11.94, 0.81, 0.18, "#fff2cc")
+            f.face(x, 7.52, 12.94, 0.078, 0.22, STEEL)
     for i in (-2, -1, 0, 1, 2):
         x = i * 2.34
         f.box(x, 11.63, 9.79, 0.22, 0.19, 0.41, STONE)

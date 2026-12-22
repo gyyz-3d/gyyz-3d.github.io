@@ -259,6 +259,11 @@ def roof(m, detail, n):
         a, b = arch(j, True), arch(j + 1, True)
         c, d = arch(j + 1, False), arch(j, False)
         m.quad(a, b, c, d, ("#5ba8da", "#5ca2d1")[j % 2])
+        if detail:
+            # Cross seams follow the increasing length at the crown.
+            for t in (0.25, 0.5, 0.75):
+                m.quad(*[(x, y + 0.068, -9.8 + (z + 9.8) * t + shift)
+                         for (x, y, z), shift in ((a, 0), (b, 0), (b, 0.09), (a, 0.09))], "#4983ac")
         for p, q in ((a, b), (c, d)):
             x, y, z = p
             u, v, w = q

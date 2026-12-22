@@ -9,7 +9,7 @@ ZONES = ("hill", "sport", "east-sport", "plaza", "courts")
 
 
 def region(zone, detail):
-    m = SolidMesh() if detail and zone == "courts" else Mesh()
+    m = SolidMesh() if detail and zone in ("courts", "hill") else Mesh()
     if zone == "hill":
         landscape.north(m, detail)
         landscape.lake(m, detail)
