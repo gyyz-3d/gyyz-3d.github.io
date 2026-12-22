@@ -109,6 +109,34 @@ test("Dezhong's paired windows stay recessed below both rooflines in both models
   }
 });
 
+test("the Yiqun passage and the road under the glass walkway remain open at both levels", async () => {
+  const overview = await load("yizhong");
+  for (const [name, x, z, yaw, height, halfWidth, length] of [
+    ["plaza", 291, 458, 0.035, 3.5, 4, 28],
+    ["courts", 397.5, 500, Math.atan2(5, 104), 3, 3, 40],
+  ]) {
+    const north = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
+    for (const model of [overview, await load(name)]) {
+      for (const side of [-halfWidth, 0, halfWidth]) {
+        const origin = new Vector3(
+          x + side * Math.cos(yaw),
+          height,
+          z + side * Math.sin(yaw),
+        );
+        if (name === "plaza") origin.addScaledVector(north, -length / 2);
+        const through = new Raycaster(origin, north, 0, length);
+        expect(through.intersectObject(model)).toHaveLength(0);
+        // A missing building must not pass the clearance check.
+        const below = origin
+          .clone()
+          .addScaledVector(north, name === "plaza" ? 14 : 27);
+        const roof = new Raycaster(below, new Vector3(0, 1, 0), 0, 6);
+        expect(roof.intersectObject(model).length).toBeGreaterThan(0);
+      }
+    }
+  }
+});
+
 test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
   const model = await load("yizhong");
   const plaza = await load("plaza");

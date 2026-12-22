@@ -41,7 +41,10 @@ def stair_window(f, y):
             for j in (-4, -3, -2, -1, 1, 2, 3, 4):
                 f.face(0.141 * j, y + 0.55, 0.079, 0.025, 0.87, "#729baa")
         f.face(0, y + 0.985, 0.091, 1.34, 0.16, "#254058")
-        f.face(0, y - 1.061, 0.082, 1.42, 0.055, FRAME)
+        f.beam(0, y - 1.075, 0, 1.56, 0.093, 0.25, FRAME)
+        f.shade(0, y - 1.13, 0.022, 1.56, 0.15, "#cc9470")
+        for s in (-1, 1):
+            f.face(s * 0.688, y, 0.106, 0.058, 2.08, FRAME)
     f.face(0, y, 0.104, 0.065, 2.1, SILVER)
     f.face(0, y + 0.12, 0.115, 1.36, 0.058, FRAME)
 
@@ -58,6 +61,13 @@ def ribbon(f, x, y, opening):
     if f.detail:
         f.tile(x, y - 0.52, 0.15, 2.62, 0.23, CREAM)
         f.face(x, y - 0.58, 0.265, 2.62, 0.12, SILVER)
+        f.tile(x, y - 0.64, 0.133, 2.62, 0.265, "#c18e6c")
+        for s in (-1, 1):
+            edge = x + s * 1.31
+            f.quad(
+                (edge, y - 0.64, 0), (edge, y - 0.64, 0.265),
+                (edge, y - 0.52, 0.265), (edge, y - 0.52, 0), CREAM,
+            )
         f.shade(x, y - 0.64, 0.024, 2.62, 0.15, "#bf8163")
     if f.detail and y > 9:
         f.face(x, y + 0.434, 0.094, 2.49, 0.088, "#403d38")

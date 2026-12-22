@@ -124,11 +124,24 @@ def passage(f):
                     x = sign * 3.46
                     for i in range(6):
                         side.box(x, 1.33 - i * 0.127, 20.25 + i * 0.5, 0.076, 0.94, 0.076, STONE)
-                    for height in (1.33, 1.78):
-                        side.quad((x, height, 20.1), (x, height + 0.08, 20.1),
-                                  (x, height - 0.62, 22.86), (x, height - 0.7, 22.86), "#465669")
+                    for rail_y in (1.33, 1.78):
+                        side.quad(
+                            (x, rail_y, 20.1), (x, rail_y + 0.08, 20.1),
+                            (x, rail_y - 0.62, 22.86), (x, rail_y - 0.7, 22.86), "#465669",
+                        )
                 for x in range(-5, 6):
                     side.tile(x, 1.61, 0, 0.048, 17.7, "#948276")
+                for z in range(-8, 9):
+                    side.tile(0, 1.619, z, 11.91, 0.029, "#95867c")
+                for x in (-5.12, 5.12):
+                    side.tile(x, 1.63, 0, 0.17, 17.7, "#bba78f")
+                # Return the stone trim along the soffit, leaving the centre open.
+                for z in (-9.21, 9.21):
+                    side.box(0, 7.38, z, 11.92, 0.21, 0.37, "#c7b6a3")
+                for sign in (-1, 1):
+                    for z in (-6, 0, 6):
+                        side.box(sign * 5.7, 1.91, z, 0.79, 0.68, 0.92, "#988778")
+                        side.box(sign * 5.7, 7.2, z, 0.88, 0.28, 1.04, "#e6d8be")
         if f.detail:
             for sign in (-1, 1):
                 rail = side.at(sign * (width / 2 - 0.07), 9.62, pi / 2)
@@ -153,6 +166,8 @@ def passage(f):
             for z in (-4.5, 4.5):
                 wall.beam(z, 4.68, 0, 7.68, 4.97, 0.09, "#98856e")
                 wall.beam(z, 4.68, 0.095, 7.46, 4.78, 0.04, "#dbcdb1")
+                for y in (2.24, 7.12):
+                    wall.beam(z, y, 0.13, 7.72, 0.13, 0.14, "#eadbbf")
                 for j in range(7):
                     wall.face(z - 3 + j, 4.68, 0.16, 0.024, 4.78, "#c5b38f")
                 # Only the irregular relief silhouette is legible in the passage.
@@ -160,6 +175,12 @@ def passage(f):
                     x = z - 3.5 + j * 0.28
                     h = 0.72 + 0.37 * cos(j * 1.52) + 0.24 * sin(j * 2.2)
                     wall.beam(x, 3.29 + h * 0.5, 0.14, 0.29, h, 0.05, "#caba9e")
+                    peak = 4.74 + 0.48 * sin(j * 0.56) + 0.27 * cos(j * 1.18)
+                    wall.tri(
+                        (x - 0.21, 3.3, 0.18), (x + 0.21, 3.3, 0.18),
+                        (x, peak, 0.18), "#d1bf9e",
+                    )
+                wall.beam(z, 3.21, 0.13, 7.42, 0.16, 0.17, "#b7a286")
         for x in (-3.4, -1, 1, 3.4):
             for z in (-6, -2, 2, 6):
                 f.box(x, 7.401, z, 0.17, 0.055, 1.94, "#fffbea")
@@ -190,10 +211,15 @@ def landing(f):
 
 def offices(f, x, y, z, w, h, panes, variant):
     """Aluminium grids, blue shades and occasional top-hung ventilation lights."""
-    colors = ("#2a556c", "#347895", "#375469", "#317286", "#497488")
+    colors = ("#256074", "#31919c", "#305e71", "#278b91", "#4a9099")
     window(f, x, y, z, w, h, panes, colors[variant % 5], True)
     if not f.detail:
         return
+    if h > 2:
+        # The short transom and paired lights sit inside a continuous pale frame.
+        for sign in (-1, 1):
+            f.face(x + sign * (w / 2 - 0.046), y, z + 0.17, 0.078, h, "#d9e0d4")
+        f.face(x, y + h / 2 - 0.04, z + 0.17, w, 0.08, "#c1d6ce")
     for i in range(panes):
         u = x - w / 2 + (i + 0.5) * w / panes
         if (i + variant) % 3 == 0:
@@ -234,6 +260,11 @@ def main_building(f):
     f.box(0, 7.56, 0, 12.6, 0.18, 18.6, "#755449")
     for elev in (f, f.at(0, 0, pi)):
         for s in (-1, 1):
+            if f.detail:
+                # Warm brick reveals and a recessed shadow under the projecting eaves.
+                elev.face(s * 24.5, 10.05, 8.516, 16.95, 18.22, "#d88966")
+                elev.face(s * 11.3, 10.05, 9.315, 9.37, 18.22, "#d98c68")
+                elev.beam(s * 24.5, 18.93, 8.5, 17, 0.13, 0.58, "#f1cfab")
             elev.shade(s * 24.5, 19.22, 8.522, 16.6, 0.76, "#86493e")
             elev.shade(s * 24.5, 4.2, 8.53, 16.6, 0.5)
             elev.box(s * 6.29, 3.84, 9, 0.72, 7.56, 1.26, LIGHT)
@@ -268,11 +299,18 @@ def main_building(f):
                     elev.beam(s * (19.39 + 3.37 * i), 10, 8.5, 0.3, 18.38, 0.3, BRICK)
                 for level in range(1, 5):
                     elev.face(24.5 * s, 0.76 + level * 3.73, 8.55, 16.91, 0.18, SHADE)
+        if f.detail:
+            elev.face(0, 12.03, 9.32, 11.9, 1.86, "#e49d77")
+            elev.beam(0, 12.98, 9.3, 11.88, 0.12, 0.36, TRIM)
+            elev.beam(0, 11.05, 9.3, 11.88, 0.12, 0.36, TRIM)
+            elev.beam(0, 7.61, 9.3, 12.58, 0.16, 1.62, "#f3e5cd")
+            for x in (-5.64, 5.64):
+                elev.beam(x, 4.5, 9.31, 0.42, 5.96, 0.48, "#d4bca4")
         for y, h in ((9.89, 2.05), (13.86, 1.34), (17.43, 2.95)):
             offices(elev, 0, y, 9.3, 11.4, h, 8, round(y))
             elev.beam(0, y - h / 2, 9.31, 11.64, 0.15, 0.47, "#f4eee2")
             if f.detail and y < 11:
-                elev.face(0, 9.15, 9.476, 11.29, 0.43, "#39b5bd")
+                elev.face(0, 9.24, 9.433, 11.29, 0.59, "#39b5bd")
         for x in (-12.48, -9.12, -6.24, 6.24, 9.12, 12.48):
             elev.beam(x, 12.03, 9.3, 0.54, 14.94, 0.48, LIGHT)
         for y in (15.7, 19.45):
@@ -281,7 +319,7 @@ def main_building(f):
         for sign in (-1, 1):
             elev.beam(sign * 11.32, 4.49, 9.23, 9.96, 0.22, 0.89, TRIM)
             elev.shade(sign * 11.23 - 0.12, 4.38, 9.331, 9.37, 0.41, "#894338")
-            elev.beam(sign * 14.12, 9.9, 9.3, 3.57, 11.29, 0.68, "#bf7960")
+            elev.beam(sign * 14.12, 9.9, 9.3, 3.57, 11.29, 0.68, "#df9970" if f.detail else "#bf7960")
         elev.beam(0, 7.98, 9.26, 12.42, 0.89, 1.52, STONE)
         if f.detail:
             for x in (-12.48, -9.12, -6.24, 6.24, 9.12, 12.48):
@@ -597,6 +635,15 @@ def plaza(f):
                 f.tree(s * 26, i, 10.4 + sin(i), 0.495)
             if f.detail:
                 lamp(f, s * 22.9, start + 1)
+                # Whitewashed trunks emerge from a continuous low hedge behind the stone books.
+                length = end - start - 0.64
+                f.box(s * 23.97, 0.88, z, 0.93, 0.81, length, "#466c3b")
+                count = round(length / 1.6)
+                for j in range(count):
+                    dz = ((j + 0.5) / count - 0.5) * length
+                    f.m.crown(*f.p(s * 24, 1.21, z + dz), 0.94, 0.76, "#628942", 5, j)
+                for i in range(start + 3, end, 6):
+                    f.m.crown(*f.p(s * 24.8, 4.47, i), 2.86, 4.36, "#397552", 7, i)
         contact(f, s * 15, 13, 10.4, 2.8, 0.155)
         f.box(s * 15, 0.21, 13, 10.4, 0.19, 2.8, STONE)
         f.box(s * 15, 0.48, 13, 9.9, 0.45, 2.2, LEAF)
@@ -630,7 +677,7 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
             f.tile(0, y - h / 2, z, width, d, color)
 
     h = floors * 3.66
-    post = 3.34 if planted else h
+    post = 3.34 if planted and not f.detail else h
     contact(f, 0, 0, width, 5.94, 0.113)
     run(0.19, 0, 0.22, 5.91, STONE, bottom=False)
     # Floor and roof slabs close the ends of each post.
@@ -651,7 +698,19 @@ def gallery(f, width, floors, columns, outer=False, *, planted=False, front_z=2.
                 )
     for i in range(1, floors + 1):
         y = i * 3.66
-        run(y - 0.16, 0, 0.32, 5.6, TRIM, top=i < floors)
+        run(y - 0.16, 0, 0.32, 5.6, TRIM, top=i < floors, bottom=not (planted and f.detail))
+        if planted and f.detail:
+            # The ceiling darkens towards the classrooms. Cross beams sit on the arcade piers.
+            f.tile(0, y - 0.32, 0, width, 5.6, ("#e6d4b9", "#e6d4b9", "#937665", "#937665"))
+            for j in range(1, columns):
+                x = width * (j / columns - 0.5)
+                f.tile(x, y - 0.52, 0, 0.38, 5.52, "#ceb9a1")
+                for sign in (-1, 1):
+                    u = x + sign * 0.19
+                    f.quad(
+                        (u, y - 0.52, -2.76), (u, y - 0.52, 2.76),
+                        (u, y - 0.32, 2.76), (u, y - 0.32, -2.76), "#a2836f",
+                    )
         if i < floors and not (planted and f.detail):
             run(y + 0.5, 2.34, 1, 0.35, BRICK, bottom=False, top=not f.detail)
             if f.detail:
@@ -762,8 +821,15 @@ def named_stair(side, index):
         if i < 4:
             window(side, -3.33, y, 4.95, 1.48, 2.05, 2, "#4197a6")
             side.face(-3.33, y + 1.08, 5.06, 1.67, 0.12, TRIM)
+            if side.detail:
+                side.beam(-3.33, y - 1.04, 4.95, 1.65, 0.12, 0.28, TRIM)
+                side.shade(-3.33, y + 1.01, 5.04, 1.45, 0.21, "#254058")
         for x in (1.41, 4.29):
             window(side, x, y, 4.25, 2.36, 1.12, 3)
+            if side.detail:
+                side.tile(x, y - 0.54, 4.4, 2.5, 0.32, TRIM)
+                side.face(x, y - 0.6, 4.56, 2.5, 0.12, TRIM)
+                side.shade(x, y - 0.66, 4.27, 2.5, 0.19, "#ad674a")
     if side.detail:
         side.face(-5.61, 10.22, 5, 0.087, 18.46, TRIM)
         side.face(0.06, 10.22, 4.27, 0.61, 18.45, "#aa6049")
@@ -963,8 +1029,14 @@ def bridge_windows(f, left, right, panes, south):
             f.face(x - step / 2, 12.37, 0.06, 0.11, 10.95, "#253e52")
             if south:
                 u = x - step / 2 + 0.05
-                f.quad((u, 6.9, 0.06), (u, 6.9, 0.19), (u, 17.84, 0.19), (u, 17.84, 0.06), "#699298")
-                f.face(u, 12.37, 0.19, 0.076, 10.95, "#b7d1d1")
+                # Uprights stop at each brick spandrel, with the handrail in front.
+                for level in (2, 3, 4):
+                    y = level * 3.66 + 2.2
+                    f.face(u, y, 0.16, 0.076, 2.02, "#b7d1d1")
+                    f.quad(
+                        (u, y - 1.01, 0.06), (u, y - 1.01, 0.16),
+                        (u, y + 1.01, 0.16), (u, y + 1.01, 0.06), "#699298",
+                    )
         if not south:
             continue
         for level in (2, 3, 4):

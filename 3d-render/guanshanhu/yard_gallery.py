@@ -14,7 +14,10 @@ BASKETS = (-14.44, 0, 14.44)
 
 def _window_box(f, x, rng):
     """A raised timber tub with slender legs and a folded crown of foliage."""
-    f.face(x, 0.83, 1.91, 1.57, 0.63, "#d56b35")
+    f.face(x, 0.83, 1.91, 1.57, 0.63, "#bd633f")
+    for y in (0.71, 0.93):
+        f.face(x, y, 1.932, 1.57, 0.034, "#85442c")
+    f.face(x, 1.117, 1.94, 1.62, 0.082, "#e79459")
     for side in (-1, 1):
         u = x + side * 0.785
         f.quad(
@@ -118,6 +121,14 @@ def _trailing(f, x, y, rng):
             (u + rng.uniform(-0.2, 0.2), y + high, depth - 0.1),
             (u + rng.uniform(-0.32, 0.32), y + low, depth),
         )
+        if i in (1, 3, 5):
+            # Separate leaf tips hang below the main mass over the parapet.
+            a, b, c = strip[2]
+            f.tri(
+                (a - 0.31, b + 0.49, c), (a + 0.27, b + 0.43, c),
+                (a - 0.12, b - 0.28 - 0.09 * i, c - 0.2),
+                ("#89b34f", "#67943d", "#366136"),
+            )
         if prev:
             f.quad(
                 prev[0], strip[0], strip[1], prev[1], rng.choice(("#89aa49", "#729949"))
@@ -138,7 +149,7 @@ def _trailing(f, x, y, rng):
         prev = strip
 
 
-def _balcony(f, level, rng):
+def _balcony(f, level, rng, *, west):
     y = level * FLOOR
     f.face(0, y + 1.67, -2.685, WIDTH, 3.34, "#e4dac8")
     f.face(0, y + 0.38, 2.83, WIDTH, 1.28, BRICK)
@@ -152,6 +163,10 @@ def _balcony(f, level, rng):
             f.face(side * x, y + 1.155, 2.61, 0.059, 0.30, "#919da2")
     for x in (-14.44, -7.22, 0, 7.22, 14.44):
         f.face(x, y + 1.34, -2.64, 0.96, 2.64, "#263f4f")
+        if west:
+            # Blue classroom signs seen in the west court. Omit unverified numbers.
+            f.face(x, y + 2.93, -2.61, 0.87, 0.34, "#336799")
+            f.face(x, y + 2.93, -2.59, 0.52, 0.067, "#e1edf4")
     for x in BASKETS:
         _trailing(f, x, y, rng)
     if level < 4:
@@ -199,7 +214,7 @@ def courtyard_gallery(f, index, wing):
     else:
         _raised_walk(f)
     for level in range(1, 5):
-        _balcony(f, level, rng)
+        _balcony(f, level, rng, west=index == 0)
 
 
 def end_gallery(f, side):
@@ -326,6 +341,8 @@ def terrace(f, *, wrap):
                 "#898d8d",
             )
             f.face(x, (y + low) / 2, z0, depth, y - low, "#99a7ab")
+            if f.detail:
+                f.tile(off - s * 0.045, y + 0.012, mid, 0.058, z1 - z0, "#faf6ed")
         if f.detail:
             f.face((landing + run) * s, low + 0.51, z0 + 0.06, 0.083, 1.12, "#f9f7f1")
     if f.detail:

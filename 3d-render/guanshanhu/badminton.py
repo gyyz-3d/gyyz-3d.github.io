@@ -35,12 +35,17 @@ def net(f, scale, sag):
     for s in (-1, 1):
         mobile_post(f.at(0, span * s, 0 if s > 0 else pi), 0.28 if scale < 1 else 0.56)
     cloth = f.at(0, 0, pi / 2)
+    for sign in (-1, 1):
+        cloth.face(sign * (span - 0.06), 1.449, 0.022, 0.052, 0.75, "#f0ede0")
     for j in range(-2, 2):
         a, b = j * span / 2, (j + 1) * span / 2
         u, v = (1.824 - sag * (1 - (x / span) ** 2) for x in (a, b))
         cloth.quad((a, u, 0.03), (b, v, 0.03), (b, v, -0.03), (a, u, -0.03), "#fffbe8")
         cloth.quad(
             (a, u - 0.065, 0), (b, v - 0.065, 0), (b, v, 0), (a, u, 0), "#f9f4e6"
+        )
+        cloth.quad(
+            (a, u - 0.78, 0), (b, v - 0.78, 0), (b, v - 0.75, 0), (a, u - 0.75, 0), "#282c3b"
         )
         for i in range(5):
             y, h = u - 0.75 + 0.164 * i, v - 0.75 + 0.164 * i
@@ -91,6 +96,10 @@ def trunk(f, height, radius):
     for j in range(1, 7):
         f.m.tri(rim[0], rim[j + 1], rim[j], "#27876e")
     f.tile(0, 0.289, 0, 1.31, 1.31, "#62763f")
+    for i in range(4):
+        edge = f.at(0, 0, i * pi / 2)
+        edge.tile(0, 0.315, 0.69, 1.38, 0.09, "#c1bfa9")
+        edge.face(0, 0.286, 0.735, 1.47, 0.058, "#747772")
     base, paint, top = (
         ring(*f.p(0, y, 0), r, 5)
         for y, r in ((0.28, radius), (1.33, radius * 0.92), (height, 0.05))

@@ -26,9 +26,17 @@ def paving(f):
     if not f.detail:
         return
 
+    # Paired salmon courses cross the approach and frame the stone inset.
+    for s in (-1, 1):
+        for x in (12.3, 14.3):
+            for i in range(13, 60):
+                f.tile(x * s, 0.172, i, 0.135, 0.03, "#865f54")
+        f.tile(s * 11.5, 0.16, 60.7, 23, 0.13, "#b58476")
     # Inlaid joints along the four edges of the rotated central inset.
     for i in range(4):
         edge = diamond.at(0, 0, i * pi / 2)
+        edge.tile(0, 0.195, 5.385, 10.79, 0.096, "#646863")
+        edge.tile(0, 0.196, 5.288, 10.56, 0.065, "#d1c9af")
         edge.tile(0, 0.198, 6.84, 13.63, 0.06, "#efd5ab")
         for j in range(-6, 7):
             edge.tile(j, 0.211, 6.84, 0.06, 0.16, "#664d44")
@@ -39,7 +47,8 @@ def paving(f):
         courses = []
         for depth in [6.73, 6.1, 5.44]:
             row = [(-depth, depth)]
-            for j in range(1, 19):
+            # The fixed corner closes each course. Jitter only interior joints.
+            for j in range(1, 18):
                 row.append(
                     (depth * (j / 9 - 1) + rng.uniform(-0.18, 0.18), depth + rng.uniform(-0.095, 0.095))
                 )
