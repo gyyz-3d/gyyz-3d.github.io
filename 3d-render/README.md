@@ -27,6 +27,7 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `architecture.py` | Central Square, Yiqun facade and passage, teaching courts and the three glazed levels connecting Qiyi and Senxun |
 | `badminton.py` | Blue courts, singles and doubles markings, sagging nets, weighted posts, purple-leaf trees, conifer and lamps |
 | `yard_gallery.py` | Inward-facing galleries, hanging plants, lockers, glazed ground floor, raised path and paired stairs along the retaining wall |
+| `school_flag.py`, `flag_crest.json` | Two-sided school flags for both platforms. The crest uses indexed red triangles traced from the supplied 400 × 400 seal. Coordinates start at the upper left. The white fabric shows through the cutouts. |
 | `square.py` | Central Square paving, stone books, ginkgo trees, flag terrace, flower pots and garden walk |
 | `pool.py` | Transverse pool, red timber bridges, dandelion fountains, white stone panel and cycads |
 | `dezhong.py` | Stepped east wall at Dezhong, stair windows, recessed window pairs, roof railings and downpipes |

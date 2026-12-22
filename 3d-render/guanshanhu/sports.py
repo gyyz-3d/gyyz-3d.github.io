@@ -23,6 +23,7 @@ from court import (
 
 from . import history
 from .landscape import BASKETBALL_BOUNDS, EAST_TRACK
+from .school_flag import school_flag
 
 BRICK = "#bb6750"
 LIGHT = "#f6e2bf"
@@ -582,31 +583,7 @@ def track_flag(m, detail):
             join(m, section(x, 0.45, 0.23), section(x, 0.77, 0.157), SLATE)
             join(m, section(x, 0.77, 0.157), section(x, 0.81, 0.093), STEEL)
             panel(m, x + 0.132, top / 2 + 0.3, 0, 0.025, top - 0.82, STEEL)
-
-    # The upper hoist stays flat for the five stars. The free end folds down.
-    def cloth(u, v, bias=0):
-        t = max(0, (u - 13) / 17)
-        return (
-            0.06 + 0.091 * u - 0.86 * t**2,
-            17.34 - 0.091 * v - 1.39 * t,
-            0.01 * u - 0.13 * sin(7 * t) - 0.77 * t + bias,
-        )
-
-    points = (0, 13, 16, 20, 23, 26, 30) if detail else (0, 13, 23, 30)
-    for a, b in pairwise(points):
-        m.quad(cloth(a, 0), cloth(b, 0), cloth(b, 20), cloth(a, 20), "#ff2325")
-    for u, v, r in ((5, 5, 3), (10, 2, 1), (12, 4, 1), (12, 7, 1), (10, 9, 1)):
-        angle = -pi / 2 if r == 3 else atan2(5 - v, 5 - u)
-        for bias in (-0.026, 0.026):
-            star = []
-            for i in range(10):
-                a = angle + i * pi / 5
-                d = r * (0.382 if i % 2 else 1)
-                star.append(cloth(u + d * cos(a), v + d * sin(a), bias))
-            for i in range(0, 10, 2):
-                m.tri(star[i - 1], star[i], star[i + 1], "#ffde4d")
-            for i in (3, 5, 7):
-                m.tri(star[1], star[i], star[i + 2], "#ffde4d")
+        school_flag(m, detail, x + 0.06, top - 0.16, 2.29 if i else 2.73, i)
 
 
 def floodlight(f, detail):

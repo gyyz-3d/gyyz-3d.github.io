@@ -920,7 +920,21 @@ export function guiyangCampus(
     "中心广场旗台",
     "Central Square flag platform",
     aerial([288.56, 5, 527.57], 35),
+    [
+      "旗台位于春华秋实北侧。近看校旗上的校徽、繁体校名和英文题字。",
+      "The flag platform stands north of Spring Blossoms, Autumn Fruit. Look closer for the school crest and bilingual name.",
+    ],
   );
+  stop("plaza-flags").closeup = {
+    label: zh ? "近看校旗" : "View school flag",
+    target: [289.6, 17.13, 527.66],
+    offset: [0.15, 0.27, 3.95],
+    span: 2.46,
+    minHeight: 1.9,
+    perspective: true,
+    maxFov: 62,
+    yawLimit: 22,
+  };
   add(
     "academy",
     "bi-garden",
@@ -1247,7 +1261,21 @@ export function guiyangCampus(
     "西场旗杆",
     "Main track flagpoles",
     stop("west").closeup!,
+    [
+      "从跑道向南看校旗，背后是大夏体育馆。校徽底部的「1906」是建校年份。",
+      "Look south from the track towards the school flag and Daxia Gymnasium. The crest bears the founding year, 1906.",
+    ],
   );
+  stop("west-flags").closeup = {
+    label: zh ? "近看校旗" : "View school flag",
+    target: [117.28, 16.29, 339.93],
+    offset: [-0.2, 0.15, -4.8],
+    span: 3.39,
+    minHeight: 2.6,
+    perspective: true,
+    maxFov: 63,
+    yawLimit: 22,
+  };
   add(
     "east",
     "east-football",

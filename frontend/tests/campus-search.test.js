@@ -93,6 +93,11 @@ test("numbered buildings require whole numbers, even in aliases", () => {
 });
 
 test("aliases never duplicate destinations and equal matches keep tour order", () => {
+  for (const term of ["校旗", "xiaoqi", "school flag"]) {
+    for (const index of [chinese, english]) {
+      expect(ids(term, index)).toEqual(["west-flags", "plaza-flags"]);
+    }
+  }
   expect(ids("soccer")).toEqual(["west-football", "east-football"]);
   expect(ids("足球场")).toEqual(["west-football", "east-football"]);
   expect(ids("图书馆")).toEqual(["library"]);

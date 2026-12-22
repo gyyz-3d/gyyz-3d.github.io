@@ -440,6 +440,20 @@ async function northRoute(page, expectAssets, path) {
   await follow("changhong-boya");
 }
 
+async function viewSchoolFlag(page, path, id) {
+  await visitLandmark(page, id);
+  await page
+    .getByRole("button", {
+      name: path === "/tour/" ? "近看校旗" : "View school flag",
+      exact: true,
+    })
+    .click();
+  await page.locator("[data-closeup=true]").waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+  await page.click("[data-closeup=true]");
+  await page.locator("[data-closeup=false]").waitFor();
+}
+
 async function studyRoute(page, expectAssets, path) {
   const plaza = "guiyang-plaza.glb";
   const courts = "guiyang-courts.glb";
@@ -452,7 +466,8 @@ async function studyRoute(page, expectAssets, path) {
     .locator("[data-view=spring-fruit][data-detail-status=ready]")
     .waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=spring-fruit");
-  await visitLandmark(page, "plaza-flags");
+  await viewSchoolFlag(page, path, "plaza-flags");
+  expectAssets(...overview, plaza);
   await visitLandmark(page, "admin");
   await page
     .getByRole("button", {
@@ -510,7 +525,9 @@ async function westRoute(page, expectAssets, path) {
   const west = "guiyang-sport.glb";
   await page.goto(path + "#landmark=west");
   await page.locator("[data-view=west][data-detail-status=ready]").waitFor();
-  for (const id of ["west-flags", "daxia-gym", "sport", "pool", "gym"]) {
+  await viewSchoolFlag(page, path, "west-flags");
+  expectAssets(...overview, west);
+  for (const id of ["daxia-gym", "sport", "pool", "gym"]) {
     await visitLandmark(page, id);
     expectAssets(...overview, west);
   }

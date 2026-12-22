@@ -152,10 +152,22 @@ const terms: Record<string, string[]> = {
   "daxia-gym": ["da xia ti yu guan"],
   pool: ["you yong guan", "游泳池", "you yong chi"],
   gym: ["ti yu guan"],
-  "west-flags": ["da tian jing chang qi gan", "西场旗杆", "xi chang qi gan"],
+  "west-flags": [
+    "da tian jing chang qi gan",
+    "西场旗杆",
+    "xi chang qi gan",
+    "西场校旗",
+    "校旗",
+    "xiao qi",
+    "school flag",
+  ],
   "plaza-flags": [
     "zhong xin guang chang qi tai",
     "广场旗杆",
+    "广场校旗",
+    "校旗",
+    "xiao qi",
+    "school flag",
     "guang chang qi gan",
   ],
   "east-football": [

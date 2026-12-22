@@ -36,6 +36,8 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
     [stop("academy"), stop("academy").closeup],
     [stop("academy"), stop("li-duanfen")],
     [stop("library"), stop("library").closeup],
+    [stop("plaza-flags"), stop("plaza-flags").closeup],
+    [stop("west-flags"), stop("west-flags").closeup],
     [stop("sport"), stop("sport").closeup],
     [stop("west"), stop("history")],
     [stop("east"), stop("basketball")],
