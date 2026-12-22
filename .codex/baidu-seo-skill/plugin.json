@@ -1,0 +1,43 @@
+{
+  "name": "baidu-seo-skill",
+  "displayName": "百度收录 Skill",
+  "version": "1.0.1",
+  "description": "把 AI 生成的网页提交给百度搜索收录，并提供 SEO 诊断与子链回扫。",
+  "author": {
+    "name": "站平"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "百度收录",
+    "SEO",
+    "资源提交",
+    "AI生成应用"
+  ],
+  "defaultEnabled": true,
+  "entry": "baidu-seo-skill",
+  "agents": [
+    {
+      "name": "baidu-seo-skill",
+      "displayName": "百度收录 Skill",
+      "description": "辅助用户完成确权、SEO 诊断与修改、子链回扫确认，并把页面提交给百度搜索 spider 抓取。",
+      "mode": "primary",
+      "prompt": "./agents/baidu-seo-skill.md",
+      "skills": [
+        "baidu-seo-skill"
+      ],
+      "mcpServers": [],
+      "connectors": []
+    }
+  ],
+  "exampleQuestions": [
+    "帮我检查这个页面的 SEO 有没有问题",
+    "把我刚生成的网页提交给百度收录",
+    "看看这个页面的子链接有没有漏"
+  ],
+  "skills": "./skills/",
+  "extensions": {
+    "com.doubao": {
+      "privacyPolicyUrl": "https://www.baidu.com/duty/yinsiquan.html"
+    }
+  }
+}
