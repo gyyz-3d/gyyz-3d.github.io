@@ -6,7 +6,7 @@ from itertools import pairwise
 from math import cos, hypot, pi, sin
 from pathlib import Path
 
-from .building_names import ROOF_GLYPHS, ROOF_NAME, brush_path
+from .building_names import SCHOOL_GLYPHS, SCHOOL_NAME, brush_path
 from .international import LATIN
 
 RED, WHITE, INK = "#b62b40", "#fffdf7", "#982036"
@@ -23,12 +23,25 @@ def crest():
     return tuple((points[a], points[b], points[c]) for a, b, c in zip(indices, indices, indices, strict=True))
 
 
+# Centre and print scale for each traced rooftop letter. The flag has
+# tighter spacing and a different baseline, with no frames or signature.
+PRINT_LAYOUT = {
+    "貴": (51, 76, 0.89, 0.91),
+    "陽": (156, 76, 1.03, 1.06),
+    "第": (253, 74, 1.02, 0.99),
+    "一": (342, 65, 1.24, 0.88),
+    "中": (426, 61, 1.1, 1),
+    "学": (531, 52, 0.94, 0.9),
+}
+
+
 def lettering():
-    # Reuse Yiqun's brush lettering and the international entrance's Latin alphabet.
-    for i, char in enumerate(ROOF_NAME):
-        for stroke in ROOF_GLYPHS[char]:
+    for i, char in enumerate(SCHOOL_NAME):
+        cx, cy, sx, sy = PRINT_LAYOUT[char]
+        for stroke in SCHOOL_GLYPHS[char]:
             yield [
-                (252 + 53 * i + (x - 8) * 2.8, 187 + (y - 8) * 4, r * 2.05) for x, y, r in brush_path(stroke)
+                (252 + 53 * i + (x - cx) * sx, 187 + (y - cy) * sy, r * sy * 0.89)
+                for x, y, r in brush_path(stroke)
             ]
     paths, cursor = [], 0
     for char in ENGLISH:

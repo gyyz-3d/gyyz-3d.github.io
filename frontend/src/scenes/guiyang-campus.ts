@@ -921,7 +921,7 @@ export function guiyangCampus(
     "Central Square flag platform",
     aerial([288.56, 5, 527.57], 35),
     [
-      "旗台位于春华秋实北侧。近看校旗上的校徽、繁体校名和英文题字。",
+      "旗台位于春华秋实北侧。校徽右侧写着「貴陽第一中学」，下方是英文校名。",
       "The flag platform stands north of Spring Blossoms, Autumn Fruit. Look closer for the school crest and bilingual name.",
     ],
   );
