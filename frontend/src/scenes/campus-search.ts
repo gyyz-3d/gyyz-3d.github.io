@@ -36,7 +36,7 @@ const terms: Record<string, string[]> = {
   "old-gym": ["yi zhong ti yu guan", "ti yu guan"],
   "old-courts": ["lan qiu chang"],
   "old-pool": ["lu tian you yong chi", "you yong chi", "swimming pool"],
-  entrance: ["nan ming guang chang", "喷泉", "pen quan", "fountain"],
+  entrance: ["zhong xin guang chang", "喷泉", "pen quan", "fountain"],
   admin: [
     "yi qun lou",
     "行政楼",
@@ -116,7 +116,7 @@ const terms: Record<string, string[]> = {
   gym: ["ti yu guan"],
   "west-flags": ["da tian jing chang qi gan", "西场旗杆", "xi chang qi gan"],
   "plaza-flags": [
-    "nan ming guang chang qi tai",
+    "zhong xin guang chang qi tai",
     "广场旗杆",
     "guang chang qi gan",
   ],

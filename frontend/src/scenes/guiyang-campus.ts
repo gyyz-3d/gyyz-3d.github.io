@@ -67,8 +67,8 @@ export function guiyangCampus(
       id: "study",
       label: zh ? "教学文艺" : "Learning & arts",
       summary: zh
-        ? "南明广场、逸群楼、三个年级组团、玻璃连廊、科技艺术馆、音乐厅、正本书院和图书馆"
-        : "Nanming Square, Yiqun Building, three teaching courts, glass walkway, Science and Arts Centre, Concert Hall, academy and library",
+        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、科技艺术馆、音乐厅、正本书院和图书馆"
+        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Science and Arts Centre, Concert Hall, academy and library",
       anchor: [291, 19, 459],
       pose: {
         target: [333, 12, 411],
@@ -174,7 +174,7 @@ export function guiyangCampus(
       span: 54,
       minHeight: 33,
       perspective: true,
-      label: zh ? "南明广场" : "Nanming Square",
+      label: zh ? "中心广场" : "Central Square",
       description: zh
         ? "从南明门望去，「春华秋实」立在池心，两侧是蒲公英形的喷泉。走过任一座红拱桥，沿旗台旁的菱形铺地向北就到逸群楼。"
         : "Dandelion fountains flank “Spring Blossoms, Autumn Fruit” in the pool by Nanming Gate. Cross either red bridge and walk north past the flagpoles and diamond paving to Yiqun Building.",
@@ -213,8 +213,18 @@ export function guiyangCampus(
       perspective: true,
       label: zh ? "逸群楼" : "Yiqun Building",
       description: zh
-        ? "逸群楼是学校的行政办公楼，红砖立面中央留出一道架空通道。"
-        : "A passage runs through the centre of the red-brick Yiqun Building, home to the school offices.",
+        ? "从中心广场登上两段台阶，穿过逸群楼中央的架空通道，两侧墙上可见浅色浮雕。楼内是学校的行政办公室。"
+        : "Two flights of steps lead from Central Square to the passage through Yiqun Building, home to the school offices. Pale reliefs line both walls.",
+      closeup: {
+        label: zh ? "近看通道" : "View passage",
+        target: [291, 4.27, 460],
+        offset: [-3.7, -0.89, 14.8],
+        span: 17.4,
+        minHeight: 9.2,
+        yawLimit: 11,
+        perspective: true,
+        maxFov: 76,
+      },
     },
     {
       id: "dezhong",
@@ -229,8 +239,8 @@ export function guiyangCampus(
       label: zh ? "高三组团 · 德忠楼" : "Grade 12 · Dezhong Building",
       pinLabel: zh ? "高三·德忠楼" : "G12 · Dezhong",
       description: zh
-        ? "德忠楼在南明广场西侧。北院里，蓝色羽毛球场与楼上垂下的绿植相映。球场布局仅作示意。"
-        : "Dezhong stands west of Nanming Square. Greenery hangs from the galleries above the blue badminton courts in the north courtyard. The layout is illustrative.",
+        ? "德忠楼在中心广场西侧。北院里，蓝色羽毛球场与楼上垂下的绿植相映。球场布局仅作示意。"
+        : "Dezhong stands west of Central Square. Greenery hangs from the galleries above the blue badminton courts in the north courtyard. The layout is illustrative.",
       yard: yard(226, 489, [14.2, 3.6, 6.3], [2.65, 3.8, -1.75], 27.5),
       closeup: {
         ...stairName(226, 489),
@@ -828,8 +838,8 @@ export function guiyangCampus(
     "Nanming Gate",
     aerial([287.7, 2, 552.29], 36, [0, 25, 64]),
     [
-      "一号门位于南明广场南端。",
-      "Gate 1 is at the south end of Nanming Square.",
+      "一号门位于中心广场南端。",
+      "Gate 1 is at the south end of Central Square.",
     ],
   );
   add(
@@ -842,8 +852,8 @@ export function guiyangCampus(
   add(
     "entrance",
     "plaza-flags",
-    "南明广场旗台",
-    "Nanming flag platform",
+    "中心广场旗台",
+    "Central Square flag platform",
     aerial([288.56, 5, 527.57], 35),
   );
   add(

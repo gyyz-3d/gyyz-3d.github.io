@@ -100,7 +100,10 @@ function tour({
     await button(`[data-landmark="${nearby}"]`);
     await at(nearby, "ready");
     if (nearby === "admin") {
-      assert.equal(await viewer.locator("[data-closeup]").count(), 0);
+      await button("[data-closeup=false]");
+      await viewer.locator("[data-closeup=true]").waitFor();
+      await button("[data-closeup=true]");
+      await at(nearby, "ready");
     }
     await button('[data-back="area"]');
     await at("area-" + area);
@@ -339,6 +342,43 @@ async function allLandmarks(page, expectAssets, campus, path) {
     assert.equal(new URL(page.url()).hash, "#landmark=" + id);
     requested.add(url);
     expectAssets(...[...requested].map((file) => file.split("/").pop()));
+  }
+}
+
+async function studyRoute(page, expectAssets, path) {
+  const plaza = "guiyang-plaza.glb";
+  const courts = "guiyang-courts.glb";
+  await page.goto(path + "#landmark=entrance");
+  await page
+    .locator("[data-view=entrance][data-detail-status=ready]")
+    .waitFor();
+  await page.click("[data-closeup=false]");
+  await page
+    .locator("[data-view=spring-fruit][data-detail-status=ready]")
+    .waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=spring-fruit");
+  await visitLandmark(page, "plaza-flags");
+  await visitLandmark(page, "admin");
+  await page
+    .getByRole("button", {
+      name: path === "/tour/" ? "近看通道" : "View passage",
+    })
+    .click();
+  await page.locator("[data-view=admin] [data-closeup=true]").waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=admin");
+  expectAssets(...overview, plaza);
+  for (const id of ["dezhong", "courts", "senxun"]) {
+    await visitLandmark(page, id);
+    await page.click("[data-yard=false]");
+    await page.locator("[data-yard=true]").waitFor();
+    await page.click("[data-closeup=false]");
+    await page.locator("[data-closeup=true]").waitFor();
+    await page.locator("[data-yard=false]").waitFor();
+    assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+  }
+  for (const id of ["skybridge", "international", "entrance"]) {
+    await visitLandmark(page, id);
+    expectAssets(...overview, plaza, courts);
   }
 }
 
@@ -1098,6 +1138,7 @@ try {
         for (const [name, route] of [
           ["sports", sportsRoute],
           ["west to Mofan", westRoute],
+          ["Central Square to teaching courts", studyRoute],
         ]) {
           await check(
             browser,
