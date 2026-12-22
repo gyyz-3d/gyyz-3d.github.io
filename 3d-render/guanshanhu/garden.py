@@ -11,6 +11,8 @@ from random import Random
 from facade import strokes
 from mesh import tint
 
+from .garden_gate import branch
+
 # Brush paths follow the four red characters down the stone, not the
 # horizontal, even-width metal letters on the library's 百年之娇 plinth.
 ROOTS = (
@@ -51,112 +53,224 @@ ROOTS = (
 
 
 def centenary_stone(f):
-    """Leave a flat face for the letters between two broken, veined edges."""
+    """Grey, vertically striated limestone with a single dressed strip for the inscription."""
     rng = Random(903)
-    # Height, left and right edges, depth of the rear of the boulder.
-    contour = [
-        (0, -1.04, 1.14, -0.92),
-        (0.66, -1, 1.08, -0.83),
-        (1.19, -0.87, 1.11, -0.76),
-        (1.91, -0.82, 0.99, -0.78),
-        (2.48, -0.83, 0.96, -0.7),
-        (2.96, -0.67, 0.81, -0.55),
-        (3.23, -0.45, 0.49, -0.42),
-    ]
-    last = None
+
+    def grain(u, v, t):
+        return tuple(x + (y - x) * t + dz for x, y, dz in zip(u, v, (0, 0, 0.007)))
+
+    # The summit leans to the right. The long shallow flutes follow the
+    # irregular silhouette around the face rather than crossing the type.
+    contour = (
+        (0, -1.04, 1.18, -0.92),
+        (0.76, -1.05, 1.1, -0.84),
+        (1.12, -0.96, 1.12, -0.82),
+        (1.9, -0.93, 1.01, -0.78),
+        (2.12, -0.85, 1, -0.8),
+        (2.56, -0.84, 0.97, -0.68),
+        (2.86, -0.69, 0.92, -0.59),
+        (3.16, -0.49, 0.77, -0.48),
+    )
+    last = []
     for y, left, right, back in contour:
-        row = [
-            (left, y, 0.22),
-            (left + 0.16, y, 0.45),
-            (-0.35, y, 0.56),
-            (0.33, y, 0.56),
-            (right - 0.31, y, 0.48),
-            (right - 0.1, y, 0.28),
-            (right, y, -0.23),
-            (right * 0.6, y, back),
-            (left * 0.57, y, back + 0.05),
-            (left, y, -0.35),
-        ]
-        rim = [
-            p if i in (2, 3) else (p[0], y + rng.uniform(-0.13, 0.1), p[2] + rng.uniform(-0.08, 0.08))
-            for i, p in enumerate(row)
-        ]
+        edges = [(left, 0.19), (-0.36, 0.56), (0.33, 0.56), (right, 0.13)]
+        if f.detail:
+            # Gather striations as the stone narrows, keeping the corners
+            # just clear of the lettering even under the tilted summit.
+            a, b = -left - 0.36, right - 0.33
+            drift = 0.09 * sin(4 * y)
+            edges = [
+                (left, 0.19),
+                (left + 0.14 * a, 0.36),
+                (left + (0.35 + drift) * a, 0.39),
+                (left + (0.58 + drift) * a, 0.52),
+                (left + (0.81 + drift) * a, 0.48),
+                (-0.36, 0.56),
+                (0.33, 0.56),
+                (0.33 + (0.16 + drift) * b, 0.52),
+                (0.33 + (0.29 + drift) * b, 0.55),
+                (0.33 + (0.45 + drift) * b, 0.47),
+                (0.33 + (0.61 + drift) * b, 0.38),
+                (0.33 + 0.84 * b, 0.26),
+                (right, 0.13),
+            ]
+        edges.extend(((right, -0.26), (right * 0.62, back), (left * 0.54, back + 0.05), (left, -0.26)))
+        rim = []
+        for x, depth in edges:
+            if depth == 0.56:
+                point = (x, y, depth)
+                tone = "#a6a49b"
+            else:
+                point = (
+                    x + rng.uniform(-0.008, 0.008),
+                    y + rng.uniform(-0.09, 0.09),
+                    depth + rng.uniform(-0.04, 0.04),
+                )
+                tone = rng.choice(("#99988f", "#bab6a9", "#a7a59b", "#ababa4"))
+            rim.append((point, tint(tone, "#444739", max(0, 0.71 - 0.55 * y))))
         if last:
-            for i in range(len(row)):
-                tone = "#c1b8a1" if i == 3 else rng.choice(("#aaa798", "#cec8b8", "#9f9a88", "#b3b29e"))
-                low = tint(tone, "#474630", max(0, 0.63 - 0.31 * y))
-                f.quad(last[i - 1], rim[i - 1], rim[i], last[i], (low, tone, tone, low))
+            for i in range(len(rim)):
+                points, shades = zip(last[i - 1], rim[i - 1], rim[i], last[i])
+                f.quad(*points, shades)
+                if f.detail and i in (2, 4, 8, 9, 10):
+                    # Thin quartz veins follow the same diagonal as each
+                    # facet instead of standing off the side of the stone.
+                    a, b, c, d = points
+                    f.quad(
+                        grain(a, c, 0.24), grain(b, c, 0.37), grain(a, c, 0.51), grain(a, d, 0.37), "#c4c2b4"
+                    )
         last = rim
     for i in range(len(last)):
-        f.tri(last[i - 1], last[i], (0.06, 3.47, -0.03), rng.choice(("#dad4bf", "#c6bfae", "#b5afa4")))
+        f.tri(last[i - 1][0], last[i][0], (0.22, 3.52, 0.17), (last[i - 1][1], last[i][1], "#d6d1c6"))
     if not f.detail:
         return
-    # Tapered mineral streaks follow the grain, in front of the rock but
-    # below the colour and shadow of the inscription.
-    for i in range(41):
-        x = rng.uniform(-0.33, 0.33)
-        y = rng.uniform(0.45, 2.95)
-        w = rng.uniform(0.012, 0.052)
-        h = rng.uniform(0.09, 0.45)
-        dr = rng.uniform(-0.06, 0.06)
+    # Light and dark mineral ribbons fork and taper along the face, below
+    # the shadow and colour of the red lettering.
+    for i in range(76):
+        x = rng.uniform(-0.31, 0.29)
+        y = rng.uniform(0.64, 2.88)
+        w = rng.uniform(0.012, 0.047)
+        h = rng.uniform(0.15, 0.59)
+        dr = rng.uniform(-0.04, 0.04)
         f.quad(
-            (x - dr, y - h, 0.563),
-            (x - w, y, 0.563),
-            (x + dr, y + h * 0.55, 0.563),
-            (x, y + 0.02, 0.563),
-            rng.choice(("#b8b19e", "#d2cbb8", "#acaa96")),
+            (x - dr, y - h, 0.567),
+            (x - w, y, 0.567),
+            (x + dr, y + h * 0.46, 0.567),
+            (x, y + 0.02, 0.567),
+            rng.choice(("#9c998f", "#c4c1af", "#88887b", "#d2cdbc")),
         )
     for i, glyph in enumerate(ROOTS):
         strokes(f, glyph, -0.045, 2.84 - i * 0.59, 0.604, 0.54, 0.51, "#da2719", "#852f20")
 
 
+def ginkgo_spray(f, rng, x, y, z, size):
+    """Bright, notched fans along the margins of a denser spray."""
+    angle = rng.uniform(0, tau)
+    tone = rng.choice(("#f8bf1a", "#ffdf3e", "#ffd62f", "#efc33c", "#ffde4a"))
+    f.m.crown(*f.p(x, y, z), size, size * 1.25, tone, 6, angle)
+    for j in range(7):
+        a = angle + j * tau / 7
+        r = size * rng.uniform(0.78, 1.02)
+        tip = f.at(x + r * cos(a), z + r * sin(a), a, lift=y + size * rng.uniform(-0.41, 0.08))
+        f.m.crown(*tip.p(0, 0, 0), 0.43 * size, 0.56 * size, tone, 4, a)
+        for k in range(13):
+            t = k * 2.4
+            u, v = 0.42 * cos(t), 0.42 * sin(t)
+            fan = tip.at((0.09 + u) * size, v * size, t + 0.85, lift=rng.uniform(-0.34, 0.23))
+            w = rng.uniform(0.068, 0.167)
+            shade = rng.choice(("#ffe470", "#fdc539", "#e8a916", "#ffe996"))
+            # Vary the pitch and tilt so that both edges catch the light.
+            drop, tilt = rng.uniform(0.22, 0.84) * w, rng.uniform(-0.86, 0.86) * w
+            root = (0, drop, -0.6 * w)
+            notch = (0, -0.95 * drop, 0.82 * w)
+            fan.tri(root, (-w, -drop - tilt, w), notch, (tone, shade, shade))
+            fan.tri(root, notch, (w, -drop + tilt, w), (tone, shade, shade))
+
+
 def ginkgo(f):
+    """A short whitewashed bole and spreading, low-forked scaffold limbs."""
     rng = Random(41)
-
-    def bough(nodes, color, n=6):
-        last = None
-        for x, y, z, r in nodes:
-            row = [f.p(x + r * cos(tau * i / n), y, z + r * sin(tau * i / n)) for i in range(n)]
-            if last:
-                f.m.band(last, row, color)
-            last = row
-
-    # The whitewash ends where the mature trunk divides.
-    fork = (0.19, 2.46, -0.09, 0.44)
-    bough([(0, 0, 0, 0.69), (0.09, 1.19, -0.02, 0.43), fork], "#e1d8bd", 9)
-    bough([fork, (0.15, 3.31, 0, 0.37), (-0.13, 5.8, 0.1, 0.22), (-0.45, 8.9, 0.24, 0.05)], "#544636")
-    for j in range(9):
-        a = j * tau / 9
-        r = 2.52 + 0.57 * sin(j * 4)
-        x, z = r * cos(a) - 0.84, r * sin(a) - 0.36
-        y = 6.58 + 0.82 * sin(j * 2.7)
-        elbow = (x * 0.49, y - 2.38, z * 0.53, 0.108)
-        bough([(0.14, 2.41, 0, 0.21), elbow, (x, y, z, 0.056)], "#584535", 5)
-        for k in range(4 if f.detail else 1):
-            p = a + k * 2.4
-            u = x * (1 - k * 0.29) + 0.78 * cos(p) - k * 0.38
-            v = z * (1 - k * 0.29) + 0.95 * sin(p)
-            h = y + 0.91 * k
-            if k and f.detail:
-                bough([elbow, (u, h, v, 0.05)], "#725037", 4)
-            tone = rng.choice(("#eead25", "#ffdb55", "#ffd333", "#feb52b", "#efbd39"))
-            f.m.crown(*f.p(u, h, v), 1.47 if f.detail else 2.4, 1.85 if f.detail else 4.4, tone, 7, p)
-            if not f.detail:
-                continue
-            # Smaller lit sprays break up the edge of the gold canopy.
-            for t in range(8):
-                b = p + t * pi / 4
-                dx, dz = cos(b), sin(b)
-                tip = f.at(u + 1.49 * dx, v + 1.49 * dz, b, lift=h + rng.uniform(-0.75, 0.62))
-                tip.m.crown(*tip.p(0, 0, 0), rng.uniform(0.31, 0.63), 0.69, tone, 4, b)
-                for leaf_index in range(9):
-                    # A cluster of fan-shaped leaves dipping below each spray.
-                    w, q = rng.uniform(0.26, 0.7), rng.uniform(-0.49, 0.22)
-                    z0 = 0.31 * sin(leaf_index * 2.4)
-                    leaf = tip.at(w, z0, leaf_index * 2.4, lift=q)
-                    colour = rng.choice(("#ffda5e", "#e8ac1e", "#ffe080", "#ffcf4a"))
-                    leaf.tri((-0.14, 0.14, -0.06), (0.17, -0.08, -0.09), (0, -0.16, 0), colour)
-                    leaf.tri((-0.14, 0.14, -0.06), (0, -0.16, 0), (-0.1, -0.14, 0.17), tone)
+    last = []
+    n = 17 if f.detail else 6
+    for x, y, z, radius, tone in (
+        (0, -0.28, 0, 0.61, "#68624a"),
+        (0, 0.06, 0, 0.57, "#91845d"),
+        (0, 0.31, 0, 0.54, "#cec5ad"),
+        (-0.02, 0.88, -0.04, 0.49, "#dbd3c6"),
+        (-0.04, 1.58, -0.02, 0.48, "#e4e0d6"),
+        (-0.04, 1.63, -0.02, 0.51, "#4e3d2e"),
+        (0.05, 1.96, -0.1, 0.57, "#553b2a"),
+        (0, 2.53, -0.12, 0.37, "#554333"),
+        (0.17, 3.17, -0.19, 0.27, "#453423"),
+    ):
+        row = []
+        for i in range(n):
+            a = tau * i / n
+            r = radius * (1 + 0.11 * sin(5 * a + y))
+            point = (x + r * cos(a), y + 0.074 * sin(3 * a), z + r * sin(a))
+            shade = tint(tone, "#3c3322", 0.11 * (1 + cos(7 * a - y)))
+            row.append((point, shade))
+        if last:
+            for i in range(n):
+                points, shades = zip(last[i - 1], row[i - 1], row[i], last[i])
+                f.quad(*points, shades)
+        last = row
+    # A few broad, bent limbs fan above the rail. Keep the lower branches
+    # behind the wall eaves on the left, and short of the pavilion on the right.
+    for i, (start, elbow, fork, top) in enumerate(
+        (
+            (
+                (-0.17, 1.72, 0, 0.27),
+                (-0.92, 2.39, -0.36, 0.19),
+                (-2.49, 3.68, -1.86, 0.13),
+                (-3.73, 5.41, -3.46, 0.04),
+            ),
+            (
+                (-0.11, 2, 0.03, 0.29),
+                (-1.23, 3.29, -0.07, 0.24),
+                (-2.17, 4.65, -0.97, 0.17),
+                (-2.87, 6.9, -1.22, 0.05),
+            ),
+            (
+                (0, 1.99, 0.16, 0.21),
+                (0.44, 2.95, 0.54, 0.15),
+                (0.03, 4.27, 1.27, 0.1),
+                (0.17, 5.97, 2.19, 0.06),
+            ),
+            (
+                (0.12, 1.7, -0.17, 0.21),
+                (1.03, 2.69, -0.83, 0.17),
+                (1.64, 3.95, -1.15, 0.11),
+                (1.99, 5.57, -1.78, 0.04),
+            ),
+            (
+                (0.22, 2.37, 0, 0.23),
+                (0.93, 3.29, 0.11, 0.19),
+                (1.95, 4.19, 0.69, 0.14),
+                (2.35, 6.43, 0.8, 0.06),
+            ),
+            (
+                (0, 2.66, -0.18, 0.23),
+                (-0.31, 4.03, -0.82, 0.17),
+                (0.16, 5.05, -1.28, 0.13),
+                (0.45, 7.37, -2.16, 0.06),
+            ),
+            (
+                (0.1, 2.78, -0.19, 0.27),
+                (0.26, 4.23, 0.12, 0.21),
+                (-0.41, 5.49, 0.26, 0.17),
+                (-0.63, 8.23, -0.38, 0.06),
+            ),
+        )
+    ):
+        branch(f, [start, elbow, fork, top], 7 if f.detail else 5)
+        x, y, z, _ = top
+        if not f.detail:
+            f.m.crown(*f.p(x, y, z), 2.23, 3.7, "#ffd343", 6, i)
+            continue
+        ginkgo_spray(f, rng, x, y, z, 1.54)
+        for s in (-1, 1):
+            a = 1.32 * i + pi * (s + 1) / 2
+            u, v = x + 1.32 * cos(a), z + 1.48 * sin(a)
+            h = y - rng.uniform(0.41, 1.25)
+            mid = (fork[0] * 0.46 + u * 0.54, h - 0.68, fork[2] * 0.42 + v * 0.58, 0.065)
+            branch(f, [(*fork[:3], 0.093), mid, (u, h, v, 0.031)], 4)
+            # A few thinner side shoots catch light in the gap below the leaves.
+            for j in range(3):
+                t = 0.11 + 0.28 * j
+                a0, h0, b0 = (a * (1 - t) + b * t for a, b in zip(elbow[:3], fork[:3]))
+                dx = rng.uniform(0.23, 0.92) * s
+                dz = rng.uniform(-0.98, 0.98)
+                branch(
+                    f,
+                    [
+                        (a0, h0, b0, 0.057),
+                        (a0 + dx, h0 + 0.62, b0 + dz, 0.029),
+                        (a0 + 1.41 * dx, h0 + 1.5, b0 + dz * 1.33, 0.012),
+                    ],
+                    4,
+                )
+            ginkgo_spray(f, rng, u, h, v, 1.11)
 
 
 def reeds(f, rng, height):
@@ -175,46 +289,77 @@ def reeds(f, rng, height):
 
 
 def stone_bank(f):
-    # A low grassy bank between the walk and the western waterfall.
+    """A continuous bank from the stairs to the water, sloping down from the deck."""
     rng = Random(110)
-    bank = f.at(-13.24, 4.38)
-    for i in range(16):
-        a, b = (i * tau / 16, (i + 1) * tau / 16)
-        bank.tri(
-            (0, 1.36, 0),
-            (2.63 * cos(a), 0.04, 3.24 * sin(a)),
-            (2.63 * cos(b), 0.04, 3.24 * sin(b)),
-            ("#a8a34e", "#88984a", "#88984a"),
+
+    def ground(z):
+        return 2.21 - 0.31 * z
+
+    shoreline = (
+        (1.08, -10.29, "#5c6939"),
+        (3.72, -9.84, "#79843d"),
+        (5.91, -10.93, "#919448"),
+        (7.08, -13.4, "#9ca559"),
+    )
+    for (z, x, top), (v, u, low) in pairwise(shoreline):
+        f.quad(
+            (-14.92, ground(z), z),
+            (x, ground(z), z),
+            (u, ground(v), v),
+            (-14.92, ground(v), v),
+            (top, top, low, low),
         )
-    ginkgo(f.at(-14.12, 3.58, lift=0.47))
+        for a, b in ((x, u), (-14.92, -14.92)):
+            f.quad((a, ground(z), z), (b, ground(v), v), (b, 0, v), (a, 0, z), "#626937")
+    z, x, _ = shoreline[0]
+    f.quad((-14.92, ground(z), z), (x, ground(z), z), (x, 0, z), (-14.92, 0, z), "#626937")
+    ginkgo(f.at(-14.31, 5.01, lift=0.68))
     centenary_stone(f.at(-12.61, 5.34, -0.23, lift=0.19))
     if not f.detail:
         return
-    for j in range(19):
-        x, z = -14.14 + j * 0.32, 6.9 - 0.29 * max(0, j - 4)
-        if abs(x + 12.61) > 0.48:
-            reeds(f.at(x, z, lift=0.2), rng, rng.uniform(0.43, 0.87))
-    for j in range(11):
-        z = 1.48 + j * 0.43
-        f.m.crown(*f.p(-14.49, 0.94 + 0.21 * sin(j * 0.38), z), 0.61, 1.08, "#648342", 6)
-    # Shaded undergrowth masks the earth below the high boardwalk.
-    for _ in range(44):
-        x, z = rng.uniform(-14.2, -10.25), rng.uniform(0.56, 2.95)
-        y = 1.67 - 0.32 * z + rng.uniform(0.16, 0.73)
+    # Contact shadows follow the same inclined plane as the lawn.
+    for x, z, rx, rz in ((-14.31, 5.01, 0.61, 0.96), (-12.61, 5.34, 1.42, 1.09)):
+        rim = []
+        for j in range(13):
+            a = j * tau / 13
+            v = z + rz * sin(a)
+            rim.append((x + rx * cos(a), ground(v) + 0.009, v))
+        for j in range(len(rim)):
+            f.tri(rim[j - 1], rim[j], (x, ground(z) + 0.009, z), ("#848942", "#848942", "#373b23"))
+    # The low hedge behind the trunk leaves the whitewash and inscription clear.
+    for _ in range(35):
+        x, z = rng.uniform(-14.47, -10.47), rng.uniform(1.14, 2.36)
+        y = ground(z) + rng.uniform(0.16, 0.59)
         f.m.crown(
-            *f.p(x, y, z), rng.uniform(0.53, 1.1), 1.47, rng.choice(("#48743a", "#5e8136", "#80953f")), 6
+            *f.p(x, y, z), rng.uniform(0.42, 0.97), 1.47, rng.choice(("#345536", "#496333", "#628142")), 5
         )
-        reeds(f.at(x, z, lift=y + 0.3), rng, 0.8)
-    # Fallen fans on the grass near the steps.
-    for _ in range(112):
-        x, z = rng.uniform(-14.78, -9.8), rng.uniform(9.26, 13.36)
-        leaf = f.at(x, z, rng.uniform(0, tau))
+    # Taller blades behind the rock and shorter tufts in front of it.
+    for j in range(23):
+        x, z = -14.44 + j * 0.21, 6.76 - 0.21 * max(0, j - 6)
+        if abs(x + 12.61) > 0.77:
+            reeds(
+                f.at(x, z, lift=ground(z) - 0.06),
+                rng,
+                rng.uniform(0.37, 0.59) if z > 5.1 else rng.uniform(0.46, 1.05),
+            )
+    for x, z in ((-13.68, 5.78), (-13.41, 6.19), (-13.04, 6.29), (-12, 6.11)):
+        reeds(f.at(x, z, lift=ground(z) - 0.03), rng, 0.31)
+    # Shed leaves continue below the whitewashed trunk and across the lawn.
+    for j in range(216):
+        if j < 124:
+            x, z = rng.uniform(-14.83, -12.59), rng.uniform(2.54, 6.57)
+            y = ground(z) + 0.018
+        else:
+            x, z = rng.uniform(-14.78, -9.8), rng.uniform(9.26, 13.36)
+            y = 0.108
+        r = rng.uniform(0.036, 0.086)
+        leaf = f.at(x, z, rng.uniform(0, tau), lift=y)
         leaf.quad(
-            (0, 0.108, 0),
-            (0.09, 0.125, 0.06),
-            (0.16, 0.112, 0),
-            (0.1, 0.114, -0.06),
-            rng.choice(("#e2af30", "#bbb03d", "#efc250")),
+            (0, 0, 0),
+            (r, 0.036, r),
+            (r * 1.56, 0.023, 0),
+            (r, 0.036, -r),
+            rng.choice(("#e2af30", "#ddd367", "#efc250")),
         )
 
 

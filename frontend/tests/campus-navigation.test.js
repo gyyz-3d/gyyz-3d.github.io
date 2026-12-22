@@ -137,7 +137,7 @@ test("the Yiqun passage and the road under the glass walkway remain open at both
   }
 });
 
-test("the moon gate stays open and the three garden views face their subjects", async () => {
+test("the moon gate stays open and garden sightlines clear the foliage in both models", async () => {
   for (const name of ["yizhong", "garden"]) {
     const model = await load(name);
     // A clear passage under the arch, bordered by solid plaster and a lintel.
@@ -157,19 +157,33 @@ test("the moon gate stays open and the three garden views face their subjects", 
       );
       expect(ray.intersectObject(model).length === 0).toBe(open);
     }
-    // Aim at the sign, the stone's four glyphs and the bridge of the nose.
-    // Check the first hit so a tree or railing cannot mask the subject.
-    for (const [id, x, y, z] of [
-      ["bi-garden", 273.13, 4.68, 426.46],
+    // The frontal view must clear the head on the way to the gable.
+    // On the detail mesh also check both lanterns through the left door.
+    const statue = stop("li-duanfen");
+    const hall = stop("academy");
+    for (const [{ target, offset }, x, y, z] of [
+      ...(name === "garden"
+        ? [
+            [hall.closeup, 294.76, 6.21, 409.85],
+            [hall.closeup, 295.29, 6.39, 409.75],
+          ]
+        : []),
+      [stop("bi-garden"), 273.13, 4.68, 426.46],
       ...[3.03, 2.44, 1.85, 1.26].map((y) => [
-        "centenary-roots",
+        stop("centenary-roots"),
         278.48,
         y,
         421.92,
       ]),
-      ["li-duanfen", 296.73, 3.85, 426],
+      ...[statue, statue.closeup].map((pose) => [pose, 296.55, 3.85, 426.04]),
+      ...[1.13, 0.83].map((y) => [statue, 296.55, y, 426.25]),
+      ...[hall, hall.closeup, statue].map((pose) => [
+        pose,
+        296.86,
+        9.18,
+        410.72,
+      ]),
     ]) {
-      const { target, offset } = stop(id);
       const eye = new Vector3(...target).add(new Vector3(...offset));
       const point = new Vector3(x, y, z);
       const ray = new Raycaster(eye, point.clone().sub(eye).normalize());

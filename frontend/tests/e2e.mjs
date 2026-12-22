@@ -370,6 +370,12 @@ async function hillRoute(page, expectAssets, path) {
       .locator(`[data-view="${id}"][data-detail-status=ready]`)
       .waitFor();
     assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    if (id === "li-duanfen") {
+      await page.click("[data-closeup=false]");
+      await page.locator("[data-closeup=true]").waitFor();
+      assert.equal(new URL(page.url()).hash, "#landmark=li-duanfen");
+      await page.click("[data-closeup=true]");
+    }
     expectAssets(...overview, hill, garden);
     await visitLandmark(page, "academy");
   }

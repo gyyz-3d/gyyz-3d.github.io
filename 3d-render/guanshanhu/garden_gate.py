@@ -74,6 +74,20 @@ def plaque(f):
     for i in range(n):
         f.m.quad(rim[i], rim[i + 1], rim[-2 - i], rim[-1 - i], ("#432823", "#432823", "#634239", "#634239"))
     if f.detail:
+        # The grain follows the arc of the lower moulding. Keep it behind
+        # both the inscription and its bevel.
+        rng = Random(33)
+        for i in range(54):
+            t = rng.uniform(0.03, 0.97)
+            x = rng.uniform(-0.5, 0.5) * (1 + 0.37 * t)
+            y = 4.432 + 0.534 * t - 0.16 * x**2
+            w = rng.uniform(0.036, 0.148)
+            f.tri(
+                (x - w, y + 0.32 * x * w, 0.351),
+                (x, y + 0.009, 0.351),
+                (x + w, y - 0.32 * x * w, 0.351),
+                rng.choice(("#6e4637", "#503027", "#754f42")),
+            )
         for x, glyph in ((-0.285, BI), (0.285, YUAN)):
             strokes(f, glyph, x, 4.685, 0.398, 0.41, 0.477, "#ffc07c", "#251519")
 
@@ -148,6 +162,13 @@ def tiled_eaves(f):
         return
     for i in range(38):
         x = (i - 18.5) * length / 38
+        # Repeating triangular shadows below the curved drips.
+        f.tri(
+            (x, 5.31, 0.251),
+            (x + length / 38, 5.31, 0.251),
+            (x + length / 76, 5.11, 0.251),
+            ("#c3b4a4", "#c3b4a4", "#e3d5c6"),
+        )
         for j in (-0.12, 0, 0.12):
             f.face(x + j, 5.94, 0.117, 0.104, 0.15, "#4a4c4e")
         # The far slope is only visible when looking down from the hill.
@@ -272,6 +293,25 @@ def flowering_tree(f, rng, side):
     if side > 0:
         path = [(x + 0.54 * sin(y - 1) * min(1, y / 4), y, z, r) for x, y, z, r in path]
     branch(f, path, 6 if f.detail else 3)
+    if f.detail:
+        # Buds and leaf tips gather along the inner margin of the canopy.
+        shoots = Random(264 + side)
+        for i in range(2, 7):
+            x, y, z, _ = path[i]
+            for k in range(3):
+                a = shoots.uniform(0.48, 2.39)
+                length = shoots.uniform(0.17, 0.42)
+                u = x + side * length * cos(a)
+                v = y + length * sin(a)
+                branch(f, [(x, y, z, 0.022), (u, v, z + 0.23, 0.009)], 4)
+                bloom(f, shoots, u, v, z + 0.23)
+                for s in (-1, 1):
+                    f.tri(
+                        (u, v, z + 0.2),
+                        (u + 0.08 * s, v + 0.11, z + 0.25),
+                        (u + 0.224 * s, v + 0.15, z + 0.26),
+                        ("#485735", "#a1ac52", "#778348"),
+                    )
     for i in range(2, len(path)):
         x, y, z, r = path[i]
         if not f.detail:
@@ -330,6 +370,21 @@ def framed_walk(f):
                     5,
                     t,
                 )
+
+    # Seat the fallen petals on the sill and individual treads, clear of the edges.
+    for _ in range(72):
+        step = rng.randrange(4)
+        x = rng.uniform(-0.62, 0.62)
+        z = -0.13 - 0.41 * step + rng.uniform(-0.15, 0.15)
+        y = 0.649 - 0.16 * step
+        petal = f.at(x, z, rng.uniform(0, tau), lift=y)
+        petal.quad(
+            (-0.034, 0, 0),
+            (0, 0.013, 0.028),
+            (0.045, 0, 0.014),
+            (0, 0.01, -0.028),
+            rng.choice(("#fbc1cb", "#ffe5e6", "#db6880")),
+        )
 
     # Cloud-pruned pine boughs frame the longer view through the moon gate.
     for x, z, s, rise in ((1.85, -5.26, 1, 0), (-2.21, -8.44, -1, 0.59)):

@@ -129,6 +129,7 @@ test("Guiyang has five localized areas and 60 stops sharing seven detail assets"
       "music",
       "academy",
       "library",
+      "li-duanfen",
       "east",
       "basketball",
       "international",
