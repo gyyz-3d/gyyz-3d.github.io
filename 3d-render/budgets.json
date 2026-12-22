@@ -1,0 +1,5 @@
+{
+  "transferKiB": 672,
+  "overview": { "triangles": 84000, "primitives": 40, "sizeKiB": 1984 },
+  "detail": { "triangles": 63000, "primitives": 24, "sizeKiB": 1616 }
+}

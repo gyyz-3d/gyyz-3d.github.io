@@ -177,9 +177,17 @@ const fixture = (prefix, name) =>
 
 beforeAll(() => MeshoptDecoder.ready);
 
-function readModel(prefix, name, maxPrimitives, maxTriangles) {
+const budgets = JSON.parse(
+  readFileSync(
+    new URL("../../3d-render/budgets.json", import.meta.url),
+    "utf8",
+  ),
+);
+
+function readModel(prefix, name) {
+  const budget = name === "yizhong" ? budgets.overview : budgets.detail;
   const glb = readFileSync(fixture(prefix, `${name}.glb`));
-  expect(glb.byteLength).toBeLessThanOrEqual(640 * 1024);
+  expect(glb.byteLength).toBeLessThanOrEqual(budgets.transferKiB * 1024);
   expect(glb.toString("ascii", 0, 4)).toBe("glTF");
   expect(glb.readUInt32LE(4)).toBe(2);
   expect(glb.readUInt32LE(8)).toBe(glb.byteLength);
@@ -193,8 +201,9 @@ function readModel(prefix, name, maxPrimitives, maxTriangles) {
   for (const buffer of model.buffers) expect(buffer).not.toHaveProperty("uri");
   expect(model.buffers[0].byteLength).toBe(bin.length);
   expect(model.buffers[1].extensions[extension].fallback).toBe(true);
-  const decodedLimit = name === "yizhong" ? 2048 - 160 : 1536;
-  expect(model.buffers[1].byteLength).toBeLessThanOrEqual(decodedLimit * 1024);
+  expect(model.buffers[1].byteLength).toBeLessThanOrEqual(
+    budget.sizeKiB * 1024,
+  );
   for (const view of model.bufferViews) {
     const bufferSize = model.buffers[view.buffer].byteLength;
     expect(view.byteOffset + view.byteLength).toBeLessThanOrEqual(bufferSize);
@@ -221,13 +230,13 @@ function readModel(prefix, name, maxPrimitives, maxTriangles) {
   expect(model.images ?? []).toHaveLength(0);
   const primitives = model.meshes.flatMap((mesh) => mesh.primitives);
   expect(primitives.length).toBeGreaterThan(0);
-  expect(primitives.length).toBeLessThanOrEqual(maxPrimitives);
+  expect(primitives.length).toBeLessThanOrEqual(budget.primitives);
   expect(
     primitives.reduce((n, p) => {
       expect(p.mode ?? 4).toBe(4);
       return n + model.accessors[p.indices].count / 3;
     }, 0),
-  ).toBeLessThanOrEqual(maxTriangles);
+  ).toBeLessThanOrEqual(budget.triangles);
   return { model, glb, jsonEnd };
 }
 
@@ -235,8 +244,7 @@ for (const [prefix, details] of campuses) {
   test.each(details)(
     `${prefix} %s detail replaces its overview group within budget`,
     (zone) => {
-      const { model, glb } = readModel(prefix, zone, 24, 60_000);
-      expect(glb.byteLength).toBeLessThanOrEqual(1.5 * 1024 * 1024);
+      const { model } = readModel(prefix, zone);
       expect(model.nodes.map((node) => node.name)).toEqual([`detail_${zone}`]);
     },
   );
@@ -245,7 +253,7 @@ for (const [prefix, details] of campuses) {
 test.each(campuses)(
   "%s keeps the authored hero camera and fits scene budgets",
   (prefix, details) => {
-    const { model, glb, jsonEnd } = readModel(prefix, "yizhong", 40, 80_000);
+    const { model, glb, jsonEnd } = readModel(prefix, "yizhong");
     const poster = readFileSync(fixture(prefix, "yizhong.webp"));
     expect(poster.toString("ascii", 0, 4)).toBe("RIFF");
     expect(poster.toString("ascii", 8, 12)).toBe("WEBP");

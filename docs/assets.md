@@ -4,7 +4,7 @@ Guiyang No. 1 High School has two illustrated miniatures. The [model generator](
 
 Guanshanhu has six GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
 
-All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 640 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all thirteen exported files against the originals.
+All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 672 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all thirteen exported files against the originals.
 
 ## Xingtan Lane
 
@@ -30,3 +30,14 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 | `guiyang-hill.glb` | `zone_hill` | Zhengben Academy and its pavilion, boardwalk, twin cascades and bronze bust, library and centenary sculpture, terraced Science and Arts Centre and its stepped link to the Concert Hall, Yaya Lake with its stone railing, dinosaur sculpture and faculty residence on the north bank, medical station, residences and student dining with outdoor stairs |
 
 The shareable `#zone=` value identifies a visitor area. Only the selected landmark’s `zone` determines the detail file. Gates 2, 4 and 5 are illustrative structures in the base mesh. Selecting one also loads the detail for its surroundings.
+
+## Performance budgets
+
+[Chrome Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/get-started) covers responsiveness and loading priorities. Following [web.dev’s performance budget guidance](https://web.dev/articles/performance-budgets-101), we pair file and geometry limits with measurements of requests, load time and frame intervals. These are project-specific limits for both campuses.
+
+| Per GLB | Triangles | Primitives | Uncompressed KiB | Transfer KiB |
+| --- | ---: | ---: | ---: | ---: |
+| Overview | 84,000 | 40 | 1,984 | 672 |
+| Detail | 63,000 | 24 | 1,616 | 672 |
+
+[Shared configuration](../3d-render/budgets.json) raises triangle and byte ceilings by about 5%. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. The 32 KiB increase in transfer allowance costs up to 26.2 ms of extra payload time at 10 Mbit/s per file. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.
