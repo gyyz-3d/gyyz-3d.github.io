@@ -3,12 +3,13 @@
 from mesh import Mesh
 
 from . import architecture, arts, east, international, landscape, sports, west
+from .solids import SolidMesh
 
 ZONES = ("hill", "sport", "east-sport", "plaza", "courts")
 
 
 def region(zone, detail):
-    m = Mesh()
+    m = SolidMesh() if detail and zone == "courts" else Mesh()
     if zone == "hill":
         landscape.north(m, detail)
         landscape.lake(m, detail)
@@ -23,6 +24,8 @@ def region(zone, detail):
     if zone == "east-sport":
         sports.east_grounds(m, detail)
         east.build(m, detail)
+    if isinstance(m, SolidMesh):
+        m.prune()
     if not m.triangles:
         raise ValueError(f"Missing geometry for {zone}")
     return m

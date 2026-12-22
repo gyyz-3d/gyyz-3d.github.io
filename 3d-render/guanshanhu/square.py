@@ -26,6 +26,12 @@ def paving(f):
     if not f.detail:
         return
 
+    # Inlaid joints along the four edges of the rotated central inset.
+    for i in range(4):
+        edge = diamond.at(0, 0, i * pi / 2)
+        edge.tile(0, 0.198, 6.84, 13.63, 0.06, "#efd5ab")
+        for j in range(-6, 7):
+            edge.tile(j, 0.211, 6.84, 0.06, 0.16, "#664d44")
     # Split the outside courses of the slate diamond into irregular stones.
     rng = Random(126)
     for i in range(4):

@@ -144,6 +144,8 @@ def _balcony(f, level, rng):
     f.face(0, y + 0.38, 2.83, WIDTH, 1.28, BRICK)
     f.tile(0, y + 1.02, 2.49, WIDTH, 0.68, "#c27c58")
     f.face(0, y + 1.31, 2.65, WIDTH, 0.079, "#b3bdc2")
+    f.face(0, y + 0.96, 2.86, WIDTH, 0.13, "#f1d5a5")
+    f.face(0, y + 0.84, 2.85, WIDTH, 0.11, "#874236")
     f.tile(0, y + 1.35, 2.61, WIDTH, 0.08, "#f0f2e9")
     for side in (-1, 1):
         for x in (4.7, 7.2, 9.7, 18.6, 21.1):

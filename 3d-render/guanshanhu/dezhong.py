@@ -55,9 +55,12 @@ def ribbon(f, x, y, opening):
     for j in range(-2, 3):
         f.face(x + j * 0.61, y - 0.04, 0.08, 0.058, 1, FRAME)
     f.face(x, y - 0.554, 0.1, 2.58, 0.064, SILVER)
+    if f.detail:
+        f.tile(x, y - 0.52, 0.15, 2.62, 0.23, CREAM)
+        f.face(x, y - 0.58, 0.265, 2.62, 0.12, SILVER)
+        f.shade(x, y - 0.64, 0.024, 2.62, 0.15, "#bf8163")
     if f.detail and y > 9:
         f.face(x, y + 0.434, 0.094, 2.49, 0.088, "#403d38")
-        f.tile(x, y - 0.522, 0.05, 2.58, 0.1, CREAM)
         f.face(x + 0.11, y - 0.03, 0.109, 0.065, 0.97, "#c1cec9")
         f.face(x - 0.85, y - 0.08, 0.066, 0.12, 0.85, ("#418b94", "#56a8b8", "#477992", "#396580"))
         if opening == 2:

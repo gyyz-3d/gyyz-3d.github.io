@@ -31,7 +31,10 @@ def bridge(f):
             y = height(z)
             f.box(x, y + 0.51, z, 0.204, 1.18, 0.204, RED)
             if f.detail:
-                f.tile(x, y + 1.106, z, 0.204, 0.204, GLAZE)
+                f.box(x, y + 1.1, z, 0.26, 0.08, 0.26, DARK)
+                f.box(x, y + 1.16, z, 0.23, 0.06, 0.23, GLAZE)
+                for side in (-1, 1):
+                    f.face(x, y + 0.91, z + 0.111 * side, 0.062, 0.062, "#e8b875")
                 f.box(x, y + 0.048, z, 0.224, 0.096, 0.224, "#ae302b")
         for a, b in pairwise(stations):
             y, t = height(a), height(b)
@@ -185,6 +188,13 @@ def spray(f, seed):
         return
     f.m.cyl(*f.p(0, 1.16, 0), 0.035, 0.89, "#878778", 6)
     f.m.crown(*f.p(0, hub, 0), 0.086, 0.165, "#8a7e67", 5)
+    # Broken concentric ripples at the foot of the dandelion sprays.
+    for i in range(24):
+        if (i + seed) % 5:
+            a, b = i * pi / 12, (i + 0.86) * pi / 12
+            r = 0.84 + 0.04 * sin(3 * a)
+            f.quad(*[(q * cos(t), WATER + 0.032, q * sin(t))
+                     for q, t in ((r, a), (r, b), (r + 0.05, b), (r + 0.05, a))], "#dbf5ee")
     # Evenly distribute spokes over a sphere, leaving a gap around the stem.
     for i in range(36):
         a = i * 2.39996

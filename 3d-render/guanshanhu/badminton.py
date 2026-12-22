@@ -199,6 +199,8 @@ def sports_yard(f, index):
     if f.detail:
         f.tile(0, 0.272, -9.07, 45.8, 0.19, "#31514b")
         f.tile(0, 0.272, -8.94, 45.8, 0.066, "#79bf99")
+        for x in range(-22, 23, 2):
+            f.tile(x, 0.297, -9.07, 0.095, 0.19, "#95b5aa")
     if index == 1:
         for x in (-10.7, 10.7):
             for z in (-4.16, 4.16):

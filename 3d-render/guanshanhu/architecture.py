@@ -118,6 +118,17 @@ def passage(f):
                 side.quad((x, 0.906, 20), (x, 0.168, 23.02), (x, 0.14, 23.02), (x, 0.14, 20), STONE)
             if f.detail:
                 landing(side)
+                # Sloping handrails follow the split lower flights and
+                # terminate at the landing, clear of the central ramp.
+                for sign in (-1, 1):
+                    x = sign * 3.46
+                    for i in range(6):
+                        side.box(x, 1.33 - i * 0.127, 20.25 + i * 0.5, 0.076, 0.94, 0.076, STONE)
+                    for height in (1.33, 1.78):
+                        side.quad((x, height, 20.1), (x, height + 0.08, 20.1),
+                                  (x, height - 0.62, 22.86), (x, height - 0.7, 22.86), "#465669")
+                for x in range(-5, 6):
+                    side.tile(x, 1.61, 0, 0.048, 17.7, "#948276")
         if f.detail:
             for sign in (-1, 1):
                 rail = side.at(sign * (width / 2 - 0.07), 9.62, pi / 2)
@@ -950,6 +961,10 @@ def bridge_windows(f, left, right, panes, south):
         x = left + (i + 0.5) * step
         if f.detail and i:
             f.face(x - step / 2, 12.37, 0.06, 0.11, 10.95, "#253e52")
+            if south:
+                u = x - step / 2 + 0.05
+                f.quad((u, 6.9, 0.06), (u, 6.9, 0.19), (u, 17.84, 0.19), (u, 17.84, 0.06), "#699298")
+                f.face(u, 12.37, 0.19, 0.076, 10.95, "#b7d1d1")
         if not south:
             continue
         for level in (2, 3, 4):
