@@ -24,3 +24,4 @@ browser = { cmd = "bun --bun x playwright install chromium", cwd = "frontend" }
 verify-assets = { cmd = "bun run test:export", cwd = "frontend" }
 e2e = { cmd = "bun run test:e2e", cwd = "frontend", depends-on = ["build"] }
 benchmark = { cmd = "bun scripts/benchmark-campus.mjs", cwd = "frontend", depends-on = ["build"] }
+benchmark-flights = { cmd = "bun scripts/benchmark-flights.mjs", cwd = "frontend", depends-on = ["build"] }

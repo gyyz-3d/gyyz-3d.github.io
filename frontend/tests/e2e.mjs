@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { verifyWechatQr } from "../scripts/verify-wechat-qr.mjs";
+import { guiyangCampus } from "../src/scenes/guiyang-campus";
+import { oldCampus } from "../src/scenes/old-campus";
 import { serve } from "./static-server.mjs";
 
 const poster = "guiyang-yizhong.webp";
@@ -321,21 +323,32 @@ async function revisit(page, expectAssets) {
   expectAssets(...overview, plaza, courts, courts, plaza);
 }
 
+async function visitLandmark(page, id) {
+  await page.evaluate((id) => {
+    location.hash = "landmark=" + id;
+  }, id);
+  await page.locator(`[data-view="${id}"][data-detail-status=ready]`).waitFor();
+}
+
+async function allLandmarks(page, expectAssets, campus, path) {
+  const requested = new Set([campus.model, campus.poster]);
+  await page.goto(path);
+  await page.locator("[data-view=overview][data-status=ready]").waitFor();
+  for (const { id, url } of campus.landmarks) {
+    await visitLandmark(page, id);
+    assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    requested.add(url);
+    expectAssets(...[...requested].map((file) => file.split("/").pop()));
+  }
+}
+
 async function sportsRoute(page, expectAssets, path) {
   const east = "guiyang-east-sport.glb";
   const west = "guiyang-sport.glb";
-  const visit = async (id) => {
-    await page.evaluate((id) => {
-      location.hash = "landmark=" + id;
-    }, id);
-    await page
-      .locator(`[data-view="${id}"][data-detail-status="ready"]`)
-      .waitFor();
-  };
   await page.goto(path + "#zone=east");
   await page.locator("[data-view=area-east][data-status=ready]").waitFor();
   expectAssets(...overview);
-  await visit("east");
+  await visitLandmark(page, "east");
   await page
     .getByRole("button", {
       name: path === "/tour/" ? "向东看新楼" : "Look east",
@@ -350,12 +363,12 @@ async function sportsRoute(page, expectAssets, path) {
     .locator("[data-view=east] .viewer-stage:not([data-perspective])")
     .waitFor();
   expectAssets(...overview, east);
-  await visit("basketball");
-  await visit("south-courts");
+  await visitLandmark(page, "basketball");
+  await visitLandmark(page, "south-courts");
   expectAssets(...overview, east);
-  await visit("west");
-  await visit("mofan");
-  await visit("east");
+  await visitLandmark(page, "west");
+  await visitLandmark(page, "mofan");
+  await visitLandmark(page, "east");
   expectAssets(...overview, east, west);
 
   await page.locator(".viewer-stage").press("Home");
@@ -1031,6 +1044,22 @@ try {
       },
       oldCampusTour,
     );
+    for (const locale of ["zh", "en"]) {
+      for (const createCampus of [guiyangCampus, oldCampus]) {
+        const campus = createCampus(locale, String);
+        const path =
+          (locale === "zh" ? "/" : "/en/") +
+          (campus.id === "guiyang" ? "tour/" : "old/tour/");
+        await check(
+          browser,
+          base,
+          `${path} ${campus.landmarks.length} landmark links`,
+          { reducedMotion: "reduce" },
+          (page, expectAssets) =>
+            allLandmarks(page, expectAssets, campus, path),
+        );
+      }
+    }
     for (const path of ["/tour/", "/en/tour/"]) {
       for (const mobile of [false, true]) {
         await check(
