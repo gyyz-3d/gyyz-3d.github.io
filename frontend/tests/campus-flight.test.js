@@ -19,6 +19,7 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
   for (const [aerial, close] of [
     [stop("international"), stop("international").gate],
     [stop("international").closeup, stop("international").gate],
+    [stop("international-dining"), stop("intl-services")],
     [stop("international-dining"), stop("international-dining").closeup],
     [stop("entrance"), stop("entrance").closeup],
     ...["dezhong", "courts", "senxun"].flatMap((id) => [
@@ -59,5 +60,26 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
       }
       expect(flight.sample(650, 1.6)).toBeUndefined();
     }
+  }
+});
+
+test("both storefront approaches stay in the forecourt below the roofline", () => {
+  const building = frame(stop("intl-services"));
+  const doors = frame(stop("intl-services").closeup);
+  for (const [a, b] of [
+    [building, doors],
+    [doors, building],
+  ]) {
+    const flight = fly(a, b, 0);
+    for (let t = 0; t < 340; t += 10) {
+      const eye = flight.sample(t, 1.6).position;
+      // Project onto the arcade normal, measured from the curved wing centre.
+      const depth =
+        (eye.x - 599) * Math.sin(0.94) + (eye.z - 306) * Math.cos(0.94);
+      expect(depth).toBeGreaterThan(10);
+      expect(eye.y).toBeGreaterThan(1.5);
+      expect(eye.y).toBeLessThan(21);
+    }
+    expect(flight.sample(340, 1.6)).toBeUndefined();
   }
 });

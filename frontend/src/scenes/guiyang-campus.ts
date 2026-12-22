@@ -97,8 +97,8 @@ export function guiyangCampus(
       id: "intl",
       label: zh ? "国际部" : "International",
       summary: zh
-        ? "内院、五六食堂和宿舍"
-        : "Courtyard, dining halls and residences",
+        ? "内院、五六食堂、外教楼和宿舍"
+        : "Courtyard, dining halls, shop and residences",
       anchor: [638, 19, 303],
       pose: {
         target: [612, 11, 319],
@@ -519,6 +519,33 @@ export function guiyangCampus(
           [579.19, 3.8, 365.88],
           [584.18, 3.8, 366.18],
         ],
+      },
+    },
+    {
+      id: "intl-services",
+      area: "intl",
+      anchor: [599, 21, 306],
+      zone: "courts",
+      target: [604, 10, 310],
+      offset: [13, -3, 12],
+      span: 37,
+      minHeight: 28,
+      perspective: true,
+      maxFov: 90,
+      yawLimit: 10,
+      label: zh ? "外教楼 · 超市与洗衣区" : "Faculty flats · Shop & laundry",
+      description: zh
+        ? "五食堂北侧的弧形外教楼，一楼柱廊下是国际部超市和洗衣区。两处门面的左右顺序和图标为示意。"
+        : "The curved building north of Dining Hall 5 houses the international shop and laundry under its ground-floor arcade. The storefront order and icons are illustrative.",
+      closeup: {
+        label: zh ? "近看店面" : "View storefronts",
+        target: [604.22, 1.87, 309.82],
+        offset: [8.08, 0.14, 5.9],
+        span: 10.5,
+        minHeight: 5.8,
+        maxFov: 87,
+        yawLimit: 9,
+        perspective: true,
       },
     },
     {

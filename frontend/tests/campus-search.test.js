@@ -57,6 +57,10 @@ test.each([
   ["体育馆", "gym"],
   ["体育馆与大夏体育馆", "sport"],
   ["国际部门廊", "intl-gate"],
+  ["国际部超市", "intl-services"],
+  ["洗衣房", "intl-services"],
+  ["waijiaolou", "intl-services"],
+  ["laundry", "intl-services"],
 ])("bilingual lookup for %s prioritizes %s", (query, id) => {
   expect(ids(query)[0]).toBe(id);
   expect(ids(query, english)).toEqual(ids(query));

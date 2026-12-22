@@ -376,8 +376,37 @@ async function studyRoute(page, expectAssets, path) {
     await page.locator("[data-yard=false]").waitFor();
     assert.equal(new URL(page.url()).hash, "#landmark=" + id);
   }
-  for (const id of ["skybridge", "international", "entrance"]) {
-    await visitLandmark(page, id);
+  for (const id of [
+    "skybridge",
+    "international",
+    "intl-gate",
+    "hall-6",
+    "international-life",
+    "intl-services",
+    "dorm-10",
+    "dorm-11",
+    "courts",
+    "entrance",
+  ]) {
+    if (id === "intl-services") {
+      await page.click("button[data-landmark=intl-services]");
+      await page
+        .locator("[data-view=intl-services][data-detail-status=ready]")
+        .waitFor();
+      await page
+        .getByRole("button", {
+          name: path === "/tour/" ? "近看店面" : "View storefronts",
+        })
+        .click();
+      await page.locator("[data-closeup=true]").waitFor();
+      assert.equal(new URL(page.url()).hash, "#landmark=intl-services");
+      await page.click("button[data-landmark=international-life]");
+      await page
+        .locator("[data-view=international-life][data-detail-status=ready]")
+        .waitFor();
+    } else {
+      await visitLandmark(page, id);
+    }
     expectAssets(...overview, plaza, courts);
   }
 }

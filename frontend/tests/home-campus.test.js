@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldZones, zones } from "./campus-assets.mjs";
 
-test("Guiyang has five localized areas and 55 stops sharing five detail assets", () => {
+test("Guiyang has five localized areas and 56 stops sharing five detail assets", () => {
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
@@ -25,11 +25,11 @@ test("Guiyang has five localized areas and 55 stops sharing five detail assets",
   ]);
   for (const campus of [en, zh]) {
     expect(campus.overview.id).toBe("overview");
-    expect(campus.landmarks).toHaveLength(55);
-    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(55);
+    expect(campus.landmarks).toHaveLength(56);
+    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(56);
     expect(
       new Set(campus.landmarks.map(({ target }) => target.join(","))).size,
-    ).toBe(55);
+    ).toBe(56);
     for (const stop of campus.landmarks) {
       if (stop.area === "east") expect(stop.zone).toBe("east-sport");
       else expect(stop.zone).not.toBe("east-sport");
@@ -103,6 +103,7 @@ test("Guiyang has five localized areas and 55 stops sharing five detail assets",
       "basketball",
       "international",
       "international-dining",
+      "intl-services",
     ]);
     expect(
       [...new Set(campus.landmarks.map(({ zone }) => zone))].sort(),
@@ -111,7 +112,7 @@ test("Guiyang has five localized areas and 55 stops sharing five detail assets",
       campus.areas.map(
         ({ id }) => campus.landmarks.filter((stop) => stop.area === id).length,
       ),
-    ).toEqual([19, 8, 15, 5, 8]);
+    ).toEqual([19, 8, 15, 5, 9]);
     for (const { anchor, summary, pose } of campus.areas) {
       expect(
         [...pose.target, ...pose.offset, pose.span, pose.minHeight].every(

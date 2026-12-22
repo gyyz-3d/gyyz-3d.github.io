@@ -83,6 +83,7 @@ const paths = [
     "international-life",
     "international-dining",
   ],
+  ["international-dining", "intl-services", "international-life"],
   ["international-dining", "east"],
   ["basketball", "international"],
   [
@@ -392,9 +393,12 @@ export function showPin(
   if (!pin.area) return false;
   if (pin.parent) return pin.parent === stop?.id;
   if (!stop) return pin.area === area;
-  // The unnumbered faculty building shares the north bank with residences 8 and 9.
+  // Each dormitory group also overlooks one unnumbered faculty building.
   if (stop.dorms)
-    return stop.id === "residences" && pin.id === "faculty-residence";
+    return (
+      (stop.id === "residences" && pin.id === "faculty-residence") ||
+      (stop.id === "international-life" && pin.id === "intl-services")
+    );
   return !stop.parent && !!neighbors.get(stop.id)?.has(pin.id);
 }
 
