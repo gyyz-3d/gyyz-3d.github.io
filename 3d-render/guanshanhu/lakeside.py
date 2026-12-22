@@ -34,6 +34,12 @@ def north_block(m, detail):
             rear.box(x + 3.25, 12.96, 4.76, 1.32, 2.52, 0.46, BRICK)
     for y in (11.73, 14.62, 17.62):
         rear.beam(0, y, 5, 40, 0.16, 0.26, STONE)
+    if detail:
+        rear.face(0, 12.19, 5.08, 39, 0.094, "#c1cdcf")
+        for i in range(-17, 18):
+            rear.face(i * 1.13, 11.97, 5.07, 0.073, 0.45, "#778e9a")
+        for i in range(-2, 3):
+            rear.face(i * 6.5, 12.9, 3.11, 1.37, 2.95, "#304551")
     roof(rear, 41.3, 11.4, 18.26, 1.63, SLATE)
     for x, h in [(-17.7, 22.2), (12.8, 21.3)]:
         rear.box(x, h / 2, -3.5, 4.7, h, 4.6, "#c06646")
@@ -90,7 +96,10 @@ def balustrade(m, rim, detail):
             f.box(0, 1.12, 0, 0.31, 1.14, 0.32, STONE)
             f.tile(0, 1.69, 0, 0.37, 0.38, "#fff5df")
             f.box(length / 2, 1.49, 0, length, 0.13, 0.19, STONE)
-            f.face(length / 2, 0.97, 0.04, length - 0.5, 0.47, "#fff1e5")
+            if length > 0.58:
+                for side in (-1, 1):
+                    f.face(length / 2, 0.97, side * 0.04, length - 0.5, 0.47, "#fff1e5")
+                f.tile(length / 2, 1.315, 0, length, 0.18, STONE)
             f.face(length / 2, 1.37, 0, 0.1, 0.2, STONE)
 
 

@@ -426,6 +426,13 @@ def dorm(m, x, z, w, yaw, detail):
         if detail:
             front.beam(0, 3.31, 0, 5.22, 0.24, 1.51, trim)
             front.face(0, 1.6, 0.24, 4, 3.2, "#305366")
+            front.face(0, 2.69, 0.27, 4, 0.54, "#769caa")
+            for u in (-1.94, 0, 1.94):
+                front.face(u, 1.56, 0.3, 0.094, 3.12, trim)
+            for i in range(6):
+                y = 3.35 * i + 1.23
+                front.tile(0, y, 0.26, w - 1.6, 0.34, trim)
+                front.face(0, y - 0.05, 0.43, w - 1.6, 0.11, "#c9c4bd")
         end = f.at(side * w / 2, 0, -side * tau / 4)
         # The narrow stair windows are set in plain brick end walls.
         for i in range(6):
@@ -467,6 +474,13 @@ def north(m, detail):
     for i in range(25):
         for z in (-10, 9):
             patch(m, 64 + 4 * i, z, 0.16, 7, CREAM, 0.03, 0.09)
+    if detail:
+        # Stay clear of the Zhongshan gate opening and the dining junction.
+        for x in (70, 90, 110):
+            y = grade(x, 48)
+            m.box(x, y + 2.31, 48, 0.14, 4.62, 0.14, "#58656a")
+            m.box(x, y + 4.68, 48, 0.59, 0.25, 0.59, "#fff4c9")
+            m.box(x, y + 4.85, 48, 0.75, 0.1, 0.75, "#475664")
     # Two-storey medical station with a glazed return and open trellis.
     station = Frame(m, detail, 205, 176, -0.43)
     station.box(0, 4, 0, 26, 8, 11, BRICK)
@@ -482,7 +496,19 @@ def north(m, detail):
             station.face(0.16, y, side * 5.62, 24.6, 2.25, "#508197")
             if detail:
                 for i in range(19):
-                    station.box(i * 1.32 - 11.8, y, side * 5.69, 0.12, 2.34, 0.14, CREAM)
+                    # Mullions meet both rails and return to the glass.
+                    u = i * 1.32 - 11.8
+                    station.face(u, y, side * 5.76, 0.12, 2.34, CREAM)
+                    for edge in (u - 0.06, u + 0.06):
+                        station.quad((edge, y - 1.17, side * 5.62), (edge, y + 1.17, side * 5.62),
+                                     (edge, y + 1.17, side * 5.76), (edge, y - 1.17, side * 5.76), "#aca697")
+                for sign in (-1, 1):
+                    station.box(0.08, y + sign * 1.17, side * 5.68, 24.1, 0.12, 0.32, CREAM)
+                station.face(0.08, y + 0.54, side * 5.68, 24, 0.075, "#c3d5c9")
+    if detail:
+        for i in range(7):
+            station.tile(-15.65, 3.67, (i - 3) * 1.62, 5.18, 0.074, "#958979")
+        station.box(-15.7, 8.04, 0, 0.19, 0.22, 11, CREAM)
     station.box(-15.75, 3.47, 0, 5.52, 0.33, 11.42, CREAM)
     station.box(-15.75, 1.69, 0, 5.1, 3.42, 10.78, BRICK)
     dining(m, detail)
@@ -614,6 +640,7 @@ def dining_stair(f):
         f.tile(0, y, z - run / steps / 2, 2 * width, run / steps, stone)
         if f.detail:
             f.face(0, y - 0.02, z + 0.022, 2 * width, 0.035, "#6e6e69")
+            f.tile(0, y + 0.019, z - 0.08, 2 * width - 0.22, 0.073, "#f9dfa3")
             for j in range(-2, 3):
                 f.face(
                     j * 1.3 + 0.24 * (-1) ** i,
