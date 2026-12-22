@@ -1,6 +1,6 @@
 # Rebuilding the campus miniatures
 
-Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates an overview per campus and five Guanshanhu and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Bun compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
+Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates an overview per campus and six Guanshanhu and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Bun compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
 
 When an overview changes, run `pixi run poster` to regenerate both transparent WebPs with the viewer's cameras and lighting. The poster script reads the public directory even after a preview build. Install Chromium with `pixi run browser` before the first run. Commit the generator and updated [assets](../docs/assets.md) together.
 
@@ -11,8 +11,8 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | Source | Contents |
 | --- | --- |
 | `__init__.py` | Terrain assembly and zone selection |
-| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts and the Hall 6 landing. |
-| `landscape.py` | Base, ridges, roads, vegetation, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
+| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, north, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts, Hall 6 landing, trail edges, terrace stairs and science portico. |
+| `landscape.py` | Base, ridges, roads, vegetation, interchangeable forest path, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
 | `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
 | `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk, cascades and bust |
 | `architecture.py` | Central Square, Yiqun facade and passage, teaching courts and the three glazed levels connecting Qiyi and Senxun |
@@ -30,7 +30,8 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `sports.py` | Both sports grounds, the bowed west stand guardrail, four light towers, Daxia Gymnasium and flagpoles, and the two shells of the shared gym and pool roof |
 | `east.py` | Inferred east extension, street elevations, approach and mesh fence after 吴昊俣 (qualiawu) |
 | `arts.py` | Upper science plaza, planted banks, retaining wall, railings and stairs down to the concert hall |
-| `science.py` | Stepped brick wings, two silver domes, entrance lettering, canopy and clipped hedges |
+| `science.py` | Stepped brick wings, two silver domes, entrance lettering, opening sashes and clipped hedges |
+| `portico.py` | Science entrance piers, gable, two-line inscription, signature and simplified reliefs |
 | `concert.py` | Curved foyer, projecting stair bay, canopy cables, roof ribs, blue vault and stage house |
 
 ## Xingtan Lane · [xingtan/](xingtan/)

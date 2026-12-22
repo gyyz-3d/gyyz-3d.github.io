@@ -4,7 +4,7 @@
 
 - `frontend/app/` 存放 Next.js 路由和样式。中文漫游页 `/tour/` 与英文漫游页 `/en/tour/` 的功能需保持一致。
 - `frontend/src/ui/` 存放 React 组件。在 `frontend/src/scenes/` 中，观山湖和杏坛巷的地标与镜头分别由 `guiyang-campus.ts` 和 `old-campus.ts` 定义，附近目的地由 `campus-navigation.ts` 管理。
-- `3d-render/` 生成 `frontend/public/campus-preview/` 中的模型。通过[建模指南](3d-render/README.md)定位建筑模块，通过[资源映射](docs/assets.md)查找对应的近景文件。观山湖和杏坛巷的建模代码分别位于 `guanshanhu/` 和 `xingtan/`，观山湖有五个近景文件，杏坛巷有四个。
+- `3d-render/` 生成 `frontend/public/campus-preview/` 中的模型。通过[建模指南](3d-render/README.md)定位建筑模块，通过[资源映射](docs/assets.md)查找对应的近景文件。观山湖和杏坛巷的建模代码分别位于 `guanshanhu/` 和 `xingtan/`，观山湖有六个近景文件，杏坛巷有四个。
 
 ## 本地开发
 
@@ -22,7 +22,7 @@
 | `pixi run e2e` | 构建并用 Playwright 测试静态站点 |
 | `pixi run benchmark` | 构建静态站点并评估桌面和模拟手机的模型加载性能 |
 | `pixi run benchmark-flights` | 采集观山湖运动区镜头过渡的动画帧间隔 |
-| `pixi run verify-assets` | 对比最新导出与仓库中的十三份校园资源 |
+| `pixi run verify-assets` | 对比最新导出与仓库中的十四份校园资源 |
 
 修改模型几何后执行 `pixi run render`。全景发生变化时用 `pixi run poster` 更新海报。生成器和对应资源一并提交。
 
