@@ -61,7 +61,7 @@ pixi run render
 pixi run poster
 ```
 
-`render` 在两个校区的模型均通过体积和几何预算检查后替换十个 GLB。试渲染可用 `pixi run render --output /tmp/gyyz-preview` 指定其他目录。全景变化时执行 `poster`，它始终从前端公开目录读取两份全景，使用各自的初始相机和导览光照生成两张 1200 × 800 透明 WebP。生成器和对应资源一并提交。
+`render` 在两个校区的模型均通过体积和几何预算检查后替换十一份 GLB。试渲染可用 `pixi run render --output /tmp/gyyz-preview` 指定其他目录。全景变化时执行 `poster`，它始终从前端公开目录读取两份全景，使用各自的初始相机和导览光照生成两张 1200 × 800 透明 WebP。生成器和对应资源一并提交。
 
 ## 检查与静态导出
 
