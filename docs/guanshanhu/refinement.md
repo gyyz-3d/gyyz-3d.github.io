@@ -1,5 +1,48 @@
 # 观山湖校区精修验收记录
 
+## 北部生活区
+
+`0310162` 依据[七张补图与参考工程](references.md#北部生活区实景复核)更新了北部生活区。观山湖的五个导览分区保持不变，共有 63 个地标，生活区占 22 个。下列地址可用于 `/tour/` 和 `/en/tour/`。
+
+| 入口 | 观察内容 |
+| --- | --- |
+| `#landmark=campus-supermarket` | 在校史墙对面找木色店招，点「看转角」同看超市和第三食堂。可搜索「三号门超市」 |
+| `#landmark=dining` | 沿室外梯看二层第二食堂。选择「第三食堂」进入 `#landmark=hall-3`，从南楼东侧看一层红白门牌与玻璃门 |
+| `#landmark=residences` | 查看 1–9 栋楼号和两条庭院连廊。选择 4 栋进入 `#landmark=dorm-4`，点「走进连廊」看门牌、顶灯、管线与半开门后的通道 |
+| `#landmark=changhong-boya` | 在 1 栋南侧椭圆草坪看石柱花廊与条凳。点「近看坐像」看长须、交握的手、膝上的格表和石座 |
+| `#landmark=lake` | 点「近看湖岸」从石栏、花树与长尾雕塑望向北岸。选 `#landmark=faculty-residence` 后可「近看外廊」 |
+| `#landmark=clinic` | 从路口看医疗站的挑架、玻璃端头与平台。点「近看门廊」检查花池、台阶及坡脚净空 |
+
+### 同机位对照
+
+左列为 `712af67`，右列为 `0310162`。两侧用相同的新机位直接离线渲染导出的 GLB，采用近似日照，省略界面标记。最后一组使用竖屏画幅。浏览器交互另行测试。
+
+| 机位 | 精修前 | 精修后 |
+| --- | --- | --- |
+| 食堂南楼转角 | ![原来的南楼窗带](north-views/campus-supermarket-detail-before.png) | ![超市店面与转角另一侧的第三食堂](north-views/campus-supermarket-detail-after.png) |
+| 宿舍 4 栋 | ![原来的封闭入口](north-views/dorm-4-detail-before.png) | ![白柱连廊、门牌和通道](north-views/dorm-4-detail-after.png) |
+| 丫丫湖西岸 | ![原来的石栏和湖岸](north-views/lake-detail-before.png) | ![花树、石栏、长尾雕塑和北岸外廊](north-views/lake-detail-after.png) |
+| 医疗站 | ![原有窗带和坡脚](north-views/clinic-detail-before.png) | ![门廊入口与花池前的铺地](north-views/clinic-detail-after.png) |
+| 1 栋南侧 | ![原来的椭圆草坪](north-views/changhong-boya-before.png) | ![石柱长廊、花树和坐像](north-views/changhong-boya-after.png) |
+| 长虹博雅坐像 | ![原来的草地与树列](north-views/changhong-boya-detail-before.png) | ![坐像的衣褶、格表和交叠的双腿](north-views/changhong-boya-detail-after.png) |
+
+### 加载与预算
+
+原北部近景为 172,372 字节。精修后四份文件合计 1,295,956 字节，进入分区只用全景，选中地标后才请求相应的一份。选择超市、食堂、医疗站可共用 `services`，选择教师宿舍和湖岸可共用 `north`。第三食堂属于学生食堂的子站。切换近看角度时保留地址与模型。校史墙与模范门沿用 `sport`，国际部的超市与洗衣房仍在 `courts`。
+
+| 资源 | 三角面 | 图元批次 | 传输字节 | 压缩前 GLB 字节 |
+| --- | ---: | ---: | ---: | ---: |
+| 全景 | 86,838 | 11 | 663,172 | 1,602,604 |
+| 丫丫湖与教师宿舍 `north` | 45,653 | 1 | 268,816 | 697,852 |
+| 学生宿舍 `residences` | 40,224 | 1 | 340,148 | 889,640 |
+| 食堂、校园超市、医疗站与中山门周边 `services` | 36,167 | 1 | 230,748 | 694,952 |
+| 长虹博雅 `boya` | 56,919 | 1 | 456,244 | 1,087,260 |
+| 医疗站附近坡脚相邻的毓翠山 `hill` | 42,047 | 1 | 307,364 | 859,272 |
+
+全景比上一版增加 25,276 字节。各份模型均符合[单份 90,000 个三角面、传输 768 KiB 的上限](../assets.md#performance-budgets)。观山湖海报为 147,174 字节。16 份 GLB 独立重建后逐字节一致，静态导出的 18 份校园资源与源文件一致。
+
+13 项 Python 测试、89 项前端单元测试和 41 项 Chromium 端到端检查通过。模型检测覆盖超市、第三食堂和 4 栋的门内视线，以及湖岸、坐像和入口标识的遮挡。中英文桌面与模拟触控路线检查分区进入、近看切换、跨区加载和重访复用。未做真机性能测量。
+
 ## 书院与苾园秋景复核
 
 `85968fb` 在 `bf5dc17` 的基础上按[五张实景图](references.md#书院与苾园秋景复核)复核书院、铜像和池岸。沿用观山湖的 60 个地标与七份近景。以下各站均可从 `/tour/` 或 `/en/tour/` 进入。

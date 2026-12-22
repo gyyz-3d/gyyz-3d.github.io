@@ -9,13 +9,15 @@
 | 原站 | 近景 | 关联设施与定位 |
 | --- | --- | --- |
 | 丫丫湖 `lake` | north | 俯视目标 [325, 8, 42]。从西岸雕塑望向 9 栋东侧教师宿舍 (340, −16) |
-| 学生宿舍 `residences` | north | 1–9 栋见下。东南路口另有医疗站实体 (205, 176) |
-| 学生食堂 `dining` | north | 北、南两段建筑 (89, 79)、(92, 132)。第二食堂挂牌门框约 [96.21, 5.93, 99.22]，外梯镜头 [101, 3.52, 105.04] |
+| 学生宿舍 `residences` | residences | 1–9 栋见下。4 栋的白柱连廊通向门牌 [242.43, 2.93, 74.46] |
+| 学生食堂 `dining` | services | 北、南两段建筑 (89, 79)、(92, 132)。第二食堂挂牌门框约 [96.21, 5.93, 99.22]，外梯镜头 [101, 3.52, 105.04] |
 | 校史墙与模范门 `history` | sport | 校史墙沿坡道延伸，原站 [106, 0.65, 176]。模范门即三号门 [58, 0.72, 172] |
 
 楼号沿用场景的 `dorms` 标签，取景时需下移至楼体。1–3 栋依次为 (177, 88)、(174, 47)、(240, 43)，4–6 栋为 (243, 84)、(247, 122)、(297, 136)，7–9 栋为 (353, 145)、(229, 0)、(283, -7)。
 
-模型依据见 [landscape.py](../3d-render/guanshanhu/landscape.py) 的 `north`、`dining`、`dining_stair`、`dining_door`，以及 [history.py](../3d-render/guanshanhu/history.py) 和 [mofan.py](../3d-render/guanshanhu/mofan.py)。挂牌入口由楼梯局部坐标正侧门框换算，不能据此推定整栋用途。
+- [长虹博雅](../3d-render/guanshanhu/boya.py) `changhong-boya` 使用 `boya` 近景。1 栋南侧椭圆草坪中央为花廊 (181, 120.2) 和坐像 (181, 129)。
+- [校园超市](../3d-render/guanshanhu/dining.py) `campus-supermarket` 位于校史墙对面，店招约 [92.88, 3.3, 153.64]。转角第三食堂 `hall-3` 门牌约 [110.73, 2.28, 143.33]。学生食堂、超市、[医疗站](../3d-render/guanshanhu/clinic.py) (205, 176) 与中山门入口共用 `services`。第二、第三食堂的挂牌仅用于定位入口。
+- [校史墙](../3d-render/guanshanhu/history.py)与[模范门](../3d-render/guanshanhu/mofan.py)沿用 `sport` 近景。
 
 ## 西运动区 west
 
@@ -76,11 +78,11 @@
 
 ## 新增目的地
 
-共复用 22 个原站和 38 个独立视角，覆盖 60 个可搜索地标。
+共复用 22 个原站和 41 个独立视角，覆盖 63 个可搜索地标。
 
 | 分区 | 原站 + 新增 | 新增 ID |
 | --- | --- | --- |
-| 生活区 | 4 + 15 | `faculty-residence`、 `clinic`、`hall-2`、`history-wall`、`mofan`、`zhongshan-gate`、`dorm-1` 至 `dorm-9` |
+| 生活区 | 4 + 18 | `faculty-residence`、`clinic`、`changhong-boya`、`campus-supermarket`、`hall-3`、`hall-2`、`history-wall`、`mofan`、`zhongshan-gate`、`dorm-1` 至 `dorm-9` |
 | 西运动区 | 2 + 6 | `gym`、`pool`、`daxia-gym`、`west-flags`、`west-football`、`shiyuan-gate` |
 | 教学文艺 | 10 + 9 | `yucui`、`nanming`、`spring-fruit`、`plaza-flags`、`bi-garden`、`centenary-roots`、`li-duanfen`、`pavilion`、`centenary` |
 | 东运动区 | 3 + 2 | `east-football`、`daxia-gate` |

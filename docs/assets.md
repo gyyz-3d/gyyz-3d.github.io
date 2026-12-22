@@ -2,9 +2,9 @@
 
 Guiyang No. 1 High School has two illustrated miniatures. The [model generator](../3d-render/README.md) and reference indexes for [Guanshanhu](guanshanhu/references.md) and [Xingtan Lane](xingtan/references.md) live outside the static site. No reference photos or map imagery are embedded in the models.
 
-Guanshanhu has eight GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
+Guanshanhu has eleven GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
 
-All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 768 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all fifteen exported files against the originals.
+All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 768 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all eighteen exported files against the originals.
 
 ## Xingtan Lane
 
@@ -19,7 +19,7 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 
 ## Guanshanhu
 
-`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Sixty stops](landmark-inventory.md) in five areas share seven detail files. Residence numbers are viewer labels only. Neither level of geometry contains dormitory number plaques. The Yaya Lake shoreline, Central Square sculpture, Yiqun passage, three teaching building names, three badminton courtyards, Yucui Hill trail, science centre entrance, concert hall canopy, academy pavilion and cascades, Li Duanfen portrait, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, shop and laundry storefronts, main dining stairs, gym exterior stairs, east court railing, track flagpoles, west stand from the football pitch and Mofan Gate (Gate 3) have optional close-ups within their stops.
+`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Sixty-three stops](landmark-inventory.md) in five areas share ten detail files. All eleven student buildings have numbered viewer labels. Only Residence 4 has a physical number plaque in its detail model. The Yaya Lake shoreline, faculty gallery, Residence 4 walkway, Changhong Boya bronze, medical station entrance, supermarket corner, Central Square sculpture, Yiqun passage, three teaching building names, three badminton courtyards, Yucui Hill trail, science centre entrance, concert hall canopy, academy pavilion and cascades, Li Duanfen portrait, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, shop and laundry storefronts, main dining stairs, gym exterior stairs, east court railing, track flagpoles, west stand from the football pitch and Mofan Gate (Gate 3) have optional close-ups within their stops.
 
 | File | Overview group | Landmarks |
 | --- | --- | --- |
@@ -29,9 +29,12 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 | `guiyang-east-sport.glb` | `zone_east-sport` | East track, pitch, lower basketball courts, stairs, tennis courts, Daxia Gate area and the estimated east extension (look east from the track) |
 | `guiyang-hill.glb` | `zone_hill` | Yucui Hill trail and stairs, library and centenary sculpture, terraced Science and Arts Centre with twin silver domes and a gabled portico, terrace steps and the Concert Hall with its suspended canopy |
 | `guiyang-garden.glb` | `zone_garden` | Zhengben Academy, Bi Garden moon gate, Roots of a Century stone, Li Duanfen bust, pavilion, boardwalk and twin cascades |
-| `guiyang-north.glb` | `zone_north` | Yaya Lake with its stone railing, dinosaur sculpture and faculty residence on the north bank, medical station, residences 1–9, Zhongshan Gate area and student dining with outdoor stairs |
+| `guiyang-north.glb` | `zone_north` | Yaya Lake, pale stone balustrade, flowering trees, dinosaur sculpture and faculty residence with an open upper gallery |
+| `guiyang-residences.glb` | `zone_residences` | Residences 1–9 and the covered walks between 1 and 2 and between 3 and 4 |
+| `guiyang-boya.glb` | `zone_boya` | Changhong Boya, the seated bronze and pergola south of Residence 1 |
+| `guiyang-services.glb` | `zone_services` | Medical station, Zhongshan Gate approach, dining stairs and Halls 2 and 3, campus supermarket across from the history wall |
 
-The ridge, trees and curbs stay in the base. The hill detail replaces the simplified trail, science centre, concert hall and library. The academy and its four child stops load the garden detail once. The hall and pavilion view and the bronze portrait reuse that model. Switching either view keeps the selected address. The stone by the pond and the silver sculpture outside the library have different models and addresses. Moving from the library to the lake loads the north detail once. Returning to the library reuses the cached hill detail.
+The ridge, trees and curbs stay in the base. The hill detail replaces the simplified trail, science centre, concert hall and library. The academy and its four child stops load the garden detail once. The hall and pavilion view and the bronze portrait reuse that model. Switching either view keeps the selected address. The stone by the pond and the silver sculpture outside the library have different models and addresses. Moving from the library to the lake loads the north detail once. Both lake stops share that file. A visit to the residences, the pergola or the dining halls loads only the corresponding file. The international shop remains part of the courts detail. Returning to the library reuses the cached hill detail.
 
 The shareable `#zone=` value identifies a visitor area. Only the selected landmark’s `zone` determines the detail file. Gates 2, 4 and 5 are illustrative structures in the base mesh. Selecting one also loads the detail for its surroundings.
 

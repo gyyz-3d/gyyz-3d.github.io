@@ -1,6 +1,6 @@
 # Rebuilding the campus miniatures
 
-Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates an overview per campus and seven Guanshanhu and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Bun compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
+Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates an overview per campus and ten Guanshanhu and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Bun compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
 
 When an overview changes, run `pixi run poster` to regenerate both transparent WebPs with the viewer's cameras and lighting. The poster script reads the public directory even after a preview build. Install Chromium with `pixi run browser` before the first run. Commit the generator and updated [assets](../docs/assets.md) together.
 
@@ -11,9 +11,13 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | Source | Contents |
 | --- | --- |
 | `__init__.py` | Terrain assembly and zone selection |
-| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, garden, north, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts, Hall 6 landing, trail edges, terrace stairs, science portico and the moon gate, stone, academy and bronze inscriptions. |
-| `landscape.py` | Base, ridges, roads, vegetation, interchangeable forest path, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
+| `solids.py` | Remove triangles enclosed in opaque boxes within a detailed mesh outside the plaza and east sports zones. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts, Hall 6 landing, trail edges, terrace stairs, science portico and the moon gate, stone, academy and bronze inscriptions. |
+| `landscape.py` | Base, ridges, roads, vegetation, interchangeable forest path, Zhongshan Gate approach, lake and the lane beneath the glazed walkway |
 | `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
+| `residences.py` | Residences 1–9, white covered walks, courtyard paving and the sign and open door at Residence 4 |
+| `boya.py`, `boya_statue.py` | Changhong Boya lawn south of Residence 1, flowering trees, vine pergola, stone benches and the seated bronze |
+| `dining.py` | Dining buildings, upper landing with Hall 2, the supermarket facing the history wall and Hall 3 around the corner |
+| `clinic.py` | Two-storey medical station, glazed end, trellis, entrance and paved approach |
 | `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, the academy grounds, tiled pavilion, red-railed walk and twin cascades |
 | `academy_hall.py` | Zhengben Academy gable, right-to-left brush lettering, half-open lattice doors and paired pendant lanterns |
 | `garden_planting.py` | Maples, pruned pine, shrubs, waterside foliage, stepping stones, lamps and the garden crossing |
