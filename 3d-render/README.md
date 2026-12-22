@@ -11,7 +11,7 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | Source | Contents |
 | --- | --- |
 | `__init__.py` | Terrain assembly and zone selection |
-| `solids.py` | Remove triangles enclosed in opaque boxes within the same hill or courts detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes. |
+| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes and the slope at Gate 3. |
 | `landscape.py` | Base, ridges, roads, vegetation, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
 | `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
 | `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk, cascades and bust |
@@ -25,9 +25,9 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `international.py` | International courtyard, bilingual inscriptions and gateway lettering, dining halls and residences |
 | `intl_bridge.py` | Shared entrance coordinates, two open end walls, short vestibules and the pedestrian deck above the drive |
 | `intl_lane.py` | Approach, dining stair and upper doorway, lighting, trees and planters. The stair landing and bridge use the same `LEVEL` |
-| `history.py` | Gate apron, lighting, signs, terracotta relief, railings and tree-lined walk on the sports side of the slope |
+| `history.py` | Gate apron, lighting, signs, terracotta relief, railings, sloping kerbs with two road openings and tree-lined walk on the sports side of the slope |
 | `mofan.py` | Gate 3 stone portal, six soffit plaques, pedestrian and vehicle gates, blue-roofed booth and convex mirror |
-| `sports.py` | Both sports grounds, Daxia Gymnasium and flagpoles, oval gym and shared drawing helpers |
+| `sports.py` | Both sports grounds, the bowed west stand guardrail, four light towers, Daxia Gymnasium and flagpoles, and the two shells of the shared gym and pool roof |
 | `east.py` | Inferred east extension, street elevations, approach and mesh fence after 吴昊俣 (qualiawu) |
 | `arts.py` | Upper science plaza, planted banks, retaining wall, railings and stairs down to the concert hall |
 | `science.py` | Stepped brick wings, two silver domes, entrance lettering, canopy and clipped hedges |

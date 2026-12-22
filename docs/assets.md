@@ -19,7 +19,7 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 
 ## Guanshanhu
 
-`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Fifty-five stops](landmark-inventory.md) in five areas share five detail files. Residence numbers are viewer labels only. Neither level of geometry contains dormitory number plaques. The Yaya Lake shoreline, Nanming Square sculpture, three teaching building names, three badminton courtyards, science centre entrance, concert hall canopy, academy pavilion and cascades, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, main dining stairs, gym exterior stairs, east court railing, track flagpoles and Mofan Gate (Gate 3) have optional close-ups within their stops.
+`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Fifty-five stops](landmark-inventory.md) in five areas share five detail files. Residence numbers are viewer labels only. Neither level of geometry contains dormitory number plaques. The Yaya Lake shoreline, Nanming Square sculpture, three teaching building names, three badminton courtyards, science centre entrance, concert hall canopy, academy pavilion and cascades, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, main dining stairs, gym exterior stairs, east court railing, track flagpoles, west stand from the football pitch and Mofan Gate (Gate 3) have optional close-ups within their stops.
 
 | File | Overview group | Landmarks |
 | --- | --- | --- |
