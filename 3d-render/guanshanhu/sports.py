@@ -21,7 +21,6 @@ from court import (
     strip,
 )
 
-from . import history
 from .landscape import BASKETBALL_BOUNDS, EAST_TRACK
 from .school_flag import school_flag
 
@@ -166,6 +165,22 @@ def track(m, east, detail):
             m.box(x, 1.31, z, 6.1, 0.2, 3.6, "#e2dac8")
 
 
+def aisle_step(m, s, x, z, low, high):
+    """Fit two walking steps to each seat row, leaving a full landing at the back."""
+    mid = (low + high) / 2
+    left, right = z - 0.58, z + 0.58
+    front, back = x - 0.52 * s, x - 0.02 * s
+    for face, bottom, top in ((front, low, mid), (back, mid, high)):
+        # The inset step projects over the previous row. Stay clear of the
+        # original riser and pick out the tread nose in pale stone.
+        m.quad((face, bottom, left), (face, top, left),
+               (face, top, right), (face, bottom, right), SHADOW)
+        rect(m, face + 0.05 * s, top, z, 0.1, 1.16, "#fff0cd")
+        rect(m, face + 0.3 * s, top, z, 0.4, 1.16, PAVING)
+    for side in (left, right):
+        m.quad((front, low, side), (front, mid, side), (back, mid, side), (back, low, side), SHADOW)
+
+
 def bleachers(m, s, detail):
     """Two stepped banks flank a level centre deck on each long side."""
     east = s > 0
@@ -206,14 +221,9 @@ def bleachers(m, s, detail):
                             (face, face, color, color),
                         )
                 for z in (a + 0.6 * sign, (a + b) / 2, b - 0.6 * sign):
-                    rect(m, x + 0.5 * s, y + 0.02, z, 1, 1.16, PAVING)
-                    m.quad(
-                        (x - 0.02 * s, height, z - 0.58),
-                        (x - 0.02 * s, y, z - 0.58),
-                        (x - 0.02 * s, y, z + 0.58),
-                        (x - 0.02 * s, height, z + 0.58),
-                        SHADOW,
-                    )
+                    aisle_step(m, s, x, z, height + 0.02 if i else height, y + 0.02)
+                    if i == 7:
+                        rect(m, x + 0.74 * s, y + 0.02, z, 0.52, 1.16, PAVING)
             height = y
         m.quad((rear, 0, a), (rear, height, a), (rear, height, b), (rear, 0, b), SHADOW)
     if detail:
@@ -242,6 +252,16 @@ def west_deck(m, front, deck, gap):
         for z in (-gap, gap):
             m.quad((front, lo, z), (front + a, lo, z), (front + b, hi, z), (front, hi, z), shade)
     rect(m, front + 0.43, deck + 0.028, 0, 0.86, gap * 2, PAVING)
+    # Follow the folds with a narrow reveal and a rolled orange lip.
+    for x, y, color in ((0.41, 0.62, "#ad5426"), (0.79, 1.24, "#df7e2e"), (0.86, deck - 0.07, "#ffbf68")):
+        m.box(front + x, y, 0, 0.11, 0.09, 2 * gap, color)
+    # Return the guardrail along each raised edge, stopping before the
+    # adjacent stairs reach the deck.
+    for z in (-gap, gap):
+        for j in range(4):
+            m.box(front - 0.55 - 1.38 * j, deck + 0.57, z, 0.1, 1.14, 0.1, WHITE)
+        for h in (0.16, 0.42, 0.68, 0.92, 1.14):
+            m.box(front - 1.9, deck + h, z, 5.68, 0.086, 0.095, WHITE)
     for i in range(17):
         z = gap * (i / 8 - 1)
         for h, x, lift, dx in ((0, 0.79, 0.58, 0.18), (0.58, 0.97, 0.56, -0.1)):
@@ -351,12 +371,15 @@ def west_shelter(m, detail):
             z = a + (b - a) * i / count
             if sign and not i:
                 continue
-            picket(m, -54, (h + 0.1) / 2, z, 0.29, h + 0.1, SLATE)
             if detail:
+                m.box(-54, (h + 0.1) / 2, z, 0.29, h + 0.1, 0.29, SLATE)
+                m.box(-54, h - 0.4, z, 0.42, 0.38, 0.43, trim)
                 if i and i < count:
                     truss(m, arch(z, h, rise), 0.29, trim)
                 y = h + 0.92 * rise
                 m.quad((-54, h - 2.3, z), (-51, y, z), (-51, y - 0.26, z), (-54, h - 2.56, z), SLATE)
+            else:
+                picket(m, -54, (h + 0.1) / 2, z, 0.29, h + 0.1, SLATE)
         if detail:
             # Long purlins underneath the arches. Keep the central bay blue.
             for x, y, _ in arch(0, h, rise)[1:-1:2]:
@@ -1003,6 +1026,11 @@ def oval_roof(m, detail):
 
 def oval_south_entry(m):
     w = 15
+    # Bridge the rounded plinth and the straight top tread at one level.
+    threshold, stair = 38.58, 43 - 0.69 / 2
+    m.box(0, 0.61, (threshold + stair) / 2, 16, 0.83, stair - threshold, PAVING)
+    for j in range(6):
+        rect(m, 0, 1.04 - j * 0.13, 43.26 + j * 0.65, 15.8 + j * 0.7, 0.12, LIGHT)
     m.box(0, 2.95, 37.49, w, 4.05, 2.19, "#365669")
     m.box(0, 4.96, 38.58, w + 0.4, 0.28, 0.74, STEEL)
     for i in range(11):
@@ -1142,7 +1170,7 @@ def oval_hall(mesh, detail):
         (4, 0.22, 3, 0.62, "#baad96"),
         (3, 0.62, 2, 0.97, LIGHT),
         (2, 0.97, -4, 1, "#b9ad99"),
-        (-4, 1, -4, 8.62, "#284451"),
+        (-4, 1, -4, 8.62, ("#193444", "#537f8a", "#537f8a", "#193444") if detail else "#284451"),
         (-4, 8.62, -1.2, 8.84, "#474d51"),
         (-1.2, 8.84, -0.54, 9.77, "#899296"),
         (-0.54, 9.77, -1.4, 10.78, "#c6cfd1"),
@@ -1170,6 +1198,16 @@ def oval_hall(mesh, detail):
         if sin((a + b) / 2) < -0.7:
             m.quad(pt(a, 4.89, -3.8), pt(b, 4.89, -3.8), pt(b, 8.48, -3.8), pt(a, 8.48, -3.8), "#d5d6cf")
             if detail:
+                # Recesses between the pale panels and a continuous
+                # projecting sill above the lower glass seen from the stairs.
+                m.quad(pt(a, 4.89, -3.77), pt(a + 0.002, 4.89, -3.77),
+                       pt(a + 0.002, 8.48, -3.77), pt(a, 8.48, -3.77), "#99a4a5")
+                for y, r, h, d, shade in (
+                    (4.71, -4, 4.82, -3.62, SLATE),
+                    (4.82, -3.62, 4.96, -3.62, "#eef0e6"),
+                    (4.96, -3.62, 4.96, -3.82, STEEL),
+                ):
+                    m.quad(pt(a, y, r), pt(b, y, r), pt(b, h, d), pt(a, h, d), shade)
                 for y in (6.06, 7.28):
                     m.quad(
                         pt(a, y, -3.76),
@@ -1220,10 +1258,16 @@ def oval_hall(mesh, detail):
     pool_stairs(Frame(m, 0, 0, pi), detail)
     for s in (-1, 1):
         m.box(33.8 * s, 4.6, 0, 8.2, 0.6, 15, SLATE)
+        if detail:
+            m.box(33.8 * s, 0.56, 0, 4.25, 0.9, 14, PAVING)
+            m.box(37.9 * s, 4.6, 0, 0.17, 0.24, 15.1, LIGHT)
         for z in (-6.5, 6.5):
             m.box(37 * s, 2.42, z, 0.66, 4.42, 0.66, LIGHT)
-        for i in range(5):
-            m.box((36.25 + i * 0.65) * s, 0.56 - i * 0.055, 0, 0.69, 0.9 - i * 0.11, 14, PAVING)
+        count, tread = (7, 0.65) if detail else (5, 0.69)
+        for i in range(count):
+            m.box((36.25 + i * 0.65) * s, 0.56 - i * 0.055, 0, tread, 0.9 - i * 0.11, 14, PAVING)
+            if detail:
+                rect(m, (36.5 + i * 0.65) * s, 1.025 - i * 0.11, 0, 0.12, 13.9, LIGHT)
     # Broad southern entrance and short returns at the foot of the steps.
     m.box(0, 5.64, 40.78, 16.6, 0.43, 6.77, SLATE)
     m.box(0, 5.64, 44.14, 16.7, 0.24, 0.25, LIGHT)
@@ -1330,7 +1374,6 @@ def west_forecourt(mesh, detail):
 
 
 def build(mesh, detail):
-    history.build(mesh, detail)
     west = Frame(mesh, 116.5, 273, -0.033)
     track(west, False, detail)
     track_flag(Frame(west, 0, 67, pi), detail)

@@ -29,6 +29,7 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
     ]),
     [stop("courts"), stop("skybridge")],
     [stop("senxun"), stop("skybridge")],
+    [stop("yucui"), stop("yucui").closeup],
     [stop("science"), stop("science").closeup],
     [stop("music"), stop("music").closeup],
     [stop("science"), stop("academy")],
@@ -48,6 +49,7 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
     [stop("changhong-boya"), stop("changhong-boya").closeup],
     [stop("clinic"), stop("clinic").closeup],
     [stop("dorm-4"), stop("dorm-4").closeup],
+    [stop("dining"), stop("hall-2")],
     [stop("dining"), stop("hall-3")],
     [stop("dining"), stop("dining").closeup],
   ]) {

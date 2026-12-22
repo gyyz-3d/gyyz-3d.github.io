@@ -234,8 +234,19 @@ def gate_walk(m, detail):
         m.box(53.75, ground + 0.105, z, 20.5, 0.124, 0.2, "#aaa397")
     for i in range(23):
         patch(m, 44 + i * 0.52, 167.14, 0.024, 2.3, "#997f69", y=0.097)
+        patch(m, 44 + i * 0.52, 177.74, 0.024, 4.04, "#997f69", y=0.097)
     for i in range(7):
         patch(m, 49.6, 166.06 + i * 0.35, 12.2, 0.017, "#927966", y=0.102)
+    for i in range(11):
+        patch(m, 49.6, 175.89 + i * 0.35, 12.2, 0.017, "#927966", y=0.102)
+    # Set the street tree into a smaller version of the uphill grates.
+    # The lamp base and the kerb cut down the available paving here.
+    patch(m, 53.32, 167.64, 1.44, 1.18, "#d4bda0", y=0.117)
+    patch(m, 53.32, 167.64, 1.24, 0.98, "#51483e", y=0.126)
+    for sign in (-1, 1):
+        for j in range(3):
+            patch(m, 53.32 + sign * (0.32 + 0.11 * j), 167.64, 0.052, 0.93, METAL, y=0.138)
+        patch(m, 53.32, 167.64 + sign * 0.36, 0.58, 0.06, METAL, y=0.138)
     patch(m, 50.95, 168.96, 0.89, 0.54, "#737775", y=0.112)
     for i in range(7):
         patch(m, 50.65 + i * 0.1, 168.96, 0.045, 0.425, "#3d4647", y=0.122)

@@ -114,6 +114,11 @@ async function visit(browser, baseURL, mobile, capture) {
       ["east", "小田径场"],
       ["basketball", "篮球场"],
       ["west", "大田径场"],
+      ["history", "校史墙与模范门"],
+      ["mofan", "模范门"],
+      ["intl-services", "国际部超市"],
+      ["intl-gate", "国际部门廊"],
+      ["dezhong", "德忠楼"],
       ["east", "小田径场"],
     ]) {
       await click("[data-tour-search]");

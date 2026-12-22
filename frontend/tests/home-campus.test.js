@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldZones, zones } from "./campus-assets.mjs";
 
-test("Guiyang has five localized areas and 63 stops sharing ten detail assets", () => {
+test("Guiyang has five localized areas and 63 stops sharing twelve detail assets", () => {
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
@@ -33,11 +33,10 @@ test("Guiyang has five localized areas and 63 stops sharing ten detail assets", 
     for (const stop of campus.landmarks) {
       if (stop.area === "east") expect(stop.zone).toBe("east-sport");
       else expect(stop.zone).not.toBe("east-sport");
-      if (
-        stop.area === "west" ||
-        ["history", "history-wall", "mofan"].includes(stop.id)
-      )
-        expect(stop.zone).toBe("sport");
+      if (stop.area === "west") expect(stop.zone).toBe("sport");
+      if (["history", "history-wall", "mofan"].includes(stop.id))
+        expect(stop.zone).toBe("history");
+      if (stop.area === "intl") expect(stop.zone).toBe("intl");
     }
     for (const stop of campus.landmarks) {
       if (["lake", "faculty-residence"].includes(stop.id))
@@ -88,7 +87,7 @@ test("Guiyang has five localized areas and 63 stops sharing ten detail assets", 
     const entrances = campus.landmarks.filter((item) => item.gate);
     expect(entrances.map((item) => item.id)).toEqual(["international"]);
     const [{ gate, zone }] = entrances;
-    expect(zone).toBe("courts");
+    expect(zone).toBe("intl");
     expect(gate.label).toBe(campus === en ? "Entrance" : "看门廊");
     expect(gate.description).toContain(
       "International Department of Guiyang No.1 High School",

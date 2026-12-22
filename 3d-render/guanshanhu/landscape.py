@@ -18,7 +18,6 @@ from . import lakeside
 PAVING = "#d2cabb"
 WALK = "#f7dfb1"
 LAWN = "#a4c574"
-ROOF = "#555975"
 CREAM = "#f6e2bf"
 WINDOW = "#445b6d"
 BRICK = "#bb6750"
@@ -293,23 +292,6 @@ def roads(m):
                 ground_point(x + 1.28 * direction, 0.1, z + 0.59),
                 "#eeeadd",
             )
-    # Gate 3 belongs to the interchangeable history walk, including its apron.
-    for x, z, yaw in [
-        (500, 586, 0.05),
-        (54, 44, 1.57),
-        (50, 475, 1.57),
-    ]:
-        y = grade(x, z)
-        for side in (-1, 1):
-            a, b = x + 6 * side * cos(yaw), z + 6 * side * sin(yaw)
-            m.box(a, y + 2.94, b, 1.3, 5.88, 1.3, BRICK, yaw)
-            m.box(a, y + 2.82, b, 1.39, 5.49, 1.39, "#d49068", yaw)
-            m.box(a, y + 0.43, b, 1.54, 0.86, 1.54, "#996d54", yaw)
-        m.box(x, y + 5.98, z, 13.86, 1.49, 1.87, "#e4a078", yaw)
-        m.box(x, y + 6.79, z, 14.41, 0.21, 2.16, CREAM, yaw)
-        m.box(x + 9 * cos(yaw), y + 1.46, z + 9 * sin(yaw), 4.2, 2.92, 4.7, BRICK, yaw)
-        m.box(x + 9 * cos(yaw), y + 2, z + 9 * sin(yaw), 4.24, 1.39, 4.74, WINDOW, yaw)
-        m.box(x + 9 * cos(yaw), y + 3.07, z + 9 * sin(yaw), 5.4, 0.42, 5.6, ROOF, yaw)
     path(m, [(180, 174), (183, 191), (198, 198), (218, 199)], 3.5, WALK, 0.07)
     path(m, [(156, 121), (150, 123), (143, 125), (123.5, 128)], 3.5, WALK, 0.07)
     path(m, [(309, 440), (309, 405), (320, 390)], 4, WALK, 0.06)
@@ -412,16 +394,7 @@ def north_approach(m, detail):
             m.box(x, y + 2.31, 48, 0.14, 4.62, 0.14, "#58656a")
             m.box(x, y + 4.68, 48, 0.59, 0.25, 0.59, "#fff4c9")
             m.box(x, y + 4.85, 48, 0.75, 0.1, 0.75, "#475664")
-        # Light the gate soffit and the approach without narrowing the opening.
-        f = Frame(m, detail, 54, 44, 1.57, lift=grade(54, 44))
-        for y, z, w in ((5.27, 0.96, 13.86), (6.61, 0.97, 13.86), (6.92, 1.04, 14.35)):
-            f.box(0, y, z, w, 0.09, 0.12, "#d6c9b6")
         for sign in (-1, 1):
-            f.box(6 * sign, 0.5, 0, 1.57, 1, 1.59, "#6a6461")
-            for i in range(10):
-                f.face(6 * sign, 1.32 + i * 0.38, 0.71, 1.39, 0.022, "#b7795f")
-            for j in range(3):
-                f.m.cyl(*f.p((0.9 + j * 1.75) * sign, 5.21, 0), 0.21, 0.08, "#fff1ba", 10)
             for i in range(7):
                 x = 61 + i * 8
                 z = 44 + sign * 3.15
@@ -440,6 +413,9 @@ def planting(m):
             h = height * rng.uniform(0.8, 1.2)
             # The two single-storey walks meet the residence doors under cover.
             if 170 < a < 181 and 56 < b < 78 or 236 < a < 247 and 52 < b < 75:
+                continue
+            # Keep the north pier and the guardhouse clear of trunks.
+            if 51 < a < 57 and 34 < b < 56:
                 continue
             # Leave a gap for the drive under the international entrance.
             if not (585 < a < 595 and 401 < b < 410 or a < 125 and 39 < b < 50 or 494 < a < 506 and b > 559):
@@ -594,6 +570,15 @@ def trail_steps(m, low, high):
         u, v, w = (a + (b - a) * (i + 1) / count for a, b in zip(low, high))
         m.quad((x, y, z), (x, y, z + 4), (x, v, z + 4), (x, v, z), "#a48d71")
         m.quad((x, v, z), (x, v, z + 4), (u, v, w + 4), (u, v, w), WALK)
+        # Alternate the stone joints without moving either edge of a flight.
+        lip = x + (u - x) * 0.16
+        offset = z + (w - z) * 0.16
+        m.quad((x, v + 0.014, z), (x, v + 0.014, z + 4),
+               (lip, v + 0.014, offset + 4), (lip, v + 0.014, offset), "#c7ad88")
+        for joint in (1.29, 2.67):
+            j = joint + 0.39 * (i % 2)
+            m.quad((x, v + 0.023, z + j), (x, v + 0.023, z + j + 0.024),
+                   (u, v + 0.023, w + j + 0.024), (u, v + 0.023, w + j), "#aa916e")
         for d in (0, 4):
             m.tri((x, y, z + d), (x, v, z + d), (u, v, w + d), "#958169")
 
@@ -609,7 +594,10 @@ def trail_rail(m, a, b):
         strip(m, [point(0, h), point(1, h)], 0.16, "#cbad80")
         m.quad(point(0, h), point(1, h), point(1, h - 0.13), point(0, h - 0.13), "#895e43")
     for i in range(5):
-        m.box(*point(0.02 + 0.24 * i, 0.54), 0.14, 1.27, 0.14, "#784935")
+        t = 0.02 + 0.24 * i
+        m.box(*point(t, 0.54), 0.14, 1.27, 0.14, "#784935")
+        m.box(*point(t, 0.065), 0.23, 0.21, 0.23, "#776659")
+        m.box(*point(t, 1.19), 0.19, 0.061, 0.19, "#d6b486")
 
 
 # The forest stays in the base. The interchangeable hill mesh only supplies
@@ -658,6 +646,22 @@ def forest_path(m, detail):
 
     # Small understory clusters along both verges. Keep the upper canopy
     # clear of bends, even where the trail runs diagonally across the mesh.
+    # Low ground cover on the steep verges follows the sampled triangles,
+    # with a separate seed so the established tree line stays fixed.
+    border = Random(716)
+    for left, right in itertools.pairwise(TRACKS):
+        a, b = left[TRAIL_ROW], right[TRAIL_ROW]
+        if abs(a[1] - b[1]) <= 2:
+            continue
+        for side in (-1, 1):
+            for i in range(11):
+                t = (i + border.random()) / 11
+                x = a[0] + t * (b[0] - a[0])
+                z = a[2] + t * (b[2] - a[2]) + 2 + side * border.uniform(2.98, 4.35)
+                y = surface(x, z)
+                radius = border.uniform(0.38, 0.84)
+                leaf = border.choice(("#98af57", "#718d3f", "#528044", "#628a59", "#bd8e48"))
+                m.crown(x, y + radius * 0.28, z, radius, radius * 1.32, leaf, 5, t * tau)
     shrubs = Random(452)
     for left, right in itertools.pairwise(TRACKS):
         for side in (-1, 1):

@@ -8,6 +8,8 @@ export const zones = [
   "east-sport",
   "garden",
   "hill",
+  "history",
+  "intl",
   "north",
   "plaza",
   "residences",
@@ -28,7 +30,7 @@ export function checkCampusFiles(exported) {
   assert.deepEqual(
     exported.filter((name) => /^campus-preview\//.test(name)).sort(),
     names.map((name) => `campus-preview/${name}`).sort(),
-    "only the eighteen approved campus assets ship",
+    "only the approved campus assets ship",
   );
 }
 

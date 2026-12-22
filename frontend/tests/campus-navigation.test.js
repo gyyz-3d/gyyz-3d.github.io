@@ -137,6 +137,38 @@ test("the Yiqun passage and the road under the glass walkway remain open at both
   }
 });
 
+test("secondary gates keep the drive clear and replace both piers at the same position", async () => {
+  const overview = await load("yizhong");
+  for (const [id, x, y, z, yaw] of [
+    ["daxia-gate", 500, 0, 586, 0.05],
+    ["zhongshan-gate", 54, -3.01, 44, Math.PI / 2],
+    ["shiyuan-gate", 50, 0, 475, Math.PI / 2],
+  ]) {
+    const { zone } = stop(id);
+    const detail = await load(zone);
+    const across = new Vector3(Math.cos(yaw), 0, Math.sin(yaw));
+    const inward = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
+    for (const campus of [
+      overview.children,
+      [
+        ...overview.children.filter((node) => node.name !== "zone_" + zone),
+        detail,
+      ],
+    ]) {
+      for (const side of [-6, -3.4, 0, 3.4, 6]) {
+        const origin = new Vector3(x, y + 2, z)
+          .addScaledVector(inward, -5)
+          .addScaledVector(across, side);
+        const hits = new Raycaster(origin, inward, 0, 10).intersectObjects(
+          campus,
+        );
+        if (Math.abs(side) === 6) expect(hits[0].distance).toBeCloseTo(4.3, 1);
+        else expect(hits).toHaveLength(0);
+      }
+    }
+  }
+});
+
 test("the moon gate stays open and garden sightlines clear the foliage in both models", async () => {
   for (const name of ["yizhong", "garden"]) {
     const model = await load(name);
@@ -209,6 +241,7 @@ test("northern close-ups keep signs, the bronze and the opposite bank in view", 
     ["campus-supermarket", false, 87.148, 3.3, 153.876],
     ["campus-supermarket", false, 98.619, 3.3, 153.408],
     ["campus-supermarket", true, 110.728, 2.28, 143.326],
+    ["hall-2", false, 96.21, 5.83, 99.37],
     ["hall-3", false, 110.728, 2.28, 143.326],
     ["clinic", true, 205.11, 3.66, 184.66],
     ["dorm-4", true, 242.425, 2.93, 74.43],

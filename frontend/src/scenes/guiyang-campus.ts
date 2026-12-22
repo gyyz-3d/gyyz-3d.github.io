@@ -222,6 +222,7 @@ export function guiyangCampus(
         span: 17.4,
         minHeight: 9.2,
         yawLimit: 11,
+        pitchLimit: 12,
         perspective: true,
         maxFov: 76,
       },
@@ -283,7 +284,7 @@ export function guiyangCampus(
       anchor: [411.5, 19.2, 472.5],
       zone: "courts",
       target: [402, 9.1, 473.5],
-      offset: [-6, -6.95, 37.9],
+      offset: [-4.86, -5.63, 30.7],
       span: 53,
       minHeight: 33.5,
       shortHeight: 28,
@@ -334,11 +335,13 @@ export function guiyangCampus(
         : "A path winds through pines and broadleaf trees. Look for the twin silver domes of the Science and Arts Centre and the blue roof of the Concert Hall. The path and steps are illustrative.",
       closeup: {
         label: zh ? "近看山径" : "View trail",
-        target: [313, 29, 229],
-        offset: [67, 68, 38],
-        span: 103,
-        minHeight: 77,
-        yawLimit: 18,
+        target: [310, 30.5, 226.4],
+        offset: [-10, 1, -7],
+        span: 16,
+        minHeight: 11,
+        maxFov: 80,
+        yawLimit: 9,
+        pitchLimit: 15,
         perspective: true,
       },
     },
@@ -371,7 +374,7 @@ export function guiyangCampus(
       closeup: {
         label: zh ? "近看门厅" : "View entrance",
         target: [383, 11.4, 404],
-        offset: [-9.3, -6.6, 27],
+        offset: [-7.63, -5.41, 22.14],
         span: 30.5,
         minHeight: 22.4,
         shortHeight: 22.4,
@@ -423,7 +426,7 @@ export function guiyangCampus(
       anchor: [297, 11, 409],
       zone: "garden",
       target: [289.1, 5.32, 415.6],
-      offset: [-2.51, -0.11, 33.1],
+      offset: [-2.11, -0.09, 27.8],
       span: 36.8,
       pinClearance: [
         [295.26, 4.53, 425.59],
@@ -484,7 +487,7 @@ export function guiyangCampus(
       id: "international",
       area: "intl",
       anchor: [631, 13, 342],
-      zone: "courts",
+      zone: "intl",
       target: [650, 8.1, 342],
       offset: [-22.96, -2.95, -1.38],
       span: 22,
@@ -527,7 +530,7 @@ export function guiyangCampus(
       id: "international-dining",
       area: "intl",
       anchor: [568, 15, 355],
-      zone: "courts",
+      zone: "intl",
       target: [578, 5, 366],
       offset: [41, 112, 133],
       span: 70,
@@ -557,7 +560,7 @@ export function guiyangCampus(
       id: "intl-services",
       area: "intl",
       anchor: [599, 21, 306],
-      zone: "courts",
+      zone: "intl",
       target: [604, 10, 310],
       offset: [13, -3, 12],
       span: 37,
@@ -590,7 +593,7 @@ export function guiyangCampus(
       id: "international-life",
       area: "intl",
       anchor: [643, 19, 292],
-      zone: "courts",
+      zone: "intl",
       target: [648, 8, 277],
       offset: [105, 137, 128],
       span: 113,
@@ -681,7 +684,7 @@ export function guiyangCampus(
       closeup: {
         label: zh ? "近看湖岸" : "Lakeside view",
         target: [304.8, 4.45, 55.1],
-        offset: [-9.8, 0.1, 18.9],
+        offset: [-8.43, 0.09, 16.25],
         span: 16.8,
         minHeight: 11.9,
         shortHeight: 11.9,
@@ -795,11 +798,12 @@ export function guiyangCampus(
       id: "history",
       area: "life",
       anchor: [106, 4, 180],
-      zone: "sport",
+      zone: "history",
       target: [106, 0.65, 176],
       offset: [20.5, 1, -5],
       span: 29,
       yawLimit: 6,
+      pitchLimit: 5,
       perspective: true,
       label: zh ? "校史墙与模范门" : "History wall & Mofan Gate",
       description: zh
@@ -919,7 +923,15 @@ export function guiyangCampus(
     "plaza-flags",
     "中心广场旗台",
     "Central Square flag platform",
-    aerial([288.56, 5, 527.57], 35),
+    {
+      target: [288.56, 9, 527.57],
+      offset: [-12, 3, 23],
+      span: 30,
+      minHeight: 22,
+      maxFov: 88,
+      perspective: true,
+      yawLimit: 14,
+    },
     [
       "旗台位于春华秋实北侧。校徽右侧写着「貴陽第一中学」，下方是英文校名。",
       "The flag platform stands north of Spring Blossoms, Autumn Fruit. Look closer for the school crest and bilingual name.",
@@ -1014,11 +1026,12 @@ export function guiyangCampus(
     "Garden pavilion",
     {
       target: [283.5, 5.3, 415.1],
-      offset: [9.7, 0.34, -2.9],
+      offset: [8.73, 0.31, -2.61],
       span: 12.7,
       minHeight: 10.7,
       maxFov: 91,
-      yawLimit: 12,
+      yawLimit: 4,
+      pitchLimit: 8,
       perspective: true,
     },
     [
@@ -1033,7 +1046,7 @@ export function guiyangCampus(
     "Centenary sculpture",
     {
       target: [195.67, 4.38, 267.81],
-      offset: [17.4, 1.49, -3.52],
+      offset: [13.75, 1.49, -2.8],
       span: 21,
       minHeight: 13.8,
       perspective: true,
@@ -1134,6 +1147,7 @@ export function guiyangCampus(
       maxFov: 88,
       perspective: true,
       yawLimit: 16,
+      pitchLimit: 4,
       pinClearance: [
         [83.7, 4.4, 154],
         [102.2, 1.1, 153],
@@ -1153,7 +1167,7 @@ export function guiyangCampus(
     minHeight: 16,
     maxFov: 74,
     perspective: true,
-    yawLimit: 12,
+    yawLimit: 8,
     pinClearance: [
       [105, 4.6, 153],
       [110.72, 1.1, 141],
@@ -1179,13 +1193,15 @@ export function guiyangCampus(
     ],
     8,
   );
-  add(
-    "dining",
-    "hall-2",
-    "第二食堂",
-    "Dining Hall 2",
-    aerial([96.21, 5.93, 99.22], 26, [62, 23, 20]),
-  );
+  add("dining", "hall-2", "第二食堂", "Dining Hall 2", {
+    target: [96.21, 5.19, 99.22],
+    offset: [1, -0.32, 8.6],
+    span: 11,
+    minHeight: 6.5,
+    maxFov: 62,
+    perspective: true,
+    yawLimit: 14,
+  });
   add(
     "international",
     "intl-gate",
@@ -1199,7 +1215,7 @@ export function guiyangCampus(
     "hall-5",
     "第五食堂",
     "Dining Hall 5",
-    aerial([568, 8, 355], 54),
+    aerial([568, 8, 355], 81, [50, 57, 23]),
     [
       "按校图展示食堂楼外观，一层分界尚未核实。",
       "Exterior view based on the map. Ground-floor boundaries are unconfirmed.",
@@ -1219,6 +1235,8 @@ export function guiyangCampus(
   add("history", "history-wall", "校史墙", "History wall", {
     target: [104, 0.45, 180],
     offset: [8, 1.6, -8],
+    yawLimit: 5,
+    pitchLimit: 8,
     span: 26,
     perspective: true,
   });
@@ -1231,14 +1249,14 @@ export function guiyangCampus(
     "daxia-gym",
     "大夏体育馆",
     "Daxia Gymnasium",
-    aerial([122, 10, 384], 103, [-110, 88, -72]),
+    aerial([122, 10, 384], 135, [-60, 70, -117]),
   );
   add(
     "sport",
     "pool",
     "游泳馆",
     "Swimming pool",
-    aerial([117, 10, 457], 82, [-94, 82, -64]),
+    aerial([117, 10, 469], 129, [-41, 62, -103]),
     [
       "从北侧看合馆外观。游泳馆与体育馆共用银色屋顶。",
       "North exterior of the shared building. The pool and gym share the silver roof.",
@@ -1249,7 +1267,7 @@ export function guiyangCampus(
     "gym",
     "体育馆",
     "Gymnasium",
-    aerial([117, 10, 496], 82, [-94, 82, 64]),
+    aerial([117, 10, 485], 129, [-41, 62, 103]),
     [
       "从南侧看体育馆与游泳馆所在的合馆。",
       "South exterior of the shared gym and pool building.",
@@ -1281,14 +1299,14 @@ export function guiyangCampus(
     "east-football",
     "东足球场",
     "East football pitch",
-    aerial([551, 1, 487], 120),
+    aerial([551, 1, 487], 132, [62, 154, 3]),
   );
   add(
     "west",
     "west-football",
     "西足球场",
     "West football pitch",
-    aerial([116.5, 1, 273], 141),
+    aerial([116.5, 1, 273], 180, [62, 154, 3]),
     [
       "从西足球场朝跑道看，橙色挑檐下是西看台，正中平台前有弧形白色护栏。",
       "Look across the running lanes to the west stand, with its orange canopy and curved white rail along the central platform.",
@@ -1300,9 +1318,23 @@ export function guiyangCampus(
     offset: [19, -0.6, 35],
     span: 56,
     maxFov: 88,
-    yawLimit: 28,
+    yawLimit: 18,
     perspective: true,
   };
+  // Stand inside the roadside tree line. The guardhouse is to the right.
+  function gateApproach(
+    target: CampusPose["target"],
+    offset: CampusPose["offset"],
+  ): CampusPose {
+    return {
+      target,
+      offset,
+      span: 25,
+      minHeight: 13,
+      perspective: true,
+      yawLimit: 8,
+    };
+  }
   const gateNote: [string, string] = [
     "入口按校图定位，门楼外观为示意。",
     "Map-based entrance with an illustrative gatehouse.",
@@ -1312,7 +1344,7 @@ export function guiyangCampus(
     "daxia-gate",
     "大夏门",
     "Daxia Gate",
-    aerial([500, 3, 586], 36, [0, 33, 66]),
+    gateApproach([501.6, 3.15, 586], [2, 2, 19]),
     gateNote,
   );
   add(
@@ -1320,7 +1352,7 @@ export function guiyangCampus(
     "zhongshan-gate",
     "中山门",
     "Zhongshan Gate",
-    aerial([54, 0, 44], 36, [-70, 32, 0]),
+    gateApproach([54, 0.12, 45.6], [-19, 2, -1]),
     gateNote,
   );
   add(
@@ -1328,12 +1360,17 @@ export function guiyangCampus(
     "shiyuan-gate",
     "师院门",
     "Shiyuan Gate",
-    aerial([50, 3, 475], 36, [-70, 32, 0]),
+    gateApproach([50, 3.16, 476.6], [-19, 2, 3]),
     [
       "五号门按校图示意，名称、牌匾和准确位置待核实。",
       "Gate 5 is illustrative. Its name, sign and exact position remain unverified.",
     ],
   );
+  // Face the covered walk from the north and the rotated lakeside block from the west.
+  const dormAngles: Partial<Record<number, CampusPose["offset"]>> = {
+    4: [24, 94, -46],
+    6: [-59, 78, 17],
+  };
   for (const parent of ["residences", "international-life"]) {
     for (const [number, x, y, z] of stop(parent).dorms!) {
       add(
@@ -1341,9 +1378,11 @@ export function guiyangCampus(
         "dorm-" + number,
         `宿舍 ${number} 栋`,
         `Residence ${number}`,
-        number === 4
-          ? aerial([x, 10, z - 7], 61, [-64, 75, -35])
-          : aerial([x, y / 2, z], 66, [24, 125, 48]),
+        aerial(
+          [x, y / 2, z],
+          number >= 10 ? 78 : 72,
+          dormAngles[number] ?? [24, 80, 54],
+        ),
         [
           `校图标注的 ${number} 号宿舍楼。`,
           `Residence ${number} on the campus map.`,
@@ -1361,6 +1400,7 @@ export function guiyangCampus(
     maxFov: 57,
     perspective: true,
     yawLimit: 7,
+    pitchLimit: 7,
   };
   return {
     areas,

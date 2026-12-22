@@ -2,7 +2,17 @@
 
 from mesh import Mesh
 
-from . import architecture, arts, east, international, landscape, sports, west
+from . import (
+    architecture,
+    arts,
+    east,
+    gates,
+    history,
+    international,
+    landscape,
+    sports,
+    west,
+)
 from .boya import boya
 from .clinic import clinic
 from .dining import dining
@@ -17,15 +27,19 @@ ZONES = (
     "residences",
     "services",
     "boya",
+    "history",
     "sport",
     "east-sport",
     "plaza",
     "courts",
+    "intl",
 )
 
 
 def region(zone, detail):
     m = SolidMesh() if detail and zone not in ("east-sport", "plaza") else Mesh()
+    if zone in gates.LOCATIONS:
+        gates.build(m, zone, detail)
     if zone == "north":
         north_block(m, detail)
         landscape.lake(m, detail)
@@ -45,8 +59,10 @@ def region(zone, detail):
         west.academy(m, detail)
     if zone in ("plaza", "courts"):
         architecture.build(m, zone, detail)
-    if zone == "courts":
-        international.build(m, zone, detail)
+    if zone == "intl":
+        international.build(m, detail)
+    if zone == "history":
+        history.build(m, detail)
     if zone == "sport":
         sports.build(m, detail)
     if zone == "east-sport":

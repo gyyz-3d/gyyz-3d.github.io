@@ -544,9 +544,12 @@ def side_block(f, w, d, n, dorm=False, *, to_bridge=False):
 def shop_shelf(g, x):
     for row in range(3):
         y = 0.57 + 0.37 * row
-        g.face(x, y, 0.14, 0.88, 0.053, "#b6ccca")
-        for j, color in enumerate(("#c99964", "#ac7770", "#739a87")):
-            g.face(x + (j - 1) * 0.26, y + 0.15, 0.13, 0.19, 0.23, color)
+        g.beam(x, y, 0.09, 0.88, 0.053, 0.095, "#b6ccca")
+        for j, color in enumerate(("#d7a060", "#b36252", "#719781")):
+            u = x + (j - 1) * 0.26
+            h = (0.29, 0.21, 0.26)[(j + row) % 3]
+            g.beam(u, y + 0.025 + h / 2, 0.09, 0.19, h, 0.06, color)
+            g.face(u, y + h * 0.64, 0.165, 0.19, 0.047, IVORY)
 
 
 def storefront(g, width, *, laundry, display=False):
@@ -559,7 +562,11 @@ def storefront(g, width, *, laundry, display=False):
     g.face(0, 1.35, 0.08, width - 0.43, 2.31, ("#284458", "#365a62", "#80c0ca", "#599aaa"))
     g.face(0, 2.49, 0.14, width - 0.25, 0.09, IVORY)
     g.face(0, 1.02, 0.12, width - 0.39, 0.09, IVORY)
-    g.tile(0, 3.22, 1.09, 1.24, 0.28, "#fff2c4")
+    # Recessed lights and the slim returns below the continuous canopy.
+    g.beam(0, 2.52, 0.12, width - 0.2, 0.054, 0.13, METAL)
+    g.beam(0, 3.19, 0.12, width - 0.2, 0.044, 0.13, IVORY)
+    g.box(0, 3.24, 1.09, 1.32, 0.036, 0.36, METAL)
+    g.tile(0, 3.20, 1.09, 1.24, 0.28, "#fff2c4")
     if display:
         # The rightmost bay continues the shop fascia without a second door.
         for x in (-0.92, 0, 0.92):
@@ -573,10 +580,10 @@ def storefront(g, width, *, laundry, display=False):
     g.face(0, 1.34, 0.15, 0.045, 2.4, METAL)
     g.tile(0, 0.19, 0.83, 1.82, 1.63, SLATE)
 
-    def disc(x, y, radius, color):
+    def disc(x, y, radius, color, depth=0.19):
         def point(i):
             a = i * pi / 4
-            return (x + radius * cos(a), y + radius * sin(a), 0.19)
+            return (x + radius * cos(a), y + radius * sin(a), depth)
 
         for i in range(1, 7):
             g.tri(point(0), point(i), point(i + 1), color)
@@ -587,7 +594,10 @@ def storefront(g, width, *, laundry, display=False):
         if laundry:
             g.face(x, 0.65, 0.13, 0.83, 0.88, "#aac0c2")
             g.face(x, 0.97, 0.16, 0.59, 0.072, BLUE)
-            disc(x, 0.62, 0.253, BLUE)
+            disc(x, 0.62, 0.288, IVORY)
+            disc(x, 0.62, 0.236, BLUE, 0.21)
+            disc(x - 0.032, 0.65, 0.145, "#518d9d", 0.23)
+            disc(x - 0.092, 0.71, 0.048, "#afd5da", 0.25)
         else:
             shop_shelf(g, x)
     if laundry:
@@ -672,6 +682,9 @@ def curved_wing(f):
                     if f.detail:
                         strip(i, y + 0.09, 0.69, 7.75, "#93b0ad")
                         strip(i, y + 0.91, 0.08, 7.75, IVORY)
+                        for jx in (0.25, 0.5, 0.75):
+                            f.quad(pt(i + jx, y + 0.09, 7.78), pt(i + jx + 0.014, y + 0.09, 7.78),
+                                   pt(i + jx + 0.014, y + 0.93, 7.78), pt(i + jx, y + 0.93, 7.78), METAL)
                 elif f.detail:
                     strip(i, y + 0.54, 0.12, -6.59, IVORY)
         if f.detail:
@@ -995,9 +1008,7 @@ def entry_span(f, west, east):
     caption(f.at(0, 1.27), ENTRY_NAME, 3.842, 10.64, height=0.285, space=5)
 
 
-def build(m, zone, detail):
-    if zone != "courts":
-        return
+def build(m, detail):
     ground = Frame(m, detail, 629, 340, YAW)
     ground.box(0, 0.04, 0, 83, 0.13, 107, "#e1d5bf")
     ground.box(-59, 0.035, 25, 39, 0.117, 45, "#d3c9b6")

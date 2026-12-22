@@ -160,7 +160,11 @@ def booth(f, y):
         side.tri((-w, y + 2.5, d), (w, y + 2.5, d), (0, y + 3.09, 0), color)
         side.face(0, y + 2.43, d, w * 2, 0.14, "#214f79")
         if f.detail:
-            width, depth = (2.5, 0.88) if i % 2 else (1.76, 1.25)
+            # Close the overhanging soffit above the booth windows.
+            side.tri((-w, y + 2.36, d), (w, y + 2.36, d), (0, y + 2.36, 0), "#344b5b")
+            width, depth = (2.5, 0.91) if i % 2 else (1.76, 1.28)
+            side.face(0, y + 1.39, depth - 0.023, width - 0.08, 0.94,
+                      ("#223d48", "#345261", "#84acb9", "#709ba9"))
             side.face(0, y + 1.91, depth, width, 0.17, "#334b55")
             side.face(0, y + 1.38, depth, width, 0.045, "#9bb5bc")
             for j in (-1, 0, 1):
@@ -181,21 +185,27 @@ def mirror(f, y):
     """Orange hood and faceted convex reflector tilted toward the lane."""
     f.box(0, y + 0.93, 0, 0.065, 1.87, 0.065, "#aeb3a6")
     center = y + 1.82
-    for i in range(16):
-        a, b = i * tau / 16, (i + 1) * tau / 16
+    f.box(0, y + 0.16, 0, 0.14, 0.32, 0.14, STEEL)
+    f.box(0, center - 0.46, 0, 0.12, 0.1, 0.12, STEEL)
 
-        def pt(angle, r, z):
-            return r * cos(angle), center + r * sin(angle), z
+    def pt(angle, r, z):
+        return r * cos(angle), center + r * sin(angle), z
 
-        f.quad(
-            pt(a, 0.365, 0),
-            pt(b, 0.365, 0),
-            pt(b, 0.33, 0.12),
-            pt(a, 0.33, 0.12),
-            "#e05b2d",
-        )
-        shade = ("#afced8", "#d0e1dd", "#75998e", "#7a7970", "#baab93", "#808986")[i * 6 // 16]
-        f.tri(pt(a, 0.33, 0.12), pt(b, 0.33, 0.12), (0, center, 0.225), shade)
+    def tint(angle):
+        h = sin(angle)
+        if h > 0.36:
+            return "#c7e1e7"
+        if h > -0.15:
+            return "#507567"
+        return "#aa9580" if h > -0.56 else "#626a70"
+
+    for i in range(24):
+        a, b = i * tau / 24, (i + 1) * tau / 24
+        f.tri(pt(a, 0.37, 0.06), pt(b, 0.37, 0.06), (0, center, -0.12), "#b9411e")
+        f.quad(pt(a, 0.37, 0.06), pt(b, 0.37, 0.06), pt(b, 0.32, 0.12), pt(a, 0.32, 0.12), "#eb6029")
+        if 2 <= i < 10:
+            f.quad(pt(a, 0.37, 0.06), pt(b, 0.37, 0.06), pt(b, 0.37, 0.21), pt(a, 0.37, 0.21), "#ff803c")
+        f.tri(pt(a, 0.32, 0.12), pt(b, 0.32, 0.12), (0, center, 0.21), (tint(a), tint(b), "#a4b9b4"))
 
 
 def build(m, detail):

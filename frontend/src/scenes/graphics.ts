@@ -31,6 +31,8 @@ const zoneSets = {
   guiyang: [
     "plaza",
     "courts",
+    "intl",
+    "history",
     "hill",
     "garden",
     "north",
@@ -56,6 +58,8 @@ export type CampusPose = {
   dorms?: [number, number, number, number][];
   perspective?: boolean;
   yawLimit?: number;
+  /** Maximum rise above the initial viewing angle, in degrees under cover. */
+  pitchLimit?: number;
   /** Cap the vertical field of view for tall subjects on portrait screens. */
   maxFov?: number;
 };
@@ -766,7 +770,7 @@ export async function openCampusViewer(
       const yaw = (next.yawLimit ?? 22) * degree;
       controls.minAzimuthAngle = theta - yaw;
       controls.maxAzimuthAngle = theta + yaw;
-      controls.minPolarAngle = phi - 40 * degree;
+      controls.minPolarAngle = phi - (next.pitchLimit ?? 40) * degree;
       controls.maxPolarAngle = phi + 2 * degree;
       controls.minDistance = radius * 0.5;
       controls.maxDistance = radius * 1.1;
@@ -1026,7 +1030,9 @@ export async function openCampusViewer(
     return {
       focus,
       survey(region, pose) {
-        if (region !== area || pending) clearZone();
+        // Always survey the same lightweight geometry, even one level up
+        // from a landmark. Detached details remain cached for the return trip.
+        clearZone();
         area = region;
         stop = undefined;
         setCamera(pose);
