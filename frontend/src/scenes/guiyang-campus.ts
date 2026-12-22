@@ -1044,15 +1044,15 @@ export function guiyangCampus(
     "Centenary sculpture",
     {
       target: [195.67, 4.38, 267.81],
-      offset: [13.75, 1.49, -2.8],
+      offset: [-13.75, 1.49, 2.8],
       span: 21,
       minHeight: 13.8,
       perspective: true,
       yawLimit: 15,
     },
     [
-      "从图书馆入口回望「百年之娇」，银带与金珠背后是大田径场。",
-      "Look back from the library entrance at the silver ribbons and gold beads, with the main track beyond.",
+      "迎着图书馆正门望去，「百年之娇」的银带托起金珠。",
+      "Silver ribbons cradle gold beads against the backdrop of the library entrance.",
     ],
   );
   add(
