@@ -16,10 +16,12 @@ function observeViewer() {
   document.addEventListener(
     "click",
     (event) => {
-      const button = event.target.closest("button[data-landmark]");
+      const button = event.target.closest(
+        "button[data-landmark], [data-result]",
+      );
       if (!button) return;
       start = performance.now();
-      view = button.dataset.landmark;
+      view = button.dataset.landmark ?? button.dataset.result;
     },
     true,
   );
@@ -103,6 +105,7 @@ async function visit(browser, baseURL, mobile, capture, old = false) {
       await page.waitForFunction((n) => window.samples.length === n, index + 2);
       if (index < 2) await shot(id);
     }
+    if (old) return await page.evaluate(() => window.samples);
     if (capture) {
       await click("button[data-closeup=false]");
       await page
@@ -111,6 +114,27 @@ async function visit(browser, baseURL, mobile, capture, old = false) {
         )
         .waitFor();
       await shot("sculpture");
+    }
+    // Search crosses visitor areas without resetting the decoded model cache.
+    for (const [id, query] of [
+      ["east", "小田径场"],
+      ["basketball", "篮球场"],
+      ["west", "大田径场"],
+      ["history", "校史墙与模范门"],
+      ["mofan", "模范门"],
+      ["intl-services", "国际部超市"],
+      ["intl-gate", "国际部门廊"],
+      ["dezhong", "德忠楼"],
+      ["east", "小田径场"],
+    ]) {
+      await click("[data-tour-search]");
+      await page.getByRole("combobox").fill(query);
+      await click(`[data-result=${id}]`);
+      await page.waitForFunction(
+        (id) => window.samples.at(-1)?.view === id,
+        id,
+      );
+      await shot(id);
     }
     return await page.evaluate(() => window.samples);
   } finally {

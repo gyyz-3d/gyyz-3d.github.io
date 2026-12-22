@@ -25,10 +25,29 @@ def stairs(frame, width, depth, detail):
         y, z = TERRACE - (i + 1) * rise, i * run
         rect(frame, 0, y + rise, z + run / 2, width, run, "#cecac0")
         panel(frame, 0, y + rise / 2, z + run, width, rise, "#857e79")
+        if detail:
+            rect(frame, 0, y + rise + 0.018, z + run * 0.83, width - 0.38, 0.095, "#eee3c9")
     for x in (-half, half):
         frame.quad((x, 0, 0), (x, TERRACE, 0), (x, APRON, depth), (x, 0, depth), "#978d83")
         rim = [(x, TERRACE + rise + 0.05, 0), (x, APRON + rise + 0.05, depth)]
         strip(frame, rim, 0.32, CURB)
+        if detail:
+            for j in range(7):
+                y = TERRACE + rise + 0.05 - j * (TERRACE - APRON) / 6
+                frame.box(x, y + 0.48, depth * j / 6, 0.1, 0.98, 0.1, "#637579")
+            a, b = rim
+            frame.quad(
+                (x, a[1] + 0.9, 0), (x, a[1] + 1, 0), (x, b[1] + 1, depth), (x, b[1] + 0.9, depth), "#5d7078"
+            )
+            strip(frame, [(u, y + 1, v) for u, y, v in rim], 0.13, "#c6cccb")
+            for dy in (0.34, 0.65):
+                frame.quad(
+                    (x, a[1] + dy, 0),
+                    (x, a[1] + dy + 0.06, 0),
+                    (x, b[1] + dy + 0.06, depth),
+                    (x, b[1] + dy, depth),
+                    STEEL,
+                )
         for dx in (-0.16, 0.16):
             a = (x + dx, TERRACE + rise + 0.05, 0)
             b = (x + dx, APRON + rise + 0.05, depth)
@@ -86,13 +105,15 @@ def grounds(m, detail):
     for a, b in pairwise(outline(lower + [lower[0]], APRON)):
         m.tri((439, APRON, 413), b, a, "#d5c9b5")
     if detail:
+        for i in range(9):
+            rect(m, 427.33, APRON + 0.022, 415.35 + i * 0.66, 0.26, 0.47, "#837767")
         for z in (403, 409, 415, 421):
             rect(m, 440, APRON + 0.01, z, 24, 0.074, "#c6bba9")
         for x in range(431, 453, 6):
             rect(m, x, APRON + 0.014, 413, 0.074, 21, "#c6bba9")
     rect(m, 488, 0.112, 441, 8, 21, PAVERS)
-    rect(m, 384, 0.105, 441, 11, 12, PAVERS)
-    rect(m, 314, 0.108, 417, 11, 6, PAVERS)
+    rect(m, 384, APRON, 442, 11, 10, PAVERS)
+    rect(m, 308, APRON, 417, 8, 6, PAVERS)
     stairs(Frame(m, 418, 418, -pi / 2), 6, 9, detail)
     stairs(Frame(m, 384, 428), 11, 9, detail)
     stairs(Frame(m, 320, 417, pi / 2), 6, 8, detail)

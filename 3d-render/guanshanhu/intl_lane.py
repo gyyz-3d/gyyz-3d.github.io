@@ -46,6 +46,17 @@ def stair(f):
         f.tile(-9.03, y, z - run / 2, 4.98, run, "#e1dbce")
         if f.detail:
             f.face(-9.03, y - 0.034, z + 0.014, 4.98, 0.042, "#968c82")
+            f.tile(-9.03, y + 0.018, z - 0.068, 4.94, 0.057, "#947e62")
+            if i % 4 == 0 or i == n - 1:
+                f.box(-6.75, y + 0.42, z - run / 2, 0.08, 0.88, 0.08, METAL)
+    if f.detail:
+        # Match the first and final tread centres and continue onto the landing.
+        for lift in (0.49, 0.86):
+            a, b = start + run / 2, end - run / 2
+            u, v = 0.202 + rise + lift, LEVEL + lift
+            wall.quad((a, u, -0.57), (b, v, -0.57), (b, v + 0.07, -0.57), (a, u + 0.07, -0.57), METAL)
+            wall.face((b + 14) / 2, v + 0.035, -0.57, 14 - b, 0.07, METAL)
+        f.box(-6.75, LEVEL + 0.46, -14, 0.08, 0.94, 0.08, METAL)
     f.tile(-9.03, LEVEL, -15.825, 4.98, 8.75, STONE)
     f.face(-8.24, 2.34, -20.2, 3.4, 4.68, BRICK)
     f.face(-6.36, 0.55, -start, 0.36, 1.1, BRICK)

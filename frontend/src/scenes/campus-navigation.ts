@@ -13,7 +13,7 @@ import {
 import type { CampusPose, CampusView } from "./graphics";
 
 // Walk both ways along each link. These connections follow the campus layout,
-// independently of the numbered tour and the four model downloads.
+// independently of the numbered tour and model downloads.
 const paths = [
   // The two campuses are separate graphs, including the two sculpture stops.
   [
@@ -72,9 +72,13 @@ const paths = [
   ["dezhong", "admin", "courts", "science"],
   ["courts", "skybridge", "senxun"],
   ["music", "senxun"],
+  ["science", "yucui", "library"],
   ["academy", "library", "west", "sport"],
   ["west", "history", "dining", "residences", "lake", "library"],
   ["history", "residences"],
+  ["history", "campus-supermarket", "dining", "hall-3"],
+  ["campus-supermarket", "hall-3"],
+  ["residences", "changhong-boya", "clinic"],
   ["west", "dining"],
   [
     "music",
@@ -83,6 +87,7 @@ const paths = [
     "international-life",
     "international-dining",
   ],
+  ["international-dining", "intl-services", "international-life"],
   ["international-dining", "east"],
   ["basketball", "international"],
   [
@@ -95,6 +100,7 @@ const paths = [
     "east",
   ],
   ["nanming", "plaza-flags"],
+  ["academy", "bi-garden", "centenary-roots", "li-duanfen", "academy"],
   ["academy", "pavilion", "library", "centenary", "clinic", "lake"],
   [
     "international",
@@ -392,9 +398,13 @@ export function showPin(
   if (!pin.area) return false;
   if (pin.parent) return pin.parent === stop?.id;
   if (!stop) return pin.area === area;
-  // The unnumbered faculty building shares the north bank with residences 8 and 9.
+  // Keep the adjacent named destinations separate from the numbered roofs.
   if (stop.dorms)
-    return stop.id === "residences" && pin.id === "faculty-residence";
+    return (
+      (stop.id === "residences" &&
+        (pin.id === "faculty-residence" || pin.id === "changhong-boya")) ||
+      (stop.id === "international-life" && pin.id === "intl-services")
+    );
   return !stop.parent && !!neighbors.get(stop.id)?.has(pin.id);
 }
 

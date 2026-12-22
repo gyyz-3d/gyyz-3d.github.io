@@ -64,6 +64,13 @@ def deck(f, west, east):
         f.face(west + (i + 0.5) * width / posts, 4.68, BACK + 0.1, 0.048, 0.39, "#73787c")
     if f.detail:
         f.tile(x, 4.51, BACK + 0.1, width, 0.23, TRIM)
+        # Recessed soffit lights run over the drive, behind the inscription.
+        for i in range(-3, 4):
+            u = x + i * width / 8
+            f.tile(u, DECK_BOTTOM - 0.022, mid, 0.54, 1.48, "#636868")
+            f.tile(u, DECK_BOTTOM - 0.046, mid, 0.38, 1.31, "#fff0c9")
+        for side in (-1, 1):
+            f.box(x, DECK_BOTTOM - 0.045, mid + side * 0.98, width, 0.10, 0.18, STONE)
         for i in range(1, 17):
             f.tile(west + i * width / 17, LEVEL + 0.02, mid, 0.023, FRONT - BACK - 0.48, "#a39886")
     return x, width

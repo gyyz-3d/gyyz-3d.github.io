@@ -85,8 +85,8 @@ export function GuidePage({ locale, slug }: { locale: Locale; slug: string }) {
                       <h2>
                         {s.id === "spring-fruit"
                           ? zh
-                            ? "观山湖 · 南明广场"
-                            : "Guanshanhu · Nanming Plaza"
+                            ? "观山湖 · 中心广场"
+                            : "Guanshanhu · Central Square"
                           : s.id === "old-fountain"
                             ? zh
                               ? "杏坛巷 · 主楼前"

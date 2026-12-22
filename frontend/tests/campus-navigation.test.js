@@ -109,6 +109,165 @@ test("Dezhong's paired windows stay recessed below both rooflines in both models
   }
 });
 
+test("the Yiqun passage and the road under the glass walkway remain open at both levels", async () => {
+  const overview = await load("yizhong");
+  for (const [name, x, z, yaw, height, halfWidth, length] of [
+    ["plaza", 291, 458, 0.035, 3.5, 4, 28],
+    ["courts", 397.5, 500, Math.atan2(5, 104), 3, 3, 40],
+  ]) {
+    const north = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
+    for (const model of [overview, await load(name)]) {
+      for (const side of [-halfWidth, 0, halfWidth]) {
+        const origin = new Vector3(
+          x + side * Math.cos(yaw),
+          height,
+          z + side * Math.sin(yaw),
+        );
+        if (name === "plaza") origin.addScaledVector(north, -length / 2);
+        const through = new Raycaster(origin, north, 0, length);
+        expect(through.intersectObject(model)).toHaveLength(0);
+        // A missing building must not pass the clearance check.
+        const below = origin
+          .clone()
+          .addScaledVector(north, name === "plaza" ? 14 : 27);
+        const roof = new Raycaster(below, new Vector3(0, 1, 0), 0, 6);
+        expect(roof.intersectObject(model).length).toBeGreaterThan(0);
+      }
+    }
+  }
+});
+
+test("secondary gates keep the drive clear and replace both piers at the same position", async () => {
+  const overview = await load("yizhong");
+  for (const [id, x, y, z, yaw] of [
+    ["daxia-gate", 500, 0, 586, 0.05],
+    ["zhongshan-gate", 54, -3.01, 44, Math.PI / 2],
+    ["shiyuan-gate", 50, 0, 475, Math.PI / 2],
+  ]) {
+    const { zone } = stop(id);
+    const detail = await load(zone);
+    const across = new Vector3(Math.cos(yaw), 0, Math.sin(yaw));
+    const inward = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
+    for (const campus of [
+      overview.children,
+      [
+        ...overview.children.filter((node) => node.name !== "zone_" + zone),
+        detail,
+      ],
+    ]) {
+      for (const side of [-6, -3.4, 0, 3.4, 6]) {
+        const origin = new Vector3(x, y + 2, z)
+          .addScaledVector(inward, -5)
+          .addScaledVector(across, side);
+        const hits = new Raycaster(origin, inward, 0, 10).intersectObjects(
+          campus,
+        );
+        if (Math.abs(side) === 6) expect(hits[0].distance).toBeCloseTo(4.3, 1);
+        else expect(hits).toHaveLength(0);
+      }
+    }
+  }
+});
+
+test("the moon gate stays open and garden sightlines clear the foliage in both models", async () => {
+  for (const name of ["yizhong", "garden"]) {
+    const model = await load(name);
+    // A clear passage under the arch, bordered by solid plaster and a lintel.
+    for (const [z, y, open] of [
+      [426.46, 1.1, true],
+      [425.86, 2.4, true],
+      [427.06, 2.4, true],
+      [424.38, 2.25, false],
+      [428.54, 2.25, false],
+      [426.46, 4.68, false],
+    ]) {
+      const ray = new Raycaster(
+        new Vector3(273.5, y, z),
+        new Vector3(-1, 0, 0),
+        0,
+        1.4,
+      );
+      expect(ray.intersectObject(model).length === 0).toBe(open);
+    }
+    // The frontal view must clear the head on the way to the gable.
+    // On the detail mesh also check both lanterns through the left door.
+    const statue = stop("li-duanfen");
+    const hall = stop("academy");
+    for (const [{ target, offset }, x, y, z] of [
+      ...(name === "garden"
+        ? [
+            [hall.closeup, 294.76, 6.21, 409.85],
+            [hall.closeup, 295.29, 6.39, 409.75],
+          ]
+        : []),
+      [stop("bi-garden"), 273.13, 4.68, 426.46],
+      ...[3.03, 2.44, 1.85, 1.26].map((y) => [
+        stop("centenary-roots"),
+        278.48,
+        y,
+        421.92,
+      ]),
+      ...[statue, statue.closeup].map((pose) => [pose, 296.55, 3.85, 426.04]),
+      ...[1.13, 0.83].map((y) => [statue, 296.55, y, 426.25]),
+      ...[hall, hall.closeup, statue].map((pose) => [
+        pose,
+        296.86,
+        9.18,
+        410.72,
+      ]),
+    ]) {
+      const eye = new Vector3(...target).add(new Vector3(...offset));
+      const point = new Vector3(x, y, z);
+      const ray = new Raycaster(eye, point.clone().sub(eye).normalize());
+      const [hit] = ray.intersectObject(model);
+      expect(hit.point.distanceTo(point)).toBeLessThan(0.24);
+    }
+  }
+});
+
+test("northern close-ups keep signs, the bronze and the opposite bank in view", async () => {
+  const overview = await load("yizhong");
+  const zones = new Map();
+  function firstHit(active, pose, point) {
+    const eye = new Vector3(...pose.target).add(new Vector3(...pose.offset));
+    const ray = new Raycaster(eye, point.clone().sub(eye).normalize());
+    const [hit] = ray.intersectObjects([
+      ...overview.children.filter((node) => node.name !== "zone_" + active),
+      zones.get(active),
+    ]);
+    return hit.distance - eye.distanceTo(point);
+  }
+  for (const [id, close, x, y, z, clearance = 0] of [
+    ["campus-supermarket", false, 87.148, 3.3, 153.876],
+    ["campus-supermarket", false, 98.619, 3.3, 153.408],
+    ["campus-supermarket", true, 110.728, 2.28, 143.326],
+    ["hall-2", false, 96.21, 5.83, 99.37],
+    ["hall-3", false, 110.728, 2.28, 143.326],
+    ["clinic", true, 205.11, 3.66, 184.66],
+    ["dorm-4", true, 242.425, 2.93, 74.43],
+    ["changhong-boya", false, 181, 2.4, 129.45],
+    ["changhong-boya", true, 181, 1.62, 129.96],
+    ["lake", true, 304.74, 3.03, 57.6],
+    ["lake", true, 340, 16.32, -14.8],
+    ["faculty-residence", true, 340, 13, -14.8],
+    // The camera sees past each threshold into the recess.
+    ["campus-supermarket", false, 101.129, 0.41, 152.144, 1.5],
+    ["hall-3", false, 110.474, 0.26, 143.256, 1.5],
+    ["dorm-4", true, 242.09, 1.5, 74.98, 12],
+  ]) {
+    const view = stop(id);
+    const active = view.zone;
+    if (!zones.has(active)) zones.set(active, await load(active));
+    const gap = firstHit(
+      active,
+      close ? view.closeup : view,
+      new Vector3(x, y, z),
+    );
+    if (clearance) expect(gap).toBeGreaterThan(clearance);
+    else expect(Math.abs(gap)).toBeLessThan(0.2);
+  }
+});
+
 test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
   const model = await load("yizhong");
   const plaza = await load("plaza");

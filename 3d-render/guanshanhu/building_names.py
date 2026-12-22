@@ -3,8 +3,6 @@
 from itertools import pairwise
 from math import hypot
 
-from school_name import TRADITIONAL_GLYPHS, TRADITIONAL_NAME
-
 COURTS = ("德忠楼", "其毅楼", "森璕楼")
 ADMIN = "逸群楼"
 
@@ -239,61 +237,179 @@ def admin_name(f):
                 character(f, char, 9.12 * s, 10.85 - i * 1.89, 9.974, 0.949, "#ce2322", "#8d3228")
 
 
-ROOF_SIZE = {
-    "貴": (1.77, 2.22), "陽": (1.46, 1.96), "第": (1.43, 1.98),
-    "一": (0.96, 2.04), "中": (1.51, 2.03), "學": (1.61, 2.11),
+# Hand-traced stroke centres (x, y, half-width) in the 570 × 136 rooftop
+# close-up, before levelling the eaves. Keep the supports out of the ink.
+SCHOOL_NAME = "貴陽第一中学"
+SCHOOL_GLYPHS = {
+    "貴": (
+        ((45, 52, 1.1), (45.4, 57, 3.2), (46.7, 64.5, 2.2)),
+        ((44, 55, 1.8), (54, 52.4, 1.9), (66, 49.9, 2), (70, 51, 2.5),
+         (66, 54, 2.6), (59, 59, 0.7)),
+        ((46, 62.4, 1.6), (54, 60.9, 1.7), (63, 58, 1.2)),
+        ((55.6, 35.8, 1.5), (56.1, 40, 2.5), (55.3, 56, 2.4), (53.9, 67, 2.1)),
+        ((27.7, 73, 1), (32, 75.4, 2.6), (49, 68.4, 2.8), (62, 63.7, 3.1),
+         (66.6, 63, 2.8), (68.4, 65.2, 1.1)),
+        ((52, 69, 1.5), (50.3, 82, 2.25), (50.6, 93.8, 2.5), (52, 97, 1.3)),
+        ((51, 71, 1.1), (57.7, 67.9, 1.4), (59.2, 70, 1.15), (60, 90, 1.4), (59, 99, 1.8)),
+        ((52, 84, 0.85), (57.9, 76, 1.35)),
+        ((51, 92.4, 1.3), (58, 82.5, 1.25)),
+        ((51.4, 97, 1), (59.1, 94, 1.32)),
+        ((57.3, 91, 1.5), (51.7, 100, 1.9), (44, 111, 3.1), (40.2, 118.2, 0.7)),
+        ((51.8, 100, 0.55), (60, 103, 1.9), (67, 107.6, 2.1), (71, 113, 1.7)),
+    ),
+    "陽": (
+        ((142.7, 61, 0.6), (142.7, 68, 1.6), (141.6, 93, 1.3), (142.5, 104.7, 0.85)),
+        ((138.7, 60.5, 1.2), (149.9, 54.7, 1.9), (149, 61.6, 0.8), (150.1, 74, 1),
+         (149, 79.2, 2.3), (144.1, 79, 0.9)),
+        ((161.1, 51.7, 0.8), (159.5, 65, 1.8), (160.5, 73, 1.1)),
+        ((160.1, 52.8, 1), (169.9, 48.6, 1.5), (168.1, 58.5, 1.6), (166.7, 69.6, 2.1)),
+        ((161, 55.9, 0.8), (166.6, 60, 1.7)),
+        ((159.9, 68.6, 1.5), (166.5, 64.3, 1.2)),
+        ((148, 79.5, 1.6), (156.3, 78, 1.8), (167, 72.9, 2.3), (174, 72, 1.5)),
+        ((162.7, 74.2, 1.9), (154.2, 81.9, 1.7), (147.9, 87.7, 0.45)),
+        ((153, 82, 0.9), (163, 77.5, 1.5), (169, 80, 1.65), (173, 85.4, 2),
+         (171.7, 92.1, 1.8), (162, 102, 2.5), (156.5, 99.2, 0.8)),
+        ((162.2, 79, 1.45), (154, 88.6, 1.75), (146.9, 98, 0.68)),
+        ((167.3, 81.6, 1.1), (160, 94, 0.93), (152, 104.5, 0.6)),
+    ),
+    "第": (
+        ((248.8, 46.7, 1.3), (246, 54, 3), (243, 63, 0.5)),
+        ((244, 53, 1.1), (253, 50.6, 1.25)),
+        ((247.2, 51.6, 1.4), (251, 57.5, 1.7)),
+        ((264.8, 41.8, 1.6), (262.6, 43.2, 2.1), (257.4, 53.6, 0.5)),
+        ((257.2, 51.5, 1.1), (264, 50.2, 2)),
+        ((262.2, 50.3, 1.3), (259, 53.2, 0.55)),
+        ((249.8, 64.4, 1.6), (254.2, 62.5, 1.9), (262.4, 59.4, 1.4),
+         (260, 65, 1.36), (257.2, 68.1, 1.3)),
+        ((249.6, 69.8, 1.1), (259, 66.5, 1.25)),
+        ((248, 72.1, 0.55), (244.3, 80, 2.2), (255.2, 74.2, 1.7), (267.9, 71.3, 1.35),
+         (267.1, 74.9, 2.7), (260.7, 84.5, 2.15), (253.2, 81.5, 0.55)),
+        ((254, 62.6, 1.1), (254, 80, 1.25), (254.4, 106.6, 0.92)),
+        ((254, 80.2, 1.7), (244, 94, 1.35), (236.1, 104.5, 1.2)),
+    ),
+    "一": (
+        ((331.6, 63.7, 1.6), (334, 65.6, 3.4), (346, 65, 3.5), (351, 65.3, 3.1), (353, 67, 1.3)),
+    ),
+    "中": (
+        ((409.3, 50.6, 1), (410.7, 56.4, 3.2), (412.2, 62.5, 2.65)),
+        ((411.1, 54.2, 0.86), (422, 48.9, 1.1), (437, 45.4, 1.76),
+         (442, 45.7, 2.45), (434.1, 54.8, 2.1)),
+        ((411.8, 61.8, 2.05), (424.3, 56.1, 1.55), (436.8, 53.7, 1.6)),
+        ((424, 30.3, 0.8), (425.8, 33.4, 1.38), (425.6, 58, 1.48), (426.4, 92.7, 1.12)),
+    ),
+    "学": (
+        ((520.4, 25.7, 0.9), (519.5, 31.4, 3.55), (518.7, 37.9, 2.7)),
+        ((528.7, 23.4, 0.86), (531.3, 26.3, 2.6), (531.3, 33.6, 1.45)),
+        ((541.8, 19.8, 0.61), (545, 18.3, 1.9), (547.7, 20.1, 2.36),
+         (541.2, 28.6, 2.22), (534.1, 39, 0.55)),
+        ((514.2, 46.3, 0.88), (512.2, 56.6, 3.3), (512.3, 63.1, 2.2)),
+        ((514, 50.7, 0.77), (526, 43, 1.5), (543.4, 39.1, 1.85),
+         (551.3, 40.2, 2.95), (545, 44.4, 2.89), (538.2, 48.7, 0.53)),
+        ((522.5, 59.4, 0.4), (523.4, 52.3, 2.1), (535, 45.6, 1.8), (530, 54.4, 1.8)),
+        ((529.7, 52, 1), (533.5, 63, 1.55), (534, 76, 1.32), (531.8, 85.3, 2.35),
+         (525.9, 84.4, 1.65), (522.5, 81.8, 0.32)),
+        ((512.8, 67, 1.34), (517.2, 66.8, 2.1), (533, 61, 2.1), (538, 60, 2.5), (541, 60.8, 1.3)),
+    ),
 }
+
+# Left and right posts, top tie and optional lower tie (same reference).
+ROOF_FRAMES = {
+    "貴": (41.8, 73, 52, 113),
+    "陽": (142, 170, 57, 97),
+    "第": (243, 268.8, 50, 104),
+    "一": (332.6, 352.6, 66, None),
+    "中": (411.9, 441, 48, 86),
+    "学": (514, 546.7, 26, 82),
+}
+
+# The wider facade view shows two smaller frames at the right. Approximate
+# the signature separately, in its own 1080 × 1440 photo coordinates.
+SIGNATURE = (
+    ((925, 67, 0.7), (930, 67.6, 1.5), (924, 73, 0.45)),
+    ((922, 75, 1.35), (920, 80, 1.2), (914.6, 85.5, 0.38)),
+    ((917, 78.4, 0.75), (934, 74, 1.22), (930, 79.2, 1.06), (920, 82.4, 1)),
+    ((921.4, 85.5, 1.05), (922, 94.3, 0.85)),
+    ((921, 86.4, 1), (934, 82.6, 1.26), (932, 91.4, 1.02), (922, 93.4, 0.97)),
+    ((987, 74, 1.3), (997.6, 72.3, 1.22)),
+    ((993, 73.2, 1.13), (992, 83.7, 1.07)),
+    ((983.5, 85.6, 0.9), (997.6, 80.8, 1.22)),
+    ((995.9, 78.9, 1.16), (1013, 75.5, 1.4), (1009, 85.2, 1.22),
+     (1006, 88.7, 1.31), (1001, 86.1, 0.42)),
+    ((1004, 70, 1.06), (1001, 82, 1.3), (994, 91, 0.33)),
+)
 
 
 def brush_path(stroke):
-    # Cut the corners of the centreline, interpolating pressure as the
-    # brush turns. Limit the cut to keep the narrow counters of 貴 open.
+    # A local quadratic bend preserves pressure at turns without closing
+    # the narrow counters of 貴. Leave straight sections unsubdivided.
     yield stroke[0]
     for prev, point, following in zip(stroke, stroke[1:], stroke[2:]):
+        ends = []
         for other in (prev, following):
-            t = min(0.34, 0.78 / hypot(other[0] - point[0], other[1] - point[1]))
-            yield tuple(a + t * (b - a) for a, b in zip(point, other))
+            t = min(0.36, 2.6 / hypot(other[0] - point[0], other[1] - point[1]))
+            ends.append(tuple(a + t * (b - a) for a, b in zip(point, other)))
+        yield ends[0]
+        yield tuple((a + 2 * b + c) / 4 for a, b, c in zip(ends[0], point, ends[1]))
+        yield ends[1]
     yield stroke[-1]
 
 
-def roof_stroke(f, x, width, height, stroke):
-    # Sweep a continuous strip, narrowing the ends where the brush lifts.
-    path = list(brush_path(stroke)) if f.detail else stroke
-    for offset, color in ((0.22, "#6c202b"), (0, "#ae1f29")) if f.detail else ((0, "#ae1f29"),):
-        def project(u, v, offset=offset):
-            return (
-                x + (u - 8 + (8 - v) * 0.07) * width / 16,
-                21.75 + (8 - v - offset) * height / 16,
-                10.21 - offset * 0.05,
-            )
+def roof_point(u, v):
+    # The roof edge rises 26 pixels from left to right in the close-up.
+    return (u - 290) * 0.033, 20 + (130 - 0.049 * u - v) * 0.031
 
-        previous = None
-        for i, (u, v, pressure) in enumerate(path):
-            a, b, _ = path[max(0, i - 1)]
-            c, d, _ = path[min(len(path) - 1, i + 1)]
-            scale = 0.63 * pressure / hypot(c - a, d - b)
-            dx, dy = (c - a) * scale, (d - b) * scale
-            low, high = project(u - dy, v + dx), project(u + dy, v - dx)
-            if previous is None:
-                f.tri(project(u - dx, v - dy), low, high, color)
-            else:
-                f.quad(previous[0], low, high, previous[1], color)
-            previous = low, high
-        f.tri(low, project(u + dx, v + dy), high, color)
+
+def signature_point(u, v):
+    return (u - 505) * 0.026, 20 + (129 - 0.01 * u - v) * 0.024
+
+
+def roof_stroke(f, stroke, project):
+    path = list(brush_path(stroke)) if f.detail else stroke
+    front, side = "#ad3040", "#762333"
+    last = None
+    for i, (u, v, pressure) in enumerate(path):
+        a, b, _ = path[max(0, i - 1)]
+        c, d, _ = path[min(len(path) - 1, i + 1)]
+        scale = 0.89 * pressure / hypot(c - a, d - b)
+        dx, dy = (c - a) * scale, (d - b) * scale
+        low = (*project(u - dy, v + dx), 10.21)
+        high = (*project(u + dy, v - dx), 10.21)
+        if last is None:
+            f.tri((*project(u - dx, v - dy), 10.21), low, high, front)
+        else:
+            f.quad(last[0], low, high, last[1], front)
+            if f.detail:
+                for p, q in ((last[0], low), (high, last[1])):
+                    f.quad(p, q, (*q[:2], 10.15), (*p[:2], 10.15), side)
+        last = low, high
+    f.tri(low, (*project(u + dx, v + dy), 10.21), high, front)
+
+
+def roof_frame(f, project, left, right, top, tie=None):
+    steel = "#72383e"
+    start, end = project(left, top)[0], project(right, top)[0]
+    centre = (left + right) / 2
+    height = project(centre, top)[1] - 19.98
+    for x in (start, end):
+        if f.detail:
+            f.box(x, 19.98 + height / 2, 10.12, 0.045, height, 0.062, steel)
+        else:
+            f.face(x, 19.98 + height / 2, 10.12, 0.045, height, steel)
+    if f.detail:
+        for v in (top, tie):
+            if v is None:
+                continue
+            # The rails are level in world space.
+            _, h = project(centre, v)
+            f.box((start + end) / 2, h, 10.12, end - start + 0.04, 0.04, 0.061, steel)
 
 
 def roof_name(f):
-    for i, char in enumerate(TRADITIONAL_NAME):
-        x = (i - 2.5) * 3.14
-        for stroke in TRADITIONAL_GLYPHS[char]:
-            roof_stroke(f, x, *ROOF_SIZE[char], stroke)
-        # The short 一 sits directly on a lower, narrower frame.
-        span, rise = (0.79, 1.75) if char == "一" else (1.02, 2.28)
-        for s in (-1, 1):
-            post = x + span * s / 2
-            f.face(post, 19.98 + rise / 2, 10.07, 0.055, rise, "#763535")
-            if f.detail:
-                f.box(post, 20.01 + rise / 2, 10.02, 0.042, rise, 0.063, "#7e3937")
-        if f.detail:
-            for y in (20.53, 20 + rise):
-                f.box(x, y, 10.04, span + 0.09, 0.054, 0.056, "#7e3937")
+    for char in SCHOOL_NAME:
+        roof_frame(f, roof_point, *ROOF_FRAMES[char])
+        for stroke in SCHOOL_GLYPHS[char]:
+            roof_stroke(f, stroke, roof_point)
+    for left, right, top in ((920, 934, 76), (991, 1006, 76)):
+        roof_frame(f, signature_point, left, right, top)
+    for stroke in SIGNATURE:
+        roof_stroke(f, stroke, signature_point)

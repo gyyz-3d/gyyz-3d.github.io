@@ -9,8 +9,12 @@ test("shared addresses round trip across locales and distinct areas using the sa
   const original =
     "lake residences dining history sport west entrance admin dezhong courts skybridge senxun science music academy library east basketball south-courts international international-dining international-life";
   const standalone = [
+    "yucui",
+    "intl-services",
     "faculty-residence",
     "clinic",
+    "changhong-boya",
+    "campus-supermarket",
     "zhongshan-gate",
     "shiyuan-gate",
     "daxia-gate",

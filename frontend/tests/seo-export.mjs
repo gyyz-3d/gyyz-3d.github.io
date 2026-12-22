@@ -118,7 +118,7 @@ for (const lang of ["", "/en"]) {
         assert.equal(data["@type"], "CollectionPage");
         assert.equal(
           [...html.matchAll(/href="[^"]*tour\/#landmark=/g)].length,
-          path === "/old/guides/" ? 17 : 55,
+          path === "/old/guides/" ? 17 : 63,
         );
       }
     }
