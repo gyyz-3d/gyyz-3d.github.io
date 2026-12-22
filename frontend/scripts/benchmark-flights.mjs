@@ -66,8 +66,9 @@ try {
     console.log("Chromium", browser.version());
     for (const mobile of [false, true]) {
       const values = [];
-      for (let run = 0; run < 5; run++)
+      for (let run = 0; run < 5; run++) {
         values.push(...(await sample(browser, base, mobile)));
+      }
       values.sort((a, b) => a - b);
       const percentile = (p) =>
         values[Math.ceil(values.length * p) - 1].toFixed(1);

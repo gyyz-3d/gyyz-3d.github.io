@@ -67,12 +67,10 @@ export function Landing({
         <main className="compatibility">
           <p>
             {old
-              ? zh
-                ? "杏坛巷老校区"
-                : "Old campus · Xingtan Lane"
+              ? zh ? "杏坛巷老校区" : "Old campus · Xingtan Lane"
               : zh
-                ? "观山湖校区"
-                : "Guanshanhu Campus"}
+              ? "观山湖校区"
+              : "Guanshanhu Campus"}
           </p>
           <h1>
             {zh

@@ -12,10 +12,12 @@ const ids = (query, index = chinese) =>
   searchCampus(index, query).map(({ id }) => id);
 
 test("all destinations have search terms, localized labels and ID-linked translations", () => {
-  for (const [index, local, other] of [
-    [chinese, zh, en],
-    [english, en, zh],
-  ]) {
+  for (
+    const [index, local, other] of [
+      [chinese, zh, en],
+      [english, en, zh],
+    ]
+  ) {
     expect(ids("  ", index)).toEqual(local.map(({ id }) => id));
     for (const { label, id, parent, area, aliases } of index) {
       expect(aliases.length).toBeGreaterThan(0);

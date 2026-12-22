@@ -238,7 +238,7 @@ numbers.forEach(([han, py], i) => {
       `gate ${n}`,
     );
   }
-  if ([2, 3, 5, 6].includes(n))
+  if ([2, 3, 5, 6].includes(n)) {
     terms[`hall-${n}`] = [
       `${py} shi tang`,
       `di ${py} shi tang`,
@@ -249,6 +249,7 @@ numbers.forEach(([han, py], i) => {
       `dining hall ${n}`,
       `canteen ${n}`,
     ];
+  }
   terms[`dorm-${n}`] = [
     `${py} dong`,
     `${py} hao lou`,
@@ -297,7 +298,7 @@ export function buildSearchIndex(
         term
           .split(" ")
           .map((word) => word[0])
-          .join(""),
+          .join("")
       );
     return {
       id,
@@ -329,8 +330,9 @@ export function searchCampus(
       if (
         digit.test(key[key.length - 1]) &&
         digit.test(term[position + key.length])
-      )
+      ) {
         continue;
+      }
       const quality = term === key ? 0 : position === 0 ? 2 : 4;
       best = Math.min(best, quality + priority);
     }

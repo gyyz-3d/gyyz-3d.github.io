@@ -13,14 +13,12 @@ export function framing(camera: Camera, aim: Vector3) {
   const spherical = new Spherical().setFromVector3(
     camera.position.clone().sub(aim),
   );
-  const divergence =
-    camera instanceof PerspectiveCamera
-      ? (2 * Math.tan((camera.fov * Math.PI) / 360)) / camera.zoom
-      : 0;
-  const height =
-    camera instanceof OrthographicCamera
-      ? (camera.top - camera.bottom) / camera.zoom
-      : divergence * spherical.radius;
+  const divergence = camera instanceof PerspectiveCamera
+    ? (2 * Math.tan((camera.fov * Math.PI) / 360)) / camera.zoom
+    : 0;
+  const height = camera instanceof OrthographicCamera
+    ? (camera.top - camera.bottom) / camera.zoom
+    : divergence * spherical.radius;
   return {
     aim: aim.clone(),
     theta: spherical.theta,
@@ -48,8 +46,7 @@ export function fly(from: Frame, to: Frame, start = performance.now()) {
   const ground = from.divergence > 0 || to.divergence > 0;
   // The courtside and railing cameras face the same hoop from opposite sides.
   // Check eye positions as well as targets before choosing a short orbit.
-  const lift =
-    ground &&
+  const lift = ground &&
     (travel > 12 ||
       !from.divergence ||
       !to.divergence ||

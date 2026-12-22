@@ -9,32 +9,32 @@ import { Toolbar } from "@astryxdesign/core/Toolbar";
 import {
   ArrowClockwise,
   ArrowCounterClockwise,
+  Basketball,
+  BridgeIcon,
   CaretLeft,
   CaretRight,
-  GraduationCap,
-  GlobeHemisphereEast,
-  TreeEvergreen,
-  Basketball,
-  SoccerBall,
   CubeFocus,
+  DoorOpen,
+  GlobeHemisphereEast,
+  GraduationCap,
   MagnifyingGlassMinus,
   MagnifyingGlassPlus,
   Racquet,
-  DoorOpen,
-  BridgeIcon,
+  SoccerBall,
+  TreeEvergreen,
 } from "@phosphor-icons/react/dist/ssr";
 import {
+  type ReactNode,
   useEffect,
   useEffectEvent,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import type { Campus } from "../scenes/guiyang-campus";
 import type { CampusViewer, ViewerProgress } from "../scenes/graphics";
 import { fragment, readView } from "../scenes/campus-address";
 import { track } from "../analytics";
-import { TourTools, type AlternateLabels } from "./tour-tools";
+import { type AlternateLabels, TourTools } from "./tour-tools";
 import type { Locale } from "../locale";
 
 const pinsPreference = "campus-show-pins";
@@ -155,11 +155,11 @@ export function GuiyangViewer({
   const backLabel = parent
     ? (locale === "zh" ? "返回" : "Back to ") + parent.label
     : selected
-      ? t.back
-      : t.home;
+    ? t.back
+    : t.home;
 
   const region = campus.areas.find((a) =>
-    selected ? selected.area === a.id : view === "area-" + a.id,
+    selected ? selected.area === a.id : view === "area-" + a.id
   );
   const stage = useRef<HTMLDivElement>(null);
   const places = useRef<HTMLDivElement>(null);
@@ -257,8 +257,9 @@ export function GuiyangViewer({
     setView(name);
     setAngle(null);
     setDetail("loading");
-    if (detail !== "loading" || selected?.zone !== destination.zone)
+    if (detail !== "loading" || selected?.zone !== destination.zone) {
       setProgress(undefined);
+    }
     try {
       await current.viewer.focus(destination, (update) => {
         if (active()) setProgress(update);
@@ -351,8 +352,9 @@ export function GuiyangViewer({
             current.request++;
             places.current?.scrollTo(0, 0);
             // Home/0 can remove a focused close-up button from the stage.
-            if (host.contains(document.activeElement))
+            if (host.contains(document.activeElement)) {
               host.focus({ preventScroll: true });
+            }
             setView(campus.overview.id);
             setAngle(null);
             setDetail("idle");
@@ -517,9 +519,9 @@ export function GuiyangViewer({
                 data-caption={item.pinLabel ?? item.label}
                 data-grade={item.pinLabel ? "" : undefined}
                 data-landmark={item.id}
-                data-dorm={
-                  item.id.startsWith("dorm-") ? item.id.slice(5) : undefined
-                }
+                data-dorm={item.id.startsWith("dorm-")
+                  ? item.id.slice(5)
+                  : undefined}
                 onClick={() => {
                   stage.current?.focus({ preventScroll: true });
                   void visit(item.id);
@@ -556,8 +558,8 @@ export function GuiyangViewer({
               const Icon = active
                 ? MagnifyingGlassMinus
                 : key === "yard" && campus.id === "xingtan"
-                  ? CubeFocus
-                  : angleIcons[key];
+                ? CubeFocus
+                : angleIcons[key];
               return (
                 <Button
                   key={key}
@@ -584,9 +586,8 @@ export function GuiyangViewer({
               locale={locale}
               campus={campus}
               alternate={alternate}
-              currentLabel={
-                selected?.label ?? region?.label ?? campus.overview.label
-              }
+              currentLabel={selected?.label ?? region?.label ??
+                campus.overview.label}
               pinsVisible={pinsVisible}
               onTogglePins={togglePins}
               onVisit={visit}
@@ -696,7 +697,9 @@ export function GuiyangViewer({
                 color="secondary"
               >
                 {selected
-                  ? `${index + 1} / ${campus.landmarks.length}  ·  ${selected.label}`
+                  ? `${
+                    index + 1
+                  } / ${campus.landmarks.length}  ·  ${selected.label}`
                   : (region?.label ?? t.hint)}
               </Text>
             }

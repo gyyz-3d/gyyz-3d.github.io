@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { readView, fragment } from "../src/scenes/campus-address";
+import { fragment, readView } from "../src/scenes/campus-address";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
 const zh = guiyangCampus("zh", String);
@@ -38,13 +38,15 @@ test("shared addresses round trip across locales and distinct areas using the sa
     expect(readView(fragment(view), zh)).toBe(view);
     expect(readView(fragment(view), en)).toBe(view);
   }
-  for (const hash of [
-    "#zone=plaza",
-    "#landmark=%xx",
-    "#zone=life&landmark=lake",
-    "#landmark=",
-    "#foo",
-  ]) {
+  for (
+    const hash of [
+      "#zone=plaza",
+      "#landmark=%xx",
+      "#zone=life&landmark=lake",
+      "#landmark=",
+      "#foo",
+    ]
+  ) {
     expect(readView(hash, zh)).toBe("overview");
   }
 });

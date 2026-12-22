@@ -14,11 +14,12 @@ export async function checkAnalytics(browser) {
     let loads = 0;
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
-      if (url.origin === origin)
+      if (url.origin === origin) {
         return route.fulfill({
           contentType: "text/html",
           body: "<html><head></head><body></body></html>",
         });
+      }
       if (url.hostname === "cloud.umami.is") {
         loads++;
         return route.fulfill({

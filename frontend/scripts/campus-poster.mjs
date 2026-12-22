@@ -18,15 +18,16 @@ try {
       case "/":
         return route.fulfill({
           contentType: "text/html",
-          body: "<!doctype html><style>body{margin:0}canvas{width:100vw;height:100vh}</style><body>",
+          body:
+            "<!doctype html><style>body{margin:0}canvas{width:100vw;height:100vh}</style><body>",
         });
       case "/graphics.js":
         return route.fulfill({ contentType: "text/javascript", body: runtime });
       case "/guiyang-yizhong.glb":
       case "/xingtan-yizhong.glb":
         return route.fulfill({
-          path:
-            "public/campus-preview" + new URL(route.request().url()).pathname,
+          path: "public/campus-preview" +
+            new URL(route.request().url()).pathname,
         });
       default:
         return route.abort();
@@ -55,8 +56,9 @@ try {
           if (!url.startsWith("data:image/webp;base64,")) break;
           const payload = url.split(",")[1];
           const bytes = atob(payload).length;
-          if (bytes < 10000)
+          if (bytes < 10000) {
             throw new Error("Unexpectedly small campus render");
+          }
           if (bytes <= 160 * 1024) return payload;
         }
         throw new Error("Unable to encode a WebP within the poster budget");
