@@ -11,7 +11,7 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | Source | Contents |
 | --- | --- |
 | `__init__.py` | Terrain assembly and zone selection |
-| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes and the slope at Gate 3. |
+| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts and the Hall 6 landing. |
 | `landscape.py` | Base, ridges, roads, vegetation, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
 | `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
 | `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk, cascades and bust |
@@ -22,7 +22,7 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `pool.py` | Transverse pool, red timber bridges, dandelion fountains, white stone panel and cycads |
 | `dezhong.py` | Stepped east wall at Dezhong, stair windows, recessed window pairs, roof railings and downpipes |
 | `building_names.py` | Geometry for the three teaching blocks’ east-facing names and Yiqun Building lettering |
-| `international.py` | International courtyard, bilingual inscriptions and gateway lettering, dining halls and residences |
+| `international.py` | International courtyard, bilingual inscriptions and gateway lettering, dining halls, residences and the curved faculty building with its ground-floor shop and laundry |
 | `intl_bridge.py` | Shared entrance coordinates, two open end walls, short vestibules and the pedestrian deck above the drive |
 | `intl_lane.py` | Approach, dining stair and upper doorway, lighting, trees and planters. The stair landing and bridge use the same `LEVEL` |
 | `history.py` | Gate apron, lighting, signs, terracotta relief, railings, sloping kerbs with two road openings and tree-lined walk on the sports side of the slope |
