@@ -1,6 +1,7 @@
 {
   "name": "gyyz-campus",
   "version": "0.1.0",
+  "license": "SEE LICENSE IN ../LICENSE",
   "private": true,
   "scripts": {
     "generate-wechat-qr": "bun scripts/generate-wechat-qr.mjs",
