@@ -137,6 +137,48 @@ test("the Yiqun passage and the road under the glass walkway remain open at both
   }
 });
 
+test("the moon gate stays open and the three garden views face their subjects", async () => {
+  for (const name of ["yizhong", "garden"]) {
+    const model = await load(name);
+    // A clear passage under the arch, bordered by solid plaster and a lintel.
+    for (const [z, y, open] of [
+      [426.46, 1.1, true],
+      [425.86, 2.4, true],
+      [427.06, 2.4, true],
+      [424.38, 2.25, false],
+      [428.54, 2.25, false],
+      [426.46, 4.68, false],
+    ]) {
+      const ray = new Raycaster(
+        new Vector3(273.5, y, z),
+        new Vector3(-1, 0, 0),
+        0,
+        1.4,
+      );
+      expect(ray.intersectObject(model).length === 0).toBe(open);
+    }
+    // Aim at the sign, the stone's four glyphs and the bridge of the nose.
+    // Check the first hit so a tree or railing cannot mask the subject.
+    for (const [id, x, y, z] of [
+      ["bi-garden", 273.13, 4.68, 426.46],
+      ...[3.03, 2.44, 1.85, 1.26].map((y) => [
+        "centenary-roots",
+        278.48,
+        y,
+        421.92,
+      ]),
+      ["li-duanfen", 296.73, 3.85, 426],
+    ]) {
+      const { target, offset } = stop(id);
+      const eye = new Vector3(...target).add(new Vector3(...offset));
+      const point = new Vector3(x, y, z);
+      const ray = new Raycaster(eye, point.clone().sub(eye).normalize());
+      const [hit] = ray.intersectObject(model);
+      expect(hit.point.distanceTo(point)).toBeLessThan(0.24);
+    }
+  }
+});
+
 test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
   const model = await load("yizhong");
   const plaza = await load("plaza");

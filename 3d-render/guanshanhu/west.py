@@ -11,6 +11,9 @@ from random import Random
 from facade import Frame
 from mesh import tint
 
+from .garden import pond_life, stone_bank
+from .garden_bust import garden_bust
+from .garden_gate import garden_wall
 from .landscape import BRICK, CREAM, WINDOW
 
 
@@ -630,7 +633,6 @@ def nameplate(f, text, x, y, z, size, color="#ffce65"):
 
 
 def build(m, detail):
-    academy(m, detail)
     # Match the existing loop in landscape.roads, leaving its outer rim visible.
     center = (236, 0.069, 267)
     ring = [(236 + 38 * cos(i * tau / 36), 0.069, 267 + 37 * sin(i * tau / 36)) for i in range(36)]
@@ -676,46 +678,12 @@ def build(m, detail):
                 m.crown(*f.p(x, top + 0.22, 2.4 + i * 1.06), 1.52, 1.44, ["#507742", "#608146"][i % 2], 6)
 
 
-# Zhengben Academy is a diagrammatic garden. The campus illustration supplies
-# the location and roof form. Three garden photographs inform the facade, pavilion and rockeries.
+# The campus illustration locates Zhengben Academy. The garden photographs
+# guide the pond, moon gate and relative positions of the stone and bust.
 INK = "#313a4a"
 TEAK = "#aa5230"
 LACQUER = "#733525"
 PORCELAIN = "#fff5d8"
-
-
-def garden_wall(f, moon):
-    # Each front/back annulus connects the hole to a square. The reveal
-    # bridges both faces so that the opening remains clear even from the side.
-    n = (24 if f.detail else 8) if moon else 8
-    r = 1.67 if moon else 0.72
-    half = 2.23
-    center = 2.25
-    sides = []
-    for z in (-0.24, 0.24):
-        outer, trim, inner = [], [], []
-        for i in range(n):
-            angle = tau * (i + (0.5 if not moon else 0)) / n
-            u, v = cos(angle), sin(angle)
-            unit = half / max(abs(u), abs(v))
-            outer.append(f.p(u * unit, center + v * unit, z))
-            trim.append(f.p(u * (r + 0.14), center + v * (r + 0.14), z))
-            inner.append(f.p(u * r, center + v * r, z))
-        f.m.band(outer, trim, PORCELAIN)
-        f.m.band(trim, inner, INK)
-        sides.append(inner)
-    f.m.band(sides[0], sides[1], "#564234")
-    if not moon:
-        for i in range(-2, 3):
-            length = 1.34 if abs(i) < 2 else 0.89
-            f.face(0, center + i * 0.21, 0, length, 0.062, INK)
-            if f.detail:
-                f.face(i * 0.21, center, 0.025, 0.066, length, INK)
-    f.box(0, 4.57, 0, half * 2 + 0.06, 0.21, 0.84, INK)
-    f.box(0, 0.25, 0, half * 2, 0.48, 0.53, "#716866")
-    if f.detail:
-        for i in range(-8, 9):
-            f.tile(i * 0.26, 4.696, 0, 0.11, 0.9, "#474f5d")
 
 
 def academy_hall(f):
@@ -867,7 +835,7 @@ def boardwalk(f):
     # The first and last stations of each flight meet the adjoining decks.
     for x, start, end, high, low, w, steps, color in [
         (0, -4.9, -1.98, 4.125, 2.82, 1.96, 7, TEAK),
-        (-11.95, 1.1, 5.6, 2.82, 0.58, 2.54, 12, TEAK),
+        (-16.2, 1.1, 5.6, 2.82, 0.58, 2.54, 12, TEAK),
         (11.32, -4.9, 5.45, 4.125, 0.12, 1.64, 21, "#988769"),
     ]:
         n = steps if f.detail else 1
@@ -897,11 +865,24 @@ def boardwalk(f):
             )
             if f.detail and x < 10:
                 railing(side, end - start, high, low - high)
-    f.box(-11.95, 2.64, -0.1, 2.72, 0.36, 2.42, TEAK)
-    f.box(-11.95, 0.29, 9.5, 2.54, 0.58, 7.82, TEAK)
-    railing(f.at(-10.7, 9.48, pi / 2), 7.73, 0.58)
+    # Wrap the deck around the ginkgo. The moon gate opens onto the
+    # lower landing, with steps down to the pond through a gap in the rail.
+    f.box(-13.96, 2.64, -0.1, 7.02, 0.36, 2.42, TEAK)
+    railing(f.at(-14.06, -1.31), 6.86, 2.82)
+    railing(f.at(-12.81, 1.1), 4.24, 2.82)
+    railing(f.at(-17.47, -0.1, pi / 2), 2.4, 2.82)
+    f.box(-16.2, 0.29, 9.5, 2.54, 0.58, 7.82, TEAK)
+    railing(f.at(-14.93, 7.36, pi / 2), 3.52, 0.58)
+    railing(f.at(-14.93, 12.6, pi / 2), 1.62, 0.58)
+    if f.detail:
+        for i in range(35):
+            f.tile(-16.2, 0.594, 5.71 + 0.224 * i, 2.54, 0.208, ("#a15336", "#945335", "#a76239")[i % 3])
+        for i in range(3):
+            f.box(-14.72 + 0.4 * i, 0.25 - 0.07 * i, 10.46, 0.41, 0.5 - 0.14 * i, 2.35, "#c0b9a1")
+        for i in range(6):
+            f.tile(-13.4 + i * 0.57, 0.127, 10.46 - i * 0.29, 0.52, 1.74, "#d0cbb5")
     for i in range(4):
-        f.box(-11.95, 0.24 - i * 0.059, 13.56 + i * 0.37, 2.54, 0.49 - i * 0.115, 0.4, TEAK)
+        f.box(-16.2, 0.24 - i * 0.059, 13.56 + i * 0.37, 2.54, 0.49 - i * 0.115, 0.4, TEAK)
 
 
 def pavilion(f):
@@ -935,6 +916,9 @@ def pavilion(f):
                     "#ad392d",
                 )
                 side.face(s * 2.19, 6.39, 2.79, 0.71, 0.074, "#daa95a")
+                if k % 2 == 0:
+                    side.m.cyl(*side.p(s * 2.95, 6.18, 3.03), 0.054, 0.45, "#513831", 6)
+                    side.m.crown(*side.p(s * 2.95, 5.91, 3.03), 0.181, 0.37, "#fff3ce", 10)
             # Red cross-beams and rafter tails visible from the timber walk.
             side.box(0, 6.14, 2.57, 5.19, 0.21, 0.28, "#9e3124")
             for j in range(-7, 8):
@@ -996,7 +980,19 @@ def rock(f, x, y, z, w, h, d, color, angle=0):
     if f.detail:
         # Dark wet feet and lighter facets at the rock lip.
         base, tip = tint(color, "#173338", 0.48), tint(color, "#ffdfa6", 0.21)
-        f.m.band(foot, crest, (base, tip, color, base))
+        # Offset the fractured layers at different heights to avoid a
+        # uniform ring around all the boulders.
+        rng = Random(f"{x:.3f}/{z:.3f}/{h:.3f}")
+        previous, shade = foot, base
+        for height, scale, tone in ((0.39, 0.88, base), (0.52, 1, color), (0.8, 0.97, tip)):
+            rim_layer = []
+            for a, b, c in rim:
+                r = scale * rng.uniform(0.81, 1.08)
+                v = height * (h + (b - 1) * min(1.08, h))
+                rim_layer.append(block.p(a * w * r, y + v * rng.uniform(0.89, 1.08), c * d * r))
+            f.m.band(previous, rim_layer, (shade, tone, tone, shade))
+            previous, shade = rim_layer, tone
+        f.m.band(previous, crest, (shade, color, tip, shade))
     else:
         f.m.band(foot, crest, color)
     for i in range(1, 4):
@@ -1088,7 +1084,8 @@ def water_garden(f):
     rng = Random(57)
     # Both falls drain to a low irregular pond below the bank.
     bank = [
-        (-11, 5),
+        (-13.1, 7.16),
+        (-11.37, 6.3),
         (-8, 3),
         (-4, 4),
         (-1.2, 3.7),
@@ -1100,11 +1097,12 @@ def water_garden(f):
         (-0.4, 8.02),
         (-3.9, 7.53),
         (-6.9, 8.15),
-        (-10.6, 7.32),
-        (-11, 5),
+        (-10.6, 8.06),
+        (-12.57, 7.92),
+        (-13.1, 7.16),
     ]
     for (x, z), (u, v) in itertools.pairwise(bank):
-        f.tri((-1, 0.32, 5.66), (x, 0.32, z), (u, 0.32, v), "#628c7d")
+        f.tri((-1, 0.32, 6.74), (x, 0.32, z), (u, 0.32, v), ("#9da85a", "#486d56", "#486d56"))
         f.quad((x, 0.32, z), (u, 0.32, v), (u, 0, v), (x, 0, z), "#706659")
         if f.detail:
             count = round(((x - u) ** 2 + (z - v) ** 2) ** 0.5 / 0.64)
@@ -1142,6 +1140,7 @@ def water_garden(f):
         f.box(x, y / 2, z, w - 0.16, y, 1.34, "#73814b")
         f.box(x, y + 0.19, z, w, 0.56, 1.43, "#517a3d")
     if f.detail:
+        pond_life(f)
         # Broken concentric ripples where each final sheet reaches the pond.
         for x, z, width in ((-8.38, 5.19, 1.04), (3.64, 4.48, 2.59)):
             for j in range(4):
@@ -1193,7 +1192,7 @@ def water_garden(f):
     if f.detail:
         # Pond path and the small louvred lamps just beyond the stone border.
         f.tile(-0.3, 0.147, 8.93, 21.5, 1.09, "#cac4ad")
-        for x in (-9.8, -0.36, 8.81):
+        for x in (-6.3, -0.36, 8.81):
             f.box(x, 0.44, 9.55, 0.36, 0.73, 0.35, "#55554a")
             for i in range(4):
                 f.face(x, 0.53 + i * 0.078, 9.741, 0.28, 0.038, "#f7e3b6")
@@ -1231,96 +1230,6 @@ def water_garden(f):
         )
 
 
-def garden_bust(f):
-    """A dark bronze in a long coat, with folded sleeves and a rectangular stone plinth."""
-    black, bronze = "#303438", "#263936"
-    f.box(0, 0.185, 0, 2.29, 0.27, 1.78, "#484645")
-    f.box(0, 0.89, 0, 1.62, 1.29, 1.21, black)
-    f.box(0, 1.57, 0, 1.82, 0.17, 1.37, "#414445")
-
-    def loft(profile, color, n=10):
-        prev = None
-        for x, y, z, w, d in profile:
-            ring = [f.p(x + w * cos(tau * j / n), y, z + d * sin(tau * j / n)) for j in range(n)]
-            if prev:
-                f.m.band(prev, ring, color)
-            prev = ring
-        for j in range(1, n - 1):
-            f.m.tri(prev[0], prev[j], prev[j + 1], color)
-
-    loft(
-        [
-            (0, 1.63, 0, 0.85, 0.51),
-            (0, 2.23, 0, 0.87, 0.59),
-            (0, 2.9, 0, 0.92, 0.54),
-            (0, 3.11, 0, 0.76, 0.47),
-            (0, 3.35, 0, 0.33, 0.33),
-        ],
-        bronze,
-        10 if f.detail else 5,
-    )
-    if not f.detail:
-        f.m.crown(*f.p(0, 3.8, 0.04), 0.435, 1.09, bronze, 5)
-        return
-    loft(
-        [
-            (0, 3.17, 0, 0.32, 0.31),
-            (0, 3.38, 0, 0.22, 0.26),
-            (0, 3.48, 0.108, 0.235, 0.341),
-            (0, 3.76, 0.037, 0.386, 0.45),
-            (0, 4.07, 0, 0.398, 0.444),
-            (0, 4.22, -0.03, 0.339, 0.37),
-            (0, 4.31, -0.04, 0.2, 0.25),
-            (0, 4.34, -0.04, 0.1, 0.11),
-        ],
-        "#31423f",
-        12,
-    )
-    for s in (-1, 1):
-        f.m.crown(*f.p(s * 0.39, 3.77, 0.06), 0.077, 0.235, bronze, 5)
-        f.m.crown(*f.p(s * 0.147, 3.87, 0.449), 0.11, 0.058, "#192927", 5)
-        loft(
-            [
-                (s * 0.66, 1.66, 0.13, 0.23, 0.34),
-                (s * 0.79, 2.03, 0.21, 0.33, 0.43),
-                (s * 0.87, 2.49, 0.06, 0.31, 0.38),
-                (s * 0.82, 2.97, 0, 0.21, 0.29),
-                (s * 0.67, 3.1, 0, 0.09, 0.17),
-            ],
-            "#2d403b",
-            7,
-        )
-        f.quad((s * 0.33, 3.28, 0.25), (s * 0.41, 3.25, 0.23), (0.08, 2.87, 0.56), (0, 2.88, 0.56), "#52605b")
-    loft(
-        [(0, 3.74, 0.488, 0.081, 0.067), (0, 3.84, 0.46, 0.069, 0.067), (0, 3.93, 0.421, 0.04, 0.04)],
-        "#52645d",
-        5,
-    )
-    f.face(0, 3.63, 0.487, 0.17, 0.026, "#1e3028")
-    for y in (2.8, 2.58, 2.36):
-        f.face(-0.013, y, 0.596, 0.19, 0.046, "#667171")
-    for s in (-1, 1):
-        loft(
-            [
-                (s * 0.27, 1.8, 0.5, 0.18, 0.21),
-                (s * 0.47, 1.92, 0.56, 0.3, 0.22),
-                (s * 0.76, 2.12, 0.36, 0.29, 0.36),
-                (s * 0.85, 2.33, 0.21, 0.22, 0.27),
-            ],
-            "#354945",
-            6,
-        )
-    f.box(0.33, 2.07, 0.57, 0.67, 0.82, 0.13, "#232b2c", 0.16)
-    f.m.crown(*f.p(-0.22, 1.98, 0.63), 0.26, 0.32, "#42504a", 7)
-    f.m.crown(*f.p(0.29, 1.87, 0.65), 0.28, 0.34, "#42504a", 7)
-    rng = Random(191)
-    for i in range(13):
-        a = tau * i / 13
-        x, z = 1.61 * cos(a), 1.11 * sin(a)
-        f.m.crown(*f.p(x, 0.32, z), 0.56, 0.67, rng.choice(LEAVES), 4)
-        f.m.crown(*f.p(x, 0.64, z), 0.31, 0.28, rng.choice(("#c92242", "#ec5b6a", "#bd2332")), 4)
-
-
 def academy(m, detail):
     # The academy's bank meets the hill behind the reading room. The wall
     # and moon gate turn along the western flank, preserving the pond view.
@@ -1337,8 +1246,8 @@ def academy(m, detail):
         (14, 0),
     ]
     for (z, y), (a, b) in itertools.pairwise(sections):
-        f.quad((-14, y, z), (13, y, z), (13, b, a), (-14, b, a), "#98aa62")
-        for x in (-14, 13):
+        f.quad((-18.25, y, z), (13, y, z), (13, b, a), (-18.25, b, a), "#98aa62")
+        for x in (-18.25, 13):
             if y == 0:
                 f.tri((x, y, z), (x, b, a), (x, 0, a), "#836950")
             elif b == 0:
@@ -1349,12 +1258,12 @@ def academy(m, detail):
     pavilion(f.at(-7.62, -1.06, 0.14))
     boardwalk(f)
     water_garden(f)
-    garden_bust(f.at(5.55, 9.59, 0.1))
-    for i in range(3):
-        garden_wall(f.at(-14, 2 + i * 4.46, -pi / 2), i == 1)
+    garden_bust(f.at(5.55, 9.59, -0.4))
+    stone_bank(f)
+    garden_wall(f.at(-18.25, 10.46, -pi / 2))
     for x, z, h in [
-        (-17, -3, 10),
-        (-17, 5, 6),
+        (-20.6, -3, 10),
+        (-21, 5, 6),
         (14, -5, 8),
         (13, 4, 5),
         (-12, -11, 11),
@@ -1383,7 +1292,7 @@ def academy(m, detail):
         # A continuous tree line behind the eaves, well clear of the roof.
         m.crown(*f.p(12, 7, -25), 6.2, 13, "#486e50", 7)
         for i in range(12):
-            x = rng.uniform(-11, -6.1)
+            x = rng.uniform(-9.26, -6.1)
             z = rng.uniform(9.43, 10.92)
             m.crown(
                 *f.p(x, 0.24, z),
@@ -1417,4 +1326,4 @@ def academy(m, detail):
     if not detail:
         for x, z in [(-7, 6), (-3.5, 5), (0.1, 4), (6.55, 5), (8.21, 5)]:
             rock(f, x, 0.1, z, 2.13, 1.13, 1.87, STONE[1])
-    f.tile(0, 0.091, 17.43, 28, 6.93, "#d3c3a4")
+    f.tile(-2.15, 0.091, 17.43, 32.3, 6.93, "#d3c3a4")

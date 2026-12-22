@@ -28,7 +28,15 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export type { ViewerProgress };
 const zoneSets = {
-  guiyang: ["plaza", "courts", "hill", "north", "sport", "east-sport"],
+  guiyang: [
+    "plaza",
+    "courts",
+    "hill",
+    "garden",
+    "north",
+    "sport",
+    "east-sport",
+  ],
   xingtan: ["river", "class", "field", "hall"],
 } as const;
 export type CampusId = keyof typeof zoneSets;

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 export const zones = [
   "courts",
   "east-sport",
+  "garden",
   "hill",
   "north",
   "plaza",
@@ -24,7 +25,7 @@ export function checkCampusFiles(exported) {
   assert.deepEqual(
     exported.filter((name) => /^campus-preview\//.test(name)).sort(),
     names.map((name) => `campus-preview/${name}`).sort(),
-    "only the fourteen approved campus assets ship",
+    "only the fifteen approved campus assets ship",
   );
 }
 

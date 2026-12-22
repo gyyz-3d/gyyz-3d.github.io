@@ -347,6 +347,7 @@ async function allLandmarks(page, expectAssets, campus, path) {
 
 async function hillRoute(page, expectAssets, path) {
   const hill = "guiyang-hill.glb";
+  const garden = "guiyang-garden.glb";
   const north = "guiyang-north.glb";
   await page.goto(path);
   await page.click("[data-pin=study]");
@@ -361,13 +362,24 @@ async function hillRoute(page, expectAssets, path) {
     await page.click("[data-closeup=true]");
     expectAssets(...overview, hill);
   }
-  for (const id of ["academy", "pavilion", "library", "centenary"]) {
+  await visitLandmark(page, "academy");
+  expectAssets(...overview, hill, garden);
+  for (const id of ["bi-garden", "centenary-roots", "li-duanfen", "pavilion"]) {
+    await page.click(`button[data-landmark="${id}"]`);
+    await page
+      .locator(`[data-view="${id}"][data-detail-status=ready]`)
+      .waitFor();
+    assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    expectAssets(...overview, hill, garden);
+    await visitLandmark(page, "academy");
+  }
+  for (const id of ["library", "centenary"]) {
     await visitLandmark(page, id);
-    expectAssets(...overview, hill);
+    expectAssets(...overview, hill, garden);
   }
   for (const id of ["lake", "library", "dining", "science"]) {
     await visitLandmark(page, id);
-    expectAssets(...overview, hill, north);
+    expectAssets(...overview, hill, garden, north);
   }
 }
 

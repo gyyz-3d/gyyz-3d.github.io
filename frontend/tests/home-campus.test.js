@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldZones, zones } from "./campus-assets.mjs";
 
-test("Guiyang has five localized areas and 57 stops sharing six detail assets", () => {
+test("Guiyang has five localized areas and 60 stops sharing seven detail assets", () => {
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
@@ -25,11 +25,11 @@ test("Guiyang has five localized areas and 57 stops sharing six detail assets", 
   ]);
   for (const campus of [en, zh]) {
     expect(campus.overview.id).toBe("overview");
-    expect(campus.landmarks).toHaveLength(57);
-    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(57);
+    expect(campus.landmarks).toHaveLength(60);
+    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(60);
     expect(
       new Set(campus.landmarks.map(({ target }) => target.join(","))).size,
-    ).toBe(57);
+    ).toBe(60);
     for (const stop of campus.landmarks) {
       if (stop.area === "east") expect(stop.zone).toBe("east-sport");
       else expect(stop.zone).not.toBe("east-sport");
@@ -51,17 +51,22 @@ test("Guiyang has five localized areas and 57 stops sharing six detail assets", 
       )
         expect(stop.zone).toBe("north");
       if (
-        [
-          "yucui",
-          "science",
-          "music",
-          "academy",
-          "pavilion",
-          "library",
-          "centenary",
-        ].includes(stop.id)
+        ["yucui", "science", "music", "library", "centenary"].includes(stop.id)
       )
         expect(stop.zone).toBe("hill");
+    }
+    const garden = campus.landmarks.filter((v) => v.zone === "garden");
+    expect(garden.map((v) => v.id)).toEqual([
+      "academy",
+      "bi-garden",
+      "centenary-roots",
+      "li-duanfen",
+      "pavilion",
+    ]);
+    for (const stop of garden.slice(1)) {
+      expect(stop.parent).toBe("academy");
+      expect(stop.perspective).toBe(true);
+      expect(stop.url).toBe(garden[0].url);
     }
     const bridge = campus.landmarks.findIndex(({ id }) => id === "skybridge");
     const route = campus.landmarks.slice(bridge - 1, bridge + 2);
@@ -137,7 +142,7 @@ test("Guiyang has five localized areas and 57 stops sharing six detail assets", 
       campus.areas.map(
         ({ id }) => campus.landmarks.filter((stop) => stop.area === id).length,
       ),
-    ).toEqual([19, 8, 16, 5, 9]);
+    ).toEqual([19, 8, 19, 5, 9]);
     for (const { anchor, summary, pose } of campus.areas) {
       expect(
         [...pose.target, ...pose.offset, pose.span, pose.minHeight].every(

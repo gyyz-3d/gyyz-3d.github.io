@@ -97,6 +97,7 @@ const paths = [
     "east",
   ],
   ["nanming", "plaza-flags"],
+  ["academy", "bi-garden", "centenary-roots", "li-duanfen", "academy"],
   ["academy", "pavilion", "library", "centenary", "clinic", "lake"],
   [
     "international",

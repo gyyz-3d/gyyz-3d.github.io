@@ -107,6 +107,14 @@ const terms: Record<string, string[]> = {
   history: ["xiao shi qiang yu mo fan men"],
   nanming: ["nan ming men", "正门", "zheng men", "main gate"],
   "spring-fruit": ["chun hua qiu shi", "雕塑", "diao su"],
+  "bi-garden": ["bi yuan", "bi yuan yue men", "月洞门", "moon gate"],
+  "centenary-roots": ["bai nian zhi gen", "题名石", "centenary roots"],
+  "li-duanfen": [
+    "li duan fen",
+    "li duan fen diao xiang",
+    "李端棻铜像",
+    "bronze bust",
+  ],
   pavilion: ["fang ting"],
   centenary: ["bai nian zhi jiao"],
   clinic: [

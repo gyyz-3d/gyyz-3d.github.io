@@ -67,8 +67,8 @@ export function guiyangCampus(
       id: "study",
       label: zh ? "教学文艺" : "Learning & arts",
       summary: zh
-        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、毓翠山、科技艺术馆、音乐厅、正本书院和图书馆"
-        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Yucui Hill, Science and Arts Centre, Concert Hall, academy and library",
+        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、毓翠山、科技艺术馆、音乐厅、正本书院、苾园和图书馆"
+        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Yucui Hill, Science and Arts Centre, Concert Hall, academy, Bi Garden and library",
       anchor: [291, 19, 459],
       pose: {
         target: [333, 12, 411],
@@ -421,22 +421,26 @@ export function guiyangCampus(
       id: "academy",
       area: "study",
       anchor: [297, 11, 409],
-      zone: "hill",
-      target: [290.85, 5.05, 415.6],
-      offset: [0.7, -1.14, 29.1],
-      span: 29.5,
+      zone: "garden",
+      target: [289.25, 5.05, 415.6],
+      offset: [-2.2, -0.64, 33.1],
+      span: 36.4,
+      pinClearance: [
+        [295.26, 4.53, 425.59],
+        [297.84, 1.64, 425.59],
+      ],
       minHeight: 14.8,
       shortHeight: 13.4,
       yawLimit: 16,
       perspective: true,
       label: zh ? "正本书院" : "Zhengben Academy",
       description: zh
-        ? "两道叠瀑流入浅池。红栏木栈道从方亭通向书院，山墙上的金字匾额「正本書院」从右向左读。"
-        : "Twin cascades feed a shallow pond. A red-railed walk links the pavilion to the hall. The gold characters on the plaque read right to left.",
+        ? "苾园里，两道叠瀑流入浅池。沿红栏木栈道从方亭走向书院，山墙上的金字匾额「正本書院」从右向左读。"
+        : "Twin cascades feed a shallow pond in Bi Garden. A red-railed walk links the pavilion to the hall. The gold characters on the plaque read right to left.",
       closeup: {
         label: zh ? "近看方亭" : "View pavilion",
         target: [287.8, 6.1, 414.5],
-        offset: [-8.56, -1.85, 13.2],
+        offset: [-6.6, -1.85, 13.2],
         span: 23.4,
         minHeight: 13.5,
         shortHeight: 12.4,
@@ -912,6 +916,67 @@ export function guiyangCampus(
     "中心广场旗台",
     "Central Square flag platform",
     aerial([288.56, 5, 527.57], 35),
+  );
+  add(
+    "academy",
+    "bi-garden",
+    "苾园月门",
+    "Bi Garden moon gate",
+    {
+      target: [273.08, 3.39, 426.46],
+      offset: [6.9, -0.6, 0.48],
+      span: 7.2,
+      minHeight: 6.48,
+      shortHeight: 6.48,
+      perspective: true,
+      yawLimit: 16,
+    },
+    [
+      "灰瓦下，扇形木匾上刻着「苾园」二字。灰色回纹沿圆洞门绕成一圈。",
+      "A fan-shaped plaque below the grey tiles reads 苾园 (Bi Garden). A fret pattern follows the curve of the moon gate.",
+    ],
+    6.5,
+  );
+  add(
+    "academy",
+    "centenary-roots",
+    "百年之根",
+    "Roots of a Century",
+    {
+      target: [280.38, 3.51, 421.45],
+      offset: [0.72, 0.84, 9.42],
+      span: 13.48,
+      minHeight: 9.65,
+      shortHeight: 8.5,
+      perspective: true,
+      yawLimit: 15,
+    },
+    [
+      "池边树下的灰石上，四个朱红大字从上往下读作「百年之根」。右边的叠瀑从方亭前流入池中。",
+      "Read the four red characters on the stone from top to bottom. They say “Roots of a Century”. To the right, water tumbles down from the pavilion into the pond.",
+    ],
+    4.7,
+  );
+  add(
+    "academy",
+    "li-duanfen",
+    "李端棻雕像",
+    "Li Duanfen statue",
+    {
+      target: [296.39, 3.36, 425.77],
+      offset: [3.17, -0.23, 3.32],
+      span: 3.81,
+      minHeight: 2.68,
+      shortHeight: 2.65,
+      perspective: true,
+      yawLimit: 28,
+    },
+    [
+      "李端棻的铜像立在池畔花坛中。长须垂至立领，盘扣沿长衫的斜襟排开。",
+      "A bronze bust of Li Duanfen stands in a flower bed beside the pond. His beard reaches the high collar of his robe, just above the knotted fastenings.",
+    ],
+    // Separate the small-screen caption from both the face and the academy plaque.
+    8.4,
   );
   add(
     "academy",
