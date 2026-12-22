@@ -553,7 +553,11 @@ export function GuiyangViewer({
               if (!pose) return null;
               const active = angle === key;
               const label = active ? t.restore : pose.label;
-              const Icon = active ? MagnifyingGlassMinus : angleIcons[key];
+              const Icon = active
+                ? MagnifyingGlassMinus
+                : key === "yard" && campus.id === "xingtan"
+                  ? CubeFocus
+                  : angleIcons[key];
               return (
                 <Button
                   key={key}

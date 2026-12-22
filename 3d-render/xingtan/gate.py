@@ -1,17 +1,20 @@
 """Xingtan Lane entrance facing the bridge.
 
-Reconstructed from the bridge panorama in 《干流河上桥之美》 and the
-oblique views in 《忆贵阳一中》 and 《新旧对比，看改革开放给贵阳各校带来的变化！》.
+The frontal photograph (12 in docs/xingtan/references.md) determines the
+canopy, lettering and grille. The river views constrain the gatehouse footprint.
 Dimensions, rear elevations, roof, shopfronts and small fixtures are inferred.
 """
 
 from itertools import pairwise
 from math import atan2, cos, hypot, pi, sin, tau
 
-from facade import LETTERS, STONE_NAME, Frame, strokes
+from facade import Frame, Soffit, strokes
 from mesh import tint
+from school_name import TRADITIONAL_GLYPHS, TRADITIONAL_NAME
 
-SAND, SEAM, CAP = "#e6bd93", "#bb9370", "#f7dbb0"
+CAP = "#f7dbb0"
+GATE_ANGLE = 0.41
+EAVES = 7.45
 WALL, TRIM, SHADE = "#ece6d8", "#fffaed", "#b4ad9f"
 IRON, METAL, GLASS = "#3a494a", "#a6b6af", "#274d5d"
 TERRA, CLAY = "#ac5341", "#c9765a"
@@ -57,78 +60,156 @@ def glazing(f, width, y, h, phase=0):
     f.face(0, y + h / 2 - 0.08, 0.126, width, 0.13, "#213844")
 
 
-def fence(f, width, height=2.55):
+def fence(f, width, height=2.55, tone=IRON):
     """One leaf of the dark steel grille or one section of adjoining fence."""
     for y in (0.24, height - 0.2, height):
-        f.box(0, y, 0, width, 0.085, 0.1, IRON)
-    count = max(2, round(width / (0.175 if f.detail else 0.4)))
+        f.box(0, y, 0, width, 0.085, 0.1, tone)
+    count = max(2, round(width / (0.235 if f.detail else 0.4)))
     for j in range(count + 1):
         x = (width - 0.09) * (j / count - 0.5)
         if j in (0, count) or f.detail:
-            w = 0.085 if j in (0, count) else 0.044
-            f.box(x, 0.53 * height, 0, w, height - 0.12, w, IRON)
+            w = 0.085 if j in (0, count) else 0.061
+            f.box(x, 0.53 * height, 0, w, height - 0.12, w, tone)
         else:
-            f.face(x, 0.53 * height, 0, 0.066, height - 0.12, IRON)
+            f.face(x, 0.53 * height, 0, 0.066, height - 0.12, tone)
+
+
+def name_plaques(f):
+    """Six separate dark panels seen looking up from the bridge approach."""
+    f.tile(0, EAVES, 0, 24, 6.5, ("#f6fffb", "#e9f6f3", "#ccdace", "#dbe8dc"))
+    f.box(0, EAVES - 0.13, -3.09, 24, 0.27, 0.32, WALL)
+    f.box(0, EAVES - 0.28, -3.14, 24, 0.055, 0.13, "#6c6861")
+    ceiling = Soffit(f, EAVES)
+    for i, char in enumerate(TRADITIONAL_NAME):
+        x = (i - 2.5) * 1.58
+        # Long in depth so that the panels appear square when seen from below.
+        f.box(x, EAVES - 0.027, -0.63, 0.86, 0.054, 1.91, "#101518")
+        strokes(ceiling, TRADITIONAL_GLYPHS[char], x, -0.63, 0.18, 0.69, 1.49, "#f9ffff", "#44473f")
+
+
+def gate_pier(f):
+    """A pair of granite uprights with a recessed bronze lattice between them."""
+    f.box(0, 1.49, 0, 1.87, 2.98, 0.66, "#8c8d91")
+    for s in (-1, 1):
+        x = 0.66 * s
+        f.box(x, 1.58, 0, 0.58, 3.06, 0.96, "#d6d9dd")
+        f.box(x, 0.16, 0, 0.61, 0.31, 1, "#888478")
+    for face in (f, f.at(0, 0, pi)):
+        face.face(0, 1.51, 0.35, 0.73, 2.67, "#3c3529")
+        if not f.detail:
+            continue
+        for x in (-0.32, 0.32):
+            face.beam(x, 1.52, 0.35, 0.043, 2.66, 0.047, "#aa8f5c")
+        for y in (0.23, 0.64, 2.36, 2.81):
+            face.beam(0, y, 0.36, 0.63, 0.054, 0.058, "#b89e6b")
+        for y in (0.44, 2.58):
+            for x in (-0.17, 0, 0.17):
+                face.beam(x, y, 0.36, 0.054, 0.37, 0.064, "#aa8f5c")
+        for s in (-1, 1):
+            for y in (0.73, 1.5):
+                for dy in (0, 0.385):
+                    a, b = (0.28 * s, 0) if dy else (0, 0.28 * s)
+                    face.quad(
+                        (a, y + dy, 0.406),
+                        (b, y + dy + 0.385, 0.406),
+                        (b, y + dy + 0.49, 0.406),
+                        (a, y + dy + 0.105, 0.406),
+                        "#85754c",
+                    )
+
+
+def gate_roller(f, x, steel):
+    """Recessed roller resting on the track at y=0.12."""
+
+    def edge(angle, depth):
+        return x + 0.113 * cos(angle), 0.233 + 0.113 * sin(angle), depth
+
+    for i in range(10):
+        a, b = tau * i / 10 + pi / 2, tau * (i + 1) / 10 + pi / 2
+        f.quad(edge(a, -0.08), edge(a, 0.08), edge(b, 0.08), edge(b, -0.08), steel)
+        for z in (-0.08, 0.08):
+            f.tri(edge(a, z), edge(b, z), (x, 0.233, z), "#131b20")
+    f.face(x, 0.233, 0.091, 0.076, 0.073, "#b9ab8e")
+
+
+def sliding_gate(f):
+    """Fixed railings flank two leaves slid back behind the stone piers."""
+    steel = "#191e21"
+    f.tile(0, 0.107, 0, 24, 0.27, "#686561")
+    for z in (-0.07, 0.07):
+        f.tile(0, 0.12, z, 24, 0.046, METAL)
+    for s in (-1, 1):
+        gate_pier(f.at(s * 6.33, 0.64))
+        fence(f.at(s * 9.64, 0.64), 4.72, 3.04, steel)
+        leaf = f.at(s * 5.84, 0)
+        fence(leaf.at(0, 0, lift=0.08), 5.86, 2.94, steel)
+        if f.detail:
+            leaf.box(0, 0.27, 0, 5.91, 0.16, 0.17, steel)
+            for x in (-2.66, 2.66):
+                gate_roller(leaf, x, steel)
+            leaf.box(-s * 2.78, 1.4, 0.13, 0.045, 0.51, 0.06, "#a08c68")
+            for y in (1.15, 1.65):
+                leaf.box(-s * 2.78, y, 0.07, 0.06, 0.05, 0.13, steel)
+
+
+def guard_window(f):
+    # Pale inside returns, with dark divided windows above the brown dado.
+    f.face(0, 4.16, 0.015, 6.5, 6.49, WALL)
+    f.face(0, 2.52, 0.041, 6.24, 2.78, "#192327")
+    f.face(0, 2.52, 0.072, 6.06, 2.58, ("#182e36", "#173639", "#438598", "#285564"))
+    f.beam(0, 1.09, 0, 6.47, 0.16, 0.23, TRIM)
+    f.beam(0, 4.01, 0, 6.47, 0.125, 0.15, TRIM)
+    if f.detail:
+        for x in (-2.04, 0, 2.04):
+            f.beam(x, 2.52, 0.074, 0.095, 2.74, 0.059, "#15222a")
+        f.beam(0, 1.92, 0.074, 6.15, 0.088, 0.067, "#15222a")
+        f.beam(0, 3.84, 0.074, 6.22, 0.11, 0.05, "#151e24")
 
 
 def portal(f):
-    # The gatehouse is asymmetrical. The inscription sits over the opening,
-    # offset to the right of the long terracotta-coloured roof.
+    # Keep the original survey coordinates while rotating the gatehouse
+    # about the opening, so the piers frame the main building as in photo 12.
+    f = f.at(57, 181, GATE_ANGLE).at(-57, -181)
     for x, w in ((37, 16), (72, 6)):
-        f.box(x, 3.47, 181, w, 6.94, 4.4, SAND)
-        f.box(x, 0.59, 181, w + 0.08, 1.16, 4.51, "#91563e")
-        f.box(x, 1.19, 181, w + 0.11, 0.082, 4.54, CAP)
+        f.box(x, EAVES / 2, 181, w, EAVES, 6.5, WALL)
+        f.box(x, 0.53, 181, w + 0.08, 1.06, 6.58, "#80543d")
+        f.box(x, 1.09, 181, w + 0.11, 0.082, 6.64, TRIM)
         if f.detail:
-            for side in (f.at(x, 183.21), f.at(x, 178.79, pi)):
+            for side in (f.at(x, 184.26), f.at(x, 177.74, pi)):
                 for row in range(1, 8):
-                    side.face(0, 1.22 + row * 0.72, 0, w, 0.019, SEAM)
+                    side.face(0, 1.11 + row * 0.78, 0, w, 0.018, "#cfcbc1")
                 for j in range(1, int(w)):
-                    side.face(j - w / 2, 4.04, 0, 0.015, 5.59, SEAM)
-    f.box(52, 8.46, 181, 46, 3.04, 4.4, SAND)
-    f.box(52, 9.97, 181, 46.28, 0.22, 4.74, CAP)
-    f.box(52, 10.1, 181, 46.12, 0.105, 4.66, "#997867")
-    f.box(57, 6.89, 181, 24, 0.14, 4.36, SEAM)
-    for i, index in enumerate(STONE_NAME):
-        strokes(f, LETTERS[index], 57 + (i - 2.5) * 1.77, 8.35, 183.31, 1.36, 1.25, "#433631", SEAM)
+                    side.face(j - w / 2, 4.26, 0, 0.014, 6.21, "#cfcbc1")
 
-    # Dark inverted triangular badge set into the broad left wall.
-    for z, size, color in ((183.25, 0.93, CAP), (183.28, 0.78, "#503d34")):
-        f.tri((39 - size, 7.72, z), (39, 7.72 - size * 1.62, z), (39 + size, 7.72, z), color)
-    f.face(39, 6.12, 183.26, 1.1, 0.1, SEAM)
+    # The fascia is a thin, unlettered band. The six plaques are on the soffit.
+    f.box(52, EAVES + 0.185, 181, 46.26, 0.31, 6.68, "#d9d4c8")
+    f.box(52, EAVES + 0.34, 181, 46.32, 0.055, 6.78, "#b6b3aa")
+    f.box(52, EAVES, 184.29, 46.24, 0.07, 0.09, "#807568")
+    name_plaques(f.at(57, 181))
+    f.tile(57, 0.08, 181, 24, 6.64, "#a6a7a5")
     if f.detail:
-        for j in range(1, 46):
-            f.face(29 + j, 8.46, 183.215, 0.016, 2.8, SEAM)
-        for y in (6.98, 7.7, 8.42, 9.14):
-            f.face(52, y, 183.214, 46, 0.017, SEAM)
-        f.shade(51.865, 9.86, 183.23, 45.8, 0.25, SEAM)
-        # Shallow standing seams on the roof, shaded underside over the drive.
         for j in range(22):
-            f.tile(31 + 2 * j, 10.17, 181, 0.075, 4.66, "#e3ccb4")
-        f.tile(57, 6.80, 181, 23.96, 4.32, "#9c7f68")
+            f.tile(31 + 2 * j, EAVES + 0.38, 181, 0.053, 6.66, "#d3d0c5")
         for j in range(12):
-            f.tile(46 + 2 * j, 6.78, 181, 1.968, 4.25, "#cba886")
-        for j in range(4):
-            f.tile(48 + 6 * j, 6.76, 181, 1.33, 0.23, "#ffecba")
-        f.tile(57, 0.068, 180.1, 24, 5.72, "#b2a592")
-        f.tile(57, 0.074, 180.6, 24, 3.96, "#958b7c")
+            f.tile(57, 0.092, 183.99 - j * 0.55, 24, 0.022, "#92867e")
 
     # Guard windows facing the street and the two sides of the drive.
-    for booth in (f.at(72, 183.21), f.at(72, 178.79, pi)):
+    for booth in (f.at(72, 184.265), f.at(72, 177.74, pi)):
         glazing(booth, 5.46, 2.54, 2.57)
         booth.beam(0, 3.89, 0, 5.8, 0.125, 0.39, CAP)
         if f.detail:
             booth.face(0, 1.74, 0.139, 5.32, 0.19, "#a04335")
     for side in (f.at(45, 181, -pi / 2), f.at(69, 181, pi / 2)):
-        glazing(side, 3.95, 2.36, 2.16)
-    glazing(f.at(43, 183.21), 2.89, 2.31, 2.07)
+        guard_window(side)
+    glazing(f.at(43, 184.265), 2.89, 2.31, 2.07)
     if f.detail:
-        f.face(40.89, 2.63, 183.25, 0.58, 0.34, "#22467c")
-        f.face(40.89, 2.63, 183.27, 0.51, 0.02, TRIM)
-        f.beam(44.42, 1.49, 183.22, 0.24, 0.44, 0.16, METAL)
-        f.face(44.42, 1.58, 183.39, 0.14, 0.12, IRON)
-        glazing(f.at(35, 178.79, pi), 9.33, 2.33, 2.04)
+        f.face(40.89, 2.63, 184.28, 0.58, 0.34, "#22467c")
+        f.face(40.89, 2.63, 184.30, 0.51, 0.02, TRIM)
+        f.beam(44.42, 1.49, 184.22, 0.24, 0.44, 0.16, METAL)
+        f.face(44.42, 1.58, 184.39, 0.14, 0.12, IRON)
+        glazing(f.at(35, 177.74, pi), 9.33, 2.33, 2.04)
         for x in (42, 72):
-            rear = f.at(x, 178.79, pi)
+            rear = f.at(x, 177.74, pi)
             dx = 0 if x == 42 else -1.89
             rear.beam(dx, 1.45, 0, 1.67, 2.84, 0.33, IRON)
             for s in (-1, 1):
@@ -136,21 +217,14 @@ def portal(f):
                 rear.face(dx + s * 0.39, 1.4, 0.38, 0.7, 0.064, METAL)
                 rear.box(dx + s * 0.13, 1.39, 0.405, 0.04, 0.57, 0.084, CAP)
 
-    for x in (47.47, 52.27, 57.07, 67.75):
-        width = 4.8 if x < 60 else 2.36
-        fence(f.at(x, 181.9), width, 2.69)
-        if f.detail:
-            for sign in (-1, 1):
-                f.box(x + sign * (width / 2 - 0.3), 0.16, 181.9, 0.17, 0.19, 0.16, IRON)
-    f.tile(57, 0.083, 181.9, 24, 0.21, "#756d63")
-    for x in (59.48, 66.5):
-        f.box(x, 1.49, 181.9, 0.37, 2.96, 0.41, IRON)
-        f.box(x, 2.98, 181.9, 0.46, 0.18, 0.5, "#bba067")
+    sliding_gate(f.at(57, 178.1))
 
 
 def side_passage(f):
     """Round-topped pedestrian grille beside the steps to the corner entrance."""
-    fence(f.at(76.57, 181.9), 3.1)
+    # Short return between the angled gatehouse and the riverside stair.
+    x, _, z = f.at(57, 181, GATE_ANGLE).p(18, 0, -2.8)
+    fence(f.at((x + 78.28) / 2, (z + 181.9) / 2, atan2(181.9 - z, 78.28 - x)), hypot(78.28 - x, 181.9 - z))
     for x in (78.28, 82.2):
         f.box(x, 1.8, 181.9, 0.46, 3.6, 0.57, WALL)
         f.box(x, 3.57, 181.9, 0.58, 0.21, 0.68, SHADE)
@@ -189,9 +263,7 @@ def side_passage(f):
             CLAY,
         )
         for y in (0.48, 1.03):
-            f.quad(
-                (x, y, 181.59), (x, y + 2.06, 176.42), (x, y + 2.15, 176.42), (x, y + 0.09, 181.59), IRON
-            )
+            f.quad((x, y, 181.59), (x, y + 2.06, 176.42), (x, y + 2.15, 176.42), (x, y + 0.09, 181.59), IRON)
         for j in range(7):
             f.box(x, 0.72 + j * 2.06 / 6, 181.59 - j * 5.17 / 6, 0.068, 0.81, 0.068, IRON)
     # The flights and guard rails share corner posts.
@@ -462,7 +534,6 @@ def parking(f):
         (40.1, 190.19, -0.08, "#476176", False),
         (44.6, 190.3, pi + 0.07, "#f4efdf", False),
         (47.8, 190.61, 0.05, "#4c5354", True),
-        (51.2, 190.67, -0.04, "#b2b7b2", False),
     ):
         saloon(f.at(x, z, yaw, lift=level), paint, long_roof)
 
@@ -473,5 +544,5 @@ def build(m, detail):
     side_passage(f)
     ribbon_building(f)
     parking(f)
-    for x in (76.1, 81.5):
+    for x in (78.6, 83.35):
         parasol(f.at(x, 184.4))

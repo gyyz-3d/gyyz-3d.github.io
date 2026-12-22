@@ -2,24 +2,12 @@
 
 from math import cos, pi, sin, tau
 
-from facade import LETTERS, Frame, strokes
+from facade import LETTERS, Frame, Soffit, strokes
 
 from .landscape import grade
 
 STONE, JOINT = "#e6d8bf", "#948675"
 STEEL, GLASS = "#343f43", "#507786"
-
-
-class Soffit:
-    """Turn upright strokes onto the ceiling, with the tops towards the street."""
-
-    def __init__(self, frame, height):
-        self.frame = frame
-        self.height = height
-        self.detail = frame.detail
-
-    def quad(self, a, b, c, d, color):
-        self.frame.quad(*((x, self.height - relief * 0.5, z) for x, z, relief in (a, b, c, d)), color)
 
 
 def portal(f, y):

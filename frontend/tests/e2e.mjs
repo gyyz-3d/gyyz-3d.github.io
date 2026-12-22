@@ -252,6 +252,20 @@ async function oldCampusTour(page, expectAssets) {
   await page.tap("[data-back=area]");
   await page.tap("[data-landmark=old-gate]");
   await at("old-gate", "ready");
+  await page.waitForURL("/old/tour/#landmark=old-gate");
+  const gateUrl = page.url();
+  await page.tap("[data-closeup=false]");
+  await page.locator("[data-closeup=true]").waitFor();
+  await page.locator(".viewer-stage[data-perspective]").waitFor();
+  assert.equal(page.url(), gateUrl);
+  await page.tap("[data-yard=false]");
+  await page.locator("[data-closeup=false]").waitFor();
+  await page.locator("[data-yard=true]").waitFor();
+  assert.equal(page.url(), gateUrl);
+  await page.tap("[data-yard=true]");
+  await page.locator("[data-yard=false]").waitFor();
+  await page.locator(".viewer-stage[data-perspective]").waitFor();
+  assert.equal(page.url(), gateUrl);
   expectAssets(...oldOverview, river, ...oldOverview, river);
   assert.deepEqual(
     await page.locator(".tour-menu summary").boundingBox(),
