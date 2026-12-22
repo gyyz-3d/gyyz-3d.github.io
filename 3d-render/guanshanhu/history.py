@@ -267,6 +267,12 @@ def build(m, detail):
         m.box(x, top + 1.18, 180.41, 13, 0.075, 0.08, METAL)
         if detail:
             relief(m, x, bottom + 0.52, i)
+            # Sloping curb joints and a grated channel below the relief.
+            for j in range(13):
+                u = a + j + 0.5
+                patch(m, u, 179.63, 0.97, 0.3, "#86786a", y=0.107)
+                for slot in (-0.32, -0.16, 0, 0.16, 0.32):
+                    patch(m, u + slot, 179.63, 0.065, 0.21, "#484c48", y=0.13)
             for h in (0.21, 0.98):
                 m.box(x, top + h, 180.41, 13, 0.04, 0.045, METAL)
             for j in range(1, 64):
@@ -320,4 +326,6 @@ def build(m, detail):
             patch(m, x, z, 1.75, 1.75, "#ac9e88", y=0.083)
             if detail:
                 patch(m, x, z, 1.51, 1.51, "#665c4e", y=0.098)
+                for step in (-5, -4, -3, 3, 4, 5):
+                    patch(m, x + step * 0.13, z, 0.052, 1.42, METAL, y=0.12)
             street_tree(m, x, y + 0.078, z, j + side, detail)

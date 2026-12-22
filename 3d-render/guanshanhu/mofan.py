@@ -75,6 +75,11 @@ def portal(f, y):
             f.face(x - 0.54, h - 0.13, -1.285, 0.02, 0.26, JOINT)
             f.tile(x - 0.54, h - 0.27, -1.75, 0.02, 0.9, JOINT)
 
+    # Recessed lighting flanks the inscription without obscuring the strokes.
+    for s in (-1, 1):
+        for x in (-3.78, -1.62, 1.62, 3.78):
+            f.box(x, h - 0.046, 0.45 + s * 1.17, 0.76, 0.04, 0.24, STEEL)
+            f.tile(x, h - 0.078, 0.45 + s * 1.17, 0.65, 0.14, "#fff3ce")
     ceiling = Soffit(f, h)
     for i, index in enumerate((0, 1, 3, 4, 5, 6)):
         x = (i - 2.5) * 1.08

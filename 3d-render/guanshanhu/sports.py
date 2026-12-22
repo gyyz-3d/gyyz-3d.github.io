@@ -176,6 +176,23 @@ def bleachers(m, s, detail):
             if y > deck + 0.03:
                 m.quad((x, deck, a), (x, y, a), (x + s, y, a), (x + s, deck, a), SHADOW)
             if detail:
+                # Two seating blocks, separated by the original three aisles.
+                # Fold each run into a seat and back with individual joints.
+                for side in (-1, 1):
+                    center = (a + b) / 2 + side * (end - gap) / 4
+                    length = (end - gap) / 2 - 2.5
+                    seats = round(length / 0.74)
+                    for k in range(seats):
+                        z = center + (k + 0.5 - seats / 2) * length / seats
+                        half = length / seats * 0.46
+                        rim = x + 0.71 * s
+                        color = ("#538ccb" if east else "#ec9658") if k % 5 else tread
+                        rect(m, x + 0.46 * s, y + 0.045, z, 0.5, 2 * half, color)
+                        m.quad(
+                            (rim, y + 0.045, z - half), (rim, y + 0.045, z + half),
+                            (rim + 0.1*s, y + 0.38, z + half), (rim + 0.1*s, y + 0.38, z - half),
+                            (face, face, color, color),
+                        )
                 for z in (a + 0.6 * sign, (a + b) / 2, b - 0.6 * sign):
                     rect(m, x + 0.5 * s, y + 0.02, z, 1, 1.16, PAVING)
                     m.quad(
@@ -785,6 +802,9 @@ def field_house(mesh, detail):
     for i in range(-24, 25, 1 if detail else 4):
         strip(m, [roof(2 * i, 2 * j / n - 1, 0.05) for j in range(n + 1)], 0.094, "#c0c9cf")
     if detail:
+        # Folded metal verges follow Daxia's shallow barrel profile.
+        for x in (-50, 50):
+            strip(m, [roof(x, 2 * i / n - 1, 0.11) for i in range(n + 1)], 0.42, WHITE)
         for x in (-0.5, 0.5):
             for t in (-1, 1):
                 m.box(x * 86, 11.66, 22 * t, 0.16, 14.61, 0.23, STEEL)
@@ -864,6 +884,12 @@ def oval_roof(m, detail):
     skirt = [(x * 0.97, 14.73, z * 0.97) for x, _, z in rim]
     join(m, skirt, rim, "#d6d9d7")
     if detail:
+        # Raise the glazing caps over the curved saddle, with dark returns.
+        for sign in (-1, 1):
+            edge = row(sign, 0.22)
+            for a, b in pairwise(edge):
+                m.quad(a, b, (b[0], b[1] + 0.15, b[2]), (a[0], a[1] + 0.15, a[2]), SLATE)
+            strip(m, row(sign, 0.38), 0.23, WHITE)
         # Fold the edges of the cladding over the two curved roof lobes.
         def seam(edge, at, top):
             (x, _, z), (u, _, v) = edge
@@ -922,6 +948,9 @@ def stair_run(m, a, b, detail, *, open_back=False, tile="#bb7650"):
             t, u = i / steps, (i + 1) / steps
             low, high = sorted((a[1] + rise * t, a[1] + rise * u))
             edge = t if rise > 0 else u
+            inset = edge + (u - t if rise > 0 else t - u) * 0.22
+            m.quad(pt(edge, 0.07, 0.018, high), pt(edge, 0.93, 0.018, high),
+                   pt(inset, 0.93, 0.018, high), pt(inset, 0.07, 0.018, high), "#f7e2b6")
             m.quad(
                 pt(t, 0, level=high), pt(t, 1, level=high), pt(u, 1, level=high), pt(u, 0, level=high), PAVING
             )
