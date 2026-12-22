@@ -100,6 +100,23 @@ const terms: Record<string, string[]> = {
     "staff housing",
   ],
   lake: ["ya ya hu"],
+  "changhong-boya": [
+    "chang hong bo ya",
+    "博雅长廊",
+    "石柱长廊",
+    "坐像",
+    "pergola",
+    "seated statue",
+  ],
+  "campus-supermarket": [
+    "xiao yuan chao shi",
+    "贵阳一中校园超市",
+    "三号门超市",
+    "3号门超市",
+    "校史墙对面",
+    "gate 3 shop",
+    "campus store",
+  ],
   residences: ["xue sheng su she", "宿舍区", "dorms", "dormitories"],
   dining: ["xue sheng shi tang", "canteen", "cafeteria"],
   sport: ["ti yu guan yu da xia ti yu guan"],
@@ -188,7 +205,7 @@ numbers.forEach(([han, py], i) => {
       `gate ${n}`,
     );
   }
-  if ([2, 5, 6].includes(n))
+  if ([2, 3, 5, 6].includes(n))
     terms[`hall-${n}`] = [
       `${py} shi tang`,
       `di ${py} shi tang`,
@@ -204,6 +221,7 @@ numbers.forEach(([han, py], i) => {
     `${py} hao lou`,
     `su she ${py} dong`,
     `su she ${n} dong`,
+    `第${han}学生宿舍`,
     `${han}栋`,
     `${han}号楼`,
     `${n}栋`,

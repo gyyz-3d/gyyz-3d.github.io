@@ -193,6 +193,48 @@ test("the moon gate stays open and garden sightlines clear the foliage in both m
   }
 });
 
+test("northern close-ups keep signs, the bronze and the opposite bank in view", async () => {
+  const overview = await load("yizhong");
+  const zones = new Map();
+  function firstHit(active, pose, point) {
+    const eye = new Vector3(...pose.target).add(new Vector3(...pose.offset));
+    const ray = new Raycaster(eye, point.clone().sub(eye).normalize());
+    const [hit] = ray.intersectObjects([
+      ...overview.children.filter((node) => node.name !== "zone_" + active),
+      zones.get(active),
+    ]);
+    return hit.distance - eye.distanceTo(point);
+  }
+  for (const [id, close, x, y, z, clearance = 0] of [
+    ["campus-supermarket", false, 87.148, 3.3, 153.876],
+    ["campus-supermarket", false, 98.619, 3.3, 153.408],
+    ["campus-supermarket", true, 110.728, 2.28, 143.326],
+    ["hall-3", false, 110.728, 2.28, 143.326],
+    ["clinic", true, 205.11, 3.66, 184.66],
+    ["dorm-4", true, 242.425, 2.93, 74.43],
+    ["changhong-boya", false, 181, 2.4, 129.45],
+    ["changhong-boya", true, 181, 1.62, 129.96],
+    ["lake", true, 304.74, 3.03, 57.6],
+    ["lake", true, 340, 16.32, -14.8],
+    ["faculty-residence", true, 340, 13, -14.8],
+    // The camera sees past each threshold into the recess.
+    ["campus-supermarket", false, 101.129, 0.41, 152.144, 1.5],
+    ["hall-3", false, 110.474, 0.26, 143.256, 1.5],
+    ["dorm-4", true, 242.09, 1.5, 74.98, 12],
+  ]) {
+    const view = stop(id);
+    const active = view.zone;
+    if (!zones.has(active)) zones.set(active, await load(active));
+    const gap = firstHit(
+      active,
+      close ? view.closeup : view,
+      new Vector3(x, y, z),
+    );
+    if (clearance) expect(gap).toBeGreaterThan(clearance);
+    else expect(Math.abs(gap)).toBeLessThan(0.2);
+  }
+});
+
 test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
   const model = await load("yizhong");
   const plaza = await load("plaza");

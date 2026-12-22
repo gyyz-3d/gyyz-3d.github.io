@@ -3,12 +3,15 @@ import { readFile } from "node:fs/promises";
 
 // Intentionally independent of the scene manifest.
 export const zones = [
+  "boya",
   "courts",
   "east-sport",
   "garden",
   "hill",
   "north",
   "plaza",
+  "residences",
+  "services",
   "sport",
 ];
 export const oldZones = ["class", "field", "hall", "river"];
@@ -25,7 +28,7 @@ export function checkCampusFiles(exported) {
   assert.deepEqual(
     exported.filter((name) => /^campus-preview\//.test(name)).sort(),
     names.map((name) => `campus-preview/${name}`).sort(),
-    "only the fifteen approved campus assets ship",
+    "only the eighteen approved campus assets ship",
   );
 }
 

@@ -280,13 +280,17 @@ async function lakeside(page, expectAssets) {
   assert.equal(new URL(page.url()).hash, "#landmark=lake");
   await page.click("[data-landmark=faculty-residence]");
   await page.waitForURL("/tour/#landmark=faculty-residence");
+  expectAssets(...overview, "guiyang-north.glb");
   await page.click("[data-landmark=residences]");
   await page
     .locator(
       "[data-view=residences] [data-landmark=faculty-residence]:not([data-arrow])",
     )
     .waitFor();
-  expectAssets(...overview, "guiyang-north.glb");
+  await page
+    .locator("[data-view=residences][data-detail-status=ready]")
+    .waitFor();
+  expectAssets(...overview, "guiyang-north.glb", "guiyang-residences.glb");
 }
 
 async function revisit(page, expectAssets) {
@@ -383,10 +387,57 @@ async function hillRoute(page, expectAssets, path) {
     await visitLandmark(page, id);
     expectAssets(...overview, hill, garden);
   }
-  for (const id of ["lake", "library", "dining", "science"]) {
+  for (const id of ["lake", "library"]) {
     await visitLandmark(page, id);
     expectAssets(...overview, hill, garden, north);
   }
+  for (const id of ["dining", "science"]) {
+    await visitLandmark(page, id);
+    expectAssets(...overview, hill, garden, north, "guiyang-services.glb");
+  }
+}
+
+async function northRoute(page, expectAssets, path) {
+  await page.goto(path + "#zone=life");
+  await page.locator("[data-landmark=campus-supermarket]").waitFor();
+  expectAssets(...overview);
+  const files = [...overview, "guiyang-services.glb"];
+  const follow = async (id) => {
+    await page.click(`button[data-landmark="${id}"]`);
+    await page
+      .locator(`[data-view="${id}"][data-detail-status=ready]`)
+      .waitFor();
+    assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    expectAssets(...files);
+  };
+  const close = async (id) => {
+    await page.click("[data-closeup=false]");
+    await page.locator("[data-closeup=true]").waitFor();
+    assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    await page.click("[data-closeup=true]");
+    expectAssets(...files);
+  };
+  await follow("campus-supermarket");
+  await close("campus-supermarket");
+  await follow("dining");
+  await follow("hall-3");
+  await page.click("[data-back=parent]");
+  await follow("clinic");
+  await close("clinic");
+  files.push("guiyang-boya.glb");
+  await follow("changhong-boya");
+  await close("changhong-boya");
+  files.push("guiyang-residences.glb");
+  await follow("residences");
+  await follow("dorm-4");
+  await close("dorm-4");
+  await page.click("[data-back=parent]");
+  files.push("guiyang-north.glb");
+  await follow("faculty-residence");
+  await close("faculty-residence");
+  await follow("lake");
+  await follow("residences");
+  await follow("changhong-boya");
 }
 
 async function studyRoute(page, expectAssets, path) {
@@ -477,7 +528,7 @@ async function westRoute(page, expectAssets, path) {
   await page.click("[data-closeup=false]");
   await page.locator("[data-view=mofan][data-detail-status=ready]").waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=mofan");
-  expectAssets(...overview, west, "guiyang-north.glb");
+  expectAssets(...overview, west, "guiyang-services.glb");
 }
 
 async function sportsRoute(page, expectAssets, path) {
@@ -626,6 +677,8 @@ async function levels(page, expectAssets) {
       items.map((item) => item.dataset.landmark).sort(),
     );
   const life = [
+    "campus-supermarket",
+    "changhong-boya",
     "clinic",
     "dining",
     "faculty-residence",
@@ -683,7 +736,7 @@ async function levels(page, expectAssets) {
   await stage.press("-");
   await at("overview");
   assert.deepEqual(await visible(), []);
-  expectAssets(...overview, "guiyang-north.glb", "guiyang-sport.glb");
+  expectAssets(...overview, "guiyang-residences.glb", "guiyang-sport.glb");
 }
 
 async function pinch(page, expectAssets) {
@@ -1211,6 +1264,7 @@ try {
         for (const [name, route] of [
           ["sports", sportsRoute],
           ["hill to lake", hillRoute],
+          ["north campus life", northRoute],
           ["west to Mofan", westRoute],
           ["Central Square to teaching courts", studyRoute],
         ]) {

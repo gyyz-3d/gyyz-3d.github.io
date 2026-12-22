@@ -41,8 +41,8 @@ export function guiyangCampus(
       id: "life",
       label: zh ? "生活区" : "Campus life",
       summary: zh
-        ? "丫丫湖、学生宿舍、食堂、校史墙和模范门（3号门）"
-        : "Yaya Lake, residences, student dining, history wall and Mofan Gate (Gate 3)",
+        ? "丫丫湖、宿舍、长虹博雅、食堂、校园超市、医疗站和模范门"
+        : "Yaya Lake, residences, Changhong Boya, dining, campus supermarket, clinic and Gate 3",
       anchor: [245, 26, 84],
       pose: {
         target: [210, 9, 97],
@@ -700,7 +700,7 @@ export function guiyangCampus(
       id: "residences",
       area: "life",
       anchor: [223, 22, 78],
-      zone: "north",
+      zone: "residences",
       target: [260, 11, 60],
       // A steeper angle separates the numbered roofs even on narrow screens.
       offset: [0, 295, 130],
@@ -727,14 +727,14 @@ export function guiyangCampus(
       id: "dining",
       area: "life",
       anchor: [95, 13, 105],
-      zone: "north",
+      zone: "services",
       target: [95, 4, 105],
       offset: [137, 75, -5.46],
       span: 118,
       label: zh ? "学生食堂" : "Student dining",
       description: zh
-        ? "沿绿篱之间的宽梯上到二层平台，右手边是第二食堂。穿过平台，对面还有一扇玻璃门。"
-        : "Climb the wide steps between the hedges. Dining Hall 2 is on the right, across the landing from another glass entrance.",
+        ? "沿绿篱之间的宽梯上到二层平台，右手边是第二食堂。往三号门走，南楼转角是第三食堂和校园超市。"
+        : "Climb the wide steps between the hedges. Dining Hall 2 is on the right. Near Gate 3, Dining Hall 3 and the campus supermarket meet at the corner of the south building.",
       closeup: {
         label: zh ? "近看楼梯" : "View stairs",
         target: [101, 3.52, 105.04],
@@ -1031,16 +1031,26 @@ export function guiyangCampus(
     ],
   );
   add(
-    { area: "life", zone: "north" },
+    { area: "life", zone: "services" },
     "clinic",
     "医疗站",
     "Medical station",
-    aerial([205, 4, 176], 42, [-38, 36, 70]),
+    aerial([202, 4, 177.5], 45, [-10, 40, 76]),
     [
-      "食堂东南的路口旁，玻璃端墙外有白色挑架。",
-      "Look for the white trellis by the glazed end wall southeast of the dining halls.",
+      "食堂东南的路口旁，白色挑架围着二层露台。门廊位置、标识和绿化为示意。",
+      "A white trellis frames the terrace southeast of the dining halls. The entrance, symbol and planting are illustrative.",
     ],
   );
+  stop("clinic").closeup = {
+    label: zh ? "近看门廊" : "View entrance",
+    target: [200.86, 3.68, 183.6],
+    offset: [-3, 1.3, 16.5],
+    span: 25,
+    minHeight: 13,
+    maxFov: 61,
+    perspective: true,
+    yawLimit: 13,
+  };
   add(
     { area: "life", zone: "north" },
     "faculty-residence",
@@ -1052,6 +1062,108 @@ export function guiyangCampus(
       "The faculty residence stands east of Residence 9 on the north bank of Yaya Lake. An open gallery overlooks the lower lakeside wing.",
     ],
     23,
+  );
+  stop("faculty-residence").closeup = {
+    label: zh ? "近看外廊" : "View gallery",
+    target: [338, 12.1, -11],
+    offset: [-12, 3.5, 26],
+    span: 39,
+    minHeight: 21,
+    maxFov: 55,
+    perspective: true,
+    yawLimit: 16,
+  };
+  add(
+    { area: "life", zone: "boya" },
+    "changhong-boya",
+    "长虹博雅",
+    "Changhong Boya",
+    {
+      target: [181, 2.64, 125],
+      offset: [-9, 1.46, 23],
+      span: 33,
+      minHeight: 15,
+      maxFov: 59,
+      perspective: true,
+      yawLimit: 18,
+    },
+    [
+      "宿舍 1 栋南侧的椭圆草坪上，花树掩映着石柱长廊。走近坐像，可以看到交握的双手和铺在膝上的格表。",
+      "On the oval lawn south of Residence 1, flowering trees frame a stone pergola. The seated figure clasps his hands over a gridded sheet on his knee.",
+    ],
+    7,
+  );
+  stop("changhong-boya").closeup = {
+    label: zh ? "近看坐像" : "View statue",
+    target: [181, 1.34, 129.48],
+    offset: [0.35, 0.36, 4.35],
+    span: 4.2,
+    minHeight: 3.55,
+    maxFov: 48,
+    perspective: true,
+    yawLimit: 28,
+    pinClearance: [
+      [180.36, 2.68, 129.4],
+      [181.66, 0.14, 130],
+    ],
+  };
+  add(
+    { area: "life", zone: "services" },
+    "campus-supermarket",
+    "校园超市",
+    "Campus supermarket",
+    {
+      target: [95.92, 2.47, 153.3],
+      offset: [7.65, -0.76, 10.67],
+      span: 24,
+      minHeight: 12,
+      maxFov: 88,
+      perspective: true,
+      yawLimit: 16,
+      pinClearance: [
+        [83.7, 4.4, 154],
+        [102.2, 1.1, 153],
+      ],
+    },
+    [
+      "三号门附近，校史墙对面是贵阳一中校园超市。沿木色招牌走到右侧，转过红砖墙角就是第三食堂。",
+      "Opposite the history wall near Gate 3, follow the timber sign to the right. Dining Hall 3 is around the brick corner.",
+    ],
+    7,
+  );
+  stop("campus-supermarket").closeup = {
+    label: zh ? "看转角" : "View corner",
+    target: [108, 3.36, 150.08],
+    offset: [14.1, -1.12, 13.44],
+    span: 32,
+    minHeight: 16,
+    maxFov: 74,
+    perspective: true,
+    yawLimit: 12,
+    pinClearance: [
+      [105, 4.6, 153],
+      [110.72, 1.1, 141],
+    ],
+  };
+  add(
+    "dining",
+    "hall-3",
+    "第三食堂",
+    "Dining Hall 3",
+    {
+      target: [110.55, 1.85, 143.26],
+      offset: [13, 0.85, 6.8],
+      span: 18,
+      minHeight: 10,
+      maxFov: 64,
+      perspective: true,
+      yawLimit: 18,
+    },
+    [
+      "第三食堂的红白门牌位于南楼一层，转角另一面是校园超市。",
+      "Look for the red and white sign on the ground floor of the south building. The campus supermarket is around the corner.",
+    ],
+    8,
   );
   add(
     "dining",
@@ -1176,7 +1288,7 @@ export function guiyangCampus(
     gateNote,
   );
   add(
-    { area: "life", zone: "north" },
+    { area: "life", zone: "services" },
     "zhongshan-gate",
     "中山门",
     "Zhongshan Gate",
@@ -1201,7 +1313,9 @@ export function guiyangCampus(
         "dorm-" + number,
         `宿舍 ${number} 栋`,
         `Residence ${number}`,
-        aerial([x, y / 2, z], 66, [24, 125, 48]),
+        number === 4
+          ? aerial([x, 10, z - 7], 61, [-64, 75, -35])
+          : aerial([x, y / 2, z], 66, [24, 125, 48]),
         [
           `校图标注的 ${number} 号宿舍楼。`,
           `Residence ${number} on the campus map.`,
@@ -1210,6 +1324,16 @@ export function guiyangCampus(
       );
     }
   }
+  stop("dorm-4").closeup = {
+    label: zh ? "走进连廊" : "Covered walk",
+    target: [242.43, 1.98, 74.46],
+    offset: [-0.5, -0.1, -8.4],
+    span: 8.4,
+    minHeight: 5.2,
+    maxFov: 57,
+    perspective: true,
+    yawLimit: 7,
+  };
   return {
     areas,
     overview: {

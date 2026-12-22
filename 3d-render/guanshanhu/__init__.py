@@ -3,16 +3,40 @@
 from mesh import Mesh
 
 from . import architecture, arts, east, international, landscape, sports, west
+from .boya import boya
+from .clinic import clinic
+from .dining import dining
+from .lakeside import north_block
+from .residences import residences
 from .solids import SolidMesh
 
-ZONES = ("hill", "garden", "north", "sport", "east-sport", "plaza", "courts")
+ZONES = (
+    "hill",
+    "garden",
+    "north",
+    "residences",
+    "services",
+    "boya",
+    "sport",
+    "east-sport",
+    "plaza",
+    "courts",
+)
 
 
 def region(zone, detail):
-    m = SolidMesh() if detail and zone in ("courts", "hill", "garden", "north", "sport") else Mesh()
+    m = SolidMesh() if detail and zone not in ("east-sport", "plaza") else Mesh()
     if zone == "north":
-        landscape.north(m, detail)
+        north_block(m, detail)
         landscape.lake(m, detail)
+    if zone == "residences":
+        residences(m, detail)
+    if zone == "services":
+        landscape.north_approach(m, detail)
+        clinic(m, detail)
+        dining(m, detail)
+    if zone == "boya":
+        boya(m, detail)
     if zone == "hill":
         landscape.forest_path(m, detail)
         west.build(m, detail)

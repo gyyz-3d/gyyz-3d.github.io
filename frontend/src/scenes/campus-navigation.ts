@@ -76,6 +76,9 @@ const paths = [
   ["academy", "library", "west", "sport"],
   ["west", "history", "dining", "residences", "lake", "library"],
   ["history", "residences"],
+  ["history", "campus-supermarket", "dining", "hall-3"],
+  ["campus-supermarket", "hall-3"],
+  ["residences", "changhong-boya", "clinic"],
   ["west", "dining"],
   [
     "music",
@@ -395,10 +398,11 @@ export function showPin(
   if (!pin.area) return false;
   if (pin.parent) return pin.parent === stop?.id;
   if (!stop) return pin.area === area;
-  // Each dormitory group also overlooks one unnumbered faculty building.
+  // Keep the adjacent named destinations separate from the numbered roofs.
   if (stop.dorms)
     return (
-      (stop.id === "residences" && pin.id === "faculty-residence") ||
+      (stop.id === "residences" &&
+        (pin.id === "faculty-residence" || pin.id === "changhong-boya")) ||
       (stop.id === "international-life" && pin.id === "intl-services")
     );
   return !stop.parent && !!neighbors.get(stop.id)?.has(pin.id);

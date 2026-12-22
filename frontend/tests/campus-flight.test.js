@@ -42,6 +42,11 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
     [stop("east"), stop("south-courts")],
     [stop("basketball"), stop("basketball").closeup],
     [stop("lake"), stop("lake").closeup],
+    [stop("faculty-residence"), stop("faculty-residence").closeup],
+    [stop("changhong-boya"), stop("changhong-boya").closeup],
+    [stop("clinic"), stop("clinic").closeup],
+    [stop("dorm-4"), stop("dorm-4").closeup],
+    [stop("dining"), stop("hall-3")],
     [stop("dining"), stop("dining").closeup],
   ]) {
     const eye = new Vector3(...close.target).add(new Vector3(...close.offset));

@@ -13,6 +13,8 @@ test("shared addresses round trip across locales and distinct areas using the sa
     "intl-services",
     "faculty-residence",
     "clinic",
+    "changhong-boya",
+    "campus-supermarket",
     "zhongshan-gate",
     "shiyuan-gate",
     "daxia-gate",
