@@ -58,6 +58,7 @@ const terms: Record<string, string[]> = {
     "森璕楼",
   ],
   skybridge: ["bo li lian lang", "天桥", "tian qiao", "skybridge"],
+  yucui: ["yu cui shan", "后山", "山径", "forest trail"],
   science: [
     "ke ji yi shu guan",
     "科技馆",

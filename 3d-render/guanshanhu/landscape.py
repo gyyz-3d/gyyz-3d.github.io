@@ -9,8 +9,9 @@ from bisect import bisect_left
 from math import atan2, cos, exp, hypot, sin, tau
 from random import Random
 
+from court import strip
 from facade import Frame
-from mesh import ring
+from mesh import ring, tint
 
 from . import lakeside
 
@@ -504,8 +505,13 @@ def north(m, detail):
                     u = i * 1.32 - 11.8
                     station.face(u, y, side * 5.76, 0.12, 2.34, CREAM)
                     for edge in (u - 0.06, u + 0.06):
-                        station.quad((edge, y - 1.17, side * 5.62), (edge, y + 1.17, side * 5.62),
-                                     (edge, y + 1.17, side * 5.76), (edge, y - 1.17, side * 5.76), "#aca697")
+                        station.quad(
+                            (edge, y - 1.17, side * 5.62),
+                            (edge, y + 1.17, side * 5.62),
+                            (edge, y + 1.17, side * 5.76),
+                            (edge, y - 1.17, side * 5.76),
+                            "#aca697",
+                        )
                 for sign in (-1, 1):
                     station.box(0.08, y + sign * 1.17, side * 5.68, 24.1, 0.12, 0.32, CREAM)
                 station.face(0.08, y + 0.54, side * 5.68, 24, 0.075, "#c3d5c9")
@@ -963,88 +969,168 @@ def height(x, z):
 def forest_crown(m, x, y, z, r, angle):
     # Broad bands of colour follow the ridge, broken into small mixed stands.
     # Use each crown's rotation to soften the edges without changing the seed.
-    tint = sin((x + z) / 29) + cos(z / 21 - x / 45) + 0.65 * sin(x / 13 + cos(z / 12))
-    tint += 0.55 * cos(angle)
-    if tint < -0.65:
-        # Two overlapping tiers give the evergreens a pointed silhouette for
-        # the same 16 triangles as one broadleaf crown.
+    variation = sin((x + z) / 29) + cos(z / 21 - x / 45) + 0.65 * sin(x / 13 + cos(z / 12))
+    variation += 0.55 * cos(angle)
+    if variation < -0.65:
+        # Staggered tiers, darker needles under the branches and a sunlit tip.
         for base, radius, peak, color in [
             (0.42, 0.91, 1.78, "#246659"),
             (1.05, 0.70, 2.34, "#348366"),
         ]:
-            rim = ring(x, y + base * r, z, radius * r, 4, angle + base)
+            rim = ring(x, y + base * r, z, radius * r, 5, angle + base)
             for i, p in enumerate(rim):
-                m.tri(rim[i - 1], p, (x, y + (base - 0.62) * r, z), color)
-                m.tri(p, rim[i - 1], (x, y + peak * r, z), color)
+                m.tri(rim[i - 1], p, (x, y + (base - 0.62) * r, z), tint(color, "#193547", 0.45))
+                m.tri(p, rim[i - 1], (x, y + peak * r, z), (color, color, tint(color, "#c1cd68", 0.35)))
         return
 
     palette = ("#438759", "#65a44f", "#91b64a", "#f6b139", "#ea7636", "#c74931")
-    index = sum(tint > step for step in (-0.12, 0.44, 1.09, 1.64, 2.16))
+    index = sum(variation > step for step in (-0.12, 0.44, 1.09, 1.64, 2.16))
     h = r * (2 + 0.38 * sin(angle))
     m.crown(x, y + h * 0.32, z, r, h, palette[index], 4, angle)
 
 
-def mountain(m):
-    # A footpath incorporated into the terrain mesh itself, so it follows
-    # each triangle at all viewing angles without requiring decals.
-    def trail(x):
-        points = [
-            (191, 197),
-            (236, 202),
-            (291, 217),
-            (350, 246),
-            (410, 218),
-            (430, 227),
-            (465, 261),
-            (500, 264),
-            (555, 272),
-            (616, 281),
-            (675, 276),
-        ]
-        for (a, b), (c, d) in itertools.pairwise(points):
-            if x <= c:
-                return b + (d - b) * (x - a) / (c - a)
-        return 276
+def trail(x):
+    """Diagrammatic forest traverse between the west clearing and the east road."""
+    points = [
+        (197, 197),
+        (236, 202),
+        (291, 217),
+        (350, 246),
+        (410, 218),
+        (430, 227),
+        (465, 261),
+        (500, 264),
+        (555, 272),
+        (616, 281),
+        (675, 276),
+    ]
+    for (a, b), (c, d) in itertools.pairwise(points):
+        if x <= c:
+            return b + (d - b) * (x - a) / (c - a)
+    return 276
 
-    def section(x):
-        z = trail(x)
-        return [
-            (x, height(x, t), t)
-            for t in [-40 + i * (z + 38) / 22 for i in range(23)]
-            + [z + 2 + i * (416 - z) / 18 for i in range(19)]
-        ]
 
-    x_values = [197 + 477 * i / 48 for i in range(49)]
-    tracks = [section(x) for x in x_values]
-    for i in range(1, len(tracks)):
-        for j in range(1, len(tracks[i])):
-            a, b, c, d = tracks[i - 1][j - 1], tracks[i - 1][j], tracks[i][j], tracks[i][j - 1]
-            if max(a[1], b[1], c[1], d[1]) < 0:
-                continue
-            color = WALK if j == 23 else "#487b4c"
-            m.quad(a, b, c, d, color)
+def ridge_section(x):
+    # Share the path edges with the hillside. A level cross-section cuts into
+    # the uphill bank and fills the downhill edge, including both approaches.
+    z = trail(x)
+    y = max(0.08, height(x, z)) if x <= 615 else height(x, z)
+    return (
+        [(x, height(x, t), t) for t in (-40 + i * (z + 34) / 21 for i in range(22))]
+        + [(x, y, z + dz) for dz in (-2.42, -2, 2, 2.42)]
+        + [(x, height(x, t), t) for t in (z + 6 + i * (412 - z) / 17 for i in range(18))]
+    )
 
-    def surface(x, z):
-        # The sampled ridge can sit below the analytical height at a crest.
-        # Intersect the vertical planting line with the actual pair of triangles.
-        i = bisect_left(x_values, x)
-        if i == 0 or i == len(x_values):
-            return 0
-        left, right = tracks[i - 1], tracks[i]
-        t = (x - x_values[i - 1]) / (x_values[i] - x_values[i - 1])
 
-        def cross(a, b):
-            return a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])
+def trail_steps(m, low, high):
+    """Cut a flight into a steep span. Close each tread against both sloping curbs."""
+    rise = high[1] - low[1]
+    count = round(rise / 0.22)
+    for i in range(count):
+        x, y, z = (a + (b - a) * i / count for a, b in zip(low, high))
+        u, v, w = (a + (b - a) * (i + 1) / count for a, b in zip(low, high))
+        m.quad((x, y, z), (x, y, z + 4), (x, v, z + 4), (x, v, z), "#a48d71")
+        m.quad((x, v, z), (x, v, z + 4), (u, v, w + 4), (u, v, w), WALK)
+        for d in (0, 4):
+            m.tri((x, y, z + d), (x, v, z + d), (u, v, w + d), "#958169")
 
-        y0, z0 = cross(left[0], right[0])
-        for j in range(1, len(left)):
-            # Cross the diagonal a-c, then the outer edge b-c of each quad.
-            for p in (left[j - 1], left[j]):
-                y1, z1 = cross(p, right[j])
-                if z0 <= z < z1:
-                    return max(0, y0 + (z - z0) * (y1 - y0) / (z1 - z0))
-                y0, z0 = y1, z1
+
+def trail_rail(m, a, b):
+    # The low side of the trail faces the campus. Follow the stepped spans
+    # without placing a post in the tread or interrupting the landing.
+    def point(t, h):
+        x, y, z = (u + (v - u) * t for u, v in zip(a, b))
+        return x, y + h, z + 0.21
+
+    for h in (0.62, 1.12):
+        strip(m, [point(0, h), point(1, h)], 0.16, "#cbad80")
+        m.quad(point(0, h), point(1, h), point(1, h - 0.13), point(0, h - 0.13), "#895e43")
+    for i in range(5):
+        m.box(*point(0.02 + 0.24 * i, 0.54), 0.14, 1.27, 0.14, "#784935")
+
+
+# The forest stays in the base. The interchangeable hill mesh only supplies
+# the path between the shared curbs and the small vegetation along it.
+TRAIL_ROW = 23
+X_VALUES = tuple(197 + 477 * i / 48 for i in range(49))
+TRACKS = tuple(ridge_section(x) for x in X_VALUES)
+
+
+def surface(x, z):
+    # The sampled ridge can sit below the analytical height at a crest.
+    # Intersect the vertical planting line with the actual pair of triangles.
+    i = bisect_left(X_VALUES, x)
+    if i == 0 or i == len(X_VALUES):
         return 0
+    left, right = TRACKS[i - 1], TRACKS[i]
+    t = (x - X_VALUES[i - 1]) / (X_VALUES[i] - X_VALUES[i - 1])
+
+    def cross(a, b):
+        return a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])
+
+    y0, z0 = cross(left[0], right[0])
+    for j in range(1, len(left)):
+        # Cross the diagonal a-c, then the outer edge b-c of each quad.
+        for p in (left[j - 1], left[j]):
+            y1, z1 = cross(p, right[j])
+            if z0 <= z < z1:
+                return max(0, y0 + (z - z0) * (y1 - y0) / (z1 - z0))
+            y0, z0 = y1, z1
+    return 0
+
+
+def forest_path(m, detail):
+    for i, (left, right) in enumerate(itertools.pairwise(TRACKS)):
+        a, b = left[TRAIL_ROW : TRAIL_ROW + 2]
+        d, c = right[TRAIL_ROW : TRAIL_ROW + 2]
+        if max(a[1], d[1]) < 0:
+            continue
+        if detail and abs(a[1] - d[1]) > 2:
+            trail_steps(m, *sorted((a, d), key=lambda p: p[1]))
+            trail_rail(m, b, c)
+        else:
+            m.quad(a, b, c, d, WALK if i % 2 else "#e4c99c")
+    if not detail:
+        return
+
+    # Small understory clusters along both verges. Keep the upper canopy
+    # clear of bends, even where the trail runs diagonally across the mesh.
+    shrubs = Random(452)
+    for left, right in itertools.pairwise(TRACKS):
+        for side in (-1, 1):
+            x = shrubs.uniform(left[0][0], right[0][0])
+            z = trail(x) + side * shrubs.uniform(5.8, 8.6)
+            y = surface(x, z)
+            if y > 0.4:
+                m.crown(x, y + 0.94, z, 2.16, 2.83, shrubs.choice(("#537e43", "#7e9f45", "#346f53")), 4)
+                for dx in (-1.8, 2.1):
+                    u, v = x + dx, z + side * 1.25
+                    m.crown(
+                        u,
+                        surface(u, v) + 0.62,
+                        v,
+                        1.45,
+                        1.87,
+                        shrubs.choice(("#698b44", "#849a44", "#468155")),
+                        4,
+                        x,
+                    )
+
+
+def mountain(m):
+    for left, right in itertools.pairwise(TRACKS):
+        for j in range(1, len(right)):
+            a, b, c, d = left[j - 1], left[j], right[j], right[j - 1]
+            if j == TRAIL_ROW + 1 or max(a[1], b[1], c[1], d[1]) < 0:
+                continue
+            if j in (TRAIL_ROW, TRAIL_ROW + 2):
+                color = "#aa9375"
+            else:
+                # Cooler forest floor above the foot, lighter grass at the clearings.
+                color = tuple(
+                    "#366751" if y > 29 else "#487b4c" if y > 6 else "#789350" for _, y, _ in (a, b, c, d)
+                )
+            m.quad(a, b, c, d, color)
 
     # Irregular groups of close-knit crowns above a shaded understorey.
     rng = Random(83)
@@ -1058,7 +1144,7 @@ def mountain(m):
             distance = abs(trail(u) - v)
             if y < 0.12 or u > 665 or v < 16 or distance < 6:
                 continue
-            r = min(rng.uniform(5.7, 11.3), distance - 2)
+            r = min(rng.uniform(5.7, 11.3), distance * 0.81 - 2.1)
             # Skip near-coincident crowns without moving subsequent trees.
             angle = rng.uniform(0, tau)
             cy = y + r * 0.44
@@ -1078,7 +1164,7 @@ def mountain(m):
             distance = abs(trail(u) - v)
             if height(u, v) < 0 or distance < 7:
                 continue
-            r = min(rng.uniform(6.4, 10.5), distance - 2)
+            r = min(rng.uniform(6.4, 10.5), distance * 0.81 - 2.1)
             forest_crown(m, u, surface(u, v), v, r, rng.uniform(0, tau))
 
     # Connect the shaded hill foot to the planted roads behind the courts.
@@ -1105,6 +1191,8 @@ def mountain(m):
             color = rng.choice(("#6ca153", "#508644", "#92b650", "#44805c", "#59984b", "#efa734", "#ef8933"))
             angle = rng.uniform(0, tau)
             # Leave a clear approach to the terrace stairs and the concert hall.
+            if 530 < u < 624 and abs(trail(u) - v) < 2.5 + h * 0.47:
+                continue
             if (377 < u < 393 and 432 < v < 444) or (480 < u < 495 and 444 < v < 454):
                 continue
             m.crown(
@@ -1118,7 +1206,8 @@ def mountain(m):
                 angle,
             )
 
-    path(m, [(536, 269), (553, 272), (585, 277), (611, 282), (624, 289)], 3.8, WALK)
+    path(m, [(181, 197), (197, 197)], 4, WALK, 0.08)
+    path(m, [(614, 281), (624, 289)], 3.8, WALK)
 
 
 def lake(m, detail):
@@ -1235,7 +1324,7 @@ def lake(m, detail):
     lakeside.garden(m, detail)
     # Continue around the broad northern end to the wooded side.
     rail = shore(0.64, 0.57)
-    lakeside.balustrade(m, rail[-4 * samples:] + rail[:n + 1], detail)
+    lakeside.balustrade(m, rail[-4 * samples :] + rail[: n + 1], detail)
     shrubs = shore(1.7, 0.4)
     for x, _, z in shrubs[samples::samples]:
         if 48 < z < 64 and x < 317:

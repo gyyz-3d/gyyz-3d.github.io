@@ -33,6 +33,8 @@ test("all destinations have search terms, localized labels and ID-linked transla
 
 test.each([
   ["  G11 · QIYI ", "courts"],
+  ["yucuishan", "yucui"],
+  ["山径", "yucui"],
   ["Science & Arts", "science"],
   ["高一·森璕楼", "senxun"],
   ["dé zhōng lóu", "dezhong"],

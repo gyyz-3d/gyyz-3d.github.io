@@ -67,8 +67,8 @@ export function guiyangCampus(
       id: "study",
       label: zh ? "教学文艺" : "Learning & arts",
       summary: zh
-        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、科技艺术馆、音乐厅、正本书院和图书馆"
-        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Science and Arts Centre, Concert Hall, academy and library",
+        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、毓翠山、科技艺术馆、音乐厅、正本书院和图书馆"
+        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Yucui Hill, Science and Arts Centre, Concert Hall, academy and library",
       anchor: [291, 19, 459],
       pose: {
         target: [333, 12, 411],
@@ -320,6 +320,29 @@ export function guiyangCampus(
       closeup: stairName(452, 506),
     },
     {
+      id: "yucui",
+      area: "study",
+      zone: "hill",
+      anchor: [412, 59, 222],
+      target: [402, 29, 277],
+      offset: [96, 347, 383],
+      span: 470,
+      minHeight: 323,
+      label: zh ? "毓翠山" : "Yucui Hill",
+      description: zh
+        ? "山径穿过松林和阔叶林。南麓的两座银顶属于科技艺术馆，蓝色曲顶下是音乐厅。山径走向与台阶为示意。"
+        : "A path winds through pines and broadleaf trees. Look for the twin silver domes of the Science and Arts Centre and the blue roof of the Concert Hall. The path and steps are illustrative.",
+      closeup: {
+        label: zh ? "近看山径" : "View trail",
+        target: [313, 29, 229],
+        offset: [67, 68, 38],
+        span: 103,
+        minHeight: 77,
+        yawLimit: 18,
+        perspective: true,
+      },
+    },
+    {
       id: "science",
       area: "study",
       anchor: [381, 27, 393],
@@ -343,22 +366,23 @@ export function guiyangCampus(
       label: zh ? "科技艺术馆" : "Science and Arts Centre",
       pinLabel: zh ? undefined : "Science & Arts",
       description: zh
-        ? "大小两座银色穹顶下，红砖外墙逐层退进。沿门前绿篱向东，走下台阶就到音乐厅。"
-        : "The brick facade steps back beneath two silver domes. Follow the hedge east to the stairs leading down to the Concert Hall.",
+        ? "银色大穹顶下，周光召题写的馆名正对前坪。双柱门廊上刻着任可澄的题词。沿退台向东，走下长阶就到音乐厅。"
+        : "Below the larger dome, Zhou Guangzhao’s lettering overlooks the plaza. The gabled portico bears an inscription by Ren Kecheng. Steps to the east lead to the Concert Hall.",
       closeup: {
         label: zh ? "近看门厅" : "View entrance",
-        target: [383, 11.15, 403],
-        offset: [-17, -6.4, 21],
-        span: 39,
-        minHeight: 24.6,
-        shortHeight: 24.6,
+        target: [383, 11.4, 404],
+        offset: [-9.3, -6.6, 27],
+        span: 30.5,
+        minHeight: 22.4,
+        shortHeight: 22.4,
         pinClearance: [
           [378.6, 16.1, 403.7],
           [386.7, 17.9, 401.9],
           [378.6, 17.9, 403.7],
           [386.7, 16.1, 401.9],
-          [378.7, 3, 407],
-          [388.1, 3, 405],
+          [374, 2.8, 409.6],
+          [392, 2.8, 406.6],
+          [381, 27, 395],
         ],
         yawLimit: 15,
         perspective: true,
@@ -383,12 +407,12 @@ export function guiyangCampus(
         : "Teal glass follows the curve of the Concert Hall. Angled cables suspend the canopy above the entrance.",
       closeup: {
         label: zh ? "近看雨篷" : "View canopy",
-        target: [475, 9, 429],
-        offset: [13, -3.3, 18],
-        span: 41,
+        target: [479, 9, 429],
+        offset: [11.5, -2, 18],
+        span: 40,
         minHeight: 25.8,
         shortHeight: 25.8,
-        pinClearance: concertEntrance,
+        pinClearance: [...concertEntrance, [483, 10, 430], [492, 10, 421]],
         yawLimit: 14,
         perspective: true,
       },
@@ -637,7 +661,7 @@ export function guiyangCampus(
       id: "lake",
       area: "life",
       anchor: [319, 2, 64],
-      zone: "hill",
+      zone: "north",
       target: [325, 8, 42],
       offset: [-84, 255, 225],
       span: 176,
@@ -668,7 +692,7 @@ export function guiyangCampus(
       id: "residences",
       area: "life",
       anchor: [223, 22, 78],
-      zone: "hill",
+      zone: "north",
       target: [260, 11, 60],
       // A steeper angle separates the numbered roofs even on narrow screens.
       offset: [0, 295, 130],
@@ -695,7 +719,7 @@ export function guiyangCampus(
       id: "dining",
       area: "life",
       anchor: [95, 13, 105],
-      zone: "hill",
+      zone: "north",
       target: [95, 4, 105],
       offset: [137, 75, -5.46],
       span: 118,
@@ -804,7 +828,7 @@ export function guiyangCampus(
     pool: 24,
     gym: 24,
     pavilion: 13,
-    centenary: 7,
+    centenary: 11.4,
     "daxia-gate": 8,
     "zhongshan-gate": 5,
     "shiyuan-gate": 8,
@@ -894,17 +918,40 @@ export function guiyangCampus(
     "pavilion",
     "方亭",
     "Garden pavilion",
-    stop("academy").closeup!,
+    {
+      target: [283.5, 5.3, 415.1],
+      offset: [9.7, 0.34, -2.9],
+      span: 12.7,
+      minHeight: 10.7,
+      maxFov: 91,
+      yawLimit: 12,
+      perspective: true,
+    },
+    [
+      "从书院一侧沿红栏木栈道望向方亭。",
+      "Look along the red-railed boardwalk from the academy toward the pavilion.",
+    ],
   );
   add(
     "library",
     "centenary",
     "百年之娇",
     "Centenary sculpture",
-    aerial([195.67, 3, 267.81], 24, [-52, 32, 12]),
+    {
+      target: [195.67, 4.38, 267.81],
+      offset: [17.4, 1.49, -3.52],
+      span: 21,
+      minHeight: 13.8,
+      perspective: true,
+      yawLimit: 15,
+    },
+    [
+      "从图书馆入口回望「百年之娇」，银带与金珠背后是大田径场。",
+      "Look back from the library entrance at the silver ribbons and gold beads, with the main track beyond.",
+    ],
   );
   add(
-    { area: "life", zone: "hill" },
+    { area: "life", zone: "north" },
     "clinic",
     "医疗站",
     "Medical station",
@@ -915,7 +962,7 @@ export function guiyangCampus(
     ],
   );
   add(
-    { area: "life", zone: "hill" },
+    { area: "life", zone: "north" },
     "faculty-residence",
     "教师宿舍",
     "Faculty residence",
@@ -1049,7 +1096,7 @@ export function guiyangCampus(
     gateNote,
   );
   add(
-    { area: "life", zone: "hill" },
+    { area: "life", zone: "north" },
     "zhongshan-gate",
     "中山门",
     "Zhongshan Gate",

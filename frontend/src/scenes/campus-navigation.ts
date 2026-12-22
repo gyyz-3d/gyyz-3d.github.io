@@ -72,6 +72,7 @@ const paths = [
   ["dezhong", "admin", "courts", "science"],
   ["courts", "skybridge", "senxun"],
   ["music", "senxun"],
+  ["science", "yucui", "library"],
   ["academy", "library", "west", "sport"],
   ["west", "history", "dining", "residences", "lake", "library"],
   ["history", "residences"],

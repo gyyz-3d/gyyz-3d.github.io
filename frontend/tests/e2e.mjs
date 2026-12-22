@@ -286,7 +286,7 @@ async function lakeside(page, expectAssets) {
       "[data-view=residences] [data-landmark=faculty-residence]:not([data-arrow])",
     )
     .waitFor();
-  expectAssets(...overview, "guiyang-hill.glb");
+  expectAssets(...overview, "guiyang-north.glb");
 }
 
 async function revisit(page, expectAssets) {
@@ -342,6 +342,32 @@ async function allLandmarks(page, expectAssets, campus, path) {
     assert.equal(new URL(page.url()).hash, "#landmark=" + id);
     requested.add(url);
     expectAssets(...[...requested].map((file) => file.split("/").pop()));
+  }
+}
+
+async function hillRoute(page, expectAssets, path) {
+  const hill = "guiyang-hill.glb";
+  const north = "guiyang-north.glb";
+  await page.goto(path);
+  await page.click("[data-pin=study]");
+  await page.locator("[data-landmark=yucui]").waitFor();
+  expectAssets(...overview);
+  for (const id of ["yucui", "science", "music"]) {
+    await page.click(`button[data-landmark=${id}]`);
+    await page.locator(`[data-view=${id}][data-detail-status=ready]`).waitFor();
+    await page.click("[data-closeup=false]");
+    await page.locator("[data-closeup=true]").waitFor();
+    assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    await page.click("[data-closeup=true]");
+    expectAssets(...overview, hill);
+  }
+  for (const id of ["academy", "pavilion", "library", "centenary"]) {
+    await visitLandmark(page, id);
+    expectAssets(...overview, hill);
+  }
+  for (const id of ["lake", "library", "dining", "science"]) {
+    await visitLandmark(page, id);
+    expectAssets(...overview, hill, north);
   }
 }
 
@@ -433,7 +459,7 @@ async function westRoute(page, expectAssets, path) {
   await page.click("[data-closeup=false]");
   await page.locator("[data-view=mofan][data-detail-status=ready]").waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=mofan");
-  expectAssets(...overview, west, "guiyang-hill.glb");
+  expectAssets(...overview, west, "guiyang-north.glb");
 }
 
 async function sportsRoute(page, expectAssets, path) {
@@ -639,7 +665,7 @@ async function levels(page, expectAssets) {
   await stage.press("-");
   await at("overview");
   assert.deepEqual(await visible(), []);
-  expectAssets(...overview, "guiyang-hill.glb", "guiyang-sport.glb");
+  expectAssets(...overview, "guiyang-north.glb", "guiyang-sport.glb");
 }
 
 async function pinch(page, expectAssets) {
@@ -1166,6 +1192,7 @@ try {
         };
         for (const [name, route] of [
           ["sports", sportsRoute],
+          ["hill to lake", hillRoute],
           ["west to Mofan", westRoute],
           ["Central Square to teaching courts", studyRoute],
         ]) {
@@ -1190,7 +1217,7 @@ try {
     await check(
       browser,
       base,
-      "lakeside close-up reuses the hill model",
+      "lakeside close-up reuses the northern model",
       { reducedMotion: "reduce" },
       lakeside,
     );

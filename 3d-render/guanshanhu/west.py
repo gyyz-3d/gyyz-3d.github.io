@@ -9,6 +9,7 @@ from math import atan2, cos, pi, sin, tau
 from random import Random
 
 from facade import Frame
+from mesh import tint
 
 from .landscape import BRICK, CREAM, WINDOW
 
@@ -16,6 +17,16 @@ from .landscape import BRICK, CREAM, WINDOW
 def flat_roof(f, width, depth, height):
     """Pale inset deck behind brick parapets with light coping."""
     f.tile(0, height + 0.04, 0, width, depth, "#c9d5ce")
+    if f.detail:
+        for i in range(1, round(width / 3)):
+            x = width * (i / round(width / 3) - 0.5)
+            f.tile(x, height + 0.073, 0, 0.084, depth - 0.8, "#abb9b3")
+        for j in range(1, round(depth / 3)):
+            z = depth * (j / round(depth / 3) - 0.5)
+            f.tile(0, height + 0.077, z, width - 0.8, 0.084, "#abb9b3")
+        for sign in (-1, 1):
+            f.tile(0, height + 0.09, sign * (depth / 2 - 0.67), width - 0.8, 0.48, "#96a5a4")
+            f.tile(sign * (width / 2 - 0.67), height + 0.09, 0, 0.48, depth - 1.82, "#96a5a4")
     for side in (-1, 1):
         for wall, length in (
             (f.at(0, side * (depth - 0.4) / 2), width),
@@ -69,17 +80,47 @@ class Facade(Frame):
         self.face(x, y, z, w, h, MULLION)
         for j in range(ny):
             yy = y + h * ((j + 0.5) / ny - 0.5)
-            self.face(x, yy, z + 0.035, w - 0.095, h / ny - 0.085, shades[len(shades) * j // ny])
+            tone = shades[len(shades) * j // ny]
+            self.face(x, yy, z + 0.035, w - 0.095, h / ny - 0.085, tone)
+            for i in range(nx):
+                if (i + j) % 3 == 1:
+                    self.face(
+                        x + w * ((i + 0.5) / nx - 0.5),
+                        yy,
+                        z + 0.055,
+                        w / nx - 0.09,
+                        h / ny - 0.085,
+                        tint(tone, "#96c6d2", 0.16),
+                    )
         for i in range(1, nx):
             self.face(x + w * (i / nx - 0.5), y, z + 0.07, 0.069, h, MULLION)
 
     def circle(self):
         rings = []
-        n = 32 if self.detail else 14
+        n = 48 if self.detail else 14
         for r, z in [(2.22, 0.3), (2.22, 0.8), (1.94, 0.8), (1.94, 0.36)]:
             rings.append([self.p(r * cos(i * tau / n), 14.43 + r * sin(i * tau / n), z) for i in range(n)])
         for a, b, color in zip(rings, rings[1:], ("#a2826a", LIMESTONE, "#776657")):
             self.m.band(a, b, color)
+        if self.detail:
+            # A narrow inner reveal catches light below the round opening.
+            for i in range(n):
+                a, b = tau * i / n, tau * (i + 1) / n
+                self.quad(
+                    *[
+                        (r * cos(t), 14.43 + r * sin(t), 0.63)
+                        for r, t in ((1.94, a), (1.94, b), (1.86, b), (1.86, a))
+                    ],
+                    "#cfdbd6" if i >= n // 2 else "#546268",
+                )
+                if i % 3 == 0:
+                    self.quad(
+                        *[
+                            (r * cos(t), 14.43 + r * sin(t), 0.822)
+                            for r, t in ((1.95, a), (1.95, a + 0.015), (2.21, a + 0.015), (2.21, a))
+                        ],
+                        "#b1ada5",
+                    )
         center = self.p(0, 14.43, 0.36)
         for i in range(n):
             self.m.tri(rings[-1][i - 1], rings[-1][i], center, "#3b4b51")
@@ -124,6 +165,9 @@ class Facade(Frame):
             self.beam(x + i, 12.45, 1.18, 0.253, 18.46, 0.48, LIMESTONE)
             if self.detail:
                 self.face(x + i + 0.21, 11.07, 1.325, 0.18, 15.54, "#213f46")
+                self.face(x + i - 0.081, 12.45, 1.688, 0.045, 18.46, "#fffef2")
+                for y in (6.31, 10.23, 14.09, 17.99, 20.28):
+                    self.face(x + i, y, 1.687, 0.25, 0.048, "#adaea5")
         if self.detail:
             for y in (6.3, 10.22, 14.08, 17.98):
                 for dy in (0, 0.26, 0.57):
@@ -193,6 +237,19 @@ class Facade(Frame):
             self.face(-4.75, 5.49, 0.287, 0.68, 0.39, "#ddba67")
         self.face(0, 5.89, 0.17, 8.73, 0.13, MULLION)
         self.face(0, 4.52, 0.18, 2.16, 2.6, "#132127")
+        if self.detail:
+            # Door leaves under the deep metal grid. The central pair stays dark.
+            for sign in (-1, 1):
+                for j in range(4):
+                    u = sign * (0.54 + 1.08 * j)
+                    self.face(u, 4.59, 0.232, 1.01, 2.42, ("#13252e", "#294651", "#1b3940", "#2b4c55")[j])
+                    self.face(u, 3.43, 0.251, 1.02, 0.13, "#778286")
+                    if j:
+                        self.face(u, 4.12, 0.26, 1.0, 0.069, "#b45346")
+                    handle = u + sign * (0.39 if j % 2 == 0 else -0.39)
+                    self.box(handle, 4.52, 0.29, 0.051, 0.64, 0.08, "#d6d9c6")
+                self.face(sign * 4.33, 4.55, 0.25, 0.079, 2.55, MULLION)
+            self.face(0, 5.78, 0.24, 8.68, 0.067, "#a3b5b8")
         self.canopy()
         self.stairs()
 
@@ -204,6 +261,7 @@ class Facade(Frame):
             self.tile(0, y, z - run / 2, 23.4, run, "#c3c5bc")
             self.face(0, y - rise / 2, z, 23.4, rise, "#929896")
             if self.detail:
+                self.tile(0, y + 0.015, z - 0.051, 23.3, 0.095, "#dadbd1")
                 for x in (-4.25, 4.25):
                     self.tile(x, y + 0.014, z - run / 2, 0.145, run, "#495253")
                     self.face(x, y - rise / 2, z + 0.014, 0.145, rise, "#404546")
@@ -217,6 +275,19 @@ class Facade(Frame):
             self.m.band(rail[:4], rail[4:], "#b2ac9b")
             self.m.quad(*rail[:4], "#d3cdbb")
             self.m.quad(*rail[4:], "#d3cdbb")
+            if self.detail:
+                x = sign * 11.86
+                for j in range(6):
+                    self.box(x, 4.52 - 0.64 * j, 1 + j * 1.5, 0.084, 0.9, 0.084, "#87979b")
+                for y in (4.48, 4.94):
+                    self.quad((x, y, 1), (x, y - 3.2, 8.5), (x, y - 3.11, 8.5), (x, y + 0.09, 1), "#657b7f")
+                    self.quad(
+                        (x - 0.06, y + 0.09, 1),
+                        (x + 0.06, y + 0.09, 1),
+                        (x + 0.06, y - 3.11, 8.5),
+                        (x - 0.06, y - 3.11, 8.5),
+                        "#d1d7d5",
+                    )
 
 
 # The paired edges below use the 692 × 389 straight-on photograph as a
@@ -252,9 +323,11 @@ def metal_strip(f, rows, steps=4):
             (0.83, 0.92),
             (1, 0.54),
             (0.91, -0.84),
+            (0.64, -1.02),
+            (0.29, -0.98),
             (0.08, -0.88),
         ]
-        colors = SILVER
+        colors = (*SILVER[:5], "#c9d5db", "#f7f4e8", "#a7b3b7", SILVER[-1])
     else:
         profile = [(0, 0.6), (1, 0.57), (0.8, -0.75), (0.12, -0.82)]
         colors = ("#e4e4df", "#939da3", "#b0b7b8", "#8d999f")
@@ -314,6 +387,9 @@ def sculpture(f):
     f.box(0, 2.19, 0, 2.34, 2.13, 2.34, "#e4d4b5")
     f.box(0, 3.28, 0, 2.45, 0.12, 2.43, "#f3e9cf")
     if f.detail:
+        for j in range(-3, 4):
+            f.face(j * 0.72, 0.56, -1.92, 0.026, 0.95, "#585963")
+        f.face(0, 1.08, -1.94, 5.38, 0.036, "#767879")
         for j in (-1.95, -1.26, 1.26, 1.95):
             f.face(j, 0.56, 1.918, 0.019, 0.95, "#696769")
         for s in (-1, 1):
@@ -570,6 +646,18 @@ def build(m, detail):
             u, _, v = f.p(x * side, 0, z)
             m.tree(u, v, height, 0.1)
     if detail:
+        for side in (-1, 1):
+            for x in (13.1, 19.9):
+                f.box(side * x, 0.19, 11.4, 0.22, 0.26, 17.4, "#ccbfa9")
+            f.box(16.5 * side, 0.19, 20.1, 7, 0.26, 0.22, "#ccbfa9")
+            for j in range(9):
+                m.crown(
+                    *f.p(18.94 * side, 0.63, 4.23 + j * 1.83),
+                    1.19,
+                    1.46,
+                    ("#4e7945", "#648648", "#87a449")[j % 3],
+                    6,
+                )
         for i in range(9, 34, 2):
             f.tile(0, 0.107, i, 24.6, 0.075, "#a19483")
         for i in range(-10, 11, 2):
@@ -749,22 +837,16 @@ def railing(f, w, y, rise=0):
     for j in range(bays + 1):
         x, h = (j / bays - 0.5) * w, y + rise * j / bays
         if f.detail:
-            f.face(x, h + 0.65, 0.071, 0.165, 1.38, LACQUER)
-            f.quad(
-                (x - 0.081, h, -0.09),
-                (x - 0.081, h, 0.09),
-                (x - 0.081, h + 1.34, 0.09),
-                (x - 0.081, h + 1.34, -0.09),
-                LACQUER,
-            )
-            f.tile(x, h + 1.36, 0, 0.21, 0.21, "#b9604c")
+            f.box(x, h + 0.66, 0, 0.165, 1.36, 0.17, LACQUER)
+            f.box(x, h + 1.36, 0, 0.214, 0.089, 0.214, "#b9604c")
+            f.box(x, h + 0.13, 0, 0.195, 0.26, 0.199, "#55231a")
         else:
             f.face(x, h + 0.61, 0, 0.16, 1.25, LACQUER)
     if f.detail:
         for j in range(1, bays * 7):
             if j % 7:
                 t = j / (bays * 7)
-                f.face((t - 0.5) * w, y + 0.64 + rise * t, 0, 0.069, 0.94, "#88302a")
+                f.box((t - 0.5) * w, y + 0.64 + rise * t, 0, 0.069, 0.94, 0.061, "#88302a")
 
 
 def boardwalk(f):
@@ -794,6 +876,10 @@ def boardwalk(f):
             h, b = high + (low - high) * i / n, high + (low - high) * (i + 1) / n
             if f.detail:
                 f.tile(x, h, (z + a) / 2, w, a - z, color)
+                if color == TEAK:
+                    f.tile(x, h + 0.021, a - 0.041, w, 0.079, "#c57750")
+                    for sign in (-1, 1):
+                        f.tile(x + sign * (w / 2 - 0.18), h + 0.022, a - 0.14, 0.05, 0.05, "#633223")
                 for sign in (-1, 1):
                     edge = x + sign * w / 2
                     f.tri((edge, h, z), (edge, h, a), (edge, b, a), "#ad977a")
@@ -835,15 +921,29 @@ def pavilion(f):
     def pt(t, r, lift=0):
         return 3.64 * t * r, 9.12 - 3.6 * r + 1.02 * r * r + 0.49 * t**6 * r**2 + lift, 3.64 * r
 
-    n = 19 if f.detail else 4
+    n = 25 if f.detail else 4
     for k in range(4):
         side = f.at(0, 0, k * pi / 2)
         side.box(0, 6.43, 2.57, 5.85, 0.28, 0.38, "#7c211c")
         if f.detail:
             for s in (-1, 1):
-                side.quad((s * 2.42, 5.47, 2.64), (s * 2.42, 5.76, 2.64),
-                          (s * 1.83, 6.31, 2.64), (s * 1.49, 6.31, 2.64), "#ad392d")
+                side.quad(
+                    (s * 2.42, 5.47, 2.64),
+                    (s * 2.42, 5.76, 2.64),
+                    (s * 1.83, 6.31, 2.64),
+                    (s * 1.49, 6.31, 2.64),
+                    "#ad392d",
+                )
                 side.face(s * 2.19, 6.39, 2.79, 0.71, 0.074, "#daa95a")
+            # Red cross-beams and rafter tails visible from the timber walk.
+            side.box(0, 6.14, 2.57, 5.19, 0.21, 0.28, "#9e3124")
+            for j in range(-7, 8):
+                x = 0.395 * j
+                h = 6.36 + 0.42 * (x / 3.64) ** 6
+                side.box(x, h, 3.13, 0.124, 0.16, 0.96, "#962d22")
+                side.face(x, h, 3.63, 0.107, 0.13, "#db9b64")
+            for sign in (-1, 1):
+                side.box(sign * 2.58, 6.04, 2.58, 0.57, 0.17, 0.47, "#be5034")
         if k % 2 == 0:
             railing(side.at(0, 2.82), 5.82, 2.82)
         elif f.detail:
@@ -893,7 +993,12 @@ def rock(f, x, y, z, w, h, d, color, angle=0):
     ]
     foot = [block.p(u * w, y, v * d) for u, _, v in rim]
     crest = [block.p((u * 0.79 - 0.03) * w, y + h + (t - 1) * min(1.08, h), v * d * 0.78) for u, t, v in rim]
-    f.m.band(foot, crest, color)
+    if f.detail:
+        # Dark wet feet and lighter facets at the rock lip.
+        base, tip = tint(color, "#173338", 0.48), tint(color, "#ffdfa6", 0.21)
+        f.m.band(foot, crest, (base, tip, color, base))
+    else:
+        f.m.band(foot, crest, color)
     for i in range(1, 4):
         f.m.tri(crest[0], crest[i], crest[i + 1], color)
 
@@ -1037,6 +1142,25 @@ def water_garden(f):
         f.box(x, y / 2, z, w - 0.16, y, 1.34, "#73814b")
         f.box(x, y + 0.19, z, w, 0.56, 1.43, "#517a3d")
     if f.detail:
+        # Broken concentric ripples where each final sheet reaches the pond.
+        for x, z, width in ((-8.38, 5.19, 1.04), (3.64, 4.48, 2.59)):
+            for j in range(4):
+                for k in range(14):
+                    if (j + 2 * k) % 5 == 0:
+                        continue
+
+                    def ripple(t, dr, j=j, x=x, width=width, z=z):
+                        a = pi * t / 14
+                        r = 0.21 + 0.21 * j + dr
+                        return x + (width / 2 + r) * cos(a), 0.347, z + r * sin(a)
+
+                    f.quad(
+                        ripple(k, 0),
+                        ripple(k + 0.97, 0),
+                        ripple(k + 0.97, 0.053),
+                        ripple(k, 0.053),
+                        ("#c3d9cc", "#98b9ad")[j % 2],
+                    )
         for i in range(22):
             f.tile(
                 rng.uniform(-8.9, 7.3),

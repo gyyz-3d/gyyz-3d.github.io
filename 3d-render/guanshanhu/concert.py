@@ -58,10 +58,19 @@ def facade(m, detail, n):
             course(8.78, 21, 10.14, 21, "#b5c5c6")
             course(10.14, 21, 13.8, 21, ("#44939a", "#438c8f")[i % 2])
             rows = (
-                (5.8, 6.54, 7.28, 8.02, 8.78, 9.46, 10.14, 10.86, 11.58, 12.3, 13.02)
-                if detail
-                else (7, 12)
+                (5.8, 6.54, 7.28, 8.02, 8.78, 9.46, 10.14, 10.86, 11.58, 12.3, 13.02) if detail else (7, 12)
             )
+            if detail:
+                # Cooler alternating reflections across the individual panes.
+                for k in range(n):
+                    u, v = i - 0.5 + k / n, i - 0.5 + (k + 1) / n
+                    for lo, hi, color in (
+                        (5, 8.78, ("#24636b", "#317d7b", "#286e76")),
+                        (10.14, 13.8, ("#3d858e", "#539fa2", "#42959b")),
+                    ):
+                        band(m, u, v, 1, (lo, 21.019), (hi, 21.019), color[(i + k) % 3])
+                for y in (8.83, 10.08):
+                    course(y - 0.05, 21.09, y + 0.05, 21.09, "#e1e2d9")
             for y in rows:
                 course(y - 0.04, 21.04, y + (0.04 if detail else 0.13), 21.04, STEEL)
         course(3.43, 21.04, 3.54, 21.04, STEEL)
@@ -73,6 +82,13 @@ def facade(m, detail, n):
         course(13.8, 21, 15.3, 20.88, CLAY)
         course(15.3, 20.88, 15.4, 20.86, "#7c5144")
         course(15.4, 20.86, 18.3, 19.95, CLAY)
+        if detail:
+            # Recessed joints lie on the tapered brick surface above the glass.
+            for j in range(1, 6):
+                y = 15.4 + 0.48 * j
+                r = 20.89 - (y - 15.4) * 0.91 / 2.9
+                course(y, r, y + 0.036, r - 0.011, "#ad6750")
+            course(14.06, 21.01, 14.16, 21.01, "#a6614b")
         course(18.3, 19.95, 18.3, 19.34, "#f0cbac")
         course(18.3, 19.34, 17.63, 19.34, BRICK)
         # A clear slot between the parapet and the suspended upper ring.
@@ -130,6 +146,18 @@ def stair_tower(m, detail):
                 "#64c5bf",
             )
             panel(m, x * 0.7, a + 2.54, 23.89, 1.45, 0.38, "#4bc1c8")
+            # Alternating landings and rails behind the fixed glazing grid.
+            for k in range(9):
+                u = x * (2 * k / 9 - 1)
+                y = a + 0.38 + 2.12 * k / 9
+                panel(m, u, y + 0.33, 23.901, 0.041, 0.68, "#87c5bf")
+            m.quad(
+                (-x, a + 1, 23.91),
+                (x, a + 3.12, 23.91),
+                (x, a + 3.19, 23.91),
+                (-x, a + 1.07, 23.91),
+                "#bbd6cc",
+            )
         for x in (-1.98, 1.98):
             m.box(x, 7.47, 23.83, 0.3, 12.38, 0.32, CLAY)
         m.box(0, 13.59, 23.83, 4.28, 0.17, 0.37, "#dbb398")
@@ -152,6 +180,17 @@ def canopy(m, detail, n, start, bays):
     end = start + bays
     band(m, start, end, bays * n, (4.92, 20.96), (4.78, 24), "#9fb6ba")
     band(m, start, end, bays * n, (4.78, 24), (4.46, 24), "#ced0c6")
+    if detail:
+        # Two rows of panes, a closed fascia and recessed soffit between the ribs.
+        band(m, start, end, bays * n, (4.62, 20.96), (4.46, 24), "#617b80")
+        for y, r in ((4.86, 22.46), (4.8, 23.86), (4.49, 23.86)):
+            band(m, start, end, bays * n, (y, r), (y, r + 0.13), SILVER)
+        band(m, start, end, bays * n, (4.51, 24.03), (4.57, 24.03), "#6b777d")
+        for j in range(bays * n):
+            a = start + (j + 0.5) / n
+            f = Frame(m, 0, 0, -angle(a))
+            rect(f, 0, 4.486, 22.9, 0.27, 0.43, "#fff1d3")
+            panel(f, 0.01, 4.63, 24.04, 0.069, 0.29, "#848c91")
     for j in range(bays * n + 1):
         f = Frame(m, 0, 0, -angle(start + j / n))
         if detail:
@@ -202,6 +241,11 @@ def entrance(m, detail, n):
         y = 1.04 - j * 0.90 / steps
         r = radius + 2.48 * j / steps
         band(m, -1.54, 1.54, 3 * n, (y, r), (y - 0.90 / steps, r), "#99938c")
+        if detail:
+            band(m, -1.54, 1.54, 3 * n, (y + 0.019, r - 0.095), (y + 0.019, r), "#f5eee0")
+            for k in (-1.25, -0.75, -0.25, 0.25, 0.75, 1.25):
+                f = Frame(m, 0, 0, -angle(k))
+                rect(f, 0, y - 0.9 / steps + 0.018, r + 0.25, 0.052, 0.49, "#998f84")
         band(
             m,
             -1.54,
@@ -249,7 +293,7 @@ def roof(m, detail, n):
         m.quad((s * 21, 13.8, 0), (s * 21, 18.3, 0), (s * 19.34, 18.3, 0), (s * 19.34, 13.8, 0), BRICK)
     arc = [point(-4.5 + j / n, 0, 19.5) for j in range(1, 9 * n)]
     layer(m, pts + [(x, z) for x, _, z in arc], 17.63, "#8c989c")
-    n_arch = 24 if detail else 10
+    n_arch = 38 if detail else 10
 
     def arch(j, end):
         a = pi * (j / n_arch - 0.5)
@@ -260,10 +304,32 @@ def roof(m, detail, n):
         c, d = arch(j + 1, False), arch(j, False)
         m.quad(a, b, c, d, ("#5ba8da", "#5ca2d1")[j % 2])
         if detail:
+            # Fold the leading edge down over the grey roof apron.
+            x, y, z = a
+            u, v, w = b
+            m.quad(
+                (x, y + 0.06, z),
+                (u, v + 0.06, w),
+                (u, v + 0.06, w + 0.31),
+                (x, y + 0.06, z + 0.31),
+                "#98c8df",
+            )
+            m.quad(
+                (x, y + 0.06, z + 0.31),
+                (u, v + 0.06, w + 0.31),
+                (u, v - 0.29, w + 0.31),
+                (x, y - 0.29, z + 0.31),
+                "#396d93",
+            )
             # Cross seams follow the increasing length at the crown.
             for t in (0.25, 0.5, 0.75):
-                m.quad(*[(x, y + 0.068, -9.8 + (z + 9.8) * t + shift)
-                         for (x, y, z), shift in ((a, 0), (b, 0), (b, 0.09), (a, 0.09))], "#4983ac")
+                m.quad(
+                    *[
+                        (x, y + 0.068, -9.8 + (z + 9.8) * t + shift)
+                        for (x, y, z), shift in ((a, 0), (b, 0), (b, 0.09), (a, 0.09))
+                    ],
+                    "#4983ac",
+                )
         for p, q in ((a, b), (c, d)):
             x, y, z = p
             u, v, w = q
@@ -328,13 +394,20 @@ def music_hall(mesh, detail):
     site = Frame(mesh, 469, 408, -0.593)
     x, _, z = site.pos(0, 0, 3)
     m = Frame(mesh, x, z, site.yaw)
-    n = 5 if detail else 3
+    n = 8 if detail else 3
     for r, y, color in ((29, 0.094, PAVING), (22.4, 0.154, "#bcad9d")):
         pts = [(-r, -25), (-0.71 * r, -1.31 * r), (0.71 * r, -1.31 * r), (r, -25)]
         for j in range(9 * n + 1):
             x, _, z = point(4.5 - j / n, 0, r)
             pts.append((x, z))
         layer(m, pts, y, color)
+    if detail:
+        # Radial paving follows the same arc as the three sets of entrance steps.
+        for r in (27.1, 28.26):
+            band(m, -3, 3, 6 * n, (0.136, r), (0.136, r + 0.11), "#9e9082")
+        for i in range(-15, 16):
+            f = Frame(m, 0, 0, -angle(i / 5))
+            rect(f, 0, 0.143, 27.79, 0.055, 2.12, "#b3a08f")
     facade(m, detail, n)
     stair_tower(Frame(m, 0, 0, radians(37)), detail)
     # Only the plain brick flank of the far projection is visible.

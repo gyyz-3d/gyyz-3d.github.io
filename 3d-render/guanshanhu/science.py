@@ -10,6 +10,7 @@ from math import cos, pi, sin, tau
 import facade
 from court import STEEL, panel
 
+from . import portico
 from .sports import LIGHT, Frame
 
 BRICK, RETURN, CAP = "#b76b53", "#955642", "#cf8065"
@@ -67,7 +68,7 @@ def academy_backdrop(m, x, z, detail):
                 for j in range(5):
                     panel(wall, u, 1.34 + 3.28 * j, 4.79, 1.18, 0.22, LIGHT)
                     panel(wall, u, 2.08 + 3.28 * j, 4.8, 1.12, 0.07, STEEL)
-    n, levels = (32, 10) if detail else (12, 5)
+    n, levels = (36, 12) if detail else (12, 5)
 
     def pt(a, h, r=4.27):
         elevation = -0.58 + (pi / 2 + 0.58) * h / levels
@@ -92,7 +93,7 @@ def academy_backdrop(m, x, z, detail):
 
 def dome(m, x, z, base, r, detail):
     """Low flared curb and silver panels, with a cool reflected horizon."""
-    n, levels = (36, 8) if detail else (16, 4)
+    n, levels = (48, 10) if detail else (16, 4)
 
     def point(i, radius, h):
         a = tau * i / n
@@ -106,11 +107,13 @@ def dome(m, x, z, base, r, detail):
     if detail:
         # Dark ventilation slots below the two differently sized shells.
         for i in range(0, n, 2):
-            m.quad(point(i, r + 1.37, 0.04), point(i + 1, r + 1.37, 0.04),
-                   point(i + 1, r + 1.37, 0.17), point(i, r + 1.37, 0.17), "#405365")
-        peak = base + 0.65 + 0.86 * r
-        m.cyl(x, peak + 0.05, z, 0.31, 0.14, STEEL, 12)
-        m.cyl(x, peak + 0.53, z, 0.033, 1.02, CILL, 5)
+            m.quad(
+                point(i, r + 1.37, 0.04),
+                point(i + 1, r + 1.37, 0.04),
+                point(i + 1, r + 1.37, 0.17),
+                point(i, r + 1.37, 0.17),
+                "#405365",
+            )
 
     def skin(i, j, lift=0):
         a = pi * j / (2 * levels)
@@ -137,17 +140,17 @@ def dome(m, x, z, base, r, detail):
                     skin(i + 0.06, j, 0.04),
                     "#839cae",
                 )
-                if j in (1, 3):
+                if j < levels - 2:
                     m.quad(
                         skin(i, j, 0.021),
-                        skin(i, j + 0.043, 0.021),
-                        skin(i + 1, j + 0.043, 0.021),
+                        skin(i, j + 0.057, 0.026),
+                        skin(i + 1, j + 0.057, 0.026),
                         skin(i + 1, j, 0.021),
-                        "#96abbb",
+                        "#738598",
                     )
 
 
-def windows(f, x, y, z, w, h, panes, *, entry=False):
+def windows(f, x, y, z, w, h, panes):
     """Dark sashes split by an aluminium grid and a lighter row of transoms."""
     f.face(x, y, z, w, h, GLASS)
     if f.detail:
@@ -171,8 +174,6 @@ def windows(f, x, y, z, w, h, panes, *, entry=False):
         u = x + (i / panes - 0.5) * w
         major = i % 4 == 0
         f.face(u, y, z + 0.074, 0.14 if major else 0.069, h, FASCIA if major else ALUMINIUM)
-        if entry and i in (2, panes - 2):
-            f.face(u, y, z + 0.12, 0.74, h + 0.04, BRICK)
 
 
 def entrance_steps(f):
@@ -189,8 +190,7 @@ def entrance_steps(f):
         for j, (x, w, h, color) in enumerate(
             (
                 (7.04, 4.32, 0.2, "#a69e8f"),
-                (7.04, 4.12, 0.74, "#486931"),
-                (6.07, 1.64, 0.89, "#79952f"),
+                (7.45, 3.31, 0.33, "#567139"),
             )
         ):
             l, r = sign * (x - w / 2), sign * (x + w / 2)
@@ -202,50 +202,77 @@ def entrance_steps(f):
                 f.quad((u, 2.8, b), (u, y, b), (u, low, d), (u, 2.8, d), color)
 
 
-def canopy(f):
-    # The entrance photograph shows a glazed cantilever without front posts.
-    f.box(0, 7.52, 11.21, 13.06, 0.24, 3.36, "#798987")
-    f.face(0, 7.52, 12.915, 13.08, 0.23, "#d9d9d0")
-    for i in range(-5, 6):
-        x = i * 1.17
-        f.tile(x, 7.667, 11.21, 1.074, 3.08, "#aec5be")
-        if f.detail:
-            f.tile(x, 7.387, 11.21, 1.074, 3.08, "#91ada9")
-            f.tile(x, 7.363, 11.94, 0.81, 0.18, "#fff2cc")
-            f.face(x, 7.52, 12.94, 0.078, 0.22, STEEL)
-    for i in (-2, -1, 0, 1, 2):
-        x = i * 2.34
-        f.box(x, 11.63, 9.79, 0.22, 0.19, 0.41, STONE)
-        for sign in (-1, 1):
-            a, b = x + sign * 0.083, x + sign * 1.14
-            f.quad(
-                (a, 11.61, 9.98),
-                (b, 7.63, 12.81),
-                (b + 0.057, 7.63, 12.81),
-                (a + 0.057, 11.61, 9.98),
-                STEEL,
-            )
-            if f.detail:
-                f.quad((a, 11.61, 9.98), (b, 7.63, 12.81), (b, 7.63, 12.88), (a, 11.61, 10.05), CILL)
+def portal_windows(f, y):
+    """A six-bay centre flanked by two pairs. Some lower sashes tilt outwards."""
+    for x, w, n in ((-5.83, 2.1, 2), (0, 8.55, 6), (5.83, 2.1, 2)):
+        f.face(x, y, 9.65, w, 2.42, SHADE)
+        f.beam(x, y + 1.46, 9.6, w + 0.06, 0.5, 0.17, FASCIA)
+        f.face(x, y + 0.88, 9.68, w, 0.59, "#91abb5")
+        for i in range(n + 1):
+            f.face(x + w * (i / n - 0.5), y, 9.72, 0.069, 2.42, ALUMINIUM)
+        if not f.detail:
+            continue
+        for j in (-1, 0, 1):
+            f.face(x, y + j * 0.6, 9.71, w, 0.069, ALUMINIUM)
+        for i in range(n):
+            if x == 0 and i in (2, 3):
+                continue
+            u = x + w * ((i + 0.5) / n - 0.5)
+            f.face(u, y - 0.6, 9.74, 0.058, 1.2, ALUMINIUM)
+            for j in (0, 1):
+                if y < 12 or (i + j) % 3 == 0:
+                    continue
+                a, b = u - w / n * 0.46, u + w / n * 0.46
+                top = y - 0.6 * j
+                f.quad((a, top, 9.75), (b, top, 9.75), (b, top - 0.5, 9.98), (a, top - 0.5, 9.98), "#aac0c4")
+                for l, r in ((a + 0.05, u - 0.03), (u + 0.03, b - 0.05)):
+                    f.quad(
+                        (l, top - 0.04, 9.8),
+                        (r, top - 0.04, 9.8),
+                        (r, top - 0.44, 9.99),
+                        (l, top - 0.44, 9.99),
+                        "#435765",
+                    )
+
+
+def garden_stones(f):
+    """Two dark craggy silhouettes on pale plinths beside the stairs."""
+    for side in (-1, 1):
+        base = f.at(7.67 * side, 14.14)
+        base.box(0, 2.99, 0, 2.13, 0.38, 1.62, "#ded3bd")
+        for x, y, z, w, h in (
+            (0, 3.61, 0, 1.02, 1.15),
+            (-0.48, 4.13, 0, 0.47, 1.08),
+            (0.43, 4.26, 0.12, 0.43, 0.94),
+            (0, 4.77, 0.02, 0.59, 0.82),
+            (-0.32, 5.08, 0, 0.28, 0.57),
+            (0.67, 3.64, 0.27, 0.36, 0.69),
+        ):
+            base.m.crown(*base.p(x * side, y, z), w, h, "#444449", 4, y)
 
 
 def portal(f):
     f.box(0, 9.05, -0.8, 18.4, 18.1, 20.8, BRICK)
-    f.box(0, 18.27, -0.8, 18.64, 0.48, 21.03, FASCIA)
+    f.box(0, 18.27, -0.8, 18.46, 0.44, 20.86, "#c1c1b9")
     f.box(0, 18.6, -0.8, 18.55, 0.18, 20.87, "#b4b7b4")
+    if f.detail:
+        # Thin mortar courses on the brick piers and across the sign band.
+        for j in range(94):
+            y = 3.52 + 0.154 * j
+            if y > 15.8 or 11.52 < y < 12.78:
+                f.face(0, y, 9.627, 18.36, 0.023, "#a65e47")
+            else:
+                for side in (-1, 1):
+                    f.face(side * 8.07, y, 9.627, 2.21, 0.023, "#a65e47")
     for i, letter in enumerate("科技艺术馆"):
         glyph = [[(int(x, 16), int(y, 16), 1.08) for x, y in path.split()] for path in SIGN[letter]]
         facade.strokes(f, glyph, (i - 2) * 1.68, 16.99, 9.716, 1.28, 1.42, "#ffdf82", "#623927")
 
     for y in (9.75, 14.05):
-        windows(f, 0, y, 9.626, 13.86, 2.65, 12, entry=True)
-        f.face(0, y + 1.53, 9.7, 13.99, 0.41, FASCIA)
-        if f.detail:
-            f.beam(0, y - 1.37, 9.6, 14.14, 0.11, 0.25, CAP)
-
+        portal_windows(f, y)
     f.face(0, 5.49, 9.64, 14.02, 3.52, SHADE)
     windows(f, 0, 5.5, 9.66, 13.2, 3.48, 12)
-    for i in (-1, 0, 1):
+    for i in (-1, 1):
         x = i * 2.4
         f.face(x, 4.96, 9.79, 2.27, 2.4, "#25444b")
         for u in (-1.13, 0, 1.13):
@@ -254,7 +281,14 @@ def portal(f):
             for sign in (-1, 1):
                 f.face(x + sign * 0.19, 4.91, 9.91, 0.054, 0.61, FASCIA)
     f.face(0, 6.16, 9.85, 7.24, 0.104, ALUMINIUM)
-    canopy(f)
+    f.face(0, 5.01, 9.96, 3.82, 2.48, "#16242c")
+    if f.detail:
+        for side in (-1, 1):
+            f.face(1.94 * side, 5.01, 10, 0.089, 2.51, STEEL)
+            f.face(0.17 * side, 4.93, 10, 0.063, 0.58, ALUMINIUM)
+    portico.build(f)
+    if f.detail:
+        garden_stones(f)
     entrance_steps(f)
     back = f.at(0, 0, pi)
     for y in (5.5, 9.75, 14.05):
@@ -327,6 +361,22 @@ def wing(m, detail, a, b, stair):
         prev_w, prev_z = w, z
         if not stair:
             if detail:
+                if j < 2:
+                    # Dark balustrades stand just behind the edge of each terrace.
+                    for dy in (0.21, 0.76):
+                        f.face(0, high + dy, z - 0.16, w, 0.068, SHADE)
+                    for i in range(13):
+                        f.box((w - 0.08) * (i / 12 - 0.5), high + 0.4, z - 0.16, 0.06, 0.8, 0.067, GLASS)
+                    for u in (a, b):
+                        if u in (*STAIRS, *ENTRANCE, 0, 25):
+                            for dy in (0.21, 0.76):
+                                m.quad(
+                                    site(u, high + dy, depth - 0.16),
+                                    site(u, high + dy, STOREYS[j + 1][0]),
+                                    site(u, high + dy + 0.068, STOREYS[j + 1][0]),
+                                    site(u, high + dy + 0.068, depth - 0.16),
+                                    SHADE,
+                                )
                 f.face(0, high - 0.064, z + 0.036, w, 0.12, CAP)
                 f.face(0, head - 0.072, z + 0.155, w - 0.56, 0.14, SHADE)
                 f.beam(0, head + 0.31, z, w, 0.62, 0.23, FASCIA)
@@ -353,9 +403,7 @@ def wing(m, detail, a, b, stair):
                     RETURN,
                 )
     rear, rear_z = span(-8)
-    f.quad(
-        (-w / 2, top, z), (w / 2, top, z), (rear / 2, top, rear_z), (-rear / 2, top, rear_z), "#d2ccc1"
-    )
+    f.quad((-w / 2, top, z), (w / 2, top, z), (rear / 2, top, rear_z), (-rear / 2, top, rear_z), "#d2ccc1")
     if detail:
         for off in (-7.54, 7.04):
             width, depth = span(off)
@@ -388,4 +436,5 @@ def science_arts(m, detail):
         m.box(*site(i, 10, -9.27), 0.79, 15, 0.23, GLASS, -0.53)
     x, _, z = site(10.7)
     portal(facade.Frame(m, detail, x, z, -0.2171))
-    dome(m, x, z, 18.69, 7.28, detail)
+    x, _, z = site(10.7, offset=2.1)
+    dome(m, x, z, 18.69, 6.05, detail)
