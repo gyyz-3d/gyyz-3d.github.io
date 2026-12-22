@@ -28,7 +28,20 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export type { ViewerProgress };
 const zoneSets = {
-  guiyang: ["plaza", "courts", "hill", "sport"],
+  guiyang: [
+    "plaza",
+    "courts",
+    "intl",
+    "history",
+    "hill",
+    "garden",
+    "north",
+    "residences",
+    "services",
+    "boya",
+    "sport",
+    "east-sport",
+  ],
   xingtan: ["river", "class", "field", "hall"],
 } as const;
 export type CampusId = keyof typeof zoneSets;
@@ -45,6 +58,8 @@ export type CampusPose = {
   dorms?: [number, number, number, number][];
   perspective?: boolean;
   yawLimit?: number;
+  /** Maximum rise above the initial viewing angle, in degrees under cover. */
+  pitchLimit?: number;
   /** Cap the vertical field of view for tall subjects on portrait screens. */
   maxFov?: number;
 };
@@ -429,7 +444,7 @@ export async function openCampusViewer(
   let position: Vector3;
   let target: Vector3;
   let shadowFrame: Pick<CampusPose, "target" | "span">;
-  // One entry per visited asset (four at most), owned by this viewer alone.
+  // One entry per visited asset, owned by this viewer alone.
   const visited = new Map<CampusView["zone"], Group>();
   let detail: { base: Object3D; model: Group } | undefined;
   let pending:
@@ -757,7 +772,7 @@ export async function openCampusViewer(
       const yaw = (next.yawLimit ?? 22) * degree;
       controls.minAzimuthAngle = theta - yaw;
       controls.maxAzimuthAngle = theta + yaw;
-      controls.minPolarAngle = phi - 40 * degree;
+      controls.minPolarAngle = phi - (next.pitchLimit ?? 40) * degree;
       controls.maxPolarAngle = phi + 2 * degree;
       controls.minDistance = radius * 0.5;
       controls.maxDistance = radius * 1.1;
@@ -1017,7 +1032,9 @@ export async function openCampusViewer(
     return {
       focus,
       survey(region, pose) {
-        if (region !== area || pending) clearZone();
+        // Always survey the same lightweight geometry, even one level up
+        // from a landmark. Detached details remain cached for the return trip.
+        clearZone();
         area = region;
         stop = undefined;
         setCamera(pose);

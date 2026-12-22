@@ -41,8 +41,8 @@ export function guiyangCampus(
       id: "life",
       label: zh ? "生活区" : "Campus life",
       summary: zh
-        ? "丫丫湖、学生宿舍、食堂、校史墙和模范门（3号门）"
-        : "Yaya Lake, residences, student dining, history wall and Mofan Gate (Gate 3)",
+        ? "丫丫湖、宿舍、长虹博雅、食堂、校园超市、医疗站和模范门"
+        : "Yaya Lake, residences, Changhong Boya, dining, campus supermarket, clinic and Gate 3",
       anchor: [245, 26, 84],
       pose: {
         target: [210, 9, 97],
@@ -67,8 +67,8 @@ export function guiyangCampus(
       id: "study",
       label: zh ? "教学文艺" : "Learning & arts",
       summary: zh
-        ? "南明广场、逸群楼、三个年级组团、玻璃连廊、科技艺术馆、音乐厅、正本书院和图书馆"
-        : "Nanming Square, Yiqun Building, three teaching courts, glass walkway, Science and Arts Centre, Concert Hall, academy and library",
+        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、毓翠山、科技艺术馆、音乐厅、正本书院、苾园和图书馆"
+        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Yucui Hill, Science and Arts Centre, Concert Hall, academy, Bi Garden and library",
       anchor: [291, 19, 459],
       pose: {
         target: [333, 12, 411],
@@ -86,10 +86,10 @@ export function guiyangCampus(
         : "Track, football pitch, basketball and tennis courts",
       anchor: [561, 2, 506],
       pose: {
-        target: [565, 0, 499],
+        target: [590, 0, 499],
         offset: [205, 330, 56],
-        span: 191,
-        minHeight: 143,
+        span: 206,
+        minHeight: 168,
         shortHeight: 106,
       },
     },
@@ -97,8 +97,8 @@ export function guiyangCampus(
       id: "intl",
       label: zh ? "国际部" : "International",
       summary: zh
-        ? "内院、五六食堂和宿舍"
-        : "Courtyard, dining halls and residences",
+        ? "内院、五六食堂、外教楼和宿舍"
+        : "Courtyard, dining halls, shop and residences",
       anchor: [638, 19, 303],
       pose: {
         target: [612, 11, 319],
@@ -174,7 +174,7 @@ export function guiyangCampus(
       span: 54,
       minHeight: 33,
       perspective: true,
-      label: zh ? "南明广场" : "Nanming Square",
+      label: zh ? "中心广场" : "Central Square",
       description: zh
         ? "从南明门望去，「春华秋实」立在池心，两侧是蒲公英形的喷泉。走过任一座红拱桥，沿旗台旁的菱形铺地向北就到逸群楼。"
         : "Dandelion fountains flank “Spring Blossoms, Autumn Fruit” in the pool by Nanming Gate. Cross either red bridge and walk north past the flagpoles and diamond paving to Yiqun Building.",
@@ -213,8 +213,19 @@ export function guiyangCampus(
       perspective: true,
       label: zh ? "逸群楼" : "Yiqun Building",
       description: zh
-        ? "逸群楼是学校的行政办公楼，红砖立面中央留出一道架空通道。"
-        : "A passage runs through the centre of the red-brick Yiqun Building, home to the school offices.",
+        ? "从中心广场登上两段台阶，穿过逸群楼中央的架空通道，两侧墙上可见浅色浮雕。楼内是学校的行政办公室。"
+        : "Two flights of steps lead from Central Square to the passage through Yiqun Building, home to the school offices. Pale reliefs line both walls.",
+      closeup: {
+        label: zh ? "近看通道" : "View passage",
+        target: [291, 4.27, 460],
+        offset: [-3.7, -0.89, 14.8],
+        span: 17.4,
+        minHeight: 9.2,
+        yawLimit: 11,
+        pitchLimit: 12,
+        perspective: true,
+        maxFov: 76,
+      },
     },
     {
       id: "dezhong",
@@ -229,8 +240,8 @@ export function guiyangCampus(
       label: zh ? "高三组团 · 德忠楼" : "Grade 12 · Dezhong Building",
       pinLabel: zh ? "高三·德忠楼" : "G12 · Dezhong",
       description: zh
-        ? "德忠楼在南明广场西侧。北院里，蓝色羽毛球场与楼上垂下的绿植相映。球场布局仅作示意。"
-        : "Dezhong stands west of Nanming Square. Greenery hangs from the galleries above the blue badminton courts in the north courtyard. The layout is illustrative.",
+        ? "德忠楼在中心广场西侧。北院里，蓝色羽毛球场与楼上垂下的绿植相映。球场布局仅作示意。"
+        : "Dezhong stands west of Central Square. Greenery hangs from the galleries above the blue badminton courts in the north courtyard. The layout is illustrative.",
       yard: yard(226, 489, [14.2, 3.6, 6.3], [2.65, 3.8, -1.75], 27.5),
       closeup: {
         ...stairName(226, 489),
@@ -273,7 +284,7 @@ export function guiyangCampus(
       anchor: [411.5, 19.2, 472.5],
       zone: "courts",
       target: [402, 9.1, 473.5],
-      offset: [-6, -6.95, 37.9],
+      offset: [-4.86, -5.63, 30.7],
       span: 53,
       minHeight: 33.5,
       shortHeight: 28,
@@ -310,6 +321,31 @@ export function guiyangCampus(
       closeup: stairName(452, 506),
     },
     {
+      id: "yucui",
+      area: "study",
+      zone: "hill",
+      anchor: [412, 59, 222],
+      target: [402, 29, 277],
+      offset: [96, 347, 383],
+      span: 470,
+      minHeight: 323,
+      label: zh ? "毓翠山" : "Yucui Hill",
+      description: zh
+        ? "山径穿过松林和阔叶林。南麓的两座银顶属于科技艺术馆，蓝色曲顶下是音乐厅。山径走向与台阶为示意。"
+        : "A path winds through pines and broadleaf trees. Look for the twin silver domes of the Science and Arts Centre and the blue roof of the Concert Hall. The path and steps are illustrative.",
+      closeup: {
+        label: zh ? "近看山径" : "View trail",
+        target: [310, 30.5, 226.4],
+        offset: [-10, 1, -7],
+        span: 16,
+        minHeight: 11,
+        maxFov: 80,
+        yawLimit: 9,
+        pitchLimit: 15,
+        perspective: true,
+      },
+    },
+    {
       id: "science",
       area: "study",
       anchor: [381, 27, 393],
@@ -333,22 +369,23 @@ export function guiyangCampus(
       label: zh ? "科技艺术馆" : "Science and Arts Centre",
       pinLabel: zh ? undefined : "Science & Arts",
       description: zh
-        ? "大小两座银色穹顶下，红砖外墙逐层退进。沿门前绿篱向东，走下台阶就到音乐厅。"
-        : "The brick facade steps back beneath two silver domes. Follow the hedge east to the stairs leading down to the Concert Hall.",
+        ? "银色大穹顶下，周光召题写的馆名正对前坪。双柱门廊上刻着任可澄的题词。沿退台向东，走下长阶就到音乐厅。"
+        : "Below the larger dome, Zhou Guangzhao’s lettering overlooks the plaza. The gabled portico bears an inscription by Ren Kecheng. Steps to the east lead to the Concert Hall.",
       closeup: {
         label: zh ? "近看门厅" : "View entrance",
-        target: [383, 11.15, 403],
-        offset: [-17, -6.4, 21],
-        span: 39,
-        minHeight: 24.6,
-        shortHeight: 24.6,
+        target: [383, 11.4, 404],
+        offset: [-7.63, -5.41, 22.14],
+        span: 30.5,
+        minHeight: 22.4,
+        shortHeight: 22.4,
         pinClearance: [
           [378.6, 16.1, 403.7],
           [386.7, 17.9, 401.9],
           [378.6, 17.9, 403.7],
           [386.7, 16.1, 401.9],
-          [378.7, 3, 407],
-          [388.1, 3, 405],
+          [374, 2.8, 409.6],
+          [392, 2.8, 406.6],
+          [381, 27, 395],
         ],
         yawLimit: 15,
         perspective: true,
@@ -373,12 +410,12 @@ export function guiyangCampus(
         : "Teal glass follows the curve of the Concert Hall. Angled cables suspend the canopy above the entrance.",
       closeup: {
         label: zh ? "近看雨篷" : "View canopy",
-        target: [475, 9, 429],
-        offset: [13, -3.3, 18],
-        span: 41,
+        target: [479, 9, 429],
+        offset: [11.5, -2, 18],
+        span: 40,
         minHeight: 25.8,
         shortHeight: 25.8,
-        pinClearance: concertEntrance,
+        pinClearance: [...concertEntrance, [483, 10, 430], [492, 10, 421]],
         yawLimit: 14,
         perspective: true,
       },
@@ -387,25 +424,33 @@ export function guiyangCampus(
       id: "academy",
       area: "study",
       anchor: [297, 11, 409],
-      zone: "hill",
-      target: [290.85, 5.05, 415.6],
-      offset: [0.7, -1.14, 29.1],
-      span: 29.5,
+      zone: "garden",
+      target: [289.1, 5.32, 415.6],
+      offset: [-2.11, -0.09, 27.8],
+      span: 36.8,
+      pinClearance: [
+        [295.26, 4.53, 425.59],
+        [297.84, 1.64, 425.59],
+      ],
       minHeight: 14.8,
       shortHeight: 13.4,
       yawLimit: 16,
       perspective: true,
       label: zh ? "正本书院" : "Zhengben Academy",
       description: zh
-        ? "两道叠瀑流入浅池。红栏木栈道从方亭通向书院，山墙上的金字匾额「正本書院」从右向左读。"
-        : "Twin cascades feed a shallow pond. A red-railed walk links the pavilion to the hall. The gold characters on the plaque read right to left.",
+        ? "沿苾园的红栏栈道，从灰瓦方亭走到书院。半开的格扇后亮着方灯，山墙上的金字「正本書院」从右向左读。"
+        : "Follow the red railings from the pavilion to the academy. Lanterns glow behind the lattice doors. Read the gold inscription on the gable from right to left.",
       closeup: {
         label: zh ? "近看方亭" : "View pavilion",
-        target: [287.8, 6.1, 414.5],
-        offset: [-8.56, -1.85, 13.2],
-        span: 23.4,
-        minHeight: 13.5,
-        shortHeight: 12.4,
+        pinClearance: [
+          [299.03, 8.52, 410.72],
+          [283.36, 10.35, 414.91],
+        ],
+        target: [289.03, 6.11, 414.2],
+        offset: [-6.61, -0.38, 17.7],
+        span: 19.8,
+        minHeight: 11.23,
+        shortHeight: 10.7,
         perspective: true,
         yawLimit: 8,
         maxFov: 93,
@@ -442,7 +487,7 @@ export function guiyangCampus(
       id: "international",
       area: "intl",
       anchor: [631, 13, 342],
-      zone: "courts",
+      zone: "intl",
       target: [650, 8.1, 342],
       offset: [-22.96, -2.95, -1.38],
       span: 22,
@@ -485,7 +530,7 @@ export function guiyangCampus(
       id: "international-dining",
       area: "intl",
       anchor: [568, 15, 355],
-      zone: "courts",
+      zone: "intl",
       target: [578, 5, 366],
       offset: [41, 112, 133],
       span: 70,
@@ -512,10 +557,43 @@ export function guiyangCampus(
       },
     },
     {
+      id: "intl-services",
+      area: "intl",
+      anchor: [599, 21, 306],
+      zone: "intl",
+      target: [604, 10, 310],
+      offset: [13, -3, 12],
+      span: 37,
+      minHeight: 28,
+      perspective: true,
+      maxFov: 90,
+      yawLimit: 10,
+      label: zh ? "外教楼 · 超市与洗衣区" : "Faculty flats · Shop & laundry",
+      description: zh
+        ? "面向五食堂北侧的外教楼，左侧是洗衣房，右侧是超市。模型按 1∶2 设置门面宽度，图标与陈设为示意。"
+        : "Facing the curved building north of Dining Hall 5, the laundry is on the left and the shop on the right. The model gives the shop twice the frontage. Icons and fittings are illustrative.",
+      closeup: {
+        label: zh ? "近看店面" : "View storefronts",
+        target: [605.54, 1.87, 308.2],
+        offset: [9.13, 0.14, 7.79],
+        span: 16,
+        minHeight: 6,
+        maxFov: 99,
+        pinClearance: [
+          [602.05, 0.15, 313.38],
+          [610.11, 0.15, 303.94],
+          [602.05, 3.2, 313.38],
+          [610.11, 3.2, 303.94],
+        ],
+        yawLimit: 9,
+        perspective: true,
+      },
+    },
+    {
       id: "international-life",
       area: "intl",
       anchor: [643, 19, 292],
-      zone: "courts",
+      zone: "intl",
       target: [648, 8, 277],
       offset: [105, 137, 128],
       span: 113,
@@ -532,21 +610,30 @@ export function guiyangCampus(
       id: "east",
       area: "east",
       anchor: [541, 1, 479],
-      zone: "sport",
+      zone: "east-sport",
       target: [551, 1, 486],
       offset: [-12, 110, 154],
       span: 111,
       minHeight: 91,
       label: zh ? "小田径场" : "East track",
+      closeup: {
+        label: zh ? "向东看新楼" : "Look east",
+        target: [621, 4.2, 495],
+        offset: [-48, 5.2, 1],
+        span: 96,
+        perspective: true,
+        yawLimit: 42,
+        maxFov: 112,
+      },
       description: zh
-        ? "沿蓝色跑道向北望，足球场在中央，右侧栏杆下方是篮球场。"
-        : "Look north along the blue track. The football pitch is in the centre, with the basketball courts below the railing on the right.",
+        ? "蓝色跑道东侧是下沉篮球场。向东看，北楼向西转折，南楼呈长条形。两栋新楼的外观为推估。"
+        : "The basketball courts sit below the blue track. Look east to see the north block turn west and the long south block. Both designs are estimates.",
     },
     {
       id: "basketball",
       area: "east",
       anchor: [604, -1, 518],
-      zone: "sport",
+      zone: "east-sport",
       target: [594.78, 0.58, 470.54],
       offset: [3.21, 2.21, 6.51],
       span: 8.1,
@@ -570,7 +657,7 @@ export function guiyangCampus(
       id: "south-courts",
       area: "east",
       anchor: [534, 1, 563],
-      zone: "sport",
+      zone: "east-sport",
       target: [538.49, 1.05, 562.78],
       offset: [-4.05, 2.15, 11.17],
       span: 14.6,
@@ -585,7 +672,7 @@ export function guiyangCampus(
       id: "lake",
       area: "life",
       anchor: [319, 2, 64],
-      zone: "hill",
+      zone: "north",
       target: [325, 8, 42],
       offset: [-84, 255, 225],
       span: 176,
@@ -597,7 +684,7 @@ export function guiyangCampus(
       closeup: {
         label: zh ? "近看湖岸" : "Lakeside view",
         target: [304.8, 4.45, 55.1],
-        offset: [-9.8, 0.1, 18.9],
+        offset: [-8.43, 0.09, 16.25],
         span: 16.8,
         minHeight: 11.9,
         shortHeight: 11.9,
@@ -616,7 +703,7 @@ export function guiyangCampus(
       id: "residences",
       area: "life",
       anchor: [223, 22, 78],
-      zone: "hill",
+      zone: "residences",
       target: [260, 11, 60],
       // A steeper angle separates the numbered roofs even on narrow screens.
       offset: [0, 295, 130],
@@ -643,14 +730,14 @@ export function guiyangCampus(
       id: "dining",
       area: "life",
       anchor: [95, 13, 105],
-      zone: "hill",
+      zone: "services",
       target: [95, 4, 105],
       offset: [137, 75, -5.46],
       span: 118,
       label: zh ? "学生食堂" : "Student dining",
       description: zh
-        ? "沿绿篱之间的宽梯上到二层平台，右手边是第二食堂。穿过平台，对面还有一扇玻璃门。"
-        : "Climb the wide steps between the hedges. Dining Hall 2 is on the right, across the landing from another glass entrance.",
+        ? "沿绿篱之间的宽梯上到二层平台，右手边是第二食堂。往三号门走，南楼转角是第三食堂和校园超市。"
+        : "Climb the wide steps between the hedges. Dining Hall 2 is on the right. Near Gate 3, Dining Hall 3 and the campus supermarket meet at the corner of the south building.",
       closeup: {
         label: zh ? "近看楼梯" : "View stairs",
         target: [101, 3.52, 105.04],
@@ -711,11 +798,12 @@ export function guiyangCampus(
       id: "history",
       area: "life",
       anchor: [106, 4, 180],
-      zone: "sport",
+      zone: "history",
       target: [106, 0.65, 176],
       offset: [20.5, 1, -5],
       span: 29,
       yawLimit: 6,
+      pitchLimit: 5,
       perspective: true,
       label: zh ? "校史墙与模范门" : "History wall & Mofan Gate",
       description: zh
@@ -752,7 +840,7 @@ export function guiyangCampus(
     pool: 24,
     gym: 24,
     pavilion: 13,
-    centenary: 7,
+    centenary: 11.4,
     "daxia-gate": 8,
     "zhongshan-gate": 5,
     "shiyuan-gate": 8,
@@ -819,8 +907,8 @@ export function guiyangCampus(
     "Nanming Gate",
     aerial([287.7, 2, 552.29], 36, [0, 25, 64]),
     [
-      "一号门位于南明广场南端。",
-      "Gate 1 is at the south end of Nanming Square.",
+      "一号门位于中心广场南端。",
+      "Gate 1 is at the south end of Central Square.",
     ],
   );
   add(
@@ -833,37 +921,165 @@ export function guiyangCampus(
   add(
     "entrance",
     "plaza-flags",
-    "南明广场旗台",
-    "Nanming flag platform",
-    aerial([288.56, 5, 527.57], 35),
+    "中心广场旗台",
+    "Central Square flag platform",
+    {
+      target: [288.56, 9, 527.57],
+      offset: [-12, 3, 23],
+      span: 30,
+      minHeight: 22,
+      maxFov: 88,
+      perspective: true,
+      yawLimit: 14,
+    },
+    [
+      "旗台位于春华秋实北侧。校徽右侧写着「貴陽第一中学」，下方是英文校名。",
+      "The flag platform stands north of Spring Blossoms, Autumn Fruit. Look closer for the school crest and bilingual name.",
+    ],
   );
+  stop("plaza-flags").closeup = {
+    label: zh ? "近看校旗" : "View school flag",
+    target: [289.6, 17.13, 527.66],
+    offset: [0.15, 0.27, 3.95],
+    span: 2.46,
+    minHeight: 1.9,
+    perspective: true,
+    maxFov: 62,
+    yawLimit: 22,
+  };
+  add(
+    "academy",
+    "bi-garden",
+    "苾园月门",
+    "Bi Garden moon gate",
+    {
+      target: [273.08, 3.39, 426.46],
+      offset: [6.9, -0.6, 0.48],
+      span: 7.2,
+      minHeight: 6.48,
+      shortHeight: 6.48,
+      perspective: true,
+      yawLimit: 16,
+    },
+    [
+      "灰瓦下，扇形木匾上刻着「苾园」二字。灰色回纹沿圆洞门绕成一圈。",
+      "A fan-shaped plaque below the grey tiles reads 苾园 (Bi Garden). A fret pattern follows the curve of the moon gate.",
+    ],
+    6.5,
+  );
+  add(
+    "academy",
+    "centenary-roots",
+    "百年之根",
+    "Roots of a Century",
+    {
+      target: [280.38, 3.32, 421.45],
+      offset: [1.21, 1.11, 7.95],
+      span: 13.16,
+      minHeight: 9.52,
+      shortHeight: 8.5,
+      perspective: true,
+      yawLimit: 15,
+    },
+    [
+      "池边树下的灰石上，四个朱红大字从上往下读作「百年之根」。右边的叠瀑从方亭前流入池中。",
+      "Read the four red characters on the stone from top to bottom. They say “Roots of a Century”. To the right, water tumbles down from the pavilion into the pond.",
+    ],
+    4.7,
+  );
+  add(
+    "academy",
+    "li-duanfen",
+    "李端棻雕像",
+    "Li Duanfen statue",
+    {
+      target: [296.55, 2.64, 425.59],
+      offset: [-0.04, 0.54, 6.38],
+      span: 6.21,
+      minHeight: 6.36,
+      shortHeight: 6.29,
+      maxFov: 58,
+      perspective: true,
+      yawLimit: 28,
+    },
+    [
+      "李端棻铜像右手斜持卷册，左臂背在身后。长须下是立领和斜襟盘扣，像座上刻着姓名与「1833–1907」。",
+      "Li Duanfen holds a scroll in his right hand with his left arm behind his back. His beard reaches the high collar of his robe. The base bears his name and the dates 1833–1907.",
+    ],
+    // Separate the small-screen caption from both the face and the academy plaque.
+    8.4,
+  );
+  stop("li-duanfen").closeup = {
+    label: zh ? "近看铜像" : "View portrait",
+    target: [296.51, 3.36, 425.78],
+    offset: [1.78, -0.17, 4.13],
+    span: 3.73,
+    minHeight: 2.56,
+    shortHeight: 2.54,
+    perspective: true,
+    yawLimit: 24,
+  };
   add(
     "academy",
     "pavilion",
     "方亭",
     "Garden pavilion",
-    stop("academy").closeup!,
+    {
+      target: [283.5, 5.3, 415.1],
+      offset: [8.73, 0.31, -2.61],
+      span: 12.7,
+      minHeight: 10.7,
+      maxFov: 91,
+      yawLimit: 4,
+      pitchLimit: 8,
+      perspective: true,
+    },
+    [
+      "从书院一侧沿红栏木栈道望向方亭。",
+      "Look along the red-railed boardwalk from the academy toward the pavilion.",
+    ],
   );
   add(
     "library",
     "centenary",
     "百年之娇",
     "Centenary sculpture",
-    aerial([195.67, 3, 267.81], 24, [-52, 32, 12]),
-  );
-  add(
-    { area: "life", zone: "hill" },
-    "clinic",
-    "医疗站",
-    "Medical station",
-    aerial([205, 4, 176], 42, [-38, 36, 70]),
+    {
+      target: [195.67, 4.38, 267.81],
+      offset: [13.75, 1.49, -2.8],
+      span: 21,
+      minHeight: 13.8,
+      perspective: true,
+      yawLimit: 15,
+    },
     [
-      "食堂东南的路口旁，玻璃端墙外有白色挑架。",
-      "Look for the white trellis by the glazed end wall southeast of the dining halls.",
+      "从图书馆入口回望「百年之娇」，银带与金珠背后是大田径场。",
+      "Look back from the library entrance at the silver ribbons and gold beads, with the main track beyond.",
     ],
   );
   add(
-    { area: "life", zone: "hill" },
+    { area: "life", zone: "services" },
+    "clinic",
+    "医疗站",
+    "Medical station",
+    aerial([202, 4, 177.5], 45, [-10, 40, 76]),
+    [
+      "食堂东南的路口旁，白色挑架围着二层露台。门廊位置、标识和绿化为示意。",
+      "A white trellis frames the terrace southeast of the dining halls. The entrance, symbol and planting are illustrative.",
+    ],
+  );
+  stop("clinic").closeup = {
+    label: zh ? "近看门廊" : "View entrance",
+    target: [200.86, 3.68, 183.6],
+    offset: [-3, 1.3, 16.5],
+    span: 25,
+    minHeight: 13,
+    maxFov: 61,
+    perspective: true,
+    yawLimit: 13,
+  };
+  add(
+    { area: "life", zone: "north" },
     "faculty-residence",
     "教师宿舍",
     "Faculty residence",
@@ -874,13 +1090,118 @@ export function guiyangCampus(
     ],
     23,
   );
+  stop("faculty-residence").closeup = {
+    label: zh ? "近看外廊" : "View gallery",
+    target: [338, 12.1, -11],
+    offset: [-12, 3.5, 26],
+    span: 39,
+    minHeight: 21,
+    maxFov: 55,
+    perspective: true,
+    yawLimit: 16,
+  };
+  add(
+    { area: "life", zone: "boya" },
+    "changhong-boya",
+    "长虹博雅",
+    "Changhong Boya",
+    {
+      target: [181, 2.64, 125],
+      offset: [-9, 1.46, 23],
+      span: 33,
+      minHeight: 15,
+      maxFov: 59,
+      perspective: true,
+      yawLimit: 18,
+    },
+    [
+      "宿舍 1 栋南侧的椭圆草坪上，花树掩映着石柱长廊。走近坐像，可以看到交握的双手和铺在膝上的格表。",
+      "On the oval lawn south of Residence 1, flowering trees frame a stone pergola. The seated figure clasps his hands over a gridded sheet on his knee.",
+    ],
+    7,
+  );
+  stop("changhong-boya").closeup = {
+    label: zh ? "近看坐像" : "View statue",
+    target: [181, 1.34, 129.48],
+    offset: [0.35, 0.36, 4.35],
+    span: 4.2,
+    minHeight: 3.55,
+    maxFov: 48,
+    perspective: true,
+    yawLimit: 28,
+    pinClearance: [
+      [180.36, 2.68, 129.4],
+      [181.66, 0.14, 130],
+    ],
+  };
+  add(
+    { area: "life", zone: "services" },
+    "campus-supermarket",
+    "校园超市",
+    "Campus supermarket",
+    {
+      target: [95.92, 2.47, 153.3],
+      offset: [7.65, -0.76, 10.67],
+      span: 24,
+      minHeight: 12,
+      maxFov: 88,
+      perspective: true,
+      yawLimit: 16,
+      pitchLimit: 4,
+      pinClearance: [
+        [83.7, 4.4, 154],
+        [102.2, 1.1, 153],
+      ],
+    },
+    [
+      "三号门附近，校史墙对面是贵阳一中校园超市。沿木色招牌走到右侧，转过红砖墙角就是第三食堂。",
+      "Opposite the history wall near Gate 3, follow the timber sign to the right. Dining Hall 3 is around the brick corner.",
+    ],
+    7,
+  );
+  stop("campus-supermarket").closeup = {
+    label: zh ? "看转角" : "View corner",
+    target: [108, 3.36, 150.08],
+    offset: [14.1, -1.12, 13.44],
+    span: 32,
+    minHeight: 16,
+    maxFov: 74,
+    perspective: true,
+    yawLimit: 8,
+    pinClearance: [
+      [105, 4.6, 153],
+      [110.72, 1.1, 141],
+    ],
+  };
   add(
     "dining",
-    "hall-2",
-    "第二食堂",
-    "Dining Hall 2",
-    aerial([96.21, 5.93, 99.22], 26, [62, 23, 20]),
+    "hall-3",
+    "第三食堂",
+    "Dining Hall 3",
+    {
+      target: [110.55, 1.85, 143.26],
+      offset: [13, 0.85, 6.8],
+      span: 18,
+      minHeight: 10,
+      maxFov: 64,
+      perspective: true,
+      yawLimit: 18,
+    },
+    [
+      "第三食堂的红白门牌位于南楼一层，转角另一面是校园超市。",
+      "Look for the red and white sign on the ground floor of the south building. The campus supermarket is around the corner.",
+    ],
+    8,
   );
+  add("dining", "hall-2", "第二食堂", "Dining Hall 2", {
+    target: [96.21, 5.19, 99.22],
+    offset: [1, -0.32, 8.6],
+    span: 11,
+    minHeight: 6.5,
+    maxFov: 62,
+    perspective: true,
+    yawLimit: 14,
+  });
   add(
     "international",
     "intl-gate",
@@ -894,7 +1215,7 @@ export function guiyangCampus(
     "hall-5",
     "第五食堂",
     "Dining Hall 5",
-    aerial([568, 8, 355], 54),
+    aerial([568, 8, 355], 81, [50, 57, 23]),
     [
       "按校图展示食堂楼外观，一层分界尚未核实。",
       "Exterior view based on the map. Ground-floor boundaries are unconfirmed.",
@@ -914,6 +1235,8 @@ export function guiyangCampus(
   add("history", "history-wall", "校史墙", "History wall", {
     target: [104, 0.45, 180],
     offset: [8, 1.6, -8],
+    yawLimit: 5,
+    pitchLimit: 8,
     span: 26,
     perspective: true,
   });
@@ -926,14 +1249,14 @@ export function guiyangCampus(
     "daxia-gym",
     "大夏体育馆",
     "Daxia Gymnasium",
-    aerial([122, 10, 384], 103, [-110, 88, -72]),
+    aerial([122, 10, 384], 135, [-60, 70, -117]),
   );
   add(
     "sport",
     "pool",
     "游泳馆",
     "Swimming pool",
-    aerial([117, 10, 457], 82, [-94, 82, -64]),
+    aerial([117, 10, 469], 129, [-41, 62, -103]),
     [
       "从北侧看合馆外观。游泳馆与体育馆共用银色屋顶。",
       "North exterior of the shared building. The pool and gym share the silver roof.",
@@ -944,7 +1267,7 @@ export function guiyangCampus(
     "gym",
     "体育馆",
     "Gymnasium",
-    aerial([117, 10, 496], 82, [-94, 82, 64]),
+    aerial([117, 10, 485], 129, [-41, 62, 103]),
     [
       "从南侧看体育馆与游泳馆所在的合馆。",
       "South exterior of the shared gym and pool building.",
@@ -956,39 +1279,80 @@ export function guiyangCampus(
     "西场旗杆",
     "Main track flagpoles",
     stop("west").closeup!,
+    [
+      "从跑道向南看校旗，背后是大夏体育馆。校徽底部的「1906」是建校年份。",
+      "Look south from the track towards the school flag and Daxia Gymnasium. The crest bears the founding year, 1906.",
+    ],
   );
+  stop("west-flags").closeup = {
+    label: zh ? "近看校旗" : "View school flag",
+    target: [117.28, 16.29, 339.93],
+    offset: [-0.2, 0.15, -4.8],
+    span: 3.39,
+    minHeight: 2.6,
+    perspective: true,
+    maxFov: 63,
+    yawLimit: 22,
+  };
   add(
     "east",
     "east-football",
     "东足球场",
     "East football pitch",
-    aerial([551, 1, 487], 120),
+    aerial([551, 1, 487], 132, [62, 154, 3]),
   );
   add(
     "west",
     "west-football",
     "西足球场",
     "West football pitch",
-    aerial([116.5, 1, 273], 141),
+    aerial([116.5, 1, 273], 180, [62, 154, 3]),
+    [
+      "从西足球场朝跑道看，橙色挑檐下是西看台，正中平台前有弧形白色护栏。",
+      "Look across the running lanes to the west stand, with its orange canopy and curved white rail along the central platform.",
+    ],
   );
+  stop("west-football").closeup = {
+    label: zh ? "近看西看台" : "View west stand",
+    target: [71, 3.4, 274],
+    offset: [19, -0.6, 35],
+    span: 56,
+    maxFov: 88,
+    yawLimit: 18,
+    perspective: true,
+  };
+  // Stand inside the roadside tree line. The guardhouse is to the right.
+  function gateApproach(
+    target: CampusPose["target"],
+    offset: CampusPose["offset"],
+  ): CampusPose {
+    return {
+      target,
+      offset,
+      span: 25,
+      minHeight: 13,
+      perspective: true,
+      yawLimit: 8,
+    };
+  }
   const gateNote: [string, string] = [
     "入口按校图定位，门楼外观为示意。",
     "Map-based entrance with an illustrative gatehouse.",
   ];
   add(
-    { area: "east", zone: "sport" },
+    { area: "east", zone: "east-sport" },
     "daxia-gate",
     "大夏门",
     "Daxia Gate",
-    aerial([500, 3, 586], 36, [0, 33, 66]),
+    gateApproach([501.6, 3.15, 586], [2, 2, 19]),
     gateNote,
   );
   add(
-    { area: "life", zone: "hill" },
+    { area: "life", zone: "services" },
     "zhongshan-gate",
     "中山门",
     "Zhongshan Gate",
-    aerial([54, 0, 44], 36, [-70, 32, 0]),
+    gateApproach([54, 0.12, 45.6], [-19, 2, -1]),
     gateNote,
   );
   add(
@@ -996,12 +1360,17 @@ export function guiyangCampus(
     "shiyuan-gate",
     "师院门",
     "Shiyuan Gate",
-    aerial([50, 3, 475], 36, [-70, 32, 0]),
+    gateApproach([50, 3.16, 476.6], [-19, 2, 3]),
     [
       "五号门按校图示意，名称、牌匾和准确位置待核实。",
       "Gate 5 is illustrative. Its name, sign and exact position remain unverified.",
     ],
   );
+  // Face the covered walk from the north and the rotated lakeside block from the west.
+  const dormAngles: Partial<Record<number, CampusPose["offset"]>> = {
+    4: [24, 94, -46],
+    6: [-59, 78, 17],
+  };
   for (const parent of ["residences", "international-life"]) {
     for (const [number, x, y, z] of stop(parent).dorms!) {
       add(
@@ -1009,7 +1378,11 @@ export function guiyangCampus(
         "dorm-" + number,
         `宿舍 ${number} 栋`,
         `Residence ${number}`,
-        aerial([x, y / 2, z], 66, [24, 125, 48]),
+        aerial(
+          [x, y / 2, z],
+          number >= 10 ? 78 : 72,
+          dormAngles[number] ?? [24, 80, 54],
+        ),
         [
           `校图标注的 ${number} 号宿舍楼。`,
           `Residence ${number} on the campus map.`,
@@ -1018,6 +1391,17 @@ export function guiyangCampus(
       );
     }
   }
+  stop("dorm-4").closeup = {
+    label: zh ? "走进连廊" : "Covered walk",
+    target: [242.43, 1.98, 74.46],
+    offset: [-0.5, -0.1, -8.4],
+    span: 8.4,
+    minHeight: 5.2,
+    maxFov: 57,
+    perspective: true,
+    yawLimit: 7,
+    pitchLimit: 7,
+  };
   return {
     areas,
     overview: {
@@ -1039,8 +1423,8 @@ export function guiyangCampus(
       ? "贵阳一中 · 观山湖校区全景"
       : "Guiyang No. 1 High School · Guanshanhu campus",
     alt: zh
-      ? "俯瞰校园微缩景：红砖教学楼围合主广场，两侧有田径场和椭圆体育馆，山麓有丫丫湖"
-      : "Aerial campus miniature with red-brick teaching courts, two tracks, an oval gym and Yaya Lake by the wooded slope",
+      ? "俯瞰微缩校园，红砖教学楼围合中心广场，两侧有田径场和椭圆体育馆，山麓有丫丫湖"
+      : "Aerial campus miniature with red-brick teaching buildings around Central Square, two tracks, an oval gym and Yaya Lake by the wooded slope",
     model: path("/campus-preview/guiyang-yizhong.glb"),
     poster: path("/campus-preview/guiyang-yizhong.webp"),
   } as const;

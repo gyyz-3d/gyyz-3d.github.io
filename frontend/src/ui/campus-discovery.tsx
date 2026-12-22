@@ -26,8 +26,8 @@ export function directoryMetadata(locale: Locale, old: boolean) {
       ? "从一中桥到老校门，浏览贵阳一中杏坛巷老校区的照片复原图、专题与分区地标。"
       : "Explore the old campus from Yizhong Bridge to the main building through illustrated guides and a directory of landmarks."
     : zh
-      ? "从南明广场到丫丫湖，通过图文专题和分区地标浏览贵阳一中观山湖校区。"
-      : "Explore Guanshanhu from Nanming Plaza to Yaya Lake through illustrated guides and a directory of landmarks.";
+      ? "从中心广场到丫丫湖，通过图文专题和分区地标浏览贵阳一中观山湖校区。"
+      : "Explore Guanshanhu from Central Square to Yaya Lake through illustrated guides and a directory of landmarks.";
   return pageMetadata(
     locale,
     campusHome("zh", old) + "guides/",

@@ -1,4 +1,4 @@
-"""Traditional school name shared by the Xingtan gate and Yiqun roof."""
+"""Traditional school name for the Xingtan gate plaques."""
 
 # Hand-drawn from the rooftop photograph using the same 16-unit
 # (x, y, pressure) convention as facade.strokes.

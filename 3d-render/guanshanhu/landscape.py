@@ -9,15 +9,15 @@ from bisect import bisect_left
 from math import atan2, cos, exp, hypot, sin, tau
 from random import Random
 
+from court import strip
 from facade import Frame
-from mesh import ring
+from mesh import ring, tint
 
 from . import lakeside
 
 PAVING = "#d2cabb"
 WALK = "#f7dfb1"
 LAWN = "#a4c574"
-ROOF = "#555975"
 CREAM = "#f6e2bf"
 WINDOW = "#445b6d"
 BRICK = "#bb6750"
@@ -193,7 +193,7 @@ def roads(m):
         # Second gate, then the northern perimeter road.
         [(500, 611), (500, 590), (503, 577), (503, 551)],
         [(43.5, 44), (64, 44), (116.5, 44)],
-        [(203, 184), (190, 183), (181, 193)],
+        [(211, 185), (196, 192), (181, 193)],
         [
             (35, -27),
             (64, -27),
@@ -217,7 +217,7 @@ def roads(m):
         [(508, 415), (556, 420), (655, 423), (668, 414), (673, 399), (674, 259)],
         [(590, 421), (590, 400)],
         [(568, 420), (568, 377)],
-        [(646, 425), (641, 570), (634, 583), (615, 586), (504, 580), (498, 555)],
+        [(631, 422), (629, 537), (641, 557), (641, 570), (634, 583), (615, 586), (504, 580), (498, 555)],
         [(178, 268), (245, 268)],
         [
             (165, 172),
@@ -251,7 +251,7 @@ def roads(m):
     for x, z, rx, rz in [(236, 267, 39, 38), (182, 127, 26, 14)]:
         loop = [(x + rx * cos(t), z + rz * sin(t)) for t in (i * tau / 36 for i in range(36))]
         path(m, loop, 4.7, WALK, 0.045, True)
-    path(m, [(181, 127), (181, 92)], 3.5, WALK, 0.052)
+    path(m, [(181, 120.2), (181, 92)], 3.5, WALK, 0.052)
     path(m, [(209, 266), (275, 266)], 3.5, WALK, 0.053)
     path(
         m,
@@ -292,23 +292,6 @@ def roads(m):
                 ground_point(x + 1.28 * direction, 0.1, z + 0.59),
                 "#eeeadd",
             )
-    # Gate 3 belongs to the interchangeable history walk, including its apron.
-    for x, z, yaw in [
-        (500, 586, 0.05),
-        (54, 44, 1.57),
-        (50, 475, 1.57),
-    ]:
-        y = grade(x, z)
-        for side in (-1, 1):
-            a, b = x + 6 * side * cos(yaw), z + 6 * side * sin(yaw)
-            m.box(a, y + 2.94, b, 1.3, 5.88, 1.3, BRICK, yaw)
-            m.box(a, y + 2.82, b, 1.39, 5.49, 1.39, "#d49068", yaw)
-            m.box(a, y + 0.43, b, 1.54, 0.86, 1.54, "#996d54", yaw)
-        m.box(x, y + 5.98, z, 13.86, 1.49, 1.87, "#e4a078", yaw)
-        m.box(x, y + 6.79, z, 14.41, 0.21, 2.16, CREAM, yaw)
-        m.box(x + 9 * cos(yaw), y + 1.46, z + 9 * sin(yaw), 4.2, 2.92, 4.7, BRICK, yaw)
-        m.box(x + 9 * cos(yaw), y + 2, z + 9 * sin(yaw), 4.24, 1.39, 4.74, WINDOW, yaw)
-        m.box(x + 9 * cos(yaw), y + 3.07, z + 9 * sin(yaw), 5.4, 0.42, 5.6, ROOF, yaw)
     path(m, [(180, 174), (183, 191), (198, 198), (218, 199)], 3.5, WALK, 0.07)
     path(m, [(156, 121), (150, 123), (143, 125), (123.5, 128)], 3.5, WALK, 0.07)
     path(m, [(309, 440), (309, 405), (320, 390)], 4, WALK, 0.06)
@@ -398,449 +381,26 @@ def classroom_lane(m):
     lane.box(-5.49, 0.71, -0.2, 0.85, 0.96, 20, "#557935")
 
 
-def dorm(m, x, z, w, yaw, detail):
-    """Flat roof, blue skirt and white reveals seen around the lake."""
-    f = Frame(m, detail, x, z, yaw)
-    trim, brick = "#e6e0d6", "#ae5e4a"
-    patch(m, x + 1.4, z - 1.3, w + 6, 24, "#768b60", yaw, 0.066)
-    patch(m, x, z, w + 3, 21, "#6b6457", yaw, 0.073)
-    f.box(0, 10.25, 0, w, 20.5, 18, brick)
-    f.box(0, 0.4, 0, w + 0.4, 0.75, 18.4, "#96644f")
-    # A single continuous strip per mullion, behind the brick spandrels.
-    pitch = (w - 1.6) / 8
-    for side in (-1, 1):
-        front = f.at(0, side * 9, 0 if side > 0 else tau / 2)
-        front.face(0, 10.55, 0.04, w - 1.6, 19.5, "#394753")
-        for i in range(8):
-            u = (i - 3.5) * pitch
-            front.face(u, 10.55, 0.08, 0.13, 19.5, trim)
-            if detail:
-                for sign in (-1, 1):
-                    front.face(u + sign * (pitch / 2 - 0.35), 10.55, 0.19, 0.18, 19.5, trim)
-        for i in range(6):
-            y = 3.35 * i
-            front.face(0, y + 0.55, 0.11, w - 1.6, 1.1, brick)
-            front.face(0, y + 1.15, 0.14, w - 1.6, 0.14, trim)
-        for i in range(9):
-            front.face((i - 4) * pitch, 10.55, 0.16, 0.62, 19.5, BRICK)
-        if detail:
-            front.beam(0, 3.31, 0, 5.22, 0.24, 1.51, trim)
-            front.face(0, 1.6, 0.24, 4, 3.2, "#305366")
-        end = f.at(side * w / 2, 0, -side * tau / 4)
-        # The narrow stair windows are set in plain brick end walls.
-        for i in range(6):
-            end.face(0, 1.9 + i * 3.35, 0.05, 1.85, 1.65, "#3a4851")
-            if detail:
-                end.face(0, 2.29 + i * 3.35, 0.09, 1.85, 0.11, trim)
-
-    # Hipped edges only. Keep the dark deck and the roof stair head exposed.
-    a, b = w / 2 + 0.42, 9.42
-    rim = [(-a, -b), (a, -b), (a, b), (-a, b)]
-    deck = [(u * (a - 2.2) / a, v * (b - 2.2) / b) for u, v in rim]
-    hem = [f.p(u, 20.53, v) for u, v in rim]
-    top = [f.p(u, 22.53, v) for u, v in deck]
-    m.band([f.p(u, 20.21, v) for u, v in rim], hem, trim)
-    m.band(hem, top, "#4d6986")
-    m.quad(*reversed(top), "#464850")
-    f.box(10, 23.21, -1, 5.5, 1.52, 4.77, BRICK)
-    f.tile(10, 23.98, -1, 6.14, 5.22, trim)
-    if detail:
-        m.band(
-            [f.p(u, 23.28, v) for u, v in deck],
-            [f.p(u, 23.39, v) for u, v in deck],
-            trim,
-        )
-        for side in (-1, 1):
-            for i in range(-4, 5):
-                f.face(i * (a - 2.2) / 4, 22.92, side * (b - 2.2), 0.12, 0.8, trim)
-
-
-def north(m, detail):
-    # NW cluster, two oblique blocks at the south end of the lake.
-    # The three roofs north of the lake are beyond the cropped
-    # plan, located from the larger mosaic and campus map.
-    for x, z, yaw in [(229, 0, -0.075), (283, -7, -0.075)]:
-        dorm(m, x, z, 40, yaw, detail)
-    lakeside.north_block(m, detail)
+def north_approach(m, detail):
     for a, b in ((57, 64), (64, 150), (150, 169)):
         patch(m, (a + b) / 2, 2, b - a, 38, PAVING)
     for i in range(25):
         for z in (-10, 9):
             patch(m, 64 + 4 * i, z, 0.16, 7, CREAM, 0.03, 0.09)
-    # Two-storey medical station with a glazed return and open trellis.
-    station = Frame(m, detail, 205, 176, -0.43)
-    station.box(0, 4, 0, 26, 8, 11, BRICK)
-    station.box(0, 8.06, 0, 27, 0.4, 12.4, CREAM)
-    station.box(0, 8.33, 0, 25, 0.22, 10.7, "#bdbdb3")
-    station.box(-10, 3.89, 0, 6.45, 7.78, 11.2, "#568592")
-    for i in range(7):
-        station.box(-15.6, 8, i * 1.77 - 5.34, 5.67, 0.22, 0.23, CREAM)
-        station.box(-18.3, 5.77, i * 1.77 - 5.34, 0.23, 4.58, 0.23, CREAM)
-        station.box(-13.32, 4.0, i * 1.77 - 5.34, 0.21, 8, 0.22, CREAM)
-    for side in (-1, 1):
-        for y in (2.4, 6.1):
-            station.face(0.16, y, side * 5.62, 24.6, 2.25, "#508197")
-            if detail:
-                for i in range(19):
-                    station.box(i * 1.32 - 11.8, y, side * 5.69, 0.12, 2.34, 0.14, CREAM)
-    station.box(-15.75, 3.47, 0, 5.52, 0.33, 11.42, CREAM)
-    station.box(-15.75, 1.69, 0, 5.1, 3.42, 10.78, BRICK)
-    dining(m, detail)
-    for x, z, w, yaw in [
-        (174, 47, 40, -0.045),
-        (177, 88, 40, -0.06),
-        (240, 43, 41, -0.05),
-        (243, 84, 40, -0.06),
-        (247, 122, 39, -0.06),
-        (297, 136, 40, 0.72),
-        (353, 145, 40, -0.82),
-    ]:
-        dorm(m, x, z, w, yaw, detail)
-
-
-def dining_sign(door):
-    """Red-on-white 第二食堂 sign over the right-hand entrance only."""
-    red = "#a8173c"
-    door.face(0, 6.97, 0.20, 3.13, 1.02, red)
-    door.face(0, 6.97, 0.23, 2.98, 0.88, "#fff7ef")
-    if not door.detail:
-        return
-    door.face(0, 6.58, 0.26, 1.96, 0.14, red)
-    # Simplified round emblem and light centre.
-    for i in range(8):
-        a, b = i * tau / 8, (i + 1) * tau / 8
-        door.tri(
-            (-1.19, 7, 0.26),
-            (-1.19 + 0.198 * cos(a), 7 + 0.198 * sin(a), 0.26),
-            (-1.19 + 0.198 * cos(b), 7 + 0.198 * sin(b), 0.26),
-            red,
-        )
-    door.face(-1.19, 7, 0.29, 0.086, 0.086, "#ffebe0")
-    # Hand-drawn centre lines, y down, in a 16-unit square.
-    glyphs = (
-        (
-            "3,1 1,4",
-            "2,2 7,2",
-            "4,2 5,4",
-            "10,1 8,4",
-            "9,2 15,2",
-            "12,2 13,4",
-            "2,5 13,5 13,8 3,8 2,11 14,11 13,14 11,14",
-            "8,5 8,15",
-            "8,11 2,15",
-        ),
-        ("2,4 14,4", "1,12 15,12"),
-        (
-            "1,6 8,1 15,6",
-            "8,4 8,6",
-            "4,6 12,6 12,10 4,10",
-            "4,8 12,8",
-            "4,6 4,15 8,13",
-            "8,10 11,13 15,15",
-            "14,10 11,13",
-        ),
-        (
-            "8,1 8,4",
-            "3,1 5,4",
-            "13,1 11,4",
-            "1,7 1,4 15,4 15,7",
-            "5,6 11,6 11,9 5,9 5,6",
-            "8,9 8,15",
-            "3,12 13,12",
-            "1,15 15,15",
-        ),
-    )
-    for i, paths in enumerate(glyphs):
-        for path in paths:
-            points = [tuple(map(int, pair.split(","))) for pair in path.split()]
-            for (a, b), (c, d) in itertools.pairwise(points):
-                scale = 0.68 / hypot(c - a, d - b)
-                u, v = (c - a) * scale, (d - b) * scale
-                door.quad(
-                    *(
-                        (0.61 * i - 0.69 + (x - 8) * 0.034, 7 + (8 - y) * 0.034, 0.28)
-                        for x, y in (
-                            (a - u - v, b - v + u),
-                            (c + u - v, d + v + u),
-                            (c + u + v, d + v - u),
-                            (a - u + v, b - v - u),
-                        )
-                    ),
-                    red,
-                )
-
-
-def dining_door(door, side):
-    metal = "#e0e3dc"
-    door.face(0, 5.93, 0.05, 3.92, 3.46, metal)
-    door.face(0, 5.93, 0.08, 3.74, 3.46, "#183439")
-    door.tile(0, 7.81, 0.69, 5.56, 1.38, "#ccb698")
-    door.face(0, 7.84, 1.38, 5.56, 0.13, metal)
-    if side > 0:
-        dining_sign(door)
-    if not door.detail:
-        return
-    door.face(0, 7, 0.11, 3.74, 1.17, "#487372")
-    door.face(0, 6.41, 0.14, 3.74, 0.08, metal)
-    for dx in (-0.94, 0, 0.94):
-        door.face(dx, 7, 0.14, 0.063, 1.17, metal)
-    for dx in (-2.5, -1.25, 0, 1.25, 2.5):
-        door.tile(dx, 7.79, 0.69, 0.06, 1.38, "#775c46")
-    # Pairs of folding glass leaves, splayed away from the clear opening.
-    for sign in (-1, 1):
-        for hinge, angle in ((1.86, 1.39), (0.94, 1.5)):
-            leaf = door.at(hinge * sign, 0.13, sign * angle)
-            leaf.face(0.46 * sign, 5.30, 0, 0.92, 2.20, metal)
-            leaf.face(0.46 * sign, 5.30, 0.025, 0.82, 2.08, "#46686b")
-            leaf.face(0.46 * sign, 5.30, -0.025, 0.82, 2.08, "#446366")
-            for z in (-0.05, 0.05):
-                leaf.face(0.85 * sign, 5.25, z, 0.1, 0.31, "#b8bab8")
-        door.face(2.29 * sign, 5.77, 0.04, 0.46, 0.65, "#f7eed9")
-    for i in range(3):
-        x = side * (2.77 + i * 0.62)
-        door.box(x, 4.4, 0.39, 0.45, 0.4, 0.45, metal)
-        door.m.crown(*door.p(x, 4.76 + i * 0.1, 0.39), 0.31, 0.71 + i * 0.2, "#58713a", 5)
-
-
-def dining_stair(f):
-    """Broad central stair, two narrow flights and three pairs of clipped hedges."""
-    stone, riser, trim = "#c9c8bf", "#a09e97", "#e6e4db"
-    rise, start, run, steps = 4.2, 19.9, 9.6, 24
-    width = (3 * cos(1.53) + 53 * sin(1.53) - 41) / 2
-    for i in range(steps):
-        z = start - run * i / steps
-        y = rise * (i + 1) / steps
-        f.face(0, y - rise / steps / 2, z, 2 * width, rise / steps, riser)
-        f.tile(0, y, z - run / steps / 2, 2 * width, run / steps, stone)
-        if f.detail:
-            f.face(0, y - 0.02, z + 0.022, 2 * width, 0.035, "#6e6e69")
-            for j in range(-2, 3):
-                f.face(
-                    j * 1.3 + 0.24 * (-1) ** i,
-                    y - 0.105,
-                    z + 0.021,
-                    0.024,
-                    0.13,
-                    "#777775",
-                )
-    f.box(0, 2.05, 5.15, 12.1, 4.3, 10.3, stone)
-    if f.detail:
-        for i in range(-5, 6):
-            f.tile(i * 1.08, 4.21, 6.35, 0.019, 7.87, "#a7a196")
+    if detail:
+        # Stay clear of the Zhongshan gate opening and the dining junction.
+        for x in (70, 90, 110):
+            y = grade(x, 48)
+            m.box(x, y + 2.31, 48, 0.14, 4.62, 0.14, "#58656a")
+            m.box(x, y + 4.68, 48, 0.59, 0.25, 0.59, "#fff4c9")
+            m.box(x, y + 4.85, 48, 0.75, 0.1, 0.75, "#475664")
+        for sign in (-1, 1):
+            for i in range(7):
+                x = 61 + i * 8
+                z = 44 + sign * 3.15
+                patch(m, x, z, 6.7, 0.12, "#eddfba", y=0.075)
         for i in range(7):
-            f.tile(0, 4.21, 2.7 + i * 1.08, 12, 0.019, "#a7a196")
-
-    for side in (-1, 1):
-        for i in range(3):
-            # Interruptions in the planted strips open onto the side stairs.
-            lo, hi = i / 3, (i + 0.82) / 3
-            for w, bottom, top, color in (
-                (0.6, -0.04, 0.33, "#d1d0c6"),
-                (0.52, 0.33, 0.68, ("#779039", "#687f35", "#7f953c")[i]),
-            ):
-                ends = [
-                    [
-                        f.p(3.47 * side + dx, rise * t + dy, start - run * t)
-                        for dx, dy in ((-w, top), (w, top), (w, bottom), (-w, bottom))
-                    ]
-                    for t in (lo, hi)
-                ]
-                # The base and the underside of the hedge are buried.
-                low, high = ends
-                for j in (-1, 0, 1):
-                    f.m.quad(low[j], high[j], high[j + 1], low[j + 1], color)
-                for end in ends:
-                    f.m.quad(*end, color)
-            if f.detail:
-                for j in range(4):
-                    t = lo + (hi - lo) * (j + 0.5) / 4
-                    f.m.crown(
-                        *f.p(3.47 * side, rise * t + 0.58, start - run * t),
-                        0.56,
-                        0.56,
-                        ("#809842", "#748d3c")[j % 2],
-                        5,
-                    )
-        f.quad(
-            (width * side, 0, start),
-            (width * side, 0, start - run),
-            (width * side, rise, start - run),
-            (width * side, rise / steps, start),
-            riser,
-        )
-        door = f.at(side * width, 5.96, side * tau / 4)
-        dining_door(door, side)
-        # The rear half of the same wall extends past the platform.
-        door.face(-14.5 * side, 6.23, 0.10, 15, 2.23, "#327271")
-        if f.detail:
-            for j in range(8):
-                door.face(-(8.2 + j * 1.8) * side, 6.23, 0.15, 0.12, 2.23, trim)
-        # Turquoise windows, brick piers and a continuous sill along the stair.
-        door.face(7.93 * side, 5.07, 0.08, 10.75, 0.17, trim)
-        for j in range(4):
-            u = (3.95 + 2.62 * j) * side
-            door.face(u, 6.31, 0.06, 2.19, 2.29, "#246466")
-            if f.detail:
-                door.face(u, 6.65, 0.10, 2.19, 0.074, trim)
-                door.face(u, 6.31, 0.10, 0.07, 2.29, trim)
-                door.face(u + 0.64, 5.92, 0.10, 0.06, 1.49, trim)
-        if f.detail:
-            for j in range(16):
-                door.face(7.96 * side, 1 + j * 0.253, 0.03, 10.46, 0.026, "#d17e5f")
-
-    # Brick wall behind the landing, dark fascia, open slots in the high span.
-    f.box(0, 3.9, 1.21, 12.1, 7.8, 2.42, BRICK)
-    f.box(0, 7.65, 2.97, 12.12, 0.66, 1.17, "#4d4544")
-    f.box(0, 8.83, 2.46, 12.12, 0.34, 0.49, BRICK)
-    for i in range(-4, 5):
-        f.face(i * 1.46, 8.32, 2.61, 0.21, 0.7, BRICK)
-    f.face(0, 5.37, 2.46, 1.82, 2.34, "#342d2e")
-    for side in (-1, 1):
-        f.face(3.47 * side, 5.94, 2.48, 4.59, 1.97, "#af3539")
-        f.face(3.47 * side, 5.94, 2.51, 4.52, 1.67, "#f2e9d8")
-        if f.detail:
-            for j in range(3):
-                x = 3.47 * side + (j - 1) * 1.45
-                f.face(x, 6.52, 2.54, 1.18, 0.075, "#bc5946")
-                for k in range(6):
-                    f.face(x, 6.31 - 0.18 * k, 2.54, 1.26, 0.045, "#aca6a0")
-            f.beam(3.47 * side, 4.57, 2.42, 3.9, 0.08, 0.46, "#443e37")
-            for i in range(6):
-                x = 3.47 * side + (i - 2.5) * 0.65
-                f.face(x, 4.71, 2.77, 0.24, 0.21, "#c8936a")
-                f.tri(
-                    (x - 0.14, 4.93, 2.78),
-                    (x + 0.14, 4.95, 2.78),
-                    (x, 4.8, 2.78),
-                    "#687838",
-                )
-
-
-def dining_bay(hall, side):
-    """Brick returns and turquoise windows flanking the foot of the stair."""
-    bay = hall.at(side * 18.22, -19.49, tau / 2)
-    bay.box(0, 4.61, -1.12, 4.67, 9.41, 2.24, BRICK)
-    for y in (2.37, 6.13):
-        bay.face(0, y, 0.05, 2.13, 2.22, "#327271")
-        bay.face(0, y + 1.13, 0.09, 2.4, 0.15, CREAM)
-        if hall.detail:
-            bay.face(0, y + 0.47, 0.09, 2.13, 0.075, CREAM)
-            bay.face(0, y - 0.31, 0.09, 0.075, 1.55, CREAM)
-    if hall.detail:
-        bay.face(0, 8.81, 0.05, 0.22, 1.01, "#824332")
-
-    # Small coloured kiosks against the brick returns, clear of all flights.
-    tone = "#b95355" if side < 0 else "#3f79a1"
-    booth = bay.at(0, 1.1)
-    booth.box(0, 1.13, 0, 2.26, 2.34, 1.96, tone)
-    booth.face(0, 1.68, 1, 2.04, 1.03, "#36595d")
-    back = 0.21 if hall.detail else -1.0
-    booth.quad((-1.24, 2.72, back), (1.24, 2.72, back), (1.24, 2.31, 1.35), (-1.24, 2.31, 1.35), CREAM)
-    if hall.detail:
-        booth.box(0, 2.5, -0.42, 2.43, 0.44, 1.26, tone)
-        for u in (-1.17, 1.17):
-            booth.tri((u, 2.72, 0.21), (u, 2.29, 0.21), (u, 2.31, 1.35), tone)
-        booth.box(0, 2.26, 1.33, 2.51, 0.14, 0.1, tone)
-        booth.box(0, 1.15, 1.05, 2.26, 0.085, 0.29, tone)
-        for sign in (-1, 1):
-            window = booth.at(1.16 * sign, 0, -sign * tau / 4)
-            window.face(0, 1.68, 0, 1.72, 1.03, "#36595d")
-            booth.face(0.52 * sign, 1.68, 1.03, 0.045, 1.03, CREAM)
-    entry = hall.at(0, -18.3, tau / 2)
-    entry.face(0, 1.7, 0, 7.2, 3.4, "#225252")
-    if hall.detail:
-        for i in range(-3, 4):
-            entry.face(i * 1.18, 1.7, 0.045, 0.098, 3.4, CREAM)
-        entry.face(0, 2.68, 0.045, 7.2, 0.12, CREAM)
-        for sign in (-1, 1):
-            entry.box(sign * 4.06, 1.82, 1.82, 0.23, 3.76, 0.25, CREAM)
-
-
-def dining(m, detail):
-    # The two halls share a level podium, with stairs to the sloped walk.
-    # Pave around the foundation and leave its top open under the coping
-    # so the renderer never has to choose between two coplanar top faces.
-    podium = grade(114, 150) + 0.12
-    for a, b in ((66, 68), (114, 116.5)):
-        patch(m, (a + b) / 2, 104.5, b - a, 105, PAVING)
-    patch(m, 91.25, 161, 50.5, 8, PAVING)
-    corners = [(68, 52), (114, 52), (114, 157), (68, 157)]
-    m.band(
-        [ground_point(x, -0.12, z) for x, z in corners],
-        [(x, podium - 0.2, z) for x, z in corners],
-        "#b99572",
-    )
-    m.box(91, podium - 0.1, 104.5, 46.2, 0.2, 105.2, "#edd9b5")
-    approach = 7 if detail else 4
-    for i in range(approach):
-        height = 1.3 - (i + 1) * 1.05 / approach
-        depth = 3.15 / approach
-        m.box(92, podium - 1.3 + height / 2, 157.1 + depth * (i + 0.5), 14, height, depth, "#dec7a7")
-    start = len(m.triangles)
-    dining_stair(Frame(m, detail, 90.5, 105.5, 1.53 + tau / 2))
-    for x, z in ((89, 79), (92, 132)):
-        # Dining halls have a light flat top, dark blue flared apron and dormers.
-        hall = Frame(m, detail, x, z, 1.53)
-        dining_bay(hall, 1 if z == 79 else -1)
-        if z == 132:
-            # South doors and canopy above the stair to the sloping road.
-            entry = hall.at(20.5, 0, -tau / 4)
-            entry.box(0, 1.6, 0.14, 10, 3.4, 0.24, "#355166")
-            entry.box(0, 3.66, 1.9, 13.5, 0.31, 4.8, CREAM)
-            for j in range(-3, 4):
-                entry.face(1.6 * j, 1.6, 0.28, 0.13, 3.2, CREAM)
-            for u in (-6, 6):
-                entry.box(u, 1.72, 3.83, 0.35, 3.64, 0.35, CREAM)
-        hall.box(0, 4.15, 0, 41, 8.5, 36, BRICK)
-        hall.box(0, 9.9, 0, 41, 3, 29, BRICK)
-        hall.box(0, 11.74, 0, 42, 0.86, 29.1, CREAM)
-        hall.box(0, 12.2, 0, 41, 0.26, 29, "#bec2bc")
-        hall.box(15, 12.81, 5, 6, 1.23, 8, "#f8eacf")
-        for side in (-1, 1):
-            for end in (-20.51, 20.51):
-                hall.tri(
-                    (end, 12.23, 14.38 * side),
-                    (end, 8.39, 14.38 * side),
-                    (end, 8.39, 18.91 * side),
-                    BRICK,
-                )
-            hall.quad(
-                (-21, 12.42, 14.33 * side),
-                (-21, 8.64, 19.02 * side),
-                (21, 8.64, 19.02 * side),
-                (21, 12.42, 14.33 * side),
-                "#435774",
-            )
-            hall.box(0, 8.53, 19 * side, 42, 0.24, 0.46, "#889bab")
-            for y in (2.4, 6.23):
-                hall.face(0, y, 18.08 * side, 38.4, 2.05, "#327271")
-                hall.face(0, y - 1.11, 18.13 * side, 38.4, 0.28, CREAM)
-                end = hall.at(20.5 * side, 0, -side * tau / 4)
-                inside = (z == 79) == (side > 0)
-                # Stair-facing windows and brick piers are in dining_stair.
-                if not inside:
-                    end.face(0, y, 0.1, 32, 2.23, "#327271")
-                    if detail:
-                        for j in range(18):
-                            end.face(j * 1.75 - 14.84, y, 0.15, 0.12, 2.23, CREAM)
-                if detail:
-                    hall.face(0, y + 0.48, side * 18.14, 38.4, 0.085, CREAM)
-                    for j in range(18):
-                        hall.face(j * 2.14 - 18.3, y, side * 18.14, 0.16, 2.03, CREAM)
-            if detail:
-                for i in range(20):
-                    a = 2.14 * i - 20.36
-                    hall.quad(
-                        (a, 12.47, 14.33 * side),
-                        (a, 8.69, 19.05 * side),
-                        (a + 0.16, 8.69, 19.05 * side),
-                        (a + 0.16, 12.47, 14.33 * side),
-                        "#7991a9",
-                    )
-                hall.box(0, 3.94, 19.33 * side, 9, 0.41, 3, CREAM)
-    for i in range(start, len(m.triangles)):
-        a, b, c, color = m.triangles[i]
-        m.triangles[i] = (*((x, y + podium, z) for x, y, z in (a, b, c)), color)
+            patch(m, 55.75, 41.45 + i * 0.85, 1.9, 0.42, "#fff2d8", y=0.08)
 
 
 def planting(m):
@@ -851,6 +411,12 @@ def planting(m):
             a = x + (u - x) * i / (n - 1) + rng.uniform(-variation, variation)
             b = z + (v - z) * i / (n - 1) + rng.uniform(-variation, variation)
             h = height * rng.uniform(0.8, 1.2)
+            # The two single-storey walks meet the residence doors under cover.
+            if 170 < a < 181 and 56 < b < 78 or 236 < a < 247 and 52 < b < 75:
+                continue
+            # Keep the north pier and the guardhouse clear of trunks.
+            if 51 < a < 57 and 34 < b < 56:
+                continue
             # Leave a gap for the drive under the international entrance.
             if not (585 < a < 595 and 401 < b < 410 or a < 125 and 39 < b < 50 or 494 < a < 506 and b > 559):
                 m.tree(a, b, h, grade(a, b))
@@ -879,8 +445,7 @@ def planting(m):
         (500, 456, 494, 548, 12, 8),
         (190, 199, 193, 254, 9, 8),
         (191, 288, 193, 416, 14, 10),
-        (656, 435, 653, 590, 18, 12),
-        (668, 434, 663, 575, 13, 10),
+        (675, 435, 675, 582, 14, 8),
         (70, 186, 162, 186, 12, 9),
         (130, 41, 132, 164, 11, 11),
         (64, 41, 64, 161, 14, 9),
@@ -899,7 +464,6 @@ def planting(m):
         (412, 571, 157, 27, 44),
         (576, 596, 151, 18, 34),
         (43, 244, 9, 386, 24),
-        (662, 499, 15, 137, 22),
         (185, 128, 40, 16, 6),
         (100, 32, 95, 22, 8),
         (143, 148, 13, 28, 4),
@@ -908,7 +472,10 @@ def planting(m):
         for _ in range(n):
             u, v = x + w * (rng.random() - 0.5), z + d * (rng.random() - 0.5)
             if not (492 < u < 512 and 558 < v < 608 or u < 61 and 164 < v < 180):
-                m.tree(u, v, rng.uniform(7, 13), grade(u, v))
+                h = rng.uniform(7, 13)
+                # Keep subsequent rows deterministic when replacing the oval grove.
+                if (x, z) != (185, 128):
+                    m.tree(u, v, h, grade(u, v))
 
 
 def height(x, z):
@@ -934,88 +501,203 @@ def height(x, z):
 def forest_crown(m, x, y, z, r, angle):
     # Broad bands of colour follow the ridge, broken into small mixed stands.
     # Use each crown's rotation to soften the edges without changing the seed.
-    tint = sin((x + z) / 29) + cos(z / 21 - x / 45) + 0.65 * sin(x / 13 + cos(z / 12))
-    tint += 0.55 * cos(angle)
-    if tint < -0.65:
-        # Two overlapping tiers give the evergreens a pointed silhouette for
-        # the same 16 triangles as one broadleaf crown.
+    variation = sin((x + z) / 29) + cos(z / 21 - x / 45) + 0.65 * sin(x / 13 + cos(z / 12))
+    variation += 0.55 * cos(angle)
+    if variation < -0.65:
+        # Staggered tiers, darker needles under the branches and a sunlit tip.
         for base, radius, peak, color in [
             (0.42, 0.91, 1.78, "#246659"),
             (1.05, 0.70, 2.34, "#348366"),
         ]:
-            rim = ring(x, y + base * r, z, radius * r, 4, angle + base)
+            rim = ring(x, y + base * r, z, radius * r, 5, angle + base)
             for i, p in enumerate(rim):
-                m.tri(rim[i - 1], p, (x, y + (base - 0.62) * r, z), color)
-                m.tri(p, rim[i - 1], (x, y + peak * r, z), color)
+                m.tri(rim[i - 1], p, (x, y + (base - 0.62) * r, z), tint(color, "#193547", 0.45))
+                m.tri(p, rim[i - 1], (x, y + peak * r, z), (color, color, tint(color, "#c1cd68", 0.35)))
         return
 
     palette = ("#438759", "#65a44f", "#91b64a", "#f6b139", "#ea7636", "#c74931")
-    index = sum(tint > step for step in (-0.12, 0.44, 1.09, 1.64, 2.16))
+    index = sum(variation > step for step in (-0.12, 0.44, 1.09, 1.64, 2.16))
     h = r * (2 + 0.38 * sin(angle))
     m.crown(x, y + h * 0.32, z, r, h, palette[index], 4, angle)
 
 
-def mountain(m):
-    # A footpath incorporated into the terrain mesh itself, so it follows
-    # each triangle at all viewing angles without requiring decals.
-    def trail(x):
-        points = [
-            (191, 197),
-            (236, 202),
-            (291, 217),
-            (350, 246),
-            (410, 218),
-            (430, 227),
-            (465, 261),
-            (500, 264),
-            (555, 272),
-            (616, 281),
-            (675, 276),
-        ]
-        for (a, b), (c, d) in itertools.pairwise(points):
-            if x <= c:
-                return b + (d - b) * (x - a) / (c - a)
-        return 276
+def trail(x):
+    """Diagrammatic forest traverse between the west clearing and the east road."""
+    points = [
+        (197, 197),
+        (236, 202),
+        (291, 217),
+        (350, 246),
+        (410, 218),
+        (430, 227),
+        (465, 261),
+        (500, 264),
+        (555, 272),
+        (616, 281),
+        (675, 276),
+    ]
+    for (a, b), (c, d) in itertools.pairwise(points):
+        if x <= c:
+            return b + (d - b) * (x - a) / (c - a)
+    return 276
 
-    def section(x):
-        z = trail(x)
-        return [
-            (x, height(x, t), t)
-            for t in [-40 + i * (z + 38) / 22 for i in range(23)]
-            + [z + 2 + i * (416 - z) / 18 for i in range(19)]
-        ]
 
-    x_values = [197 + 477 * i / 48 for i in range(49)]
-    tracks = [section(x) for x in x_values]
-    for i in range(1, len(tracks)):
-        for j in range(1, len(tracks[i])):
-            a, b, c, d = tracks[i - 1][j - 1], tracks[i - 1][j], tracks[i][j], tracks[i][j - 1]
-            if max(a[1], b[1], c[1], d[1]) < 0:
-                continue
-            color = WALK if j == 23 else "#487b4c"
-            m.quad(a, b, c, d, color)
+def ridge_section(x):
+    # Share the path edges with the hillside. A level cross-section cuts into
+    # the uphill bank and fills the downhill edge, including both approaches.
+    z = trail(x)
+    y = max(0.08, height(x, z)) if x <= 615 else height(x, z)
+    # Keep the clinic, ground-floor threshold and its approach on the
+    # level apron. Only trim the north foot, retaining the path samples.
+    def north_foot(t):
+        if x < 228 and t < 195:
+            return -0.08
+        return height(x, t)
 
-    def surface(x, z):
-        # The sampled ridge can sit below the analytical height at a crest.
-        # Intersect the vertical planting line with the actual pair of triangles.
-        i = bisect_left(x_values, x)
-        if i == 0 or i == len(x_values):
-            return 0
-        left, right = tracks[i - 1], tracks[i]
-        t = (x - x_values[i - 1]) / (x_values[i] - x_values[i - 1])
+    return (
+        [(x, north_foot(t), t) for t in (-40 + i * (z + 34) / 21 for i in range(22))]
+        + [(x, y, z + dz) for dz in (-2.42, -2, 2, 2.42)]
+        + [(x, height(x, t), t) for t in (z + 6 + i * (412 - z) / 17 for i in range(18))]
+    )
 
-        def cross(a, b):
-            return a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])
 
-        y0, z0 = cross(left[0], right[0])
-        for j in range(1, len(left)):
-            # Cross the diagonal a-c, then the outer edge b-c of each quad.
-            for p in (left[j - 1], left[j]):
-                y1, z1 = cross(p, right[j])
-                if z0 <= z < z1:
-                    return max(0, y0 + (z - z0) * (y1 - y0) / (z1 - z0))
-                y0, z0 = y1, z1
+def trail_steps(m, low, high):
+    """Cut a flight into a steep span. Close each tread against both sloping curbs."""
+    rise = high[1] - low[1]
+    count = round(rise / 0.22)
+    for i in range(count):
+        x, y, z = (a + (b - a) * i / count for a, b in zip(low, high))
+        u, v, w = (a + (b - a) * (i + 1) / count for a, b in zip(low, high))
+        m.quad((x, y, z), (x, y, z + 4), (x, v, z + 4), (x, v, z), "#a48d71")
+        m.quad((x, v, z), (x, v, z + 4), (u, v, w + 4), (u, v, w), WALK)
+        # Alternate the stone joints without moving either edge of a flight.
+        lip = x + (u - x) * 0.16
+        offset = z + (w - z) * 0.16
+        m.quad((x, v + 0.014, z), (x, v + 0.014, z + 4),
+               (lip, v + 0.014, offset + 4), (lip, v + 0.014, offset), "#c7ad88")
+        for joint in (1.29, 2.67):
+            j = joint + 0.39 * (i % 2)
+            m.quad((x, v + 0.023, z + j), (x, v + 0.023, z + j + 0.024),
+                   (u, v + 0.023, w + j + 0.024), (u, v + 0.023, w + j), "#aa916e")
+        for d in (0, 4):
+            m.tri((x, y, z + d), (x, v, z + d), (u, v, w + d), "#958169")
+
+
+def trail_rail(m, a, b):
+    # The low side of the trail faces the campus. Follow the stepped spans
+    # without placing a post in the tread or interrupting the landing.
+    def point(t, h):
+        x, y, z = (u + (v - u) * t for u, v in zip(a, b))
+        return x, y + h, z + 0.21
+
+    for h in (0.62, 1.12):
+        strip(m, [point(0, h), point(1, h)], 0.16, "#cbad80")
+        m.quad(point(0, h), point(1, h), point(1, h - 0.13), point(0, h - 0.13), "#895e43")
+    for i in range(5):
+        t = 0.02 + 0.24 * i
+        m.box(*point(t, 0.54), 0.14, 1.27, 0.14, "#784935")
+        m.box(*point(t, 0.065), 0.23, 0.21, 0.23, "#776659")
+        m.box(*point(t, 1.19), 0.19, 0.061, 0.19, "#d6b486")
+
+
+# The forest stays in the base. The interchangeable hill mesh only supplies
+# the path between the shared curbs and the small vegetation along it.
+TRAIL_ROW = 23
+X_VALUES = tuple(197 + 477 * i / 48 for i in range(49))
+TRACKS = tuple(ridge_section(x) for x in X_VALUES)
+
+
+def surface(x, z):
+    # The sampled ridge can sit below the analytical height at a crest.
+    # Intersect the vertical planting line with the actual pair of triangles.
+    i = bisect_left(X_VALUES, x)
+    if i == 0 or i == len(X_VALUES):
         return 0
+    left, right = TRACKS[i - 1], TRACKS[i]
+    t = (x - X_VALUES[i - 1]) / (X_VALUES[i] - X_VALUES[i - 1])
+
+    def cross(a, b):
+        return a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])
+
+    y0, z0 = cross(left[0], right[0])
+    for j in range(1, len(left)):
+        # Cross the diagonal a-c, then the outer edge b-c of each quad.
+        for p in (left[j - 1], left[j]):
+            y1, z1 = cross(p, right[j])
+            if z0 <= z < z1:
+                return max(0, y0 + (z - z0) * (y1 - y0) / (z1 - z0))
+            y0, z0 = y1, z1
+    return 0
+
+
+def forest_path(m, detail):
+    for i, (left, right) in enumerate(itertools.pairwise(TRACKS)):
+        a, b = left[TRAIL_ROW : TRAIL_ROW + 2]
+        d, c = right[TRAIL_ROW : TRAIL_ROW + 2]
+        if max(a[1], d[1]) < 0:
+            continue
+        if detail and abs(a[1] - d[1]) > 2:
+            trail_steps(m, *sorted((a, d), key=lambda p: p[1]))
+            trail_rail(m, b, c)
+        else:
+            m.quad(a, b, c, d, WALK if i % 2 else "#e4c99c")
+    if not detail:
+        return
+
+    # Small understory clusters along both verges. Keep the upper canopy
+    # clear of bends, even where the trail runs diagonally across the mesh.
+    # Low ground cover on the steep verges follows the sampled triangles,
+    # with a separate seed so the established tree line stays fixed.
+    border = Random(716)
+    for left, right in itertools.pairwise(TRACKS):
+        a, b = left[TRAIL_ROW], right[TRAIL_ROW]
+        if abs(a[1] - b[1]) <= 2:
+            continue
+        for side in (-1, 1):
+            for i in range(11):
+                t = (i + border.random()) / 11
+                x = a[0] + t * (b[0] - a[0])
+                z = a[2] + t * (b[2] - a[2]) + 2 + side * border.uniform(2.98, 4.35)
+                y = surface(x, z)
+                radius = border.uniform(0.38, 0.84)
+                leaf = border.choice(("#98af57", "#718d3f", "#528044", "#628a59", "#bd8e48"))
+                m.crown(x, y + radius * 0.28, z, radius, radius * 1.32, leaf, 5, t * tau)
+    shrubs = Random(452)
+    for left, right in itertools.pairwise(TRACKS):
+        for side in (-1, 1):
+            x = shrubs.uniform(left[0][0], right[0][0])
+            z = trail(x) + side * shrubs.uniform(5.8, 8.6)
+            y = surface(x, z)
+            if y > 0.4:
+                m.crown(x, y + 0.94, z, 2.16, 2.83, shrubs.choice(("#537e43", "#7e9f45", "#346f53")), 4)
+                for dx in (-1.8, 2.1):
+                    u, v = x + dx, z + side * 1.25
+                    m.crown(
+                        u,
+                        surface(u, v) + 0.62,
+                        v,
+                        1.45,
+                        1.87,
+                        shrubs.choice(("#698b44", "#849a44", "#468155")),
+                        4,
+                        x,
+                    )
+
+
+def mountain(m):
+    for left, right in itertools.pairwise(TRACKS):
+        for j in range(1, len(right)):
+            a, b, c, d = left[j - 1], left[j], right[j], right[j - 1]
+            if j == TRAIL_ROW + 1 or max(a[1], b[1], c[1], d[1]) < 0:
+                continue
+            if j in (TRAIL_ROW, TRAIL_ROW + 2):
+                color = "#aa9375"
+            else:
+                # Cooler forest floor above the foot, lighter grass at the clearings.
+                color = tuple(
+                    "#366751" if y > 29 else "#487b4c" if y > 6 else "#789350" for _, y, _ in (a, b, c, d)
+                )
+            m.quad(a, b, c, d, color)
 
     # Irregular groups of close-knit crowns above a shaded understorey.
     rng = Random(83)
@@ -1029,7 +711,7 @@ def mountain(m):
             distance = abs(trail(u) - v)
             if y < 0.12 or u > 665 or v < 16 or distance < 6:
                 continue
-            r = min(rng.uniform(5.7, 11.3), distance - 2)
+            r = min(rng.uniform(5.7, 11.3), distance * 0.81 - 2.1)
             # Skip near-coincident crowns without moving subsequent trees.
             angle = rng.uniform(0, tau)
             cy = y + r * 0.44
@@ -1039,7 +721,8 @@ def mountain(m):
             ):
                 continue
             canopies.append((u, cy, v, r))
-            forest_crown(m, u, surface(u, v), v, r, angle)
+            if u >= 229 or v >= 202:
+                forest_crown(m, u, surface(u, v), v, r, angle)
             occupied.add((round(u / 15), round(v / 15)))
     for i in range(14, 45):
         for j in range(-1, 28):
@@ -1049,8 +732,10 @@ def mountain(m):
             distance = abs(trail(u) - v)
             if height(u, v) < 0 or distance < 7:
                 continue
-            r = min(rng.uniform(6.4, 10.5), distance - 2)
-            forest_crown(m, u, surface(u, v), v, r, rng.uniform(0, tau))
+            r = min(rng.uniform(6.4, 10.5), distance * 0.81 - 2.1)
+            angle = rng.uniform(0, tau)
+            if u >= 229 or v >= 202:
+                forest_crown(m, u, surface(u, v), v, r, angle)
 
     # Connect the shaded hill foot to the planted roads behind the courts.
     for x, z, w, d, n in [
@@ -1075,7 +760,11 @@ def mountain(m):
             h = rng.uniform(5, 12)
             color = rng.choice(("#6ca153", "#508644", "#92b650", "#44805c", "#59984b", "#efa734", "#ef8933"))
             angle = rng.uniform(0, tau)
+            if u < 225 and v < 192:
+                continue
             # Leave a clear approach to the terrace stairs and the concert hall.
+            if 530 < u < 624 and abs(trail(u) - v) < 2.5 + h * 0.47:
+                continue
             if (377 < u < 393 and 432 < v < 444) or (480 < u < 495 and 444 < v < 454):
                 continue
             m.crown(
@@ -1089,7 +778,8 @@ def mountain(m):
                 angle,
             )
 
-    path(m, [(536, 269), (553, 272), (585, 277), (611, 282), (624, 289)], 3.8, WALK)
+    path(m, [(181, 197), (197, 197)], 4, WALK, 0.08)
+    path(m, [(614, 281), (624, 289)], 3.8, WALK)
 
 
 def lake(m, detail):
@@ -1135,10 +825,10 @@ def lake(m, detail):
 
     beach = shore(0, 0.23)
     # A dark reflected treeline softens into greener shallows and a cool channel.
-    water = "#419a93"
+    water = "#297c74"
     deep = beach
     tint = "#284d48"
-    for width, color in [(0.65, "#55796a"), (1.85, "#6ca891"), (4, water)]:
+    for width, color in [(0.65, "#567959"), (1.85, "#63a088"), (4, water)]:
         inner = shore(-width, 0.23)
         m.band(inner, deep, (color, tint, tint, color))
         deep, tint = inner, color
@@ -1206,7 +896,7 @@ def lake(m, detail):
     lakeside.garden(m, detail)
     # Continue around the broad northern end to the wooded side.
     rail = shore(0.64, 0.57)
-    lakeside.balustrade(m, rail[-4 * samples:] + rail[:n + 1], detail)
+    lakeside.balustrade(m, rail[-4 * samples :] + rail[: n + 1], detail)
     shrubs = shore(1.7, 0.4)
     for x, _, z in shrubs[samples::samples]:
         if 48 < z < 64 and x < 317:

@@ -1,4 +1,4 @@
-"""Shared cloth and markings for the two campuses."""
+"""Flag cloth and markings for the Xingtan forecourt."""
 
 from math import atan2, cos, pi, sin
 
