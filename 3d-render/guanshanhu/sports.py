@@ -70,6 +70,17 @@ def practice_goals(m, detail):
                     m.quad((x, 2.31, edge), (x, 2.17, edge), (back, 0.35, edge), (back, 0.49, edge), WHITE)
             if detail:
                 m.box(back, 0.39, z, 0.08, 0.08, 4.25, WHITE)
+                # Open netting follows the sloping rear stays.
+                for j in range(1, 9):
+                    t = j / 9
+                    panel_x = x + (back - x) * t
+                    y = 2.32 - 1.93 * t
+                    m.quad((panel_x, y, z - 2.08), (panel_x, y, z + 2.08),
+                           (panel_x, y - 0.032, z + 2.08), (panel_x, y - 0.032, z - 2.08), WHITE)
+                for j in range(-8, 9):
+                    edge = z + j * 0.23
+                    m.quad((x, 2.32, edge), (back, 0.39, edge),
+                           (back, 0.39, edge + 0.03), (x, 2.32, edge + 0.03), WHITE)
                 for side in (-1, 1):
                     rect(m, x - sign * 3.12, 0.38, z + side * 6.1, 6.24, 0.065, WHITE)
                 rect(m, x - sign * 6.24, 0.38, z, 0.067, 12.21, WHITE)
@@ -387,7 +398,20 @@ def court(m, tennis, detail):
                     rect(m, side * 5.38, 0.32, s * 11.2, lw, 1.6, line)
                     for mark in (8.4, 9.2, 10.4):
                         rect(m, side * 2.24, 0.32, s * mark, 0.28, lw, line)
-            basket(Frame(m, 0, s * 11, pi if s > 0 else 0), detail)
+            hoop = Frame(m, 0, s * 11, pi if s > 0 else 0)
+            basket(hoop, detail)
+            if detail:
+                arc(hoop, 0, 0.32, 0.49, 1.08, 0.085, line, 16, 0, pi)
+                for side in (-1, 1):
+                    rect(hoop, side * 1.08, 0.32, 0.22, 0.085, 0.54, line)
+                    # Paired diagonal stays on the rear of the backboard.
+                    a, b = side * 0.06, side * 0.65
+                    hoop.quad((a, 3.5, -1.04), (a, 3.39, -1.04),
+                              (b, 3.69, -0.04), (b, 3.8, -0.04), STEEL)
+                    hoop.box(side * 0.22, 1.37, -1.54, 0.09, 1.68, 0.53, "#20575c")
+                for y in (0.65, 2.05):
+                    panel(hoop, 0, y, -1.26, 0.5, 0.055, STEEL)
+                hoop.box(0, 3.21, 0.08, 1.96, 0.13, 0.12, "#245876")
 
 
 def basketball_terrace(m, detail):
@@ -457,10 +481,21 @@ def basketball_terrace(m, detail):
                 [(u, bottom + y, start + run) for u, y in section],
                 STEEL,
             )
-        # Cap the foot of the long wall and articulate its stone bays.
-        m.box(left + 0.06, bottom + 0.12, (south + north) / 2, 0.14, 0.25, south - north, "#816f64")
-        for z in range(-54, 62, 5):
-            m.box(left + 0.035, top - 1.12, z, 0.1, 2.22, 0.34, "#998879")
+        # Follow the parapet bays along both walls, inside the run-off.
+        span = south - north
+        bays = round((span + 0.4) / 5)
+        for x, inward in ((left, 1), (right, -1)):
+            for y, h, color in ((bottom + 0.12, 0.25, "#816f64"), (top - 0.16, 0.22, stone)):
+                m.box(x + inward * 0.06, y, (south + north) / 2, 0.14, h, span, color)
+            for i in range(1, bays):
+                z = north - 0.2 + (span + 0.4) * i / bays
+                m.box(x + inward * 0.05, (top + bottom) / 2, z, 0.12, 2.16, 0.32, "#998879")
+                for dz in (-0.6, 0.6):
+                    m.box(x + inward * 0.04, bottom + 0.44, z + dz, 0.1, 0.12, 0.18, SLATE)
+        for i in range(steps - 1):
+            y = top - COURT_DROP * (i + 1) / steps
+            rect(m, (left + end) / 2, y + 0.025, start + run * (i + 1) / (steps - 1) - 0.05,
+                 end - left, 0.09, LIGHT)
 
 
 def east_grounds(mesh, detail):
@@ -489,7 +524,7 @@ def east_grounds(mesh, detail):
         rect(m, 81, 0.19, 76.5 + i * 5.6, 12, 7, "#525580")
     for z in range(-45, 61, 10):
         x, _, b = m.pos(68, 0, z)
-        mesh.tree(x, b, 5.5 + (z % 4), 0, False)
+        mesh.tree(x, b, 5.5 + (z % 4), 0, detail)
 
 
 def track_flag(m, detail):

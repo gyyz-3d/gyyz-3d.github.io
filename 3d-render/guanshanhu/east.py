@@ -48,8 +48,20 @@ def elevation(f, length, floors, *, entry=False):
         return
     for i in range(-3, 4):
         f.beam(i * (width - 0.9) / 6, height / 2 + 2, 0.45, 0.1, height - 4, 0.16, FRAME)
-    for i in range(1, floors * 2):
-        f.face(0, i * 1.96, 0.52, width - 0.64, 0.14, METAL)
+    # Recessed spandrels behind continuous mullions, clear of the doors.
+    for level in range(1, floors):
+        y = level * 3.92
+        f.face(0, y + 1.96, 0.54, width - 0.64, 0.1, FRAME)
+        f.beam(0, y, 0.48, width - 0.64, 0.62, 0.08, METAL)
+        f.beam(0, y + 0.31, 0.52, width - 0.64, 0.09, 0.26, STONE)
+    for i in range(-2, 3):
+        f.box(i * (width - 1) / 5, 3.79, 2.58, 0.12, 0.14, 3.96, FRAME)
+    f.box(0, 4.22, 4.63, width + 1.64, 0.19, 0.12, "#a96d39")
+    for sign in (-1, 1):
+        # Anchor the side fins to the glass above the canopy.
+        for i in (0.52, 0.96):
+            f.beam(sign * (width / 2 - i), height / 2 + 2.26, 0.44,
+                   0.12, height - 4.34, 0.7, TRIM)
     f.box(0, 3.92, 2.33, width + 1.52, 0.14, 4.57, METAL)
     for sign in (-1, 1):
         f.box(sign * (width / 2 - 0.24), 2.04, 3.94, 0.44, 3.9, 0.44, TRIM)
@@ -82,6 +94,11 @@ def block(f, length, depth, brick, floors=5, *, wing=False, cut=0):
                 face.box(0, height + 0.57, -0.12, span, 0.66, 0.28, STONE)
                 face.box(0, height + 0.94, -0.12, span + 0.12, 0.1, 0.42, TRIM)
                 face.beam(0, 0.38, 0, span, 0.6, 0.11, "#957366")
+            # Screen the equipment at both long edges of the roof plant.
+            vent = f.at(length * 0.26, side * 3.4, 0 if side > 0 else pi)
+            vent.face(0, height + 1.38, 0.04, 5.2, 1.42, METAL)
+            for j in range(5):
+                vent.beam(0, height + 0.8 + j * 0.28, 0.04, 5.2, 0.08, 0.14, FRAME)
             for i in range(4):
                 u = -length * 0.24 + 1.22 * i
                 f.box(u, height + 0.63, side * 2.35, 1.04, 0.67, 2.48, STONE)
@@ -105,15 +122,24 @@ def build(mesh, detail):
         if detail:
             f.box(640, 0.28, z, 3, 0.42, 3, STONE)
             f.tile(640, 0.51, z, 2.55, 2.55, "#778956")
+            # Slatted seats face the courts, leaving both entrance axes clear.
+            for dz in (-1.12, 1.12):
+                f.box(638.18, 0.34, z + dz, 0.6, 0.46, 0.18, METAL)
+            for i in range(3):
+                f.box(637.95 + 0.22 * i, 0.6, z, 0.18, 0.1, 2.86, "#a76940")
             f.box(637, 2.64, z, 0.13, 5.14, 0.13, METAL)
             f.box(636.55, 5.14, z, 1.05, 0.15, 0.18, METAL)
             f.box(636.1, 5.02, z, 0.62, 0.16, 0.39, TRIM)
     if detail:
         # Mesh on the eastern rim leaves the stair head and the sightline open.
-        rim = Frame(mesh, detail, *EAST_TRACK).at(BASKETBALL_BOUNDS[2] + 0.2, 0, pi / 2)
-        for i in range(-12, 13):
-            rim.box(i * 5, 1.85, 0, 0.1, 3.7, 0.1, "#366361")
+        _, north, right, south = BASKETBALL_BOUNDS
+        rim = Frame(mesh, detail, *EAST_TRACK).at(right + 0.2, (south + north) / 2, pi / 2)
+        span = south - north + 0.4
+        bays = round(span / 5)
+        for i in range(bays + 1):
+            rim.box(span * (i / bays - 0.5), 2.47, 0, 0.1, 2.46, 0.1, "#366361")
         for i in range(10):
-            rim.face(0, 1.34 + i * 0.26, 0, 120, 0.04 if i < 9 else 0.12, "#45746a")
-        for i in range(-239, 240):
-            rim.face(i / 4, 2.48, 0.03, 0.022, 2.35, "#517f78")
+            rim.face(0, 1.34 + i * 0.26, 0, span, 0.04 if i < 9 else 0.12, "#45746a")
+        for i in range(1, bays * 20):
+            if i % 20:
+                rim.face(span * (i / (bays * 20) - 0.5), 2.48, 0.03, 0.022, 2.35, "#517f78")
