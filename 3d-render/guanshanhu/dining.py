@@ -510,35 +510,6 @@ def market_sign(f):
         f.tile(i * 3.36, 3.45, 0.77, 0.14, 0.18, "#ffe8cd")
 
 
-def street_flag(f):
-    """Small red flags on angled poles under the fascia, as in the second photo."""
-    f.m.band(ring(*f.p(0, 2.51, 0.31), 0.023, 5), ring(*f.p(0, 3.61, 1.46), 0.023, 5), TRIM)
-    f.m.crown(*f.p(0, 3.61, 1.46), 0.041, 0.093, "#efbe6e")
-    # Fold the fly toward the street. The hoist follows the pole.
-    profiles = [(0, 0), (0.29, 0.032), (0.48, -0.031), (0.73, 0.056), (1, 0.012)]
-
-    def point(u, v, fold=0):
-        return -0.42 * v, 3.56 - 0.49 * u - 0.52 * v + fold, 1.41 - 0.51 * u + 0.49 * v + fold
-
-    for ((a, sa), (b, sb)), color in zip(pairwise(profiles), ("#c31d28", "#d62e2e", "#a81528", "#de3230")):
-        f.quad(point(a, 0), point(b, 0), point(b, 1, sb), point(a, 1, sa), color)
-    for x, y, r in (
-        (0.25, 0.17, 0.15),
-        (0.10, 0.33, 0.05),
-        (0.20, 0.4, 0.05),
-        (0.35, 0.4, 0.05),
-        (0.45, 0.33, 0.05),
-    ):
-
-        def tip(i, x=x, y=y, r=r):
-            angle = i * tau / 10
-            t = r if i % 2 == 0 else r * 0.4
-            return point(x - t * cos(angle), y + t * sin(angle) * 2 / 3, 0.021)
-
-        for j in range(0, 10, 2):
-            f.quad(point(x, y, 0.021), tip(j - 1), tip(j), tip(j + 1), "#ffdc67")
-
-
 def shop_glazing(f):
     """Two entrances with shaded interiors and a bank of teal display windows."""
     for i in range(6):
@@ -596,9 +567,6 @@ def shop_glazing(f):
                     bay.box(x, 0.59, 0.23, 1.75, 0.22, 0.32, "#bd9364")
                     for a in (-0.51, 0, 0.51):
                         bay.m.crown(*bay.p(x + a, 0.78, 0.24), 0.29, 0.31, "#6f9149", 5)
-    if f.detail:
-        for x in (-9.6, -4.8, 0, 4.8):
-            street_flag(f.at(x, 0))
 
 
 def shop_steps(f):
