@@ -534,6 +534,10 @@ async function addresses(page, expectAssets) {
         },
       },
     });
+    if (location.pathname.startsWith("/en/")) {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      return;
+    }
     Object.defineProperty(navigator, "share", {
       value: async ({ url }) => {
         if (window.shareError)
@@ -576,8 +580,11 @@ async function addresses(page, expectAssets) {
   await input.press("Enter");
   await at("mofan");
   assert.equal(new URL(page.url()).hash, "#landmark=mofan");
-  await page.click("[data-tour-copy]");
-  assert.equal(await page.evaluate(() => window.copied), page.url());
+  assert.equal(await page.locator("[data-tour-copy]").count(), 0);
+  assert.equal(
+    await page.locator("[data-tour-share]").getAttribute("aria-label"),
+    "分享当前视角",
+  );
   await page.click("[data-tour-share]");
   assert.equal(await page.evaluate(() => window.shared), page.url());
   await page.evaluate(() => {
@@ -595,13 +602,6 @@ async function addresses(page, expectAssets) {
   assert.equal(await manual.inputValue(), page.url());
   assert.equal(await page.evaluate(() => window.copied), null);
   await manual.press("Escape");
-  await page.evaluate(() => {
-    window.rejectCopy = true;
-  });
-  await page.click("[data-tour-copy]");
-  await manual.waitFor();
-  assert.equal(await manual.inputValue(), page.url());
-  await manual.press("Escape");
   await page.goBack();
   await at("area-life", "idle");
   await page.goForward();
@@ -611,6 +611,24 @@ async function addresses(page, expectAssets) {
   await page.locator("a.language").click();
   await page.waitForURL("/en/tour/#landmark=mofan");
   await at("mofan");
+  assert.equal(await page.locator("[data-tour-share]").count(), 0);
+  assert.equal(
+    await page.locator("[data-tour-copy]").getAttribute("aria-label"),
+    "Copy link",
+  );
+  await page.click("[data-tour-copy]");
+  assert.equal(await page.evaluate(() => window.copied), page.url());
+  assert.equal(
+    await page.locator(".tour-feedback").textContent(),
+    "Link copied",
+  );
+  await page.evaluate(() => {
+    window.rejectCopy = true;
+  });
+  await page.click("[data-tour-copy]");
+  await manual.waitFor();
+  assert.equal(await manual.inputValue(), page.url());
+  await manual.press("Escape");
   await page.click("[data-tour-search]");
   await input.fill("校史墙");
   await page.locator('[data-result="history-wall"]').click();
