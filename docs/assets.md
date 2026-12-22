@@ -19,7 +19,7 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 
 ## Guanshanhu
 
-`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Sixty stops](landmark-inventory.md) in five areas share seven detail files. Residence numbers are viewer labels only. Neither level of geometry contains dormitory number plaques. The Yaya Lake shoreline, Central Square sculpture, Yiqun passage, three teaching building names, three badminton courtyards, Yucui Hill trail, science centre entrance, concert hall canopy, academy pavilion and cascades, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, shop and laundry storefronts, main dining stairs, gym exterior stairs, east court railing, track flagpoles, west stand from the football pitch and Mofan Gate (Gate 3) have optional close-ups within their stops.
+`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Sixty stops](landmark-inventory.md) in five areas share seven detail files. Residence numbers are viewer labels only. Neither level of geometry contains dormitory number plaques. The Yaya Lake shoreline, Central Square sculpture, Yiqun passage, three teaching building names, three badminton courtyards, Yucui Hill trail, science centre entrance, concert hall canopy, academy pavilion and cascades, Li Duanfen portrait, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, shop and laundry storefronts, main dining stairs, gym exterior stairs, east court railing, track flagpoles, west stand from the football pitch and Mofan Gate (Gate 3) have optional close-ups within their stops.
 
 | File | Overview group | Landmarks |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 | `guiyang-garden.glb` | `zone_garden` | Zhengben Academy, Bi Garden moon gate, Roots of a Century stone, Li Duanfen bust, pavilion, boardwalk and twin cascades |
 | `guiyang-north.glb` | `zone_north` | Yaya Lake with its stone railing, dinosaur sculpture and faculty residence on the north bank, medical station, residences 1–9, Zhongshan Gate area and student dining with outdoor stairs |
 
-The ridge, trees and curbs stay in the base. The hill detail replaces the simplified trail, science centre, concert hall and library. The academy and its four child stops load the garden detail once. The stone by the pond and the silver sculpture outside the library have different models and addresses. Moving from the library to the lake loads the north detail once. Returning to the library reuses the cached hill detail.
+The ridge, trees and curbs stay in the base. The hill detail replaces the simplified trail, science centre, concert hall and library. The academy and its four child stops load the garden detail once. The hall and pavilion view and the bronze portrait reuse that model. Switching either view keeps the selected address. The stone by the pond and the silver sculpture outside the library have different models and addresses. Moving from the library to the lake loads the north detail once. Returning to the library reuses the cached hill detail.
 
 The shareable `#zone=` value identifies a visitor area. Only the selected landmark’s `zone` determines the detail file. Gates 2, 4 and 5 are illustrative structures in the base mesh. Selecting one also loads the detail for its surroundings.
 

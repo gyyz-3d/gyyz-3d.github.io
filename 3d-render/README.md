@@ -11,12 +11,14 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | Source | Contents |
 | --- | --- |
 | `__init__.py` | Terrain assembly and zone selection |
-| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, garden, north, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts, Hall 6 landing, trail edges, terrace stairs, science portico and both garden inscriptions. |
+| `solids.py` | Remove triangles enclosed in opaque boxes within a hill, garden, north, courts or west sports detail mesh. Run `pixi run python -B -m unittest discover -s 3d-render` to check rotated and open boxes, the slope at Gate 3, the international storefronts, Hall 6 landing, trail edges, terrace stairs, science portico and the moon gate, stone, academy and bronze inscriptions. |
 | `landscape.py` | Base, ridges, roads, vegetation, interchangeable forest path, northern buildings, dining stairs, lake and the lane beneath the glazed walkway |
 | `lakeside.py` | Faculty residence east of No. 9, stone railing, garden and lakeside sculpture |
-| `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, Zhengben Academy, pavilion, red-railed walk and cascades |
+| `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, the academy grounds, tiled pavilion, red-railed walk and twin cascades |
+| `academy_hall.py` | Zhengben Academy gable, right-to-left brush lettering, half-open lattice doors and paired pendant lanterns |
+| `garden_planting.py` | Maples, pruned pine, shrubs, waterside foliage, stepping stones, lamps and the garden crossing |
 | `garden_gate.py` | Bi Garden moon gate, fan-shaped tablet, fretwork, tiled eaves, flowering branches and path |
-| `garden_bust.py` | Li Duanfen bronze bust, collar, knotted fastenings, beard, plinth and flower bed |
+| `garden_bust.py` | Li Duanfen bronze, high collar, knotted fastenings, beard, hand-held scroll and recessed name panel |
 | `garden.py` | Roots of a Century stone with vertical brush lettering, ginkgo, reeds, floating leaves and koi |
 | `architecture.py` | Central Square, Yiqun facade and passage, teaching courts and the three glazed levels connecting Qiyi and Senxun |
 | `badminton.py` | Blue courts, singles and doubles markings, sagging nets, weighted posts, purple-leaf trees, conifer and lamps |
