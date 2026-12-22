@@ -979,7 +979,20 @@ export function guiyangCampus(
     "西足球场",
     "West football pitch",
     aerial([116.5, 1, 273], 141),
+    [
+      "从西足球场朝跑道看，橙色挑檐下是西看台，正中平台前有弧形白色护栏。",
+      "Look across the running lanes to the west stand, with its orange canopy and curved white rail along the central platform.",
+    ],
   );
+  stop("west-football").closeup = {
+    label: zh ? "近看西看台" : "View west stand",
+    target: [71, 3.4, 274],
+    offset: [19, -0.6, 35],
+    span: 56,
+    maxFov: 88,
+    yawLimit: 28,
+    perspective: true,
+  };
   const gateNote: [string, string] = [
     "入口按校图定位，门楼外观为示意。",
     "Map-based entrance with an illustrative gatehouse.",

@@ -342,6 +342,31 @@ async function allLandmarks(page, expectAssets, campus, path) {
   }
 }
 
+async function westRoute(page, expectAssets, path) {
+  const west = "guiyang-sport.glb";
+  await page.goto(path + "#landmark=west");
+  await page.locator("[data-view=west][data-detail-status=ready]").waitFor();
+  for (const id of ["west-flags", "daxia-gym", "sport", "pool", "gym"]) {
+    await visitLandmark(page, id);
+    expectAssets(...overview, west);
+  }
+  await visitLandmark(page, "west-football");
+  await page
+    .getByRole("button", {
+      name: path === "/tour/" ? "近看西看台" : "View west stand",
+    })
+    .click();
+  await page.locator("[data-view=west-football] [data-closeup=true]").waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=west-football");
+  expectAssets(...overview, west);
+  await visitLandmark(page, "dining");
+  await visitLandmark(page, "history");
+  await page.click("[data-closeup=false]");
+  await page.locator("[data-view=mofan][data-detail-status=ready]").waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=mofan");
+  expectAssets(...overview, west, "guiyang-hill.glb");
+}
+
 async function sportsRoute(page, expectAssets, path) {
   const east = "guiyang-east-sport.glb";
   const west = "guiyang-sport.glb";
@@ -1062,20 +1087,26 @@ try {
     }
     for (const path of ["/tour/", "/en/tour/"]) {
       for (const mobile of [false, true]) {
-        await check(
-          browser,
-          base,
-          `sports route ${path} mobile=${mobile}`,
-          {
-            reducedMotion: "reduce",
-            viewport: mobile
-              ? { width: 390, height: 844 }
-              : { width: 1280, height: 800 },
-            hasTouch: mobile,
-            isMobile: mobile,
-          },
-          (page, expectAssets) => sportsRoute(page, expectAssets, path),
-        );
+        const options = {
+          reducedMotion: "reduce",
+          viewport: mobile
+            ? { width: 390, height: 844 }
+            : { width: 1280, height: 800 },
+          hasTouch: mobile,
+          isMobile: mobile,
+        };
+        for (const [name, route] of [
+          ["sports", sportsRoute],
+          ["west to Mofan", westRoute],
+        ]) {
+          await check(
+            browser,
+            base,
+            `${name} route ${path} mobile=${mobile}`,
+            options,
+            (page, expectAssets) => route(page, expectAssets, path),
+          );
+        }
       }
     }
     await check(browser, base, "early overview failure", {}, overviewFailure);
