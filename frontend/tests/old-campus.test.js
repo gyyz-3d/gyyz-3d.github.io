@@ -56,21 +56,47 @@ test("Xingtan Lane keeps the same four areas, 17 stops and cameras across locale
   }
   for (const [
     i,
-    { label, description, closeup, ...view },
+    { label, description, closeup, yard, ...view },
   ] of zh.landmarks.entries()) {
     const {
       label: name,
       description: text,
       closeup: detail,
+      yard: alternate,
       ...other
     } = en.landmarks[i];
     expect(other).toEqual(view);
     expect(name).not.toBe(label);
     expect(text).not.toBe(description);
-    if (closeup) {
-      expect(detail).toEqual({ ...closeup, label: expect.any(String) });
-      expect(detail.label).not.toBe(closeup.label);
-    } else expect(detail).toBeUndefined();
+    for (const [local, translated] of [
+      [closeup, detail],
+      [yard, alternate],
+    ]) {
+      if (local) {
+        expect(translated).toEqual({ ...local, label: expect.any(String) });
+        expect(translated.label).not.toBe(local.label);
+      } else expect(translated).toBeUndefined();
+    }
+  }
+});
+
+test("four old campus stops offer two distinct angles, including the lightwell", () => {
+  for (const campus of [zh, en]) {
+    const pairs = campus.landmarks.filter(({ yard }) => yard);
+    expect(ids(pairs)).toEqual([
+      "old-gate",
+      "old-main",
+      "square-block",
+      "old-gym",
+    ]);
+    for (const { closeup, yard } of pairs) {
+      expect(closeup.target).not.toEqual(yard.target);
+      expect(closeup.label).not.toBe(yard.label);
+    }
+    const gate = pairs.find(({ id }) => id === "old-gate");
+    expect(gate.description).toContain("貴陽第一中學");
+    const block = pairs.find(({ id }) => id === "square-block");
+    expect(block.closeup.label).toBe(campus === zh ? "俯看天井" : "Lightwell");
   }
 });
 
@@ -147,8 +173,17 @@ test("old names, pinyin and alternate labels resolve within the active campus", 
       ["蟾宫桥", "yizhong-bridge"],
       ["chán gōng qiáo", "yizhong-bridge"],
       ["Xingtan Lane", "old-gate"],
+      ["貴陽第一中學", "old-gate"],
+      ["贵阳第一中学", "old-gate"],
       ["南明河", "promenade"],
       ["校训", "old-main"],
+      ["办公楼", "old-main"],
+      ["ban gong lou", "old-main"],
+      ["旗杆", "old-main"],
+      ["天井", "square-block"],
+      ["tian jing", "square-block"],
+      ["lightwell", "square-block"],
+      ["主楼背面", "square-block"],
       ["喷泉", "old-fountain"],
       ["石榴", "old-fruit"],
       ["soccer", "old-pitch"],

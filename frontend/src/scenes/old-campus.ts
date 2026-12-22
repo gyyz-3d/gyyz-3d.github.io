@@ -87,7 +87,7 @@ export function oldCampus(
     anchor: Point,
     view: CampusPose,
     description: string,
-    extras?: Partial<Pick<Stop, "parent" | "closeup">>,
+    extras?: Partial<Pick<Stop, "parent" | "closeup" | "yard">>,
   ) => {
     landmarks.push({
       id,
@@ -131,16 +131,21 @@ export function oldCampus(
     "river",
     "old-gate",
     t("老校门", "School gate"),
-    [57, 10.8, 181],
-    pose([55, 5, 181], [9, 13, 64], 59, 30),
+    [57, 8.6, 181],
+    { ...street([57, 6.6, 181], [-5.18, -5.1, 11.92], 23.7, 6), maxFov: 91 },
     t(
-      "杏坛巷 1 号。过桥后向左进校，浅色门楣上写着“贵阳第一中学”。",
-      "At 1 Xingtan Lane, the school name spans the pale lintel to the left of the bridge.",
+      "过一中桥向左，便是杏坛巷 1 号。走到门檐下抬头看，六块黑底字牌写着“貴陽第一中學”。",
+      "Turn left off the bridge to 1 Xingtan Lane. Six black plaques under the canopy spell out the school name in traditional Chinese, “貴陽第一中學”.",
     ),
     {
       closeup: {
-        ...street([57, 6.6, 183], [3, -2, 23], 29),
-        label: t("近看题名", "Gate lettering"),
+        ...street([57, 7.1, 181], [-2.87, -5.4, 6.6], 14, 6),
+        maxFov: 88,
+        label: t("檐下看校名", "Gate plaques"),
+      },
+      yard: {
+        ...street([100, 4, 117], [-57, 103, 239], 259, 12),
+        label: t("鸟瞰校园", "Aerial view"),
       },
     },
   );
@@ -173,21 +178,25 @@ export function oldCampus(
     },
   );
 
-  const fruit = street([118, 3.6, 78], [-1, 0.65, 16], 18, 20);
+  const fruit = street([118, 3.9, 78], [-1.8, 0.23, 12], 12.9, 20);
   add(
     "class",
     "old-main",
     t("老校主楼", "Main building"),
     [118, 43.2, 41],
-    street([118, 17, 48], [1, 8, 66], 132, 9),
+    street([118, 19, 48], [-9, -12, 60], 92, 9),
     t(
-      "看中央六道金色拱窗，向两侧数过去，楼顶一级级降低。",
-      "Six golden arches crown the central gable. The wings step down on either side.",
+      "六道金色拱窗下是红字校训。两侧台阶绕过银色雕塑，通向写着“办公楼”的门厅。",
+      "The motto sits below six golden arches. Twin stairways flank a silver sculpture and lead up to the office entrance.",
     ),
     {
       closeup: {
-        ...street([118, 24.5, 48], [-17, 0, 27], 32, 5),
+        ...street([118, 25.9, 48], [-14, 0, 22], 32, 5),
         label: t("近看校训", "School motto"),
+      },
+      yard: {
+        ...street([118, 6.6, 52], [1.5, 1.3, 10], 28, 7),
+        label: t("看办公楼", "Entrance"),
       },
     },
   );
@@ -196,7 +205,7 @@ export function oldCampus(
     "old-fountain",
     t("春华秋实", "Spring Blossoms, Autumn Fruit"),
     [118, 7, 78],
-    street([118, 9.5, 74], [0, -6.4, 26], 39, 8),
+    street([118, 11, 73], [-0.2, -6.2, 22], 42, 8),
     t(
       "从菱形池的一角望向主楼。石榴裂开，露出一颗颗金属籽。",
       "Look past the diamond-shaped pool to the main building. The split pomegranate reveals metal seeds.",
@@ -244,9 +253,19 @@ export function oldCampus(
     [32, 30, 38],
     pose([32, 13, 35], [32, 27, 55], 67),
     t(
-      "跑道尽头的楼以方窗为主，高处有成对的半圆窗。名称暂按外观标注。",
-      "Paired half-round windows sit above the square ones. The label describes the facade, pending identification.",
+      "从跑道尽头抬头看，方窗上方有成对的半圆窗。航拍中还能看到楼内的天井和主楼背后的林荫庭院。",
+      "Pairs of arches top the square windows. Aerial footage shows the inner courtyard and a grove behind the main building.",
     ),
+    {
+      closeup: {
+        ...pose([32, 14, 27.5], [27, 102, -42], 73, 56),
+        label: t("俯看天井", "Lightwell"),
+      },
+      yard: {
+        ...pose([106, 11, 26], [-80, 250, -162], 211, 131),
+        label: t("看主楼背面", "Rear view"),
+      },
+    },
   );
 
   add(
@@ -308,6 +327,10 @@ export function oldCampus(
       closeup: {
         ...street([156, 10, 91.3], [-23, -2, 4], 23),
         label: t("看浮雕", "Sports relief"),
+      },
+      yard: {
+        ...street([156, 9, 75], [-23, -3, -16], 56, 4),
+        label: t("看长廊", "Gallery"),
       },
     },
   );
