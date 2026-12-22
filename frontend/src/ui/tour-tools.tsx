@@ -114,7 +114,15 @@ export function TourTools({
     return () => window.clearTimeout(timeout);
   }, [feedback]);
 
-  async function share(native: boolean) {
+  const native = typeof navigator.share === "function";
+  const actionLabel = native ? t.share : t.copy;
+  const ActionIcon = native
+    ? ShareNetwork
+    : feedback === t.copied
+      ? Check
+      : LinkSimple;
+
+  async function share() {
     dismiss();
     track("share_action");
     const url = shareUrl(window.location.href);
@@ -190,25 +198,14 @@ export function TourTools({
       </button>
       <button
         type="button"
-        data-tour-copy=""
-        aria-label={t.copy}
-        title={t.copy + " · " + currentLabel}
-        onClick={() => void share(false)}
+        data-tour-share={native ? "" : undefined}
+        data-tour-copy={native ? undefined : ""}
+        aria-label={actionLabel}
+        title={actionLabel + " · " + currentLabel}
+        onClick={() => void share()}
       >
-        {feedback === t.copied ? <Check size={20} /> : <LinkSimple size={20} />}
+        <ActionIcon size={20} />
       </button>
-      {typeof navigator !== "undefined" &&
-        typeof navigator.share === "function" && (
-          <button
-            type="button"
-            data-tour-share=""
-            aria-label={t.share}
-            title={t.share + " · " + currentLabel}
-            onClick={() => void share(true)}
-          >
-            <ShareNetwork size={20} />
-          </button>
-        )}
       {guide && (
         <a
           className="guide-link"
