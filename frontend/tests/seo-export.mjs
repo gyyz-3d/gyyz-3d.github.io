@@ -21,11 +21,22 @@ assert.deepEqual(
   urls.sort(),
   indexed.flatMap((p) => [origin + p, origin + "/en" + p]).sort(),
 );
-assert.ok(
-  (await readFile("out/robots.txt", "utf8")).includes(
-    "Sitemap: " + origin + "/sitemap.xml",
-  ),
-);
+const robots = await readFile("out/robots.txt", "utf8");
+assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml"));
+const groups = robots
+  .split(/\n\n+/)
+  .map((group) => group.toLowerCase().split("\n"));
+for (const agent of [
+  "claudebot",
+  "claude-web",
+  "claude-user",
+  "claude-searchbot",
+  "anthropic-ai",
+  "*",
+]) {
+  const group = groups.find((lines) => lines.includes("user-agent: " + agent));
+  assert.ok(group?.includes(agent === "*" ? "allow: /" : "disallow: /"), agent);
+}
 const titles = new Set();
 for (const lang of ["", "/en"]) {
   const links = new Set();
