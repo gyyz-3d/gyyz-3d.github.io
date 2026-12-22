@@ -324,18 +324,31 @@ async function revisit(page, expectAssets) {
 async function sportsRoute(page, expectAssets, path) {
   const east = "guiyang-east-sport.glb";
   const west = "guiyang-sport.glb";
-  const visit = async (id, status = "ready") => {
+  const visit = async (id) => {
     await page.evaluate((id) => {
       location.hash = "landmark=" + id;
     }, id);
     await page
-      .locator(`[data-view="${id}"][data-detail-status="${status}"]`)
+      .locator(`[data-view="${id}"][data-detail-status="ready"]`)
       .waitFor();
   };
   await page.goto(path + "#zone=east");
   await page.locator("[data-view=area-east][data-status=ready]").waitFor();
   expectAssets(...overview);
   await visit("east");
+  await page
+    .getByRole("button", {
+      name: path === "/tour/" ? "向东看新楼" : "Look east",
+    })
+    .click();
+  await page
+    .locator("[data-view=east] .viewer-stage[data-perspective]")
+    .waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=east");
+  await page.click("[data-closeup=true]");
+  await page
+    .locator("[data-view=east] .viewer-stage:not([data-perspective])")
+    .waitFor();
   expectAssets(...overview, east);
   await visit("basketball");
   await visit("south-courts");
@@ -351,8 +364,8 @@ async function sportsRoute(page, expectAssets, path) {
   await page.route("**/campus-preview/" + east, pending.resolve, { times: 1 });
   await page.click("[data-pin=east]");
   await page.click("[data-landmark=east]");
-  const route = await pending.promise;
   await page.locator("[data-view=east][data-detail-status=loading]").waitFor();
+  const route = await pending.promise;
   await page.click("[data-tour-search]");
   await page.getByRole("combobox").fill("大田径场");
   await page.click("[data-result=west]");

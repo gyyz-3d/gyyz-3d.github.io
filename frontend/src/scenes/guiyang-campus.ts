@@ -86,10 +86,10 @@ export function guiyangCampus(
         : "Track, football pitch, basketball and tennis courts",
       anchor: [561, 2, 506],
       pose: {
-        target: [565, 0, 499],
+        target: [590, 0, 499],
         offset: [205, 330, 56],
-        span: 191,
-        minHeight: 143,
+        span: 206,
+        minHeight: 168,
         shortHeight: 106,
       },
     },
@@ -538,9 +538,18 @@ export function guiyangCampus(
       span: 111,
       minHeight: 91,
       label: zh ? "小田径场" : "East track",
+      closeup: {
+        label: zh ? "向东看新楼" : "Look east",
+        target: [621, 4.2, 495],
+        offset: [-48, 5.2, 1],
+        span: 96,
+        perspective: true,
+        yawLimit: 42,
+        maxFov: 112,
+      },
       description: zh
-        ? "沿蓝色跑道向北望，足球场在中央，右侧栏杆下方是篮球场。"
-        : "Look north along the blue track. The football pitch is in the centre, with the basketball courts below the railing on the right.",
+        ? "蓝色跑道东侧是下沉篮球场。向东看，北楼向西转折，南楼呈长条形。两栋新楼的外观为推估。"
+        : "The basketball courts sit below the blue track. Look east to see the north block turn west and the long south block. Both designs are estimates.",
     },
     {
       id: "basketball",

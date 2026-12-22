@@ -27,6 +27,7 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `history.py` | Gate apron, lighting, signs, terracotta relief, railings and tree-lined walk on the sports side of the slope |
 | `mofan.py` | Gate 3 stone portal, six soffit plaques, pedestrian and vehicle gates, blue-roofed booth and convex mirror |
 | `sports.py` | Both sports grounds, Daxia Gymnasium and flagpoles, oval gym and shared drawing helpers |
+| `east.py` | Inferred east extension, street elevations, approach and mesh fence after 吴昊俣 (qualiawu) |
 | `arts.py` | Upper science plaza, planted banks, retaining wall, railings and stairs down to the concert hall |
 | `science.py` | Stepped brick wings, two silver domes, entrance lettering, canopy and clipped hedges |
 | `concert.py` | Curved foyer, projecting stair bay, canopy cables, roof ribs, blue vault and stage house |
