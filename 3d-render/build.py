@@ -1,6 +1,7 @@
 """Rebuild both campuses and their interchangeable close-ups."""
 
 import argparse
+import json
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +11,7 @@ import xingtan
 from mesh import Glb
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+BUDGETS = json.loads(Path(__file__).with_name("budgets.json").read_text())
 ASSETS = FRONTEND / "public/campus-preview"
 
 
@@ -20,12 +22,11 @@ def check(glb, path, overview=False):
         for mesh in glb.meshes
         for primitive in mesh["primitives"]
     )
-    # Keep the original geometry and decoded size limits even after compression.
-    limit = (2048 - 160 if overview else 1536) * 1024
+    budget = BUDGETS["overview" if overview else "detail"]
     if (
-        triangles > (80_000 if overview else 60_000)
-        or count > (40 if overview else 24)
-        or path.stat().st_size > limit
+        triangles > budget["triangles"]
+        or count > budget["primitives"]
+        or path.stat().st_size > budget["sizeKiB"] * 1024
     ):
         raise ValueError(f"Budget exceeded for {path.name}")
     print(f"  {triangles} triangles, {count} primitives")
@@ -62,7 +63,7 @@ def build(output):
         assets = sorted(Path(tmp).glob("*.glb"))
         subprocess.run(["bun", FRONTEND / "scripts/compress-campus.mjs", *assets], check=True)
         for asset in assets:
-            if asset.stat().st_size > 640 * 1024:
+            if asset.stat().st_size > BUDGETS["transferKiB"] * 1024:
                 raise ValueError(f"Compressed size budget exceeded for {asset.name}")
         for asset in assets:
             asset.replace(output / asset.name)
