@@ -25,7 +25,7 @@
 
 ## 本地启动
 
-仓库使用 [Pixi](https://pixi.sh/) 统一管理 Python 3.13 和 [Bun 1.5.0](https://prefix.dev/channels/github-releases/packages/bun)。`pixi.lock` 包含 Apple Silicon macOS 和 Linux x64 两个平台。Bun 在 `frontend/` 中使用独立的 `bun.lock`。
+仓库使用 [Pixi](https://pixi.sh/) 统一管理 Python 3.13 和 [Deno 2.9](https://deno.com/)。`pixi.lock` 包含 Apple Silicon macOS 和 Linux x64 两个平台。前端依赖锁定在 `frontend/deno.lock`，无需全局安装 Deno 或 Node.js。
 
 在仓库根目录执行以下命令，打开终端输出的本地地址。
 
@@ -35,14 +35,18 @@ pixi run setup
 pixi run dev
 ```
 
-模型和海报已纳入版本管理。日常前端开发可以直接启动，无需先生成模型。只修改前端时，也可以在 `frontend/` 中用 Bun 执行 `bun install --frozen-lockfile` 和 `bun run dev`。
+前端任务由 `frontend/deno.json` 定义。`pixi run setup` 以冻结模式安装 npm 和 JSR 依赖。修改依赖后，先在仓库根目录运行 `pixi shell`，再进入 `frontend/` 运行 `deno install` 更新锁文件，连同清单一起提交。
+
+Deno 运行 TypeScript 和 ESLint 来检查 Next.js 项目。单元测试使用 `Deno.test` 和 `@std/expect`，海报和统计测试使用 `Deno.bundle`。配置中的 `sloppy-imports` 用于解析省略扩展名的前端模块。
+
+模型和海报已纳入版本管理。日常前端开发可以直接启动，无需先生成模型。只修改前端时，也可以在 `frontend/` 中用 Deno 执行 `deno install --frozen` 和 `deno task dev`。
 
 首页的微信二维码在启动开发服务器和构建静态站点时自动生成。更新联系人时，将[微信链接](frontend/scripts/wechat-url.txt)替换为新名片解码得到的完整公开链接，执行 `pixi run generate-wechat-qr` 即可单独生成。脚本将 [Simple Icons 微信标志](https://simpleicons.org/?q=wechat)嵌入 SVG，再导出高清 PNG，并校验两种尺寸的扫码内容。生成文件位于 `frontend/public/contact/`，无需提交。更换链接后还应使用微信确认联系人身份。
 
 ## 代码与资源
 
 - [frontend/](frontend/) 使用 Next.js、React、TypeScript 和 Astryx。Three.js 按需加载，优先使用 WebGPU，可回退至 WebGL 2。进入校园漫游页时检测浏览器功能。两种图形接口均不可用或缺少必要功能时，进入中英文兼容性提示页，可重新检测或查看静态全景。
-- [3d-render/](3d-render/README.md) 使用 Python 标准库离线建模，再通过 Bun 和 meshoptimizer 压缩几何数据。坐标、生成步骤和各建筑对应的模块见目录说明。
+- [3d-render/](3d-render/README.md) 使用 Python 标准库离线建模，再通过 Deno 和 meshoptimizer 压缩几何数据。坐标、生成步骤和各建筑对应的模块见目录说明。
 - [frontend/public/campus-preview/](frontend/public/campus-preview/) 为每个校区保存一份全景和一张透明海报，另有观山湖十二份近景和杏坛巷四份近景。详见[资源映射](docs/assets.md)和[导览交互说明](frontend/src/scenes/SPEC.md)。
 
 全景只显示分区黄点。点击黄点，或对准它滚轮放大、双指张开，即可逐级进入分区、地标和下属设施。例如在观山湖生活区点开学生宿舍，才会看到各栋楼号。选 4 栋可走进白柱连廊。1 栋南侧是长虹博雅，可近看花廊前的坐像。搜索「三号门超市」进入校园超市，点「看转角」可同时看到第三食堂入口。搜索「校旗」可前往西场旗杆或中心广场旗台，点「近看校旗」查看校徽和中英文校名。老校区分为河畔校门、教学区、田径场和体育馆区，可从一中桥走上桥面，在主楼前近看石榴雕塑。点左上角返回或缩小可回到上一级。键盘 `+`、`-` 和工具栏缩放以画面中心为准。
@@ -73,7 +77,7 @@ pixi run build
 pixi run verify-assets
 ```
 
-`check` 依次执行 `bun check`、`bun lint`、`bun fmt --check` 和 `bun test`。单独检查代码可运行 `pixi run lint`，写入格式化结果可运行 `pixi run fmt`。`verify-assets` 对比最新静态导出的二十份校园资源与源文件，无需启动浏览器。
+`check` 依次执行 `deno task typecheck`、`deno task lint`、`deno fmt --check` 和 `deno task test`。单独检查代码可运行 `pixi run lint`，写入格式化结果可运行 `pixi run fmt`。`verify-assets` 对比最新静态导出的二十份校园资源与源文件，无需启动浏览器。
 
 静态文件输出到 `frontend/out/`，适用于域名根路径。静态托管时保留 `.nojekyll` 与 `_next/`。站点运行无需 Python 或后端服务。
 
@@ -108,6 +112,6 @@ SLOW_GLB=1 pixi run benchmark
 
 首页保留校区插画和 3D 导览入口。打开「校园漫游」菜单中的「校园图志」，可按分区浏览地标或切换校区。首页页脚的「隐私」链接通往独立的统计偏好页。四个中英文专题由 [内容清单](frontend/src/content/guides.ts) 静态生成，正文和镜头来自现有场景。新增专题时同步核对两种语言、图源、地标 ID 和导出测试清单。开发和构建命令会生成预览图及二维码卡片，并解码验证目标地址。
 
-模型改变后，在完成一次静态导出并安装浏览器的环境下，从 frontend 目录运行 `bun scripts/capture-guides.mjs`。检查 src/content/photos 下的取景，再重新构建。专题图独立于校园模型和全景海报。
+模型改变后，在完成一次静态导出并安装浏览器的环境下，从 frontend 目录运行 `deno run -A scripts/capture-guides.mjs`。检查 src/content/photos 下的取景，再重新构建。专题图独立于校园模型和全景海报。
 
 [统计设置和发布验收](docs/measurement.md) 说明可选的 Umami 统计、站长验证和年度曝光口径。公开仓库只保存空白模板。
