@@ -431,8 +431,12 @@ def dorm(m, x, z, w, yaw, detail):
                 front.face(u, 1.56, 0.3, 0.094, 3.12, trim)
             for i in range(6):
                 y = 3.35 * i + 1.23
-                front.tile(0, y, 0.26, w - 1.6, 0.34, trim)
-                front.face(0, y - 0.05, 0.43, w - 1.6, 0.11, "#c9c4bd")
+                # Keep both ground-floor door leaves clear of the sill.
+                half = w / 2 - 0.8
+                runs = [(-half, -2), (2, half)] if i == 0 else [(-half, half)]
+                for a, b in runs:
+                    front.tile((a + b) / 2, y, 0.26, b - a, 0.34, trim)
+                    front.face((a + b) / 2, y - 0.05, 0.43, b - a, 0.11, "#c9c4bd")
         end = f.at(side * w / 2, 0, -side * tau / 4)
         # The narrow stair windows are set in plain brick end walls.
         for i in range(6):
