@@ -859,10 +859,9 @@ export function guiyangCampus(
   ) {
     const group = typeof location === "string" ? stop(location) : location;
     const label = zh ? cn : en;
-    const context =
-      "label" in group
-        ? group.label
-        : areas.find((a) => a.id === group.area)!.label;
+    const context = "label" in group
+      ? group.label
+      : areas.find((a) => a.id === group.area)!.label;
     views.push({
       ...pose,
       id,
@@ -871,14 +870,13 @@ export function guiyangCampus(
       zone: group.zone,
       parent: typeof location === "string" ? location : undefined,
       anchor: [pose.target[0], height ?? pose.target[1], pose.target[2]],
-      description:
-        typeof note === "string"
-          ? note
-          : note
-            ? note[zh ? 0 : 1]
-            : zh
-              ? `从${context}附近看${label}。`
-              : `${label} near ${context}.`,
+      description: typeof note === "string"
+        ? note
+        : note
+        ? note[zh ? 0 : 1]
+        : zh
+        ? `从${context}附近看${label}。`
+        : `${label} near ${context}.`,
     });
   }
   function aerial(

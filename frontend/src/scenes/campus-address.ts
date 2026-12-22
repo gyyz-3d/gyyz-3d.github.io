@@ -13,6 +13,6 @@ export function readView(hash: string, campus: Campus) {
   if (area) return "area-" + area.id;
   return (
     campus.landmarks.find(({ id }) => hash === "#landmark=" + id)?.id ??
-    "overview"
+      "overview"
   );
 }

@@ -1,10 +1,10 @@
-import { test, expect } from "bun:test";
+import { expect } from "@std/expect";
 import { guides } from "../src/content/guides";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldCampus } from "../src/scenes/old-campus";
-import { readView, fragment } from "../src/scenes/campus-address";
+import { fragment, readView } from "../src/scenes/campus-address";
 import { shareUrl } from "../src/site-urls";
-test("both translations resolve all guide photos and stops to unique campus views", () => {
+Deno.test("both translations resolve all guide photos and stops to unique campus views", () => {
   expect(new Set(guides.map((g) => g.slug)).size).toBe(guides.length);
   for (const lang of ["zh", "en"]) {
     const campuses = [guiyangCampus, oldCampus].map((fn) => fn(lang, (x) => x));
@@ -22,9 +22,10 @@ test("both translations resolve all guide photos and stops to unique campus view
     }
   }
 });
-test("share URLs retain camera and language without campaign parameters", () => {
-  for (const hash of ["#landmark=lake", "#zone=life", ""])
+Deno.test("share URLs retain camera and language without campaign parameters", () => {
+  for (const hash of ["#landmark=lake", "#zone=life", ""]) {
     expect(shareUrl("https://example.org/en/tour/?source=private" + hash)).toBe(
       "https://example.org/en/tour/" + hash,
     );
+  }
 });

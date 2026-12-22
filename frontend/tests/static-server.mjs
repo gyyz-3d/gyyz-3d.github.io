@@ -31,13 +31,14 @@ export async function serve(mount = "") {
       );
       if (rooted && filename.startsWith(`${output}${sep}`)) {
         const data = await readFile(filename).catch((error) => {
-          if (!["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code))
+          if (!["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) {
             throw error;
+          }
         });
         if (data) {
           res.writeHead(200, {
-            "Content-Type":
-              mime[extname(filename)] ?? "application/octet-stream",
+            "Content-Type": mime[extname(filename)] ??
+              "application/octet-stream",
             "Content-Length": data.byteLength,
           });
           return res.end(data);
@@ -61,7 +62,7 @@ export async function serve(mount = "") {
     }
   });
   await new Promise((done, reject) =>
-    server.once("error", reject).listen(0, "127.0.0.1", done),
+    server.once("error", reject).listen(0, "127.0.0.1", done)
   );
   return { server, base: `http://127.0.0.1:${server.address().port}${mount}` };
 }

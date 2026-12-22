@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import { buildSearchIndex, searchCampus } from "../src/scenes/campus-search";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
@@ -11,11 +11,13 @@ const english = buildSearchIndex(en, [...zh].reverse());
 const ids = (query, index = chinese) =>
   searchCampus(index, query).map(({ id }) => id);
 
-test("all destinations have search terms, localized labels and ID-linked translations", () => {
-  for (const [index, local, other] of [
-    [chinese, zh, en],
-    [english, en, zh],
-  ]) {
+Deno.test("all destinations have search terms, localized labels and ID-linked translations", () => {
+  for (
+    const [index, local, other] of [
+      [chinese, zh, en],
+      [english, en, zh],
+    ]
+  ) {
     expect(ids("  ", index)).toEqual(local.map(({ id }) => id));
     for (const { label, id, parent, area, aliases } of index) {
       expect(aliases.length).toBeGreaterThan(0);
@@ -31,7 +33,7 @@ test("all destinations have search terms, localized labels and ID-linked transla
   }
 });
 
-test.each([
+Deno.test.each([
   ["  G11 · QIYI ", "courts"],
   ["yucuishan", "yucui"],
   ["山径", "yucui"],
@@ -83,7 +85,7 @@ test.each([
   expect(ids(query, english)).toEqual(ids(query));
 });
 
-test("numbered buildings require whole numbers, even in aliases", () => {
+Deno.test("numbered buildings require whole numbers, even in aliases", () => {
   for (const q of ["１栋", "一栋", "宿舍1", "1号楼", "Residence 1", "dorm-1"]) {
     expect(ids(q)).toEqual(["dorm-1"]);
   }
@@ -92,7 +94,7 @@ test("numbered buildings require whole numbers, even in aliases", () => {
   }
 });
 
-test("aliases never duplicate destinations and equal matches keep tour order", () => {
+Deno.test("aliases never duplicate destinations and equal matches keep tour order", () => {
   for (const term of ["校旗", "xiaoqi", "school flag"]) {
     for (const index of [chinese, english]) {
       expect(ids(term, index)).toEqual(["west-flags", "plaza-flags"]);

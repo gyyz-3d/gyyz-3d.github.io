@@ -33,8 +33,9 @@ async function check(browser, baseURL, name, options, run) {
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
-      if (pathname.startsWith("/campus-preview/"))
+      if (pathname.startsWith("/campus-preview/")) {
         requests.push(pathname.split("/").pop());
+      }
     });
     const expectAssets = (...files) =>
       assert.deepEqual(
@@ -285,8 +286,9 @@ async function oldCampusTour(page, expectAssets) {
 }
 
 async function overviewFailure(page, expectAssets) {
-  await page.route("**/campus-preview/" + overview[0], (route) =>
-    route.abort(),
+  await page.route(
+    "**/campus-preview/" + overview[0],
+    (route) => route.abort(),
   );
   await page.goto("/tour/");
   await page.locator('.viewer-body[data-status="failed"]').waitFor();
@@ -526,17 +528,19 @@ async function studyRoute(page, expectAssets, path) {
   }
   await visitLandmark(page, "skybridge");
   expectAssets(...overview, plaza, courts);
-  for (const id of [
-    "international",
-    "intl-gate",
-    "hall-6",
-    "international-life",
-    "intl-services",
-    "dorm-10",
-    "dorm-11",
-    "courts",
-    "entrance",
-  ]) {
+  for (
+    const id of [
+      "international",
+      "intl-gate",
+      "hall-6",
+      "international-life",
+      "intl-services",
+      "dorm-10",
+      "dorm-11",
+      "courts",
+      "entrance",
+    ]
+  ) {
     if (id === "intl-services") {
       await page.click("button[data-landmark=intl-services]");
       await page
@@ -733,18 +737,21 @@ async function levels(page, expectAssets) {
       )
       .waitFor();
     // Pins are projected on the next paint after the controls have mounted.
-    if (view === "area-life")
+    if (view === "area-life") {
       await page.locator("[data-landmark=history]").waitFor();
+    }
     if (view === "overview") await page.locator("[data-pin=life]").waitFor();
-    if (view === "residences")
+    if (view === "residences") {
       await page.locator("[data-landmark=dorm-1]").waitFor();
-    if (view === "dorm-1")
+    }
+    if (view === "dorm-1") {
       await page.locator("[data-landmark=dorm-1]").waitFor({ state: "hidden" });
+    }
   };
   const pins = page.locator("button[data-landmark]:visible");
   const visible = () =>
     pins.evaluateAll((items) =>
-      items.map((item) => item.dataset.landmark).sort(),
+      items.map((item) => item.dataset.landmark).sort()
     );
   const life = [
     "campus-supermarket",
@@ -820,11 +827,11 @@ async function pinch(page, expectAssets) {
       type,
       touchPoints: radius
         ? [-1, 1].map((side, id) => ({
-            // The first finger starts on the pin, the second on the canvas.
-            x: box.x + box.width / 2 + 8 + side * radius,
-            y: box.y + box.height / 2,
-            id,
-          }))
+          // The first finger starts on the pin, the second on the canvas.
+          x: box.x + box.width / 2 + 8 + side * radius,
+          y: box.y + box.height / 2,
+          id,
+        }))
         : [],
     });
   await send("touchStart", 22);
@@ -860,8 +867,9 @@ async function addresses(page, expectAssets) {
     }
     Object.defineProperty(navigator, "share", {
       value: async ({ url }) => {
-        if (window.shareError)
+        if (window.shareError) {
           throw new DOMException("failed", window.shareError);
+        }
         window.shared = url;
       },
     });
@@ -873,12 +881,14 @@ async function addresses(page, expectAssets) {
   await page.waitForURL("/");
   await page.goto("/tour/#zone=life");
   await at("area-life", "idle");
-  for (const [width, height] of [
-    [320, 640],
-    [375, 812],
-    [568, 320],
-    [568, 480],
-  ]) {
+  for (
+    const [width, height] of [
+      [320, 640],
+      [375, 812],
+      [568, 320],
+      [568, 480],
+    ]
+  ) {
     await page.setViewportSize({ width, height });
     await page.click("[data-tour-search]");
     const panel = await page.locator(".tour-panel").boundingBox();
@@ -974,8 +984,9 @@ async function homeFooter(page, expectAssets) {
     Object.defineProperty(navigator, "clipboard", {
       value: {
         async writeText(text) {
-          if (location.pathname === "/en/")
+          if (location.pathname === "/en/") {
             throw new Error("Permission denied");
+          }
           window.copied = text;
         },
       },
@@ -1002,10 +1013,19 @@ async function homeFooter(page, expectAssets) {
         .evaluateAll((links) => links.map((a) => a.href)),
       [
         "https://nextjs.org/",
-        "https://bun.com/",
+        "https://deno.com/",
         "https://astryx.atmeta.com/",
         "https://threejs.org/",
       ],
+    );
+    const deno = stack.getByRole("link", { name: "Deno", exact: true });
+    assert.equal(await deno.getAttribute("title"), "Deno");
+    assert.equal(await deno.getAttribute("href"), "https://deno.com/");
+    assert.equal(
+      await deno.locator("span").evaluate((icon) =>
+        getComputedStyle(icon).maskImage
+      ),
+      `url("${new URL("/stack/deno.svg", page.url())}")`,
     );
     const logos = await stack.boundingBox();
     const github = page.getByRole("link", { name: /GitHub/ });
@@ -1083,7 +1103,7 @@ async function campusSwitch(page, expectAssets) {
         "header, .campus-choice, h1, .viewer-trigger, .campus-art, footer",
       )
       .evaluateAll((elements) =>
-        elements.map((element) => element.getBoundingClientRect().toJSON()),
+        elements.map((element) => element.getBoundingClientRect().toJSON())
       );
   const menu = page.locator(".tour-menu");
   const trigger = menu.locator("summary");
@@ -1092,10 +1112,12 @@ async function campusSwitch(page, expectAssets) {
     page
       .locator(`.campus-choice [aria-current=page][href="${path}"]`)
       .waitFor();
-  for (const [path, width, height] of [
-    ["/", 1440, 900],
-    ["/en/", 320, 640],
-  ]) {
+  for (
+    const [path, width, height] of [
+      ["/", 1440, 900],
+      ["/en/", 320, 640],
+    ]
+  ) {
     await page.setViewportSize({ width, height });
     await page.goto(path);
     await page.evaluate(async () => {
@@ -1104,8 +1126,9 @@ async function campusSwitch(page, expectAssets) {
       document
         .querySelector(".campus-art")
         .addEventListener("transitionrun", (event) => {
-          if (event.propertyName === "opacity")
+          if (event.propertyName === "opacity") {
             window.artTransitions.push(event.pseudoElement);
+          }
         });
     });
     const initial = await layout();
@@ -1127,13 +1150,13 @@ async function campusSwitch(page, expectAssets) {
     await page.waitForFunction(() => /杏坛巷|Xingtan/.test(document.title));
     await page.waitForFunction(() =>
       ["::before", "::after"].every((layer) =>
-        window.artTransitions.includes(layer),
-      ),
+        window.artTransitions.includes(layer)
+      )
     );
     await page.waitForFunction(
       (path) =>
         document.querySelector("link[rel=canonical]").href ===
-        "https://gyyz-3d.github.io" + path,
+          "https://gyyz-3d.github.io" + path,
       old,
     );
     assert.equal(
@@ -1311,7 +1334,7 @@ async function firstVisit(page, expectAssets) {
   assert.equal(await notice.count(), 0);
   await page.evaluate(() => localStorage.clear());
   await page.addInitScript(() =>
-    Object.defineProperty(navigator, "doNotTrack", { value: "1" }),
+    Object.defineProperty(navigator, "doNotTrack", { value: "1" })
   );
   await page.reload();
   await page.locator(".choice-reason").waitFor();
@@ -1327,15 +1350,18 @@ async function privacy(page, expectAssets) {
     if (
       url.hostname === "cloud.umami.is" ||
       url.pathname.startsWith("/guide-images/")
-    )
+    ) {
       requests.push(url.pathname);
+    }
   });
-  for (const [home, width, height] of [
-    ["/", 1440, 900],
-    ["/old/", 390, 844],
-    ["/en/", 320, 640],
-    ["/en/old/", 1024, 768],
-  ]) {
+  for (
+    const [home, width, height] of [
+      ["/", 1440, 900],
+      ["/old/", 390, 844],
+      ["/en/", 320, 640],
+      ["/en/old/", 1024, 768],
+    ]
+  ) {
     await page.setViewportSize({ width, height });
     await page.goto(home);
     await page.evaluate(() => document.fonts.ready);
@@ -1380,7 +1406,7 @@ async function privacy(page, expectAssets) {
     await page.waitForSelector(".privacy-switch:enabled");
     assert.equal(await toggle.getAttribute("aria-checked"), "false");
     await page.addInitScript(() =>
-      Object.defineProperty(navigator, "doNotTrack", { value: "1" }),
+      Object.defineProperty(navigator, "doNotTrack", { value: "1" })
     );
     await page.reload();
     await page.waitForSelector(".choice-reason");
@@ -1447,10 +1473,12 @@ async function navigation(page) {
   await page.getByRole("link", { name: "English" }).click();
   await page.waitForURL("/en/tour/");
   await canvas.waitFor();
-  for (const [width, height] of [
-    [320, 640],
-    [740, 360],
-  ]) {
+  for (
+    const [width, height] of [
+      [320, 640],
+      [740, 360],
+    ]
+  ) {
     await page.setViewportSize({ width, height });
     await page.waitForFunction(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -1601,8 +1629,7 @@ try {
     for (const locale of ["zh", "en"]) {
       for (const createCampus of [guiyangCampus, oldCampus]) {
         const campus = createCampus(locale, String);
-        const path =
-          (locale === "zh" ? "/" : "/en/") +
+        const path = (locale === "zh" ? "/" : "/en/") +
           (campus.id === "guiyang" ? "tour/" : "old/tour/");
         await check(
           browser,
@@ -1624,13 +1651,15 @@ try {
           hasTouch: mobile,
           isMobile: mobile,
         };
-        for (const [name, route] of [
-          ["sports", sportsRoute],
-          ["hill to lake", hillRoute],
-          ["north campus life", northRoute],
-          ["west to Mofan", westRoute],
-          ["Central Square to teaching courts", studyRoute],
-        ]) {
+        for (
+          const [name, route] of [
+            ["sports", sportsRoute],
+            ["hill to lake", hillRoute],
+            ["north campus life", northRoute],
+            ["west to Mofan", westRoute],
+            ["Central Square to teaching courts", studyRoute],
+          ]
+        ) {
           await check(
             browser,
             base,

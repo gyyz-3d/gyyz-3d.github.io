@@ -66,7 +66,7 @@ async function visit(browser, baseURL, mobile, capture, old = false) {
   });
   try {
     await context.addInitScript(() =>
-      localStorage.setItem("campus-statistics", "no"),
+      localStorage.setItem("campus-statistics", "no")
     );
     await context.addInitScript(observeViewer);
     const page = await context.newPage();
@@ -79,7 +79,7 @@ async function visit(browser, baseURL, mobile, capture, old = false) {
           const response = await route.fetch();
           const bytes = Number(response.headers()["content-length"]);
           await new Promise((resolve) =>
-            setTimeout(resolve, 50 + (bytes * 8) / 10_000),
+            setTimeout(resolve, 50 + (bytes * 8) / 10_000)
           );
           await route.fulfill({ response });
         },
@@ -116,17 +116,19 @@ async function visit(browser, baseURL, mobile, capture, old = false) {
       await shot("sculpture");
     }
     // Search crosses visitor areas without resetting the decoded model cache.
-    for (const [id, query] of [
-      ["east", "小田径场"],
-      ["basketball", "篮球场"],
-      ["west", "大田径场"],
-      ["history", "校史墙与模范门"],
-      ["mofan", "模范门"],
-      ["intl-services", "国际部超市"],
-      ["intl-gate", "国际部门廊"],
-      ["dezhong", "德忠楼"],
-      ["east", "小田径场"],
-    ]) {
+    for (
+      const [id, query] of [
+        ["east", "小田径场"],
+        ["basketball", "篮球场"],
+        ["west", "大田径场"],
+        ["history", "校史墙与模范门"],
+        ["mofan", "模范门"],
+        ["intl-services", "国际部超市"],
+        ["intl-gate", "国际部门廊"],
+        ["dezhong", "德忠楼"],
+        ["east", "小田径场"],
+      ]
+    ) {
       await click("[data-tour-search]");
       await page.getByRole("combobox").fill(query);
       await click(`[data-result=${id}]`);
@@ -148,12 +150,14 @@ try {
   try {
     console.log(delayed ? "Local + GLB delay (10 Mbit/s, 50 ms)" : "Local");
     for (const mobile of [false, true]) {
-      for (const path of [
-        "/",
-        "/guides/nanming-lake/",
-        "/old/",
-        "/guides/xingtan-memory/",
-      ]) {
+      for (
+        const path of [
+          "/",
+          "/guides/nanming-lake/",
+          "/old/",
+          "/guides/xingtan-memory/",
+        ]
+      ) {
         const timings = [];
         for (let n = 0; n < runs; n++) {
           const page = await browser.newPage({
@@ -184,8 +188,9 @@ try {
       for (const old of [false, true]) {
         console.log(old ? "Xingtan" : "Guanshanhu");
         const samples = [];
-        for (let i = 0; i < runs; i++)
+        for (let i = 0; i < runs; i++) {
           samples.push(await visit(browser, base, mobile, false, old));
+        }
         console.log(
           mobile ? "Mobile" : "Desktop",
           "medians over",
@@ -195,12 +200,13 @@ try {
         console.table(
           samples[0].map((row, index) => {
             for (const trial of samples) {
-              for (const key of ["view", "backend", "requests", "modelBytes"])
+              for (const key of ["view", "backend", "requests", "modelBytes"]) {
                 assert.equal(
                   trial[index][key],
                   row[key],
                   `Inconsistent ${key} at ${row.view}`,
                 );
+              }
             }
             const median = (key) => {
               const values = samples

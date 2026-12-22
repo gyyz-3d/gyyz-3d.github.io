@@ -9,8 +9,9 @@ export function ThemeToggle({ zh }: { zh: boolean }) {
       type="button"
       onClick={() => {
         const root = document.documentElement;
-        const theme =
-          getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
+        const theme = getComputedStyle(root).colorScheme === "dark"
+          ? "light"
+          : "dark";
         root.dataset.campusTheme = theme;
         try {
           localStorage.setItem("campus-theme", theme);

@@ -1,28 +1,29 @@
 [workspace]
 name = "gyyz-3d"
 license-file = "LICENSE"
-channels = ["conda-forge", "https://prefix.dev/github-releases"]
+channels = ["https://prefix.dev/github-releases", "conda-forge"]
 platforms = ["osx-arm64", "linux-64"]
 
 [dependencies]
 python = "3.13.*"
-bun = { version = "==1.5.0", channel = "https://prefix.dev/github-releases" }
+deno = ">=2.9.8,<2.10"
 
 [tasks]
-setup = { cmd = "bun install --frozen-lockfile", cwd = "frontend" }
-generate-wechat-qr = { cmd = "bun run generate-wechat-qr", cwd = "frontend" }
-dev = { cmd = "bun run dev", cwd = "frontend" }
+setup = { cmd = "deno install --frozen", cwd = "frontend" }
+generate-wechat-qr = { cmd = "deno task generate-wechat-qr", cwd = "frontend" }
+dev = { cmd = "deno task dev", cwd = "frontend" }
 render = "python -B 3d-render/build.py"
-poster = { cmd = "bun run poster", cwd = "frontend" }
-build = { cmd = "bun run build", cwd = "frontend" }
-test = { cmd = "bun test", cwd = "frontend" }
-_typecheck = { cmd = "bun check", cwd = "frontend" }
-fmt = { cmd = "bun fmt", cwd = "frontend" }
-_fmt-check = { cmd = "bun fmt --check", cwd = "frontend" }
-lint = { cmd = "bun lint", cwd = "frontend" }
+poster = { cmd = "deno task poster", cwd = "frontend" }
+build = { cmd = "deno task build", cwd = "frontend" }
+test = { cmd = "deno task test", cwd = "frontend" }
+_typecheck = { cmd = "deno task typecheck", cwd = "frontend" }
+fmt = { cmd = "deno fmt", cwd = "frontend" }
+_fmt-check = { cmd = "deno fmt --check", cwd = "frontend" }
+lint = { cmd = "deno task lint", cwd = "frontend" }
 check = { depends-on = ["_typecheck", "lint", "_fmt-check", "test"] }
-browser = { cmd = "bun --bun x playwright install chromium", cwd = "frontend" }
-verify-assets = { cmd = "bun run test:export", cwd = "frontend" }
-e2e = { cmd = "bun run test:e2e", cwd = "frontend", depends-on = ["build"] }
-benchmark = { cmd = "bun scripts/benchmark-campus.mjs", cwd = "frontend", depends-on = ["build"] }
-benchmark-flights = { cmd = "bun scripts/benchmark-flights.mjs", cwd = "frontend", depends-on = ["build"] }
+browser = { cmd = "deno run -A npm:playwright install chromium", cwd = "frontend" }
+verify-assets = { cmd = "deno task test:export", cwd = "frontend" }
+_test-e2e = { cmd = "deno task test:e2e", cwd = "frontend" }
+e2e = { depends-on = ["build", "_test-e2e"] }
+benchmark = { cmd = "deno run -A scripts/benchmark-campus.mjs", cwd = "frontend", depends-on = ["build"] }
+benchmark-flights = { cmd = "deno run -A scripts/benchmark-flights.mjs", cwd = "frontend", depends-on = ["build"] }

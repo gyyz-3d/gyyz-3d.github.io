@@ -14,8 +14,8 @@ platforms:
 environments:
   default:
     channels:
-    - url: https://conda.anaconda.org/conda-forge/
     - url: https://prefix.dev/github-releases/
+    - url: https://conda.anaconda.org/conda-forge/
     packages:
       linux-64:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -23,8 +23,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_10.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_10.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libmpdec-4.0.0-hb03c661_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libpython-3.13.18-hd51c5da_101_cp313.conda
@@ -40,7 +40,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.13-9_cp313.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - conda: https://prefix.dev/github-releases/linux-64/bun-1.5.0-hb0f4dca_0.conda
+      - conda: https://prefix.dev/github-releases/linux-64/deno-2.9.8-hb0f4dca_0.conda
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.13-9_cp313.conda
@@ -58,7 +58,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/python-3.13.18-h7ab1b9b_101_cp313.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-hf868849_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
-      - conda: https://prefix.dev/github-releases/osx-arm64/bun-1.5.0-h60d57d3_0.conda
+      - conda: https://prefix.dev/github-releases/osx-arm64/deno-2.9.9-h60d57d3_0.conda
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -128,32 +128,30 @@ packages:
     - libffi >=3.7.0,<3.8.0a0
   size: 68004
   timestamp: 1787753412298
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
-  sha256: 95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618
-  md5: 0301913580532546d44d35f917044f76
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_10.conda
+  sha256: 33ebbb8512f7df4586553b20f8b3639cb7c317eff04f77157a24d5c5d9b7f108
+  md5: dbef2e45329b079f4d861b667eb59146
   depends:
   - __glibc >=2.17,<3.0.a0
   - _openmp_mutex >=4.5
   constrains:
-  - libgcc-ng ==16.2.0=*_8
-  - libgomp 16.2.0 he0feb66_8
+  - libgcc-ng ==16.2.0=*_10
+  - libgomp 16.2.0 he0feb66_10
   license: GPL-3.0-only WITH GCC-exception-3.1
-  license_family: GPL
   run_exports: {}
-  size: 1059928
-  timestamp: 1797026972308
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
-  sha256: 66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd
-  md5: 67bdb8e76d3bec81156cb2c710969894
+  size: 1060938
+  timestamp: 1797949340256
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_10.conda
+  sha256: 8f10809bcc745bca927dabc57eac358045e22aa1382a07af40253d2c55b9dfd8
+  md5: bf4c46a4dd4a9451faa0829433aa37ca
   depends:
   - __glibc >=2.17,<3.0.a0
   license: GPL-3.0-only WITH GCC-exception-3.1
-  license_family: GPL
   run_exports:
     strong:
     - _openmp_mutex >=4.5
-  size: 641820
-  timestamp: 1797026921317
+  size: 645351
+  timestamp: 1797949289479
 - conda: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda
   sha256: 1c8eed71afb44eb91bb021853327bf9ae32d42087cb099a2af129000b1cebabb
   md5: 80a9f8c93cdc9aa695506875239d04b7
@@ -541,19 +539,19 @@ packages:
     - tk >=8.6.13,<8.7.0a0
   size: 3342183
   timestamp: 1787272852357
-- conda: https://prefix.dev/github-releases/linux-64/bun-1.5.0-hb0f4dca_0.conda
-  sha256: 01b72442f54ee4f712058e50f25613c82d9b41e98a2824c0296e432cf291c07f
-  md5: 657701509f32c845cf34cf0e906e4d62
-  attestations_sha256: dd777931486c9d15ee9b573392cf3025004eb45dd49c6213afa2127a110f5b0d
-  license: NOASSERTION
+- conda: https://prefix.dev/github-releases/linux-64/deno-2.9.8-hb0f4dca_0.conda
+  sha256: 5cc1e8513a1e782519763348a7c595c63d3b05ae2ff5f24d50c55b72e7e1096f
+  md5: 6c19b0cd886562939b520ad0877a8c8b
+  attestations_sha256: a2947d61ec6afc465b409d71ced1b0300e8e7b4704d39f5aa607e0849f9d438d
+  license: MIT
   run_exports: {}
-  size: 62950939
-  timestamp: 1797675284713
-- conda: https://prefix.dev/github-releases/osx-arm64/bun-1.5.0-h60d57d3_0.conda
-  sha256: b6840459609b127406dc222caa0f2cf7a76421fa3266dc723927e157ca465f80
-  md5: 21bc17e63516ea09d319326382bd9746
-  attestations_sha256: c595187a65e1b7e38aaeab9603ea5a8d36d0887f5d14b609fefe294dab1a33c5
-  license: NOASSERTION
+  size: 35712220
+  timestamp: 1793111316454
+- conda: https://prefix.dev/github-releases/osx-arm64/deno-2.9.9-h60d57d3_0.conda
+  sha256: 10327d4ab4d5b62da572d4c2773e514b4db5e9d90aad62346fd0868362c84457
+  md5: cc4f49bd66a05ac7825a914b25dd64dc
+  attestations_sha256: 9627a559ba2bcccf5a7c11d9041ba912593255659fbb3a3f64a09c6edc379f83
+  license: MIT
   run_exports: {}
-  size: 56921282
-  timestamp: 1797675261414
+  size: 35275711
+  timestamp: 1796984432422

@@ -1,10 +1,10 @@
-import { beforeAll, expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import { readFileSync, statSync } from "node:fs";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldZones, zones } from "./campus-assets.mjs";
 
-test("Guiyang has five localized areas and 63 stops sharing twelve detail assets", () => {
+Deno.test("Guiyang has five localized areas and 63 stops sharing twelve detail assets", () => {
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
@@ -34,13 +34,15 @@ test("Guiyang has five localized areas and 63 stops sharing twelve detail assets
       if (stop.area === "east") expect(stop.zone).toBe("east-sport");
       else expect(stop.zone).not.toBe("east-sport");
       if (stop.area === "west") expect(stop.zone).toBe("sport");
-      if (["history", "history-wall", "mofan"].includes(stop.id))
+      if (["history", "history-wall", "mofan"].includes(stop.id)) {
         expect(stop.zone).toBe("history");
+      }
       if (stop.area === "intl") expect(stop.zone).toBe("intl");
     }
     for (const stop of campus.landmarks) {
-      if (["lake", "faculty-residence"].includes(stop.id))
+      if (["lake", "faculty-residence"].includes(stop.id)) {
         expect(stop.zone).toBe("north");
+      }
       if (
         [
           "dining",
@@ -50,15 +52,18 @@ test("Guiyang has five localized areas and 63 stops sharing twelve detail assets
           "campus-supermarket",
           "zhongshan-gate",
         ].includes(stop.id)
-      )
+      ) {
         expect(stop.zone).toBe("services");
+      }
       if (stop.id === "changhong-boya") expect(stop.zone).toBe("boya");
-      if (stop.id === "residences" || stop.parent === "residences")
+      if (stop.id === "residences" || stop.parent === "residences") {
         expect(stop.zone).toBe("residences");
+      }
       if (
         ["yucui", "science", "music", "library", "centenary"].includes(stop.id)
-      )
+      ) {
         expect(stop.zone).toBe("hill");
+      }
     }
     const garden = campus.landmarks.filter((v) => v.zone === "garden");
     expect(garden.map((v) => v.id)).toEqual([
@@ -171,21 +176,25 @@ test("Guiyang has five localized areas and 63 stops sharing twelve detail assets
       expect(stop.anchor).toHaveLength(3);
       expect(stop.anchor.every(Number.isFinite)).toBe(true);
       expect(stop.url).toBe(path(`/campus-preview/guiyang-${stop.zone}.glb`));
-      for (const { target, offset, span } of [
-        stop,
-        stop.closeup,
-        stop.yard,
-        stop.gate,
-      ].filter(Boolean)) {
+      for (
+        const { target, offset, span } of [
+          stop,
+          stop.closeup,
+          stop.yard,
+          stop.gate,
+        ].filter(Boolean)
+      ) {
         expect([...target, ...offset, span].every(Number.isFinite)).toBe(true);
         expect(span).toBeGreaterThan(0);
       }
     }
   }
-  for (const [
-    i,
-    { label, description, closeup, yard, gate, pinLabel, ...view },
-  ] of en.landmarks.entries()) {
+  for (
+    const [
+      i,
+      { label, description, closeup, yard, gate, pinLabel, ...view },
+    ] of en.landmarks.entries()
+  ) {
     const {
       label: translated,
       description: text,
@@ -196,13 +205,14 @@ test("Guiyang has five localized areas and 63 stops sharing twelve detail assets
       ...localizedView
     } = zh.landmarks[i];
     if (pinLabel) expect(caption).not.toBe(pinLabel);
-    if (gate)
+    if (gate) {
       expect(entrance).toEqual({
         ...gate,
         label: "看门廊",
         title: "国际部入口连廊",
         description: expect.any(String),
       });
+    }
     if (yard) expect(court).toEqual({ ...yard, label: "看球场" });
     if (closeup) {
       expect(detail).toEqual({ ...closeup, label: expect.any(String) });
@@ -221,7 +231,7 @@ const campuses = [
 const fixture = (prefix, name) =>
   new URL(`../public/campus-preview/${prefix}-${name}`, import.meta.url);
 
-beforeAll(() => MeshoptDecoder.ready);
+await MeshoptDecoder.ready;
 
 const budgets = JSON.parse(
   readFileSync(
@@ -287,7 +297,7 @@ function readModel(prefix, name) {
 }
 
 for (const [prefix, details] of campuses) {
-  test.each(details)(
+  Deno.test.each(details)(
     `${prefix} %s detail replaces its overview group within budget`,
     (zone) => {
       const { model } = readModel(prefix, zone);
@@ -296,7 +306,7 @@ for (const [prefix, details] of campuses) {
   );
 }
 
-test.each(campuses)(
+Deno.test.each(campuses)(
   "%s keeps the authored hero camera and fits scene budgets",
   (prefix, details) => {
     const { model, glb, jsonEnd } = readModel(prefix, "yizhong");
@@ -325,11 +335,12 @@ test.each(campuses)(
       expect(model.accessors[sampler.input].max).toEqual([4]);
       expect(model.nodes[channel.target.node]).toBe(hero);
       const accessor = model.accessors[sampler.output];
-      const start =
-        jsonEnd + 8 + model.bufferViews[accessor.bufferView].byteOffset;
+      const start = jsonEnd + 8 +
+        model.bufferViews[accessor.bufferView].byteOffset;
       return (key) =>
-        Array.from({ length: width }, (_, i) =>
-          glb.readFloatLE(start + 4 * (key * width + i)),
+        Array.from(
+          { length: width },
+          (_, i) => glb.readFloatLE(start + 4 * (key * width + i)),
         );
     };
     for (const channel of clip.channels) {
@@ -345,7 +356,7 @@ test.each(campuses)(
   },
 );
 
-test("only international residences use labels 10 and 11", () => {
+Deno.test("only international residences use labels 10 and 11", () => {
   const campus = guiyangCampus("zh", (url) => url);
   const addresses = new Map(
     campus.landmarks.filter((v) => v.dorms).map((v) => [v.id, v.dorms]),

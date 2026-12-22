@@ -1,13 +1,16 @@
-import { test, expect } from "bun:test";
-import { payload, allowed, track } from "../src/analytics";
-test("analytics only recognizes public paths, never untrusted fragments or params", () => {
-  for (const path of [
-    "/tour/?q=student",
-    "/old/#landmark=old-main",
-    "/guides/unknown/",
-    "/people/name/",
-  ])
+import { expect } from "@std/expect";
+import { allowed, payload, track } from "../src/analytics";
+Deno.test("analytics only recognizes public paths, never untrusted fragments or params", () => {
+  for (
+    const path of [
+      "/tour/?q=student",
+      "/old/#landmark=old-main",
+      "/guides/unknown/",
+      "/people/name/",
+    ]
+  ) {
     expect(payload("page_view", path)).toBeUndefined();
+  }
   const page = payload("page_view", "/en/old/");
   expect(page.referrer).toBe("");
   expect(page.name).toBeUndefined();
