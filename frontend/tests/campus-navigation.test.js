@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import {
   OrthographicCamera,
   PerspectiveCamera,
@@ -19,7 +19,7 @@ import { guiyangCampus } from "../src/scenes/guiyang-campus";
 const { landmarks } = guiyangCampus("zh", (url) => url);
 const stop = (id) => landmarks.find((item) => item.id === id);
 
-test("every campus stop has a return route and is reachable from the gate", () => {
+Deno.test("every campus stop has a return route and is reachable from the gate", () => {
   const reached = new Set(["entrance"]);
   for (const id of reached) {
     expect(neighbors.get(id).size).toBeGreaterThanOrEqual(2);
@@ -38,7 +38,7 @@ test("every campus stop has a return route and is reachable from the gate", () =
   expect(neighbors.get("courts").has("senxun")).toBe(true);
 });
 
-test("turning the camera rotates the ground bearing, including for places behind the eye", () => {
+Deno.test("turning the camera rotates the ground bearing, including for places behind the eye", () => {
   const aim = new Vector3(0, 0, 0);
   for (const camera of [new PerspectiveCamera(), new OrthographicCamera()]) {
     camera.position.set(0, 20, 30);
@@ -51,15 +51,17 @@ test("turning the camera rotates the ground bearing, including for places behind
   }
 });
 
-test("edge buttons stay inside a short phone view and clear other controls", () => {
+Deno.test("edge buttons stay inside a short phone view and clear other controls", () => {
   const occupied = [
     { x: 24, y: 24, w: 22, h: 22 },
     { x: 300, y: 96, w: 22, h: 22 },
   ];
   for (const angle of [0, 0.1, -Math.PI / 2, Math.PI]) {
     const box = edgePosition(angle, 325, 122, occupied);
-    expect(box.x).toBeWithin(22, 303);
-    expect(box.y).toBeWithin(22, 100);
+    expect(box.x).toBeGreaterThanOrEqual(22);
+    expect(box.x).toBeLessThan(303);
+    expect(box.y).toBeGreaterThanOrEqual(22);
+    expect(box.y).toBeLessThan(100);
     for (const { x, y } of occupied) {
       expect(
         Math.max(Math.abs(box.x - x), Math.abs(box.y - y)),
@@ -75,7 +77,7 @@ async function load(name) {
     import.meta.url,
   );
   const { scene } = await loadModel(
-    Promise.resolve(new Response(Bun.file(file))),
+    Deno.readFile(file).then((bytes) => new Response(bytes)),
     new AbortController().signal,
     () => {},
   );
@@ -83,7 +85,7 @@ async function load(name) {
   return scene;
 }
 
-test("Dezhong's paired windows stay recessed below both rooflines in both models", async () => {
+Deno.test("Dezhong's paired windows stay recessed below both rooflines in both models", async () => {
   const c = Math.cos(0.075),
     s = Math.sin(0.075);
   // Sample the masonry between floors and the roof behind each railing.
@@ -110,7 +112,7 @@ test("Dezhong's paired windows stay recessed below both rooflines in both models
   }
 });
 
-test("the Yiqun passage and the road under the glass walkway remain open at both levels", async () => {
+Deno.test("the Yiqun passage and the road under the glass walkway remain open at both levels", async () => {
   const overview = await load("yizhong");
   for (
     const [name, x, z, yaw, height, halfWidth, length] of [
@@ -140,7 +142,7 @@ test("the Yiqun passage and the road under the glass walkway remain open at both
   }
 });
 
-test("secondary gates keep the drive clear and replace both piers at the same position", async () => {
+Deno.test("secondary gates keep the drive clear and replace both piers at the same position", async () => {
   const overview = await load("yizhong");
   for (
     const [id, x, y, z, yaw] of [
@@ -176,7 +178,7 @@ test("secondary gates keep the drive clear and replace both piers at the same po
   }
 });
 
-test("the moon gate stays open and garden sightlines clear the foliage in both models", async () => {
+Deno.test("the moon gate stays open and garden sightlines clear the foliage in both models", async () => {
   for (const name of ["yizhong", "garden"]) {
     const model = await load(name);
     // A clear passage under the arch, bordered by solid plaster and a lintel.
@@ -236,7 +238,7 @@ test("the moon gate stays open and garden sightlines clear the foliage in both m
   }
 });
 
-test("northern close-ups keep signs, the bronze and the opposite bank in view", async () => {
+Deno.test("northern close-ups keep signs, the bronze and the opposite bank in view", async () => {
   const overview = await load("yizhong");
   const zones = new Map();
   function firstHit(active, pose, point) {
@@ -281,7 +283,7 @@ test("northern close-ups keep signs, the bronze and the opposite bank in view", 
   }
 });
 
-test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
+Deno.test("the real Yiqun facade blocks the academy, including during the detail swap", async () => {
   const model = await load("yizhong");
   const plaza = await load("plaza");
   const { target, offset } = stop("admin");
@@ -298,7 +300,7 @@ test("the real Yiqun facade blocks the academy, including during the detail swap
   expect(project(model, plaza)).toBeUndefined();
 });
 
-test("only the selected group exposes child pins, regardless of adjacency or lens", () => {
+Deno.test("only the selected group exposes child pins, regardless of adjacency or lens", () => {
   const childPins = landmarks.filter((pin) => pin.parent);
   for (const pin of childPins) {
     expect(showPin(pin)).toBe(false);
@@ -315,7 +317,7 @@ test("only the selected group exposes child pins, regardless of adjacency or len
   expect(showPin(stop("residences"), "life", stop("dorm-1"))).toBe(false);
 });
 
-test("zoom changes only one level and leaves a neutral range around the new pose", () => {
+Deno.test("zoom changes only one level and leaves a neutral range around the new pose", () => {
   expect(zoomDestination(1.6, undefined, undefined, "life")).toBeUndefined();
   expect(zoomDestination(2, undefined, undefined, "life")).toBe("area-life");
   expect(zoomDestination(2, "life", undefined, "residences")).toBe(

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import { OrthographicCamera, PerspectiveCamera, Vector3 } from "three/webgpu";
 import { fly, framing } from "../src/scenes/campus-flight";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
@@ -15,7 +15,7 @@ function frame(pose) {
   return framing(camera, aim);
 }
 
-test("campus flights clear nearby roofs and trees before moving sideways", () => {
+Deno.test("campus flights clear nearby roofs and trees before moving sideways", () => {
   for (
     const [aerial, close] of [
       [stop("international"), stop("international").gate],
@@ -77,7 +77,7 @@ test("campus flights clear nearby roofs and trees before moving sideways", () =>
   }
 });
 
-test("both storefront approaches stay in the forecourt below the roofline", () => {
+Deno.test("both storefront approaches stay in the forecourt below the roofline", () => {
   const building = frame(stop("intl-services"));
   const doors = frame(stop("intl-services").closeup);
   for (
@@ -100,7 +100,7 @@ test("both storefront approaches stay in the forecourt below the roofline", () =
   }
 });
 
-test("the portrait is a short orbit in front of the bronze in both directions", () => {
+Deno.test("the portrait is a short orbit in front of the bronze in both directions", () => {
   const statue = stop("li-duanfen");
   const front = frame(statue),
     portrait = frame(statue.closeup);

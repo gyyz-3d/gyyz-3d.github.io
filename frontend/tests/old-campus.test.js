@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import { fragment, readView } from "../src/scenes/campus-address";
 import {
   neighbors,
@@ -35,7 +35,7 @@ const byArea = {
 const stops = Object.values(byArea).flat();
 const ids = (views) => views.map(({ id }) => id);
 
-test("Xingtan Lane keeps the same four areas, 17 stops and cameras across locales", () => {
+Deno.test("Xingtan Lane keeps the same four areas, 17 stops and cameras across locales", () => {
   for (const campus of [zh, en]) {
     expect(campus.id).toBe("xingtan");
     expect(campus.model).toBe(path("/campus-preview/xingtan-yizhong.glb"));
@@ -84,7 +84,7 @@ test("Xingtan Lane keeps the same four areas, 17 stops and cameras across locale
   }
 });
 
-test("four old campus stops offer two distinct angles, including the lightwell", () => {
+Deno.test("four old campus stops offer two distinct angles, including the lightwell", () => {
   for (const campus of [zh, en]) {
     const pairs = campus.landmarks.filter(({ yard }) => yard);
     expect(ids(pairs)).toEqual([
@@ -104,7 +104,7 @@ test("four old campus stops offer two distinct angles, including the lightwell",
   }
 });
 
-test("all old campus links are reversible and stay on the bridge's connected route", () => {
+Deno.test("all old campus links are reversible and stay on the bridge's connected route", () => {
   const reached = new Set(["yizhong-bridge"]);
   for (const id of reached) {
     const links = neighbors.get(id);
@@ -118,7 +118,7 @@ test("all old campus links are reversible and stay on the bridge's connected rou
   expect([...reached].sort()).toEqual([...stops].sort());
 });
 
-test("area pins reveal top-level stops before the bridge and fountain reveal their children", () => {
+Deno.test("area pins reveal top-level stops before the bridge and fountain reveal their children", () => {
   const children = zh.landmarks.filter((pin) => pin.parent);
   expect(children.map(({ id, parent }) => [id, parent])).toEqual([
     ["bridge-deck", "yizhong-bridge"],
@@ -144,7 +144,7 @@ test("area pins reveal top-level stops before the bridge and fountain reveal the
   }
 });
 
-test("shared links survive language changes and foreign campus fragments reset to overview", () => {
+Deno.test("shared links survive language changes and foreign campus fragments reset to overview", () => {
   expect(fragment("area-river")).toBe("#zone=river");
   expect(fragment("old-fruit")).toBe("#landmark=old-fruit");
   const views = (campus) => [
@@ -161,7 +161,7 @@ test("shared links survive language changes and foreign campus fragments reset t
   }
 });
 
-test("old names, pinyin and alternate labels resolve within the active campus", () => {
+Deno.test("old names, pinyin and alternate labels resolve within the active campus", () => {
   for (
     const [local, other] of [
       [zh, en],

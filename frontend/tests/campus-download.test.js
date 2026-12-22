@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import { downloadModel } from "../src/scenes/campus-download";
 
 const stream = (headers) => {
@@ -12,7 +12,7 @@ const stream = (headers) => {
   return Promise.resolve(new Response(body, { headers }));
 };
 
-test("the early response is read once with progress against the wire length", async () => {
+Deno.test("the early response is read once with progress against the wire length", async () => {
   const updates = [];
   const bytes = await downloadModel(
     stream({ "Content-Length": "4" }),
@@ -24,7 +24,7 @@ test("the early response is read once with progress against the wire length", as
   expect(updates[0]).toBeUndefined();
 });
 
-test("encoded responses do not compare decoded bytes to a compressed length", async () => {
+Deno.test("encoded responses do not compare decoded bytes to a compressed length", async () => {
   const updates = [];
   const bytes = await downloadModel(
     stream({ "Content-Length": "2", "Content-Encoding": "gzip" }),
@@ -35,7 +35,7 @@ test("encoded responses do not compare decoded bytes to a compressed length", as
   expect(updates).toEqual([{ phase: "download" }]);
 });
 
-test("a truncated or cancelled response cannot reach the decoder", async () => {
+Deno.test("a truncated or cancelled response cannot reach the decoder", async () => {
   const abort = new AbortController();
   const source = stream({ "Content-Length": "8" });
   await expect(downloadModel(source, abort.signal, () => {})).rejects.toThrow(

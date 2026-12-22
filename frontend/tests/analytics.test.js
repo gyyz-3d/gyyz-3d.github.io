@@ -1,6 +1,6 @@
-import { expect, test } from "bun:test";
+import { expect } from "@std/expect";
 import { allowed, payload, track } from "../src/analytics";
-test("analytics only recognizes public paths, never untrusted fragments or params", () => {
+Deno.test("analytics only recognizes public paths, never untrusted fragments or params", () => {
   for (
     const path of [
       "/tour/?q=student",
