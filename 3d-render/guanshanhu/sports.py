@@ -216,12 +216,39 @@ def bleachers(m, s, detail):
             height = y
         m.quad((rear, 0, a), (rear, height, a), (rear, height, b), (rear, 0, b), SHADOW)
     if detail:
+        if not east:
+            west_deck(m, front, deck, gap)
         for x, h, span in ((front, deck, gap), (rear, height, end)):
+            if not east and x == front:
+                continue
             for y in (h + 0.5, h + 1.02):
                 m.box(x, y, 0, 0.09, 0.08, span * 2, SLATE)
             for j in range(-int(span), int(span) + 1, 2):
                 floor = deck if abs(j) <= gap else h
                 picket(m, x, (floor + h + 1) / 2, j, 0.09, h + 1 - floor, STEEL)
+
+
+def west_deck(m, front, deck, gap):
+    """Orange fascia and bowed white guardrail visible in the 2017 parade."""
+    # Run the orange apron into a darker recessed toe above the turf.
+    for lo, hi, a, b, shade in (
+        (0.18, 0.62, 0.02, 0.4, "#994524"),
+        (0.62, 1.24, 0.4, 0.78, "#c76b27"),
+        (1.24, deck, 0.78, 0.86, "#ed933a"),
+    ):
+        m.quad((front + a, lo, -gap), (front + a, lo, gap),
+               (front + b, hi, gap), (front + b, hi, -gap), shade)
+        for z in (-gap, gap):
+            m.quad((front, lo, z), (front + a, lo, z), (front + b, hi, z), (front, hi, z), shade)
+    rect(m, front + 0.43, deck + 0.028, 0, 0.86, gap * 2, PAVING)
+    for i in range(17):
+        z = gap * (i / 8 - 1)
+        for h, x, lift, dx in ((0, 0.79, 0.58, 0.18), (0.58, 0.97, 0.56, -0.1)):
+            m.quad((front + x, deck + h, z - 0.063), (front + x, deck + h, z + 0.063),
+                   (front + x + dx, deck + h + lift, z + 0.063),
+                   (front + x + dx, deck + h + lift, z - 0.063), WHITE)
+    for x, h in ((0.83, 0.16), (0.92, 0.42), (0.95, 0.68), (0.91, 0.92), (0.87, 1.14)):
+        m.box(front + x, deck + h, 0, 0.095, 0.086, 2 * gap, WHITE)
 
 
 def truss(m, line, depth, color):
@@ -329,6 +356,16 @@ def west_shelter(m, detail):
                     truss(m, arch(z, h, rise), 0.29, trim)
                 y = h + 0.92 * rise
                 m.quad((-54, h - 2.3, z), (-51, y, z), (-51, y - 0.26, z), (-54, h - 2.56, z), SLATE)
+        if detail:
+            # Long purlins underneath the arches. Keep the central bay blue.
+            for x, y, _ in arch(0, h, rise)[1:-1:2]:
+                m.box(x, y - 0.18, (a + b) / 2, 0.12, 0.16, abs(b - a), trim)
+            if not sign:
+                for j in range(n):
+                    x, y, _ = left[j]
+                    u, v, _ = left[j + 1]
+                    m.quad((x, y - 0.05, a), (x, y - 0.05, b),
+                           (u, v - 0.05, b), (u, v - 0.05, a), "#2c4f82")
         for edge in (left, right):
             for (x, y, z), (u, v, _) in pairwise(edge):
                 m.quad((x, y, z), (u, v, z), (u, v - 0.34, z), (x, y - 0.34, z), trim)
@@ -572,6 +609,28 @@ def track_flag(m, detail):
                 m.tri(star[1], star[i], star[i + 2], "#ffde4d")
 
 
+def floodlight(f, detail):
+    """Paired banks of round lamps on a tapered mast facing the field."""
+    if not detail:
+        f.box(0, 8.65, 0, 0.2, 17.22, 0.2, STEEL)
+        f.box(0, 17.2, 0, 2.04, 1.16, 0.16, SLATE)
+        return
+
+    def mast(y, r):
+        return [(r * cos(i * pi / 3), y, r * sin(i * pi / 3)) for i in range(6)]
+
+    join(f, mast(0.1, 0.19), mast(17.64, 0.085), STEEL)
+    f.box(0, 0.36, 0, 0.64, 0.56, 0.64, "#a39f92")
+    for y in (16.86, 17.52):
+        f.box(0, y, 0, 1.84, 0.13, 0.14, SLATE)
+        for x in (-0.74, 0, 0.74):
+            rim = [(x + 0.31 * cos(tau * i / 8), y + 0.31 * sin(tau * i / 8), 0.41) for i in range(8)]
+            join(f, [(a, b, 0.06) for a, b, _ in rim], rim, "#647583")
+            for i in range(2, 8):
+                f.tri(rim[0], rim[i - 1], rim[i], "#f5ebce")
+                f.tri(*[(a, b, 0.06) for a, b, _ in (rim[0], rim[i], rim[i - 1])], SLATE)
+
+
 def daxia_north(m, detail):
     """Track photograph. Repeat the visible window rhythm across the centre."""
     brick, white, frame = "#bd4b32", "#fffbf5", "#192b3f"
@@ -638,16 +697,23 @@ def daxia_north(m, detail):
         for i in range(-160, 161):
             if i % 16:
                 panel(m, 4.3 * i / 16, 0.91, 26, 0.06, 1.16, SLATE)
+        # Sills, recessed window heads and the top reveal in the flagpole view.
+        for y in (5.06, 11.22, 15.16):
+            m.box(0, y, 22.91, 36.4, 0.14, 0.32, "#933723")
+        m.box(0, 17.44, 22.83, 68.65, 0.15, 0.38, "#863825")
+        for i in range(-8, 9):
+            panel(m, i * 3.95, 16.38, 22.865, 0.047, 1.98, "#baafa1")
+        for sign in (-1, 1):
+            for x in (19.75, 23.41):
+                for y in (2.14, 3.62, 7.1, 9.3, 11.4, 13.58):
+                    panel(m, sign * x, y, 22.91, 0.62, 0.085, frame)
+            for x in (18.44, 28.47):
+                m.box(sign * x, 8.04, 22.96, 0.13, 15.13, 0.18, "#923c29")
+            m.box(sign * 31.42, 13.89, 23, 5.75, 0.18, 0.34, white)
+            for i in range(1, 5):
+                panel(m, sign * 31.42, 13.89 + 0.28 * i, 22.91, 5.55, 0.035, "#b9b4ac")
     for s in (-1, 1):
-        flood = Frame(m, s * 38, 32, s * pi / 4)
-        flood.box(0, 8.65, 0, 0.18, 17.22, 0.18, STEEL)
-        flood.box(0, 17.2, 0, 2, 1.07, 0.13, SLATE)
-        if detail:
-            for x in (-0.7, 0, 0.7):
-                for y in (16.92, 17.48):
-                    flood.box(x, y, 0.17, 0.52, 0.47, 0.4, STEEL)
-                    panel(flood, x, y, 0.39, 0.39, 0.34, frame)
-                    panel(flood, x, y, 0.41, 0.21, 0.17, white)
+        floodlight(Frame(m, s * 38, 32, s * pi / 4), detail)
 
 
 def daxia_south(m, detail):
@@ -854,7 +920,9 @@ def field_house(mesh, detail):
 def oval_roof(m, detail):
     """Two silver shells separated by a saddle of glazing, on one elliptic rim."""
     n = 48 if detail else 20
-    depth = 11 if detail else 4
+    silver = ("#e5eaeb", "#e0e6e8", "#dae2e6", "#d6dfe3", "#d2dce1", "#ced9df",
+              "#cbd6dd", "#c6d2da", "#c3cfd8", "#bfcbd5", "#bac7d1", "#b6c4ce")
+    depth = len(silver) - 1 if detail else 4
 
     def point(u, v, bias=0):
         # At v=±1 the glass and cladding share the same curved edge.
@@ -881,7 +949,8 @@ def oval_roof(m, detail):
                 point(u, b),
                 point(w, b),
                 point(w, a),
-                ("#4386a8", "#4f99ba", "#64a2bc")[(j // 3 + i // 3) % 3],
+                ("#236385", "#327fa2", "#4895b7")[(j // 3 + i // 3) % 3] if detail
+                else ("#4386a8", "#4f99ba", "#64a2bc")[(j // 3 + i // 3) % 3],
             )
         if detail and i:
             strip(m, row(a, 0.056), 0.11, "#a6c5ce")
@@ -899,11 +968,16 @@ def oval_roof(m, detail):
             a, b = row(s * (1 + i / depth)), row(s * (1 + (i + 1) / depth))
             for j in range(n):
                 color = ("#dae0e3", "#d3dadd", "#dbe2e5")[j % 3]
+                if detail:
+                    # Let the silver cladding darken towards the eaves.
+                    color = silver[i]
                 if j == 0:
                     m.tri(a[0], b[1], a[1], color)
                 elif j == n - 1:
                     m.tri(a[j], b[j], a[n], color)
                 else:
+                    if detail:
+                        color = (silver[i], silver[i + 1], silver[i + 1], silver[i])
                     m.quad(a[j], b[j], b[j + 1], a[j + 1], color)
         strip(m, row(s, 0.12), 0.87, SLATE)
         strip(m, row(s, 0.18), 0.26, WHITE)
@@ -1003,6 +1077,14 @@ def stair_run(m, a, b, detail, *, open_back=False, tile="#bb7650"):
         for low, high, color in ((-0.34, -0.08, cap), (-0.08, 1.04, tile), (1.04, 1.23, cap)):
             m.quad(pt(0, edge, low), pt(1, edge, low), pt(1, edge, high), pt(0, edge, high), color)
         if detail:
+            # Tile joints on the exposed brick parapet follow the stair slope.
+            if tile == "#bb7650":
+                count = max(2, round(sqrt((a[0]-b[0])**2 + (a[2]-b[2])**2) / 1.5))
+                outer = -0.008 if edge == 0 else 1.008
+                for j in range(1, count):
+                    u, v = (j - 0.02) / count, (j + 0.02) / count
+                    m.quad(pt(u, outer, -0.08), pt(v, outer, -0.08),
+                           pt(v, outer, 1.04), pt(u, outer, 1.04), "#914830")
             inside = 0.065 if edge == 0 else 0.935
             m.quad(pt(0, inside), pt(0, inside, 1.23), pt(1, inside, 1.23), pt(1, inside), tile)
             m.quad(pt(0, edge, 1.23), pt(0, inside, 1.23), pt(1, inside, 1.23), pt(1, edge, 1.23), cap)
@@ -1131,7 +1213,13 @@ def oval_hall(mesh, detail):
         if detail:
             # The inset upper gallery alternates blue and slate tinted panes.
             shade = ("#315566", "#365969", "#305366", "#274859", "#2a5060")[i % 5]
-            m.quad(pt(a, 10.87, -2.79), pt(b, 10.87, -2.79), pt(b, 14.7, -2.79), pt(a, 14.7, -2.79), shade)
+            m.quad(pt(a, 10.87, -2.79), pt(b, 10.87, -2.79), pt(b, 14.7, -2.79), pt(a, 14.7, -2.79),
+                   ("#162d40", "#1c3848", shade, shade))
+            # Continuous folded metal lip above the upper ribbon windows.
+            m.quad(pt(a, 14.56, -1.11), pt(b, 14.56, -1.11),
+                   pt(b, 14.83, -0.89), pt(a, 14.83, -0.89), "#e1e8e6")
+            m.quad(pt(a, 14.56, -1.11), pt(b, 14.56, -1.11),
+                   pt(b, 14.66, -2.8), pt(a, 14.66, -2.8), "#63737f")
             for t in (a, (a + b) / 2):
                 m.quad(
                     pt(t - 0.001, 8.88, -1.15),
@@ -1271,6 +1359,21 @@ def build(mesh, detail):
     track_flag(Frame(west, 0, 67, pi), detail)
     for side in (-1, 1):
         bleachers(west, side, detail)
+        # The northern pair follows qualiawu's four-corner layout. Set them
+        # beyond the ends of the stands, outside lane eight and the tree row.
+        floodlight(Frame(west, side * 43, -59, side * pi / 4), detail)
+    # Pale wall against the tree belt behind the flags in the 2025 photo.
+    # Length and setback are illustrative. End it before the Daxia approach.
+    wall = Frame(mesh, 61, 344, -pi / 2)
+    wall.box(0, 1.42, 0, 30, 2.84, 0.42, "#d8d3bd")
+    if detail:
+        for i in range(-5, 6):
+            wall.box(2.94 * i, 1.45, 0, 0.29, 2.9, 0.58, "#e1ddcb")
+        for i in range(-3, 4):
+            mesh.tree(58.9, 344 + i * 4.3, 7.6 + i % 3, 0, True)
+        wall.box(0, 2.86, 0, 30.05, 0.13, 0.53, LIGHT)
+        for y in (0.39, 1.12, 1.85, 2.58):
+            panel(wall, 0, y, 0.23, 30, 0.04, "#bdb69d")
     library_shelter(west, detail)
     west_shelter(west, detail)
     field_house(mesh, detail)

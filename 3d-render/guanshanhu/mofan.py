@@ -50,6 +50,15 @@ def portal(f, y):
     if not f.detail:
         return
 
+    # Let the courses wrap around the exposed corners of the lintel.
+    for sign in (-1, 1):
+        end = f.at(0, 0, sign * pi / 2)
+        for level in (0.21, 0.78):
+            end.face(0, h + level, 7.449, 4.4, 0.024, JOINT)
+        for j in (-1, 0, 1):
+            end.face(j * 1.1, h + 0.44, 7.449, 0.021, 0.88, JOINT)
+        f.beam(sign * 6.4, y + 0.16, 2.15, 2.04, 0.29, 0.065, "#b4a289")
+    f.beam(0, h + 0.845, 2.2, 14.9, 0.065, 0.085, "#c7b598")
     # Blue enamel address plate and intercom on the left pier.
     for depth, w, h_plate, color in (
         (2.18, 0.67, 0.43, "#103675"),
@@ -83,7 +92,8 @@ def portal(f, y):
     ceiling = Soffit(f, h)
     for i, index in enumerate((0, 1, 3, 4, 5, 6)):
         x = (i - 2.5) * 1.08
-        f.tile(x, h - 0.04, 0.45, 0.76, 1.13, "#934e30")
+        f.tile(x, h - 0.04, 0.45, 0.84, 1.15, "#c99a57")
+        f.tile(x, h - 0.049, 0.45, 0.78, 1.09, "#843923")
         strokes(ceiling, LETTERS[index], x, 0.55, 0.15, 0.63, 0.93, "#ffe1a6", "#43291e")
 
 
@@ -156,6 +166,15 @@ def booth(f, y):
             for j in (-1, 0, 1):
                 side.face(j * (width / 2 - 0.04), y + 1.46, depth + 0.015, 0.08, 1.08, STEEL)
             side.face(0, y + 2.04, depth + 0.045, width, 0.08, JOINT)
+            side.beam(0, y + 0.92, depth, width + 0.08, 0.086, 0.095, "#b9b4a7")
+            for h in (0.32, 0.6):
+                side.face(0, y + h, depth + 0.02, width, 0.025, JOINT)
+            side.beam(0, y + 2.37, d - 0.11, 2 * w + 0.04, 0.085, 0.14, "#193e69")
+            for j in range(-3, 4):
+                x = j * w / 4
+                side.quad((x - 0.018, y + 2.52, d), (x + 0.018, y + 2.52, d),
+                          (0.04 * x + 0.018, y + 3.084, 0.04 * d),
+                          (0.04 * x - 0.018, y + 3.084, 0.04 * d), "#5187ad")
 
 
 def mirror(f, y):
