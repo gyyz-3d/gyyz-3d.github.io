@@ -1490,241 +1490,235 @@ async function navigation(page) {
   }
 }
 
-const { server, base } = await serve();
-try {
-  const browser = await chromium.launch();
-  try {
-    await checkAnalytics(browser);
-    console.log("Passed analytics defaults, queue and redaction");
-    await check(
-      browser,
-      base,
-      "first visit analytics notice",
-      {
-        viewport: { width: 320, height: 568 },
-        storageState: { cookies: [], origins: [] },
-      },
-      firstVisit,
-    );
-    await check(
-      browser,
-      base,
-      "single-screen home and optional privacy settings",
-      { colorScheme: "dark" },
-      privacy,
-    );
-    await check(
-      browser,
-      base,
-      "topic clipboard fallback and QR download",
-      {},
-      guideShare,
-    );
-    await check(
-      browser,
-      base,
-      "static bilingual guides and landmark links",
-      { javaScriptEnabled: false },
-      guides,
-    );
-    await check(
-      browser,
-      base,
-      "campus switch, history and tour menu",
-      {},
-      campusSwitch,
-    );
-    await check(
-      browser,
-      base,
-      "static campus links without JavaScript",
-      { javaScriptEnabled: false },
-      staticHome,
-    );
-    await check(
-      browser,
-      base,
-      "homepage contact and stack links",
-      { reducedMotion: "reduce" },
-      homeFooter,
-    );
-    await check(
-      browser,
-      base,
-      "map marker visibility across views and languages",
-      {
-        viewport: { width: 375, height: 812 },
-        hasTouch: true,
-        isMobile: true,
+export function selectSuite(mode = "full") {
+  if (mode !== "full" && mode !== "smoke") {
+    throw new Error(`Unknown E2E mode: ${mode}`);
+  }
+  const scenarios = [];
+  function add(name, options, run) {
+    if (mode === "full") scenarios.push({ name, options, run });
+  }
+  function smoke(name, options, run) {
+    scenarios.push({ name, options, run });
+  }
+
+  smoke(
+    "first visit analytics notice",
+    {
+      viewport: { width: 320, height: 568 },
+      storageState: { cookies: [], origins: [] },
+    },
+    firstVisit,
+  );
+  add(
+    "single-screen home and optional privacy settings",
+    { colorScheme: "dark" },
+    privacy,
+  );
+  add(
+    "topic clipboard fallback and QR download",
+    {},
+    guideShare,
+  );
+  add(
+    "static bilingual guides and landmark links",
+    { javaScriptEnabled: false },
+    guides,
+  );
+  add(
+    "campus switch, history and tour menu",
+    {},
+    campusSwitch,
+  );
+  add(
+    "static campus links without JavaScript",
+    { javaScriptEnabled: false },
+    staticHome,
+  );
+  add(
+    "homepage contact and stack links",
+    { reducedMotion: "reduce" },
+    homeFooter,
+  );
+  add(
+    "map marker visibility across views and languages",
+    {
+      viewport: { width: 375, height: 812 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    },
+    markerToggle,
+  );
+  add(
+    "pinch to open a campus area",
+    {
+      viewport: { width: 375, height: 812 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    },
+    pinch,
+  );
+  smoke(
+    "progressive pins and zoom",
+    { reducedMotion: "reduce" },
+    levels,
+  );
+  add(
+    "shared presets and bilingual search",
+    { reducedMotion: "reduce" },
+    addresses,
+  );
+  add(
+    "theme and direct navigation",
+    { colorScheme: "dark" },
+    navigation,
+  );
+  smoke(
+    "unsupported browser and retry",
+    {},
+    unsupported,
+  );
+  add(
+    "missing browser API and static panorama",
+    {},
+    staticImage,
+  );
+  add(
+    "old campus compatibility and poster",
+    {},
+    oldCampusFallback,
+  );
+  smoke(
+    "old campus entry, sharing, search and campus switch",
+    {
+      viewport: { width: 375, height: 812 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    },
+    oldCampusTour,
+  );
+  for (const locale of ["zh", "en"]) {
+    for (const createCampus of [guiyangCampus, oldCampus]) {
+      const campus = createCampus(locale, String);
+      const path = (locale === "zh" ? "/" : "/en/") +
+        (campus.id === "guiyang" ? "tour/" : "old/tour/");
+      add(
+        `${path} ${campus.landmarks.length} landmark links`,
+        { reducedMotion: "reduce" },
+        (page, expectAssets) => allLandmarks(page, expectAssets, campus, path),
+      );
+    }
+  }
+  for (const path of ["/tour/", "/en/tour/"]) {
+    for (const mobile of [false, true]) {
+      const options = {
         reducedMotion: "reduce",
-      },
-      markerToggle,
-    );
-    await check(
-      browser,
-      base,
-      "pinch to open a campus area",
-      {
-        viewport: { width: 375, height: 812 },
-        hasTouch: true,
-        isMobile: true,
-        reducedMotion: "reduce",
-      },
-      pinch,
-    );
-    await check(
-      browser,
-      base,
-      "progressive pins and zoom",
-      { reducedMotion: "reduce" },
-      levels,
-    );
-    await check(
-      browser,
-      base,
-      "shared presets and bilingual search",
-      { reducedMotion: "reduce" },
-      addresses,
-    );
-    await check(
-      browser,
-      base,
-      "theme and direct navigation",
-      { colorScheme: "dark" },
-      navigation,
-    );
-    await check(
-      browser,
-      base,
-      "unsupported browser and retry",
-      {},
-      unsupported,
-    );
-    await check(
-      browser,
-      base,
-      "missing browser API and static panorama",
-      {},
-      staticImage,
-    );
-    await check(
-      browser,
-      base,
-      "old campus compatibility and poster",
-      {},
-      oldCampusFallback,
-    );
-    await check(
-      browser,
-      base,
-      "old campus entry, sharing, search and campus switch",
-      {
-        viewport: { width: 375, height: 812 },
-        isMobile: true,
-        hasTouch: true,
-        reducedMotion: "reduce",
-      },
-      oldCampusTour,
-    );
-    for (const locale of ["zh", "en"]) {
-      for (const createCampus of [guiyangCampus, oldCampus]) {
-        const campus = createCampus(locale, String);
-        const path = (locale === "zh" ? "/" : "/en/") +
-          (campus.id === "guiyang" ? "tour/" : "old/tour/");
-        await check(
-          browser,
-          base,
-          `${path} ${campus.landmarks.length} landmark links`,
-          { reducedMotion: "reduce" },
-          (page, expectAssets) =>
-            allLandmarks(page, expectAssets, campus, path),
+        viewport: mobile
+          ? { width: 390, height: 844 }
+          : { width: 1280, height: 800 },
+        hasTouch: mobile,
+        isMobile: mobile,
+      };
+      for (
+        const [name, route] of [
+          ["sports", sportsRoute],
+          ["hill to lake", hillRoute],
+          ["north campus life", northRoute],
+          ["west to Mofan", westRoute],
+          ["Central Square to teaching courts", studyRoute],
+        ]
+      ) {
+        add(
+          `${name} route ${path} mobile=${mobile}`,
+          options,
+          (page, expectAssets) => route(page, expectAssets, path),
         );
       }
     }
-    for (const path of ["/tour/", "/en/tour/"]) {
-      for (const mobile of [false, true]) {
-        const options = {
-          reducedMotion: "reduce",
-          viewport: mobile
-            ? { width: 390, height: 844 }
-            : { width: 1280, height: 800 },
-          hasTouch: mobile,
-          isMobile: mobile,
-        };
-        for (
-          const [name, route] of [
-            ["sports", sportsRoute],
-            ["hill to lake", hillRoute],
-            ["north campus life", northRoute],
-            ["west to Mofan", westRoute],
-            ["Central Square to teaching courts", studyRoute],
-          ]
-        ) {
-          await check(
-            browser,
-            base,
-            `${name} route ${path} mobile=${mobile}`,
-            options,
-            (page, expectAssets) => route(page, expectAssets, path),
-          );
-        }
-      }
-    }
-    await check(browser, base, "early overview failure", {}, overviewFailure);
-    await check(
-      browser,
-      base,
-      "cancel, revisit and reset",
-      { reducedMotion: "reduce" },
-      revisit,
-    );
-    await check(
-      browser,
-      base,
-      "lakeside close-up reuses the northern model",
-      { reducedMotion: "reduce" },
-      lakeside,
-    );
-    await check(
-      browser,
-      base,
-      "desktop tour and detail retry",
-      {
-        viewport: { width: 1280, height: 800 },
-      },
-      tour({
-        path: "/en/",
-        launch: "Explore in 3D",
-        area: "intl",
-        first: "international",
-        nearby: "international-dining",
-        model: "guiyang-intl.glb",
-        retry: true,
-      }),
-    );
-    await check(
-      browser,
-      base,
-      "mobile touch tour",
-      {
-        viewport: { width: 375, height: 812 },
-        isMobile: true,
-        hasTouch: true,
-        reducedMotion: "reduce",
-      },
-      tour({
-        path: "/",
-        launch: "进入 3D 导览",
-        area: "study",
-        first: "entrance",
-        nearby: "admin",
-        model: "guiyang-plaza.glb",
-        touch: true,
-      }),
-    );
-  } finally {
-    await browser.close();
   }
-} finally {
-  server.close();
+  add("early overview failure", {}, overviewFailure);
+  add(
+    "cancel, revisit and reset",
+    { reducedMotion: "reduce" },
+    revisit,
+  );
+  add(
+    "lakeside close-up reuses the northern model",
+    { reducedMotion: "reduce" },
+    lakeside,
+  );
+  smoke(
+    "desktop tour and detail retry",
+    {
+      viewport: { width: 1280, height: 800 },
+    },
+    tour({
+      path: "/en/",
+      launch: "Explore in 3D",
+      area: "intl",
+      first: "international",
+      nearby: "international-dining",
+      model: "guiyang-intl.glb",
+      retry: true,
+    }),
+  );
+  smoke(
+    "mobile touch tour",
+    {
+      viewport: { width: 375, height: 812 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    },
+    tour({
+      path: "/",
+      launch: "进入 3D 导览",
+      area: "study",
+      first: "entrance",
+      nearby: "admin",
+      model: "guiyang-plaza.glb",
+      touch: true,
+    }),
+  );
+
+  assert.ok(scenarios.length, `No E2E scenarios selected for ${mode}`);
+  return { mode, scenarios, analytics: mode === "full" };
+}
+
+async function runSuite({ mode, scenarios, analytics }) {
+  const start = performance.now();
+  let passed = 0;
+  console.log(
+    `E2E ${mode}: ${scenarios.length} scenarios, analytics=${analytics}`,
+  );
+  const { server, base } = await serve();
+  try {
+    const browser = await chromium.launch();
+    try {
+      if (analytics) {
+        await checkAnalytics(browser);
+        console.log("Passed analytics defaults, queue and redaction");
+      }
+      for (const { name, options, run } of scenarios) {
+        await check(browser, base, name, options, run);
+        passed++;
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.close();
+    const seconds = ((performance.now() - start) / 1000).toFixed(1);
+    console.log(
+      `E2E ${mode}: ${passed}/${scenarios.length} passed in ${seconds}s`,
+    );
+  }
+}
+
+if (import.meta.main) {
+  if (Deno.args.length > 1) throw new Error("Usage: e2e.mjs [full|smoke]");
+  await runSuite(selectSuite(Deno.args[0]));
 }

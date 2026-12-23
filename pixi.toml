@@ -23,7 +23,8 @@ lint = { cmd = "deno task lint", cwd = "frontend" }
 check = { depends-on = ["_typecheck", "lint", "_fmt-check", "test"] }
 browser = { cmd = "deno run -A npm:playwright install chromium", cwd = "frontend" }
 verify-assets = { cmd = "deno task test:export", cwd = "frontend" }
-_test-e2e = { cmd = "deno task test:e2e", cwd = "frontend" }
+_test-e2e = { cmd = "deno task test:e2e {{ mode }}", cwd = "frontend", args = [{ arg = "mode", default = "full" }] }
 e2e = { depends-on = ["build", "_test-e2e"] }
+e2e-smoke = { depends-on = ["build", { task = "_test-e2e", args = ["smoke"] }] }
 benchmark = { cmd = "deno run -A scripts/benchmark-campus.mjs", cwd = "frontend", depends-on = ["build"] }
 benchmark-flights = { cmd = "deno run -A scripts/benchmark-flights.mjs", cwd = "frontend", depends-on = ["build"] }
