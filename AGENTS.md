@@ -19,7 +19,8 @@
 | `pixi run fmt` | 用 Deno 格式化前端文件 |
 | `pixi run build` | 导出静态站点到 `frontend/out/` |
 | `pixi run browser` | 在首次运行端到端测试、性能评估或生成海报前安装 Chromium |
-| `pixi run e2e` | 构建并用 Playwright 测试静态站点 |
+| `pixi run e2e-smoke` | 构建静态站点并执行 [6 个冒烟场景](README.md#端到端测试) |
+| `pixi run e2e` | 构建静态站点并执行全量 Playwright 测试和独立统计检查 |
 | `pixi run benchmark` | 构建静态站点并评估桌面和模拟手机的模型加载性能 |
 | `pixi run benchmark-flights` | 采集观山湖运动区镜头过渡的动画帧间隔 |
 | `pixi run verify-assets` | 对比最新导出与仓库中的二十份校园资源 |
@@ -59,4 +60,4 @@ PR 标题遵循提交信息规范，概括相对目标分支的全部变更。�
 - **界面截图 / Screenshots** 界面变更附相同视角的桌面和移动端截图，其他变更可省略本节。
 - **关联问题 / Related Issues** 引用相关问题编号，如 `#123`。需要自动关闭问题时使用 `Closes #123`，没有关联时填“无”。
 
-向 `dev` 或 `main` 提交、更新或重新打开 PR 时执行 CI。推送到 `main` 也会触发 CI，推送到 `dev` 不触发。仅在 `main` 上推送或手动运行且检查通过后部署 GitHub Pages。遵守 `main` 的分支保护和签名要求。
+提交、更新或重新打开 PR 时按目标分支选择 E2E 模式。目标为 `dev` 时跑冒烟，目标为 `main` 时跑全量。推送到 `main` 跑全量，推送到 `dev` 不触发 CI。手动运行时仅 `main` 跑全量，其他分支跑冒烟。仅在 `main` 上推送或手动运行且检查通过后部署 GitHub Pages。遵守 `main` 的分支保护和签名要求。
