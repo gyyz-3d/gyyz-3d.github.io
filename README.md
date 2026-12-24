@@ -35,7 +35,7 @@ pixi run dev
 
 ### 端到端测试
 
-首次运行前用 `pixi run browser` 安装 Chromium。运行 `pixi run e2e` 执行全量测试。
+首次运行前用 `pixi run browser` 安装 Chromium。运行 `pixi run e2e-smoke` 检查六个冒烟场景，或用 `pixi run e2e` 执行全量测试。
 详见[测试范围与 CI 触发条件](docs/development.md#端到端测试)。
 
 ## 文档导航

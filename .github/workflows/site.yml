@@ -35,7 +35,24 @@ jobs:
           BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
           BAIDU_SITE_VERIFICATION: ${{ vars.BAIDU_SITE_VERIFICATION }}
       - run: pixi run verify-assets
-      - run: pixi run _test-e2e
+      - name: Run end-to-end tests
+        run: |
+          # Pull requests are tested against their destination, not the source branch.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            ref="refs/heads/${GITHUB_BASE_REF:?Missing PR target}"
+          else
+            ref="${GITHUB_REF:?Missing workflow ref}"
+          fi
+          case "$GITHUB_EVENT_NAME:$ref" in
+            pull_request:refs/heads/main|push:refs/heads/main|workflow_dispatch:refs/heads/main)
+              mode=full ;;
+            pull_request:refs/heads/dev|workflow_dispatch:refs/heads/?*)
+              mode=smoke ;;
+            *)
+              echo "Unexpected E2E target: $GITHUB_EVENT_NAME $ref" >&2
+              exit 1 ;;
+          esac
+          pixi run _test-e2e "$mode"
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

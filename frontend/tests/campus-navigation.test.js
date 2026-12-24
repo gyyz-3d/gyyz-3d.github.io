@@ -19,6 +19,18 @@ import { guiyangCampus } from "../src/scenes/guiyang-campus";
 const { landmarks } = guiyangCampus("zh", (url) => url);
 const stop = (id) => landmarks.find((item) => item.id === id);
 
+Deno.test("the centenary sculpture faces the camera with the library behind it", () => {
+  const { target, offset } = stop("centenary");
+  const [x, , z] = target;
+  const [dx, , dz] = offset;
+  const cameraSide = (id) => {
+    const [tx, , tz] = stop(id).target;
+    return (tx - x) * dx + (tz - z) * dz;
+  };
+  expect(cameraSide("west")).toBeGreaterThan(0);
+  expect(cameraSide("library")).toBeLessThan(0);
+});
+
 Deno.test("every campus stop has a return route and is reachable from the gate", () => {
   const reached = new Set(["entrance"]);
   for (const id of reached) {
