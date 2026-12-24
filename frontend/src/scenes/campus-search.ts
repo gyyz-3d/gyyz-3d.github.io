@@ -120,7 +120,9 @@ const terms: Record<string, string[]> = {
     "teachers dormitory",
     "staff housing",
   ],
-  lake: ["ya ya hu"],
+  lake: ["ya ya hu", "ya ya hu guang", "丫丫湖", "Yaya Lake"],
+  zhuguang: ["zhu guang zao ying", "樱花", "ying hua", "cherry blossoms"],
+  yiqi: ["yi qi xiao yue", "yi qi ting", "逸栖亭", "yi xi xiao yue"],
   "changhong-boya": [
     "chang hong bo ya",
     "博雅长廊",
@@ -145,7 +147,15 @@ const terms: Record<string, string[]> = {
   history: ["xiao shi qiang yu mo fan men"],
   nanming: ["nan ming men", "正门", "zheng men", "main gate"],
   "spring-fruit": ["chun hua qiu shi", "雕塑", "diao su"],
-  "bi-garden": ["bi yuan", "bi yuan yue men", "月洞门", "moon gate"],
+  "bi-garden": [
+    "bi yuan",
+    "bi yuan tao li",
+    "bi yuan yue men",
+    "苾园月门",
+    "月洞门",
+    "Bi Garden moon gate",
+    "moon gate",
+  ],
   "centenary-roots": ["bai nian zhi gen", "题名石", "centenary roots"],
   "li-duanfen": [
     "li duan fen",
@@ -266,6 +276,21 @@ numbers.forEach(([han, py], i) => {
     `residence ${n}`,
   ];
 });
+
+for (
+  const id of [
+    "academy",
+    "bi-garden",
+    "spring-fruit",
+    "zhuguang",
+    "yiqi",
+    "changhong-boya",
+    "lake",
+    "centenary",
+  ]
+) {
+  terms[id].push("翠山八景", "cui shan ba jing", "Eight Views of Cuishan");
+}
 
 type Name = {
   id: string;
