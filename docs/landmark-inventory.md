@@ -1,14 +1,14 @@
 # 观山湖地标与坐标索引
 
-当前导览共有 **5 区 63 站**，名称、顺序与相机以[场景数据](../frontend/src/scenes/guiyang-campus.ts)为准。下表按最初 22 站的历史基线组织，另列[其余 41 站](#其余-41-站)的 ID。近景列对应[资源文件后缀](assets.md)。
+当前导览共有 **5 区 65 站**，名称、顺序与相机以[场景数据](../frontend/src/scenes/guiyang-campus.ts)为准。下表按最初 22 站的历史基线组织，另列[其余 43 站](#其余-43-站)的 ID。近景列对应[资源文件后缀](assets.md)。
 
-按[建模坐标约定](../3d-render/README.md)，圆括号为平面位置 (x, z)，来自模型局部原点变换或标签投影。方括号为原镜头目标 [x, y, z]，不是相机位置。坐标采用模型单位，不能换算为实地距离。已检查中文桌面和英文手机模拟视角，尚未实地核验。
+按[建模坐标约定](../3d-render/README.md)，圆括号为平面位置 (x, z)，来自模型局部原点变换或标签投影。方括号为原镜头目标 [x, y, z]，不是相机位置。坐标采用模型单位，不能换算为实地距离。桌面和手机的[验收方法](guanshanhu/refinement.md)另列，实地位置尚未逐一核验。
 
 ## 生活区 life
 
 | 原站 | 近景 | 关联设施与定位 |
 | --- | --- | --- |
-| 丫丫湖 `lake` | north | 俯视目标 [325, 8, 42]。从西岸雕塑望向 9 栋东侧教师宿舍 (340, −16) |
+| 丫丫湖光 `lake` | north | 俯视目标 [325, 8, 42]。从西岸雕塑望向 9 栋东侧教师宿舍 (340, −16) |
 | 学生宿舍 `residences` | residences | 1–9 栋见下。4 栋的白柱连廊通向门牌 [242.43, 2.93, 74.46] |
 | 学生食堂 `dining` | services | 北、南两段建筑 (89, 79)、(92, 132)。第二食堂挂牌门框约 [96.21, 5.93, 99.22]，外梯镜头 [101, 3.52, 105.04] |
 | 校史墙与模范门 `history` | history | 校史墙沿坡道延伸，原站 [106, 0.65, 176]。模范门即三号门 [58, 0.72, 172] |
@@ -32,7 +32,7 @@
 
 | 原站 | 近景 | 关联设施与定位 |
 | --- | --- | --- |
-| 中心广场 `entrance` | plaza | 南明门即一号门，题名石 (287.70, 552.29)。春华秋实 [288.33, 3.56, 534.4]，池两侧有红拱桥和喷泉，旗台 `plaza-flags` (288.56, 527.57)。校旗特写 [289.6, 17.13, 527.66] |
+| 中心广场 `entrance` | plaza | 南明门即一号门，题名石 (287.70, 552.29)。旗台 `plaza-flags` (288.56, 527.57)。校旗特写 [289.6, 17.13, 527.66] |
 | 逸群楼 `admin` | plaza | 行政办公楼 [290.66, 8.4, 468]，点「近看通道」从南侧平台望向两侧浮雕与正本书院 |
 | 高三组团 · 德忠楼 `dezhong` | courts | 楼名及北院羽毛球场，沿用本站楼名、球场镜头 |
 | 高二组团 · 其毅楼 `courts` | courts | 北院球场与东侧玻璃连廊，楼名和球场可分别取景 |
@@ -41,20 +41,24 @@
 | 科技艺术馆 `science` | hill | 双穹顶建筑，双柱山形门廊 [383, 11.4, 404] |
 | 音乐厅 `music` | hill | 斜拉雨篷 [479, 9, 429] |
 | 正本书院 `academy` | garden | 池畔全景 [289.1, 5.32, 415.6]。点「近看方亭」看灰瓦、门内方灯与右起「正本書院」匾 [289.03, 6.11, 414.2] |
-| 图书馆 `library` | hill | 正面 [204.58, 6, 269.21]，百年之娇雕塑 (195.67, 267.81) |
+| 图书馆 `library` | centenary | 正面 [204.58, 6, 269.21]，百年之娇雕塑 (195.67, 267.81) |
 
-毓翠山 `yucui` 和图书馆前的百年之娇 `centenary` 共用 `hill`。山径近景 [310, 30.5, 226.4]，从田径场一侧面向图书馆看银带雕塑 [195.67, 4.38, 267.81]。
+- 春华秋实 `spring-fruit` 是中心广场的子站，独立加载 `spring-fruit`。从南侧看池心铜色石榴 [288.33, 3.56, 534.4]，两侧有喷泉和红拱桥。
+- 毓翠山 `yucui` 与科技艺术馆、音乐厅共用 `hill`。山径近景 [310, 30.5, 226.4]。
+- 百年之娇 `centenary` 与图书馆共用 `centenary`。从田径场一侧面向图书馆看银带雕塑 [195.67, 4.38, 267.81]。
+- 逸栖晓月 `yiqi` 从草地望向林间的亭子 (205, 318)。亭身按六角形示意，与正本书院的方亭分开建模。
+- 筑光早樱 `zhuguang` 沿步道 (555.5, 402) 望向花树、圆形树池与栏杆。两处位置均按[翠山八景资料](guanshanhu/references.md#翠山八景)推估，仍待实地核对。
 
-正本书院及以下四站共用 `garden`。进入书院后可点选，也可搜索或直接打开中英文地标链接。
+正本书院下有四个子站。苾园桃李独立加载 `bi-garden`，其余三站与书院共用 `garden`。进入书院后可点选，也可搜索或直接打开中英文地标链接。
 
 | 书院子站 | 观察位置与镜头目标 |
 | --- | --- |
-| 苾园月门 `bi-garden` | 从栈道望向圆洞门 [273.08, 3.39, 426.46]，扇匾从左向右读作「苾园」 |
+| 苾园桃李 `bi-garden` | 从栈道望向花木间的圆洞门 [273.08, 3.39, 426.46]，扇匾从左向右读作「苾园」 |
 | 百年之根 `centenary-roots` | 从池边看向 [280.38, 3.32, 421.45]，树下立石在左，亭前叠瀑在右 |
 | 李端棻雕像 `li-duanfen` | 正面看斜持卷册的铜像和基座 [296.55, 2.64, 425.59]。点「近看铜像」转向侧前方 [296.51, 3.36, 425.78]，分享地址不变 |
 | 方亭 `pavilion` | 从书院沿栈道望向 [283.5, 5.3, 415.1] |
 
-[architecture.py](../3d-render/guanshanhu/architecture.py) 的 `plaza` 以 (291, 458) 为原点，旋转 0.035 弧度。[west.py](../3d-render/guanshanhu/west.py) 的 `build` 将雕塑放在图书馆立面局部 (0, 20.35)。楼名、年级与院内场地的证据强度见[参考资料](guanshanhu/references.md)的教学组团及北院说明。
+[architecture.py](../3d-render/guanshanhu/architecture.py) 的 `plaza` 和 `spring_fruit` 共用原点 (291, 458)，旋转 0.035 弧度。[west.py](../3d-render/guanshanhu/west.py) 的 `library` 将雕塑放在图书馆立面局部 (0, 20.35)。楼名、年级与院内场地的证据强度见[参考资料](guanshanhu/references.md)的教学组团及北院说明。
 
 ## 东运动区 east
 
@@ -76,13 +80,13 @@
 
 见 [international.py](../3d-render/guanshanhu/international.py) 与[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。外教楼 `intl-services` 位于五食堂北侧、宿舍西侧 (599, 306)，面向底层柱廊时左侧为洗衣房，右侧为超市，模型门面宽度比为 1∶2。生活区的教师宿舍 `faculty-residence` 在湖北岸。
 
-## 其余 41 站
+## 其余 43 站
 
 | 分区 | 原站 + 其余站点 | 其余站点 ID |
 | --- | --- | --- |
 | 生活区 | 4 + 18 | `faculty-residence`、`clinic`、`changhong-boya`、`campus-supermarket`、`hall-3`、`hall-2`、`history-wall`、`mofan`、`zhongshan-gate`、`dorm-1` 至 `dorm-9` |
 | 西运动区 | 2 + 6 | `gym`、`pool`、`daxia-gym`、`west-flags`、`west-football`、`shiyuan-gate` |
-| 教学文艺 | 10 + 9 | `yucui`、`nanming`、`spring-fruit`、`plaza-flags`、`bi-garden`、`centenary-roots`、`li-duanfen`、`pavilion`、`centenary` |
+| 教学文艺 | 10 + 11 | `yucui`、`yiqi`、`zhuguang`、`nanming`、`spring-fruit`、`plaza-flags`、`bi-garden`、`centenary-roots`、`li-duanfen`、`pavilion`、`centenary` |
 | 东运动区 | 3 + 2 | `east-football`、`daxia-gate` |
 | 国际部 | 3 + 6 | `intl-services`、`intl-gate`、`hall-5`、`hall-6`、`dorm-10`、`dorm-11` |
 

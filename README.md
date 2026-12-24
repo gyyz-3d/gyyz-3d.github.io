@@ -3,9 +3,9 @@
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 从南明门走到丫丫湖畔，或过一中桥，回到南明河畔的杏坛巷 1 号。
-打开[校园导览](https://gyyz-3d.github.io/)，点击黄点或放大地图进入分区。搜索地标后可复制当前地标的链接。
+打开[校园导览](https://gyyz-3d.github.io/)，点击黄点或放大地图进入分区。在观山湖漫游页搜索「翠山八景」，可逐一查看八处景观，复制链接分享当前地标。
 
-| 观山湖校区 · 5 区 63 站 | 杏坛巷老校区 · 4 区 17 站 |
+| 观山湖校区 · 5 区 65 站 | 杏坛巷老校区 · 4 区 17 站 |
 | --- | --- |
 | [![中心广场上的校旗、春华秋实与逸群楼](docs/showcase/guanshanhu.webp)](https://gyyz-3d.github.io/tour/#landmark=plaza-flags) | [![站在一中桥上望向老校门和主楼](docs/showcase/xingtan.webp)](https://gyyz-3d.github.io/old/tour/#landmark=bridge-deck) |
 | [中文漫游](https://gyyz-3d.github.io/tour/) · [English](https://gyyz-3d.github.io/en/tour/) · [建模依据](docs/guanshanhu/references.md) | [中文漫游](https://gyyz-3d.github.io/old/tour/) · [English](https://gyyz-3d.github.io/en/old/tour/) · [复原依据](docs/xingtan/references.md) |
