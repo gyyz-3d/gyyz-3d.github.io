@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 
 // Intentionally independent of the scene manifest.
 export const zones = [
+  "bi-garden",
   "boya",
+  "centenary",
   "courts",
   "east-sport",
   "garden",
@@ -15,6 +17,9 @@ export const zones = [
   "residences",
   "services",
   "sport",
+  "spring-fruit",
+  "yiqi",
+  "zhuguang",
 ];
 export const oldZones = ["class", "field", "hall", "river"];
 const names = [

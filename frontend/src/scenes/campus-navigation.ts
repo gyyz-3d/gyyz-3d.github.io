@@ -73,6 +73,8 @@ const paths = [
   ["courts", "skybridge", "senxun"],
   ["music", "senxun"],
   ["science", "yucui", "library"],
+  ["music", "zhuguang", "east"],
+  ["library", "yiqi", "dezhong"],
   ["academy", "library", "west", "sport"],
   ["west", "history", "dining", "residences", "lake", "library"],
   ["history", "residences"],

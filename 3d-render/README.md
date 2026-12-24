@@ -1,6 +1,6 @@
 # Rebuilding the campus miniatures
 
-Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates an overview per campus and twelve Guanshanhu and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Deno compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
+Run `pixi install --locked` and `pixi run setup` once at the repository root. Run `pixi run render` after geometry changes. It generates one overview per campus, 17 Guanshanhu detail GLBs and four Xingtan Lane detail GLBs under `frontend/public/campus-preview/`. Python builds the geometry using its standard library and Deno compresses the meshes with the pinned `meshoptimizer` package. To preview a change separately, append `--output /tmp/gyyz-preview`.
 
 When an overview changes, run `pixi run poster` to regenerate both transparent WebPs with the viewer's cameras and lighting. The poster script reads the public directory even after a preview build. Install Chromium with `pixi run browser` before the first run. Commit the generator and updated [assets](../docs/assets.md) together.
 
@@ -18,18 +18,20 @@ The [reference index](../docs/guanshanhu/references.md) documents the entrance-a
 | `boya.py`, `boya_statue.py` | Changhong Boya lawn south of Residence 1, flowering trees, vine pergola, stone benches and the seated bronze |
 | `dining.py` | Dining buildings, upper landing with Hall 2, the supermarket facing the history wall and Hall 3 around the corner |
 | `clinic.py` | Two-storey medical station, glazed end, trellis, entrance and paved approach |
-| `west.py` | Library wings and glazed entrance, curved ribbons and plinth of the centenary sculpture, the academy grounds, tiled pavilion, red-railed walk and twin cascades |
+| `west.py` | Library and centenary sculpture in `centenary`, academy grounds, pavilion and cascades in `garden`, and the moon gate landing in `bi-garden` |
 | `academy_hall.py` | Zhengben Academy gable, right-to-left brush lettering, half-open lattice doors and paired pendant lanterns |
 | `garden_planting.py` | Maples, pruned pine, shrubs, waterside foliage, stepping stones, lamps and the garden crossing |
-| `garden_gate.py` | Bi Garden moon gate, fan-shaped tablet, fretwork, tiled eaves, flowering branches and path |
+| `garden_gate.py` | Bi Garden moon gate, fan-shaped tablet, fretwork, tiled eaves and flowering branches |
 | `garden_bust.py` | Li Duanfen bronze, high collar, knotted fastenings, beard, hand-held scroll and recessed name panel |
 | `garden.py` | Roots of a Century stone with vertical brush lettering, ginkgo, reeds, floating leaves and koi |
-| `architecture.py` | Central Square, Yiqun facade and passage, teaching courts and the three glazed levels connecting Qiyi and Senxun |
+| `architecture.py` | Central Square, Yiqun facade and passage, teaching courts and the Qiyi–Senxun glass walkway. `spring_fruit` places the fountain and sculpture on the same axis as the square in a separate model |
 | `badminton.py` | Blue courts, singles and doubles markings, sagging nets, weighted posts, purple-leaf trees, conifer and lamps |
 | `yard_gallery.py` | Inward-facing galleries, hanging plants, lockers, glazed ground floor, raised path and paired stairs along the retaining wall |
 | `school_flag.py`, `flag_crest.json` | Two-sided school flags for both platforms. The crest uses indexed red triangles traced from the supplied 400 × 400 seal. Coordinates start at the upper left. The white fabric shows through the cutouts. |
 | `square.py` | Central Square paving, stone books, ginkgo trees, flag terrace, flower pots and garden walk |
-| `pool.py` | Transverse pool, red timber bridges, dandelion fountains, white stone panel and cycads |
+| `pool.py` | Pool with green reflections, two red timber bridges, dandelion fountains, white stone panel and cycads |
+| `yiqi.py` | 逸栖晓月, a model of the pavilion with tiled eaves, turned posts and benches. The six-sided plan is an estimate |
+| `zhuguang.py` | 筑光早樱, a paved walk, iron fence, circular beds and clusters of pale cherry blossoms |
 | `dezhong.py` | Stepped east wall at Dezhong, stair windows, recessed window pairs, roof railings and downpipes |
 | `building_names.py` | Teaching block names and Yiqun lettering. The rooftop strokes use the 570 × 136 close-up as coordinates. The flag reuses the six letters with its own spacing, omitting the frames and signature. |
 | `international.py` | International courtyard, bilingual inscriptions and gateway lettering, dining halls, residences and the curved faculty building with its ground-floor shop and laundry |
@@ -63,7 +65,7 @@ The [old campus](../docs/xingtan/references.md) depicts the peninsula around 200
 
 | Source | Contents |
 | --- | --- |
-| `fruit.py` | Split bronze fruit, seeds, stepped basins and arcing water jets at the centre of the pool |
+| `fruit.py` | Split pomegranate and stepped basins. Guanshanhu adds polished bronze, rounded seeds and arcing jets. Xingtan Lane uses the dry silver version |
 | `court.py` | Shared paths, surface markings, football goals and basketball equipment |
 | `facade.py` | Shared coordinate frame, contact shadows, relief lines, upright and soffit lettering and school motto |
 | `flags.py` | Flag cloth and emblems for the old forecourt |

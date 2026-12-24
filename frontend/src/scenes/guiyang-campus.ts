@@ -41,7 +41,7 @@ export function guiyangCampus(
       id: "life",
       label: zh ? "生活区" : "Campus life",
       summary: zh
-        ? "丫丫湖、宿舍、长虹博雅、食堂、校园超市、医疗站和模范门"
+        ? "丫丫湖光、宿舍、长虹博雅、食堂、校园超市、医疗站和模范门"
         : "Yaya Lake, residences, Changhong Boya, dining, campus supermarket, clinic and Gate 3",
       anchor: [245, 26, 84],
       pose: {
@@ -67,8 +67,8 @@ export function guiyangCampus(
       id: "study",
       label: zh ? "教学文艺" : "Learning & arts",
       summary: zh
-        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、毓翠山、科技艺术馆、音乐厅、正本书院、苾园和图书馆"
-        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Yucui Hill, Science and Arts Centre, Concert Hall, academy, Bi Garden and library",
+        ? "中心广场、逸群楼、三个年级组团、玻璃连廊、毓翠山、科技艺术馆、音乐厅、筑光早樱、正本书院、苾园桃李、逸栖晓月和图书馆"
+        : "Central Square, Yiqun Building, three teaching courts, glass walkway, Yucui Hill, Science and Arts Centre, Concert Hall, early cherries, academy, Bi Garden, Yiqi Pavilion and library",
       anchor: [291, 19, 459],
       pose: {
         target: [333, 12, 411],
@@ -460,7 +460,7 @@ export function guiyangCampus(
       id: "library",
       area: "study",
       anchor: [233, 21, 266],
-      zone: "hill",
+      zone: "centenary",
       target: [231, 7, 266],
       offset: [-146, 336, 227],
       span: 102,
@@ -677,7 +677,7 @@ export function guiyangCampus(
       offset: [-84, 255, 225],
       span: 176,
       minHeight: 143,
-      label: zh ? "丫丫湖" : "Yaya Lake",
+      label: zh ? "丫丫湖光" : "Reflections on Yaya Lake",
       description: zh
         ? "丫丫湖沿毓翠山脚向南收窄。站在湖畔的恐龙雕塑旁，隔水可见北岸蓝瓦红墙的教师宿舍。"
         : "Yaya Lake narrows southward along the foot of Yucui Hill. From the dinosaur sculpture, look across to the blue roofs and red walls of the faculty residence on the north bank.",
@@ -828,7 +828,7 @@ export function guiyangCampus(
       },
     },
   ];
-  // A child has its own pose and address but reuses its group's detail asset.
+  // The parent controls navigation. A close-up can have a separate detail file.
   // Place pins above solid roofs. Camera targets remain inside the buildings.
   const roofs: Record<string, number> = {
     clinic: 10,
@@ -856,6 +856,7 @@ export function guiyangCampus(
     pose: CampusPose,
     note?: [string, string] | string,
     height = roofs[id],
+    detailZone?: Location["zone"],
   ) {
     const group = typeof location === "string" ? stop(location) : location;
     const label = zh ? cn : en;
@@ -867,7 +868,7 @@ export function guiyangCampus(
       id,
       label,
       area: group.area,
-      zone: group.zone,
+      zone: detailZone ?? group.zone,
       parent: typeof location === "string" ? location : undefined,
       anchor: [pose.target[0], height ?? pose.target[1], pose.target[2]],
       description: typeof note === "string"
@@ -915,6 +916,12 @@ export function guiyangCampus(
     "春华秋实",
     "Spring Blossoms, Autumn Fruit",
     stop("entrance").closeup!,
+    [
+      "裂开的果壳露出一颗颗金色种子。沿水面看向两侧，红色拱桥之间各有一簇蒲公英形的水花。",
+      "The split fruit reveals rows of golden seeds. Look across the water for the dandelion fountains between the two red bridges.",
+    ],
+    6.8,
+    "spring-fruit",
   );
   add(
     "entrance",
@@ -948,8 +955,8 @@ export function guiyangCampus(
   add(
     "academy",
     "bi-garden",
-    "苾园月门",
-    "Bi Garden moon gate",
+    "苾园桃李",
+    "Blossoms at Bi Garden",
     {
       target: [273.08, 3.39, 426.46],
       offset: [6.9, -0.6, 0.48],
@@ -960,10 +967,11 @@ export function guiyangCampus(
       yawLimit: 16,
     },
     [
-      "灰瓦下，扇形木匾上刻着「苾园」二字。灰色回纹沿圆洞门绕成一圈。",
-      "A fan-shaped plaque below the grey tiles reads 苾园 (Bi Garden). A fret pattern follows the curve of the moon gate.",
+      "苾园月门两侧花枝探出白墙。回纹绕过圆洞，红色格扇旁的六角窗里摆着一只青花瓷瓶。",
+      "Blossoms frame the Bi Garden moon gate. Look past the red lattice doors for a blue-and-white vase in the hexagonal window.",
     ],
     6.5,
+    "bi-garden",
   );
   add(
     "academy",
@@ -1363,6 +1371,46 @@ export function guiyangCampus(
       "五号门按校图示意，名称、牌匾和准确位置待核实。",
       "Gate 5 is illustrative. Its name, sign and exact position remain unverified.",
     ],
+  );
+  add(
+    { area: "study", zone: "zhuguang" },
+    "zhuguang",
+    "筑光早樱",
+    "Early Cherries at Zhuguang",
+    {
+      target: [556.1, 2.96, 402],
+      offset: [-4.76, -0.52, 11.8],
+      span: 14.6,
+      minHeight: 9.5,
+      maxFov: 61,
+      perspective: true,
+      yawLimit: 19,
+    },
+    [
+      "浅粉色的早樱沿石阶前的步道开放，树下是一圈圈青草，矮墙后是红花篱。暂按音乐厅以东、国际部南侧的步道示意。",
+      "Pale cherry blossoms line the paved walk, with grass around each trunk and a red hedge behind the low wall. The location east of the Concert Hall and south of the International Division is approximate.",
+    ],
+    7.5,
+  );
+  add(
+    { area: "study", zone: "yiqi" },
+    "yiqi",
+    "逸栖晓月",
+    "Dawn Moon at Yiqi Pavilion",
+    {
+      target: [204.35, 2.41, 316.85],
+      offset: [-18.5, 0.25, 0],
+      span: 14.7,
+      minHeight: 9.3,
+      maxFov: 50,
+      perspective: true,
+      yawLimit: 15,
+    },
+    [
+      "沿卵石镶边的石板路穿过树林，尽头是翘檐的逸栖亭。亭旁有石桌和石凳。亭址暂按图书馆与德忠楼之间的林地示意。",
+      "A winding, pebble-edged path leads to Yiqi Pavilion and a stone table with seats. The location in the grove between the library and Dezhong Building is approximate.",
+    ],
+    5.9,
   );
   // Face the covered walk from the north and the rotated lakeside block from the west.
   const dormAngles: Partial<Record<number, CampusPose["offset"]>> = {

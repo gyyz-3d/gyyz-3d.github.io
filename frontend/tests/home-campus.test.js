@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 import { oldZones, zones } from "./campus-assets.mjs";
 
-Deno.test("Guiyang has five localized areas and 63 stops sharing twelve detail assets", () => {
+Deno.test("Guiyang has five localized areas and 65 stops sharing seventeen detail assets", () => {
   const path = (url) => `/preview${url}`;
   const en = guiyangCampus("en", path);
   const zh = guiyangCampus("zh", path);
@@ -25,11 +25,11 @@ Deno.test("Guiyang has five localized areas and 63 stops sharing twelve detail a
   ]);
   for (const campus of [en, zh]) {
     expect(campus.overview.id).toBe("overview");
-    expect(campus.landmarks).toHaveLength(63);
-    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(63);
+    expect(campus.landmarks).toHaveLength(65);
+    expect(new Set(campus.landmarks.map(({ id }) => id)).size).toBe(65);
     expect(
       new Set(campus.landmarks.map(({ target }) => target.join(","))).size,
-    ).toBe(63);
+    ).toBe(65);
     for (const stop of campus.landmarks) {
       if (stop.area === "east") expect(stop.zone).toBe("east-sport");
       else expect(stop.zone).not.toBe("east-sport");
@@ -60,15 +60,33 @@ Deno.test("Guiyang has five localized areas and 63 stops sharing twelve detail a
         expect(stop.zone).toBe("residences");
       }
       if (
-        ["yucui", "science", "music", "library", "centenary"].includes(stop.id)
+        ["yucui", "science", "music"].includes(stop.id)
       ) {
         expect(stop.zone).toBe("hill");
       }
     }
+    const scenes = campus.landmarks.filter((v) =>
+      [
+        "academy",
+        "bi-garden",
+        "spring-fruit",
+        "zhuguang",
+        "yiqi",
+        "changhong-boya",
+        "lake",
+        "centenary",
+      ].includes(v.id)
+    );
+    expect(new Set(scenes.map((v) => v.url)).size).toBe(8);
+    for (const scene of scenes) {
+      expect(scene.perspective || scene.closeup?.perspective).toBe(true);
+    }
+    expect(
+      campus.landmarks.filter((v) => v.zone === "centenary").map((v) => v.id),
+    ).toEqual(["library", "centenary"]);
     const garden = campus.landmarks.filter((v) => v.zone === "garden");
     expect(garden.map((v) => v.id)).toEqual([
       "academy",
-      "bi-garden",
       "centenary-roots",
       "li-duanfen",
       "pavilion",
@@ -160,7 +178,7 @@ Deno.test("Guiyang has five localized areas and 63 stops sharing twelve detail a
       campus.areas.map(
         ({ id }) => campus.landmarks.filter((stop) => stop.area === id).length,
       ),
-    ).toEqual([22, 8, 19, 5, 9]);
+    ).toEqual([22, 8, 21, 5, 9]);
     for (const { anchor, summary, pose } of campus.areas) {
       expect(
         [...pose.target, ...pose.offset, pose.span, pose.minHeight].every(

@@ -408,6 +408,8 @@ async function hillRoute(page, expectAssets, path) {
   }
   await visitLandmark(page, "academy");
   expectAssets(...overview, hill, garden);
+  const gate = "guiyang-bi-garden.glb";
+  const library = "guiyang-centenary.glb";
   for (const id of ["bi-garden", "centenary-roots", "li-duanfen", "pavilion"]) {
     await page.click(`button[data-landmark="${id}"]`);
     await page
@@ -420,20 +422,50 @@ async function hillRoute(page, expectAssets, path) {
       assert.equal(new URL(page.url()).hash, "#landmark=li-duanfen");
       await page.click("[data-closeup=true]");
     }
-    expectAssets(...overview, hill, garden);
+    expectAssets(...overview, hill, garden, gate);
     await visitLandmark(page, "academy");
   }
   for (const id of ["library", "centenary"]) {
     await visitLandmark(page, id);
-    expectAssets(...overview, hill, garden);
+    expectAssets(...overview, hill, garden, gate, library);
   }
   for (const id of ["lake", "library"]) {
     await visitLandmark(page, id);
-    expectAssets(...overview, hill, garden, north);
+    expectAssets(...overview, hill, garden, gate, library, north);
   }
   for (const id of ["dining", "science"]) {
     await visitLandmark(page, id);
-    expectAssets(...overview, hill, garden, north, "guiyang-services.glb");
+    expectAssets(
+      ...overview,
+      hill,
+      garden,
+      gate,
+      library,
+      north,
+      "guiyang-services.glb",
+    );
+  }
+  const requested = [
+    ...overview,
+    hill,
+    garden,
+    gate,
+    library,
+    north,
+    "guiyang-services.glb",
+  ];
+  for (const id of ["zhuguang", "yiqi"]) {
+    await page.click("[data-tour-search]");
+    await page.getByRole("combobox").fill(
+      path === "/tour/" ? "翠山八景" : "Eight Views",
+    );
+    await page.locator(`[data-result=${id}]`).waitFor();
+    assert.equal(await page.locator("[data-result]").count(), 8);
+    expectAssets(...requested);
+    await page.click(`[data-result=${id}]`);
+    await page.locator(`[data-view=${id}][data-detail-status=ready]`).waitFor();
+    requested.push(`guiyang-${id}.glb`);
+    expectAssets(...requested);
   }
 }
 
@@ -496,18 +528,20 @@ async function viewSchoolFlag(page, path, id) {
 
 async function studyRoute(page, expectAssets, path) {
   const plaza = "guiyang-plaza.glb";
+  const fruit = "guiyang-spring-fruit.glb";
   const courts = "guiyang-courts.glb";
   await page.goto(path + "#landmark=entrance");
   await page
     .locator("[data-view=entrance][data-detail-status=ready]")
     .waitFor();
+  expectAssets(...overview, plaza);
   await page.click("[data-closeup=false]");
   await page
     .locator("[data-view=spring-fruit][data-detail-status=ready]")
     .waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=spring-fruit");
   await viewSchoolFlag(page, path, "plaza-flags");
-  expectAssets(...overview, plaza);
+  expectAssets(...overview, plaza, fruit);
   await visitLandmark(page, "admin");
   await page
     .getByRole("button", {
@@ -516,7 +550,7 @@ async function studyRoute(page, expectAssets, path) {
     .click();
   await page.locator("[data-view=admin] [data-closeup=true]").waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=admin");
-  expectAssets(...overview, plaza);
+  expectAssets(...overview, plaza, fruit);
   for (const id of ["dezhong", "courts", "senxun"]) {
     await visitLandmark(page, id);
     await page.click("[data-yard=false]");
@@ -527,7 +561,7 @@ async function studyRoute(page, expectAssets, path) {
     assert.equal(new URL(page.url()).hash, "#landmark=" + id);
   }
   await visitLandmark(page, "skybridge");
-  expectAssets(...overview, plaza, courts);
+  expectAssets(...overview, plaza, fruit, courts);
   for (
     const id of [
       "international",
@@ -560,7 +594,7 @@ async function studyRoute(page, expectAssets, path) {
     } else {
       await visitLandmark(page, id);
     }
-    expectAssets(...overview, plaza, courts, "guiyang-intl.glb");
+    expectAssets(...overview, plaza, fruit, courts, "guiyang-intl.glb");
   }
 }
 

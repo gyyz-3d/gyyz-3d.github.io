@@ -2,9 +2,9 @@
 
 Guiyang No. 1 High School has two illustrated miniatures. The [model generator](../3d-render/README.md) and reference indexes for [Guanshanhu](guanshanhu/references.md) and [Xingtan Lane](xingtan/references.md) live outside the static site. No reference photos or map imagery are embedded in the models.
 
-Guanshanhu has thirteen GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
+Guanshanhu has 18 GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
 
-All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 768 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all twenty exported files against the originals.
+All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 768 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all 25 exported files against the originals.
 
 ## Xingtan Lane
 
@@ -19,24 +19,29 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 
 ## Guanshanhu
 
-`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Sixty-three stops](../frontend/src/scenes/guiyang-campus.ts) in five areas share twelve detail files. See the [coordinate index](landmark-inventory.md) for camera targets. All eleven residences have labels in the viewer. Only Residence 4 has a number plaque on the model.
+`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [65 stops](../frontend/src/scenes/guiyang-campus.ts) in five areas share 17 detail files. See the [coordinate index](landmark-inventory.md) for camera targets. All eleven residences have labels in the viewer. Only Residence 4 has a number plaque on the model.
 
 | File | Overview group | Landmarks |
 | --- | --- | --- |
-| `guiyang-plaza.glb` | `zone_plaza` | Nanming Gate and Central Square, three school flags, pool with a red arch bridge at each end, *Spring Blossoms, Autumn Fruit* between dandelion fountains south of the flag platform, diamond paving leading to the steps and open passage through Yiqun Building |
+| `guiyang-plaza.glb` | `zone_plaza` | Nanming Gate, Central Square, three school flags, diamond paving, steps and open passage through Yiqun Building |
+| `guiyang-spring-fruit.glb` | `zone_spring-fruit` | *Spring Blossoms, Autumn Fruit*, the pool south of the flag platform, twin red arch bridges and dandelion fountains |
+| `guiyang-yiqi.glb` | `zone_yiqi` | 逸栖晓月, a pavilion in a wooded clearing |
+| `guiyang-zhuguang.glb` | `zone_zhuguang` | 筑光早樱, a paved walk lined with cherry blossoms, round planting beds and a hedge along the fence |
 | `guiyang-courts.glb` | `zone_courts` | Teaching courtyards with badminton close-ups at Dezhong, Qiyi and Senxun (court counts, planting and placement are illustrative), three-storey glass walkway between Qiyi and Senxun |
 | `guiyang-intl.glb` | `zone_intl` | International courtyard and inscription, entrance walkway linking the teaching and dining buildings, exterior stairs to Hall 6, the curved faculty building with a laundry on the left and a shop spanning two bays on the right when viewed from the courtyard, and residences 10 and 11 |
 | `guiyang-sport.glb` | `zone_sport` | Daxia Gymnasium, shared forecourt, oval gym and pool with paired exterior stairs, main track, three school flags and Shiyuan Gate |
 | `guiyang-history.glb` | `zone_history` | Sloping approach, history wall and Mofan Gate with the school name under its eaves |
 | `guiyang-east-sport.glb` | `zone_east-sport` | East track, pitch, lower basketball courts, stairs, tennis courts, Daxia Gate area and the estimated east extension (look east from the track) |
-| `guiyang-hill.glb` | `zone_hill` | Yucui Hill trail and stairs, library and centenary sculpture, terraced Science and Arts Centre with twin silver domes and a gabled portico, terrace steps and the Concert Hall with its suspended canopy |
-| `guiyang-garden.glb` | `zone_garden` | Zhengben Academy, Bi Garden moon gate, Roots of a Century stone, Li Duanfen bust, pavilion, boardwalk and twin cascades |
+| `guiyang-hill.glb` | `zone_hill` | Yucui Hill trail and stairs, terraced Science and Arts Centre with twin silver domes and a gabled portico, terrace steps and the Concert Hall with its suspended canopy |
+| `guiyang-centenary.glb` | `zone_centenary` | Library, glazed entrance and centenary sculpture on the forecourt |
+| `guiyang-garden.glb` | `zone_garden` | Zhengben Academy, Roots of a Century stone, Li Duanfen bust, pavilion, boardwalk and twin cascades |
+| `guiyang-bi-garden.glb` | `zone_bi-garden` | Bi Garden moon gate, flowering trees and the landing in front of the gate |
 | `guiyang-north.glb` | `zone_north` | Yaya Lake, pale stone balustrade, flowering trees, dinosaur sculpture and faculty residence with an open upper gallery |
 | `guiyang-residences.glb` | `zone_residences` | Residences 1–9 and the covered walks between 1 and 2 and between 3 and 4 |
 | `guiyang-boya.glb` | `zone_boya` | Changhong Boya, the seated bronze and pergola south of Residence 1 |
 | `guiyang-services.glb` | `zone_services` | Medical station, Zhongshan Gate approach, dining stairs and Halls 2 and 3, campus supermarket across from the history wall |
 
-The ridge, trees and curbs stay in the base. Stops in the same group reuse one download. For example, moving from the academy to the pavilion reuses `garden`. Moving from the library to the lake loads `north`. Returning to the library reuses `hill`.
+The base retains the ridge, background trees and curbs. Stops in the same group reuse one download. Moving from the academy to the pavilion reuses `garden`. Selecting the moon gate loads `bi-garden`. Returning to the academy reuses `garden`. The library and the sculpture in front of it share `centenary`.
 
 The shareable `#zone=` value identifies a visitor area. Only the selected landmark’s `zone` determines the detail file. The simplified versions of Gates 2, 4 and 5 belong to `east-sport`, `services` and `sport` respectively. Their gatehouses and approach markings load with their surroundings. Returning to an area survey restores the simplified group without discarding the decoded detail.
 

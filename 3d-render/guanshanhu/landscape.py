@@ -406,6 +406,10 @@ def north_approach(m, detail):
 def planting(m):
     rng = Random(42)
 
+    def pavilion_grove(x, z):
+        # The trees flanking the stone path belong to the pavilion model.
+        return 189 < x < 212 and 307 < z < 326
+
     def row(x, z, u, v, n, height, variation=1):
         for i in range(n):
             a = x + (u - x) * i / (n - 1) + rng.uniform(-variation, variation)
@@ -415,7 +419,7 @@ def planting(m):
             if 170 < a < 181 and 56 < b < 78 or 236 < a < 247 and 52 < b < 75:
                 continue
             # Keep the north pier and the guardhouse clear of trunks.
-            if 51 < a < 57 and 34 < b < 56:
+            if 51 < a < 57 and 34 < b < 56 or pavilion_grove(a, b):
                 continue
             # Leave a gap for the drive under the international entrance.
             if not (585 < a < 595 and 401 < b < 410 or a < 125 and 39 < b < 50 or 494 < a < 506 and b > 559):
@@ -474,11 +478,11 @@ def planting(m):
             if not (492 < u < 512 and 558 < v < 608 or u < 61 and 164 < v < 180):
                 h = rng.uniform(7, 13)
                 # Keep subsequent rows deterministic when replacing the oval grove.
-                if (x, z) != (185, 128):
+                if (x, z) != (185, 128) and not pavilion_grove(u, v):
                     m.tree(u, v, h, grade(u, v))
 
 
-def height(x, z):
+def height(x, z, *, lawn=True):
     """Blend three ridges and clip to the visible clearings and roads."""
 
     def dome(cx, cz, rx, rz):
@@ -493,12 +497,18 @@ def height(x, z):
     northwest = max(z - 175, x - 369 + 3 * sin(z / 23), min(x - 355, z - 168))
     se = max(min(267 - z, max(235 - z, 613 - x)), 539 - x, min(533 - x, 335 - z))
     foot = max(382 - z if x < 313 else 354 - z + 5 * sin(x / 15), min(256 - x, 418 - z))
+    # Ease the ridge back from the pavilion lawn without cutting the hillside path.
     limits = min(x - 197, 674 - x, z + 40, northwest, se, foot, hypot(x - 234, z - 266) - 47)
+    if lawn:
+        limits = min(limits, max(x - 213, 305 - z, z - 326))
     t = max(0, min(1, limits / 48))
     return max(-0.08, summit * t * t * (3 - 2 * t) - 0.08)
 
 
 def forest_crown(m, x, y, z, r, angle):
+    # Smaller, individually branched trees replace the forest mass around the pavilion.
+    if hypot(x - 205, z - 318) < r + 3:
+        return
     # Broad bands of colour follow the ridge, broken into small mixed stands.
     # Use each crown's rotation to soften the edges without changing the seed.
     variation = sin((x + z) / 29) + cos(z / 21 - x / 45) + 0.65 * sin(x / 13 + cos(z / 12))
@@ -707,7 +717,9 @@ def mountain(m):
         x, z = rng.uniform(207, 665), rng.uniform(16, 412)
         for _ in range(10):
             u, v = x + rng.gauss(0, 17), z + rng.gauss(0, 18)
-            y = height(u, v)
+            # Scatter against the original slope so the clearing doesn't reseed
+            # the rest of the hill. Plant on the actual surface below.
+            y = height(u, v, lawn=False)
             distance = abs(trail(u) - v)
             if y < 0.12 or u > 665 or v < 16 or distance < 6:
                 continue
@@ -730,7 +742,7 @@ def mountain(m):
                 continue
             u, v = i * 15 + rng.uniform(-6, 6), j * 15 + rng.uniform(-6, 6)
             distance = abs(trail(u) - v)
-            if height(u, v) < 0 or distance < 7:
+            if height(u, v, lawn=False) < 0 or distance < 7:
                 continue
             r = min(rng.uniform(6.4, 10.5), distance * 0.81 - 2.1)
             angle = rng.uniform(0, tau)
@@ -766,6 +778,10 @@ def mountain(m):
             if 530 < u < 624 and abs(trail(u) - v) < 2.5 + h * 0.47:
                 continue
             if (377 < u < 393 and 432 < v < 444) or (480 < u < 495 and 444 < v < 454):
+                continue
+            # Keep the low mass of foliage off the cherry walk. Its western edge
+            # has a row of shrubs in the replaceable planting layer instead.
+            if 390 < v < 414 and u < 550 and u + h * 0.47 > 549:
                 continue
             m.crown(
                 u,
@@ -826,12 +842,17 @@ def lake(m, detail):
     beach = shore(0, 0.23)
     # A dark reflected treeline softens into greener shallows and a cool channel.
     water = "#297c74"
-    deep = beach
-    tint = "#284d48"
-    for width, color in [(0.65, "#567959"), (1.85, "#63a088"), (4, water)]:
-        inner = shore(-width, 0.23)
-        m.band(inner, deep, (color, tint, tint, color))
-        deep, tint = inner, color
+    rail_start = len(rim) - 4 * samples
+    if detail:
+        deep = shore(-4, 0.23)
+        lakeside.reflected_shore(m, beach, deep, rail_start, n)
+    else:
+        deep = beach
+        tint = "#284d48"
+        for width, color in [(0.65, "#567959"), (1.85, "#63a088"), (4, water)]:
+            inner = shore(-width, 0.23)
+            m.band(inner, deep, (color, tint, tint, color))
+            deep, tint = inner, color
     m.band(beach, shore(0.24, 0.57), "#97846b")
     m.band(shore(0.24, 0.57), shore(1, 0.57), "#decdbb")
     m.band(shore(1, 0.57), shore(1.9, 0), "#819857")
@@ -896,7 +917,7 @@ def lake(m, detail):
     lakeside.garden(m, detail)
     # Continue around the broad northern end to the wooded side.
     rail = shore(0.64, 0.57)
-    lakeside.balustrade(m, rail[-4 * samples :] + rail[: n + 1], detail)
+    lakeside.balustrade(m, rail[rail_start:] + rail[: n + 1], detail)
     shrubs = shore(1.7, 0.4)
     for x, _, z in shrubs[samples::samples]:
         if 48 < z < 64 and x < 317:

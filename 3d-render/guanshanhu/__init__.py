@@ -12,6 +12,8 @@ from . import (
     landscape,
     sports,
     west,
+    yiqi,
+    zhuguang,
 )
 from .boya import boya
 from .clinic import clinic
@@ -23,6 +25,11 @@ from .solids import SolidMesh
 ZONES = (
     "hill",
     "garden",
+    "bi-garden",
+    "centenary",
+    "spring-fruit",
+    "yiqi",
+    "zhuguang",
     "north",
     "residences",
     "services",
@@ -53,8 +60,17 @@ def region(zone, detail):
         boya(m, detail)
     if zone == "hill":
         landscape.forest_path(m, detail)
-        west.build(m, detail)
         arts.foothills(m, detail)
+    if zone == "centenary":
+        west.library(m, detail)
+    if zone == "bi-garden":
+        west.bi_garden(m, detail)
+    if zone == "spring-fruit":
+        architecture.spring_fruit(m, detail)
+    if zone == "yiqi":
+        yiqi.build(m, detail)
+    if zone == "zhuguang":
+        zhuguang.build(m, detail)
     if zone == "garden":
         west.academy(m, detail)
     if zone in ("plaza", "courts"):

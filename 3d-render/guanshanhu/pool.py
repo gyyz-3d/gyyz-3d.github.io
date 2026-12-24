@@ -4,6 +4,8 @@ from itertools import pairwise
 from math import cos, pi, sin, sqrt, tau
 from random import Random
 
+from mesh import tint
+
 WATER = 0.729
 NORTH_RISE = 0.8
 RED, DARK, GLAZE = "#d73830", "#742325", "#f46450"
@@ -16,6 +18,30 @@ def timber(f, x, z, y, end, top, w, h, color, highlight):
     f.quad((l, y - h, z), (r, y - h, z), (r, top - h, end), (l, top - h, end), DARK)
     for u in (l, r):
         f.quad((u, y, z), (u, top, end), (u, top - h, end), (u, y - h, z), color)
+
+
+def _post_trim(f):
+    """Bevel the square post caps and pick out the fasteners at both rail heights."""
+    for i in range(4):
+        side = f.at(0, 0, i * pi / 2)
+        side.quad(
+            (-0.115, 1.19, 0.115), (0.115, 1.19, 0.115),
+            (0.083, 1.217, 0.083), (-0.083, 1.217, 0.083), "#ed6754",
+        )
+        side.face(0, 1.037, 0.104, 0.204, 0.044, "#a32d2b")
+        side.face(0.088, 0.548, 0.103, 0.021, 0.902, "#e65545")
+        side.face(-0.093, 0.548, 0.103, 0.016, 0.902, "#ac332e")
+        if i % 2:
+            for h in (0.153, 0.851):
+                for j in range(8):
+                    a, b = j * tau / 8, (j + 1) * tau / 8
+                    side.tri(
+                        (0, h, 0.119),
+                        (0.033 * cos(a), h + 0.033 * sin(a), 0.104),
+                        (0.033 * cos(b), h + 0.033 * sin(b), 0.104),
+                        "#e9ba7d" if j < 4 else "#a76743",
+                    )
+    f.tile(0, 1.217, 0, 0.166, 0.166, "#cb4538")
 
 
 def bridge(f):
@@ -33,6 +59,7 @@ def bridge(f):
             if f.detail:
                 f.box(x, y + 1.1, z, 0.26, 0.08, 0.26, DARK)
                 f.box(x, y + 1.16, z, 0.23, 0.06, 0.23, GLAZE)
+                _post_trim(f.at(x, z, lift=y))
                 for side in (-1, 1):
                     f.face(x, y + 0.91, z + 0.111 * side, 0.062, 0.062, "#e8b875")
                 # Continue the post down to the boarded arch, with a dark foot.
@@ -42,6 +69,14 @@ def bridge(f):
             y, t = height(a), height(b)
             timber(f, x, a, y + 0.926, b, t + 0.926, 0.156, 0.135, RED, GLAZE)
             timber(f, x, a, y + 0.206, b, t + 0.206, 0.128, 0.115, "#b7332d", "#df5140")
+            if f.detail:
+                for dx in (-0.077, 0.077):
+                    u = x + dx
+                    f.quad(
+                        (u, y + 0.93, a), (u, t + 0.93, b),
+                        (u - dx * 0.2, t + 0.93, b), (u - dx * 0.2, y + 0.93, a),
+                        "#ff9270",
+                    )
             # The braces lap in separate planes and disappear into the posts.
             for sign, u, v in ((1, 0.85, 0.19), (-1, 0.19, 0.85)):
                 timber(f, x + sign * 0.032, a, y + u, b, t + v, 0.064, 0.089, RED, GLAZE)
@@ -57,6 +92,12 @@ def bridge(f):
         timber(f, 0, a, y, b, t, 2.6, 0.086, "#b83c34", planks[i % len(planks)])
         f.tile(0, y + 0.006, a, 2.6, 0.014, "#73332a")
         for s in (-1, 1):
+            # Narrow, tapered grain follows the deck boards across the arch.
+            u = 0.58 + 0.23 * cos(i * 1.7 + s)
+            f.tri(
+                (s * 1.11, y + 0.005, a + 0.048), (s * u, y + 0.006, a + 0.062),
+                (s * (u - 0.62), y + 0.005, a + 0.05), "#994035",
+            )
             # Red vertical boards below the overhanging deck, shadowed at the lip.
             timber(f, s * 1.147, a, y - 0.086, b, t - 0.086, 0.23, 0.236, "#b74338", DARK)
             x = s * 1.27
@@ -143,12 +184,42 @@ def north_bank(f):
             )
 
 
+def _water(f):
+    """Sky, shelter beneath the basins, and short broken reflections under the rails."""
+    nx, nz = 144, 32
+    previous = []
+    for j in range(nz + 1):
+        z = 5.36 * (j / nz - 0.5)
+        row = []
+        for i in range(nx + 1):
+            x = 25.24 * (i / nx - 0.5)
+            wave = sin(x * 8 + z * 21) + 0.6 * cos(x * 7 - z * 42)
+            tone = tint("#367768", "#aed3a9", 0.15 + 0.35 * (z / 2.68) ** 2 + 0.08 * wave)
+            d = min(max(abs(x), abs(z)), max(abs(abs(x) - 2.62), abs(abs(z) - 1.27)))
+            shade = min(1, max(0, (1.5 - d) * 0.88 + 0.08 * wave))
+            tone = tint(tone, "#163c33", shade)
+            bridge_edge = abs(abs(x) - 10.75) + 0.11 * wave
+            if bridge_edge < 1.45:
+                tone = tint("#21463b", "#446651", 0.2 + 0.11 * wave)
+            elif bridge_edge < 1.78:
+                tone = tint(tone, "#a05438", 0.35 + 0.16 * wave)
+            row.append(((x, WATER, z), tone))
+        if previous:
+            for i in range(nx):
+                points, colors = zip(row[i], row[i + 1], previous[i + 1], previous[i])
+                f.quad(*points, colors)
+        previous = row
+
+
 def basin(f):
     f.box(0, 0.418, 0, 26, 0.613, 6.12, "#6a6d6a")
     # Green shallows darken towards the sculpture and beneath each arch.
-    deep, edge = "#427867", "#95b89a"
-    f.tile(0, WATER, 1.34, 25.24, 2.68, (edge, deep, deep, edge))
-    f.tile(0, WATER, -1.34, 25.24, 2.68, (deep, edge, edge, deep))
+    if f.detail:
+        _water(f)
+    else:
+        deep, edge = "#427867", "#95b89a"
+        f.tile(0, WATER, 1.34, 25.24, 2.68, (edge, deep, deep, edge))
+        f.tile(0, WATER, -1.34, 25.24, 2.68, (deep, edge, edge, deep))
     for s in (-1, 1):
         for wall, length in (
             (f.at(0, s * 2.68, pi if s == 1 else 0), 26),
@@ -167,10 +238,9 @@ def basin(f):
                     x = i - length / 2
                     wall.tile(x, 0.931, -0.19, 0.019, 0.395, "#948e84")
                     wall.face(x, 0.888, 0.021, 0.019, 0.076, "#877f73")
-        f.tile(10.75 * s, 0.733, 0, 2.8, 5.36, "#335a4e")
         if not f.detail:
+            f.tile(10.75 * s, 0.733, 0, 2.8, 5.36, "#335a4e")
             continue
-        f.tile(10.85 * s, 0.737, 0, 2.34, 5.36, "#203e38")
         for z in (-2.59, 2.59):
             f.tile(6.38 * s, 0.736, z, 12.45, 0.17, "#587562")
         rng = Random(161 + s)
@@ -225,18 +295,23 @@ def spray(f, seed):
         speed = rng.uniform(0.23, 0.44)
         fall = y + speed * dy - WATER
         x = r
-        for j in range(1, 6):
-            t = j / 5
+        for j in range(1, 10):
+            t = j / 9
             u = r + speed * t
             v = hub + 0.48 * dy + speed * dy * t - fall * t * t
-            if j < 4 or rng.random() < 0.65:
-                w = 0.011 + t * 0.008
+            if j < 7 or rng.random() < 0.72:
+                w = 0.015 - t * 0.009
                 arm.quad(
                     (x, y, -w),
                     (x, y, w),
                     (u, v, w),
                     (u, v, -w),
                     rng.choice(("#c5e7e4", "#f4fffa", "#96d6d9")),
+                )
+                # A second, tilted facet keeps the falling strand visible end-on.
+                arm.quad(
+                    (x, y, w), (x + w, y, 0), (u + w, v, 0), (u, v, w),
+                    "#85c4c5" if j < 6 else "#b2dfda",
                 )
             x, y = u, v
         for _ in range(4):
@@ -257,7 +332,25 @@ def spray(f, seed):
             )
 
 
-def cycad(f, pot, angle):
+def _frond(f, height, length, lift, tone):
+    """A gently arched midrib carrying two ranks of tapered leaflets."""
+    def spine(t, width=0):
+        return length * t, height + (lift - 0.16) * t + 1.49 * t * (1 - t), width
+
+    for j in range(9):
+        t, u = j / 9, (j + 1) / 9
+        f.quad(spine(t, -0.012), spine(u, -0.008), spine(u, 0.008), spine(t, 0.012), "#94a54c")
+        if not j:
+            continue
+        for sign in (-1, 1):
+            x, y, _ = spine(t + 0.08)
+            spread = 0.17 * sin(t * pi) ** 0.68
+            tip = (x + 0.028, y - 0.47 * spread, sign * spread)
+            color = tone if sign > 0 else "#5f8a42"
+            f.tri(spine(t - 0.06), spine(t + 0.054), tip, ("#244e37", color, "#89a750"))
+
+
+def cycad(f, pot, angle, *, pinnate=False):
     base, top = (0.74, 1.5) if pot else (0.51, 1.04)
     if not f.detail:
         f.box(0, (top + base) / 2, 0, 0.23, top - base, 0.23, "#624932")
@@ -297,6 +390,9 @@ def cycad(f, pot, angle):
         t = i / 34
         length = 1.23 - 0.66 * t * t
         lift = 1.05 * t + 0.05 * sin(i * 1.7)
+        if pinnate:
+            _frond(leaf, top, length, lift, "#43683a" if i < 25 else "#73923a")
+            continue
         mid = (length * 0.52, top + 0.32 + lift * 0.5, 0)
         tip = (length, top - 0.16 + lift, 0)
         for s, color in ((1, "#43683a"), (-1, "#577d3b")):
@@ -317,6 +413,16 @@ def south_bank(f):
         f.box(s * 6.25, 0.32, 4.555, 6.2, 0.41, 2.99, "#928b75")
         f.box(s * 6.25, 0.675, 4.56, 6.16, 0.38, 2.94, "#507733")
         if f.detail:
+            rng = Random(91 + s)
+            # Clip small sprays to the planted strip on either side of the white panel.
+            for i in range(27):
+                for j in range(6):
+                    x = s * (3.31 + i * 0.226) + rng.uniform(-0.055, 0.055)
+                    z = 3.36 + j * 0.48 + rng.uniform(-0.08, 0.08)
+                    y = rng.uniform(0.804, 0.865)
+                    tone = rng.choice(("#608038", "#70923c", "#538039", "#8c9c38"))
+                    f.m.crown(*f.p(x, y, z), 0.22, 0.24, tone, 5, i + j)
+            f.face(6.25 * s, 0.497, 6.057, 6.2, 0.048, "#d2c8a8")
             for i in range(1, 4):
                 x = s * 1.56 * i / 2
                 f.quad(
@@ -359,5 +465,5 @@ def fountain(f):
         bridge(f.at(s * 10.75, 0))
         for x in (5.55, 8):
             spray(f.at(s * x, 0), s * x + 37)
-        cycad(f.at(s * 6.8, -4.2, lift=NORTH_RISE), True, s)
-        cycad(f.at(s * 4.4, 4.48), False, s + 0.4)
+        cycad(f.at(s * 6.8, -4.2, lift=NORTH_RISE), True, s, pinnate=True)
+        cycad(f.at(s * 4.4, 4.48), False, s + 0.4, pinnate=True)

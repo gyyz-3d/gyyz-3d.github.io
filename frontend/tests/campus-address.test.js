@@ -10,6 +10,8 @@ Deno.test("shared addresses round trip across locales and distinct areas using t
     "lake residences dining history sport west entrance admin dezhong courts skybridge senxun science music academy library east basketball south-courts international international-dining international-life";
   const standalone = [
     "yucui",
+    "zhuguang",
+    "yiqi",
     "intl-services",
     "faculty-residence",
     "clinic",
@@ -30,7 +32,10 @@ Deno.test("shared addresses round trip across locales and distinct areas using t
     if (v.parent) {
       const parent = zh.landmarks.find((p) => p.id === v.parent);
       expect(parent.area).toBe(v.area);
-      expect(parent.url).toBe(v.url);
+      if (v.id === "bi-garden" || v.id === "spring-fruit") {
+        expect(parent.url).not.toBe(v.url);
+        expect(v.zone).toBe(v.id);
+      } else expect(parent.url).toBe(v.url);
       expect(parent.parent).toBeUndefined();
     }
   }

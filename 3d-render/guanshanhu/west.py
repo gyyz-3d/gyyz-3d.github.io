@@ -15,7 +15,13 @@ from .academy_hall import academy_hall
 from .garden import pond_life, stone_bank
 from .garden_bust import garden_bust
 from .garden_gate import garden_wall
-from .garden_planting import crevice_plants, gate_crossing, pond_walk, wooded_bank
+from .garden_planting import (
+    crevice_plants,
+    gate_crossing,
+    path_lamp,
+    pond_walk,
+    wooded_bank,
+)
 from .landscape import BRICK, CREAM, WINDOW
 
 
@@ -299,7 +305,10 @@ class Facade(Frame):
 # drawing plane. A section is (left x,y, right x,y, depth, half depth, twist).
 # Only the edge positions are measured. The oblique photograph constrains
 # which folds pass in front and how deep they are.
-SILVER = ("#bec4c7", "#fffcf3", "#e2e6e3", "#b3bbbe", "#57626b", "#a7aeb1", "#8b969e")
+SILVER = (
+    "#7b8e9b", "#fafbf5", "#e5edf0", "#b5cad2", "#f6f7f2", "#96a6b2",
+    "#505c6c", "#c9d5db", "#f7f4e8", "#a7b3b7", "#8b969e"
+)
 STATUE_SCALE = 0.026
 BASE_TOP = 3.34
 
@@ -324,7 +333,9 @@ def metal_strip(f, rows, steps=4):
         profile = [
             (0, 0.61),
             (0.10, 0.89),
-            (0.41, 1.05),
+            (0.32, 1.035),
+            (0.53, 1.05),
+            (0.61, 1.035),
             (0.83, 0.92),
             (1, 0.54),
             (0.91, -0.84),
@@ -332,12 +343,12 @@ def metal_strip(f, rows, steps=4):
             (0.29, -0.98),
             (0.08, -0.88),
         ]
-        colors = (*SILVER[:5], "#c9d5db", "#f7f4e8", "#a7b3b7", SILVER[-1])
+        colors = SILVER
     else:
         profile = [(0, 0.6), (1, 0.57), (0.8, -0.75), (0.12, -0.82)]
         colors = ("#e4e4df", "#939da3", "#b0b7b8", "#8d999f")
     previous = None
-    for x, y, u, v, z, half, twist in smooth_sections(rows, steps if f.detail else 1):
+    for x, y, u, v, z, half, twist in smooth_sections(rows, steps * 3 if f.detail else 1):
         section = [
             f.p(
                 (x + (u - x) * a - 307) * STATUE_SCALE,
@@ -362,27 +373,28 @@ def gold_bead(f, x, y, z, r):
     # Bright upper glint, warm reflected light below the dark equator.
     x, y, z = (x - 307) * STATUE_SCALE, BASE_TOP + (251 - y) * STATUE_SCALE, z * STATUE_SCALE
     radius = r * STATUE_SCALE
-    n = 9 if f.detail else 4
-    rings = []
-    for latitude in (-0.64, 0.02, 0.71) if f.detail else (0,):
-        rings.append(
-            [
-                f.p(
-                    x + radius * cos(latitude) * cos(tau * i / n),
-                    y + radius * sin(latitude),
-                    z + radius * cos(latitude) * sin(tau * i / n),
-                )
-                for i in range(n)
-            ]
-        )
-    for i in range(n):
-        f.m.tri(f.p(x, y - radius, z), rings[0][i - 1], rings[0][i], "#bd7526")
-        f.m.tri(f.p(x, y + radius, z), rings[-1][i], rings[-1][i - 1], "#ffe798")
-        if f.detail:
-            f.m.quad(rings[0][i - 1], rings[1][i - 1], rings[1][i], rings[0][i], "#8a4d10")
-            f.m.quad(
-                rings[1][i - 1], rings[2][i - 1], rings[2][i], rings[1][i], "#fff4c1" if i == 4 else "#e7a12f"
+    n = 20 if f.detail else 4
+    bands = (-1.22, -0.90, -0.51, -0.23, 0.04, 0.35, 0.65, 0.96, 1.25) if f.detail else (0,)
+    shades = ("#d88423", "#ffbc3c", "#bd6517", "#793e14", "#c07616", "#ffa82b", "#ffc944", "#ffe899")
+    last = None
+    for j, angle in enumerate(bands):
+        row = [
+            f.p(
+                x + radius * cos(angle) * cos(i * tau / n),
+                y + radius * sin(angle),
+                z + radius * cos(angle) * sin(i * tau / n),
             )
+            for i in range(n)
+        ]
+        for i in range(n):
+            if last:
+                shade = "#fffee5" if j in (6, 7) and i in (6, 7) else shades[j - 1]
+                f.m.quad(last[i - 1], row[i - 1], row[i], last[i], shade)
+            else:
+                f.m.tri(f.p(x, y - radius, z), row[i - 1], row[i], "#bd7526")
+        last = row
+    for i in range(n):
+        f.m.tri(f.p(x, y + radius, z), last[i], last[i - 1], "#ffe798")
 
 
 def sculpture(f):
@@ -392,6 +404,14 @@ def sculpture(f):
     f.box(0, 2.19, 0, 2.34, 2.13, 2.34, "#e4d4b5")
     f.box(0, 3.28, 0, 2.45, 0.12, 2.43, "#f3e9cf")
     if f.detail:
+        # Recessed joints around the black podium, a polished edge and the
+        # narrow reveal under the limestone cap. Keep the title panel clear.
+        f.box(0, 0.19, 0, 5.46, 0.13, 3.96, "#36353c")
+        f.box(0, 0.265, 0, 5.39, 0.036, 3.89, "#64646c")
+        f.box(0, 1.126, 0, 5.44, 0.042, 3.88, "#54545b")
+        f.box(0, 1.162, 0, 2.54, 0.053, 2.54, "#c0ad91")
+        f.box(0, 1.21, 0, 2.45, 0.049, 2.45, "#fbecd1")
+        f.box(0, 3.19, 0, 2.39, 0.056, 2.39, "#b8a689")
         for j in range(-3, 4):
             f.face(j * 0.72, 0.56, -1.92, 0.026, 0.95, "#585963")
         f.face(0, 1.08, -1.94, 5.38, 0.036, "#767879")
@@ -611,7 +631,7 @@ def nameplate(f, text, x, y, z, size, color="#ffce65"):
                 )
 
 
-def build(m, detail):
+def library(m, detail):
     # Match the existing loop in landscape.roads, leaving its outer rim visible.
     center = (236, 0.069, 267)
     ring = [(236 + 38 * cos(i * tau / 36), 0.069, 267 + 37 * sin(i * tau / 36)) for i in range(36)]
@@ -625,7 +645,7 @@ def build(m, detail):
         f.tile(16.5 * side, 0.096, 11.4, 7, 17.4, "#91a869")
         for x, z, height in ((17, 9, 9), (16, 16, 10), (26, 4, 8.5), (13, -46, 8)):
             u, _, v = f.p(x * side, 0, z)
-            m.tree(u, v, height, 0.1)
+            m.tree(u, v, height, 0.1, detail)
     if detail:
         for side in (-1, 1):
             for x in (13.1, 19.9):
@@ -638,6 +658,19 @@ def build(m, detail):
                     1.46,
                     ("#4e7945", "#648648", "#87a449")[j % 3],
                     6,
+                )
+        # Follow the two existing clipped hedges with a fine, broken fringe.
+        rng = Random(2021)
+        for side in (-1, 1):
+            for i in range(120):
+                z = 3.62 + 16.1 * rng.random()
+                x = side * rng.uniform(17.82, 19.34)
+                m.crown(
+                    *f.p(x, rng.uniform(0.48, 0.99), z),
+                    rng.uniform(0.19, 0.52),
+                    rng.uniform(0.41, 0.93),
+                    rng.choice(("#568445", "#6e9740", "#40744c")),
+                    4,
                 )
         for i in range(9, 34, 2):
             f.tile(0, 0.107, i, 24.6, 0.075, "#a19483")
@@ -661,6 +694,7 @@ def build(m, detail):
 # guide the pond, moon gate and relative positions of the stone and bust.
 TEAK = "#ad4e35"
 LACQUER = "#9c392e"
+GARDEN_ORIGIN = (291, 416, 0)
 
 
 def railing(f, w, y, rise=0):
@@ -742,18 +776,35 @@ def boardwalk(f):
             )
             if f.detail:
                 railing(side, end - start, high, low - high)
-    # Wrap the deck around the ginkgo. The moon gate opens onto the
-    # lower landing, with steps down to the pond through a gap in the rail.
+    # Wrap the upper deck around the ginkgo.
     f.box(-13.96, 2.64, -0.1, 7.02, 0.36, 2.42, TEAK)
     railing(f.at(-14.06, -1.31), 6.86, 2.82)
     railing(f.at(-12.81, 1.1), 4.24, 2.82)
     railing(f.at(-17.47, -0.1, pi / 2), 2.4, 2.82)
+
+
+def bi_garden(m, detail):
+    """The gate and the lower landing share the academy's coordinate frame."""
+    f = Frame(m, detail, *GARDEN_ORIGIN)
+    garden_wall(f.at(-18.25, 10.46, -pi / 2))
+    # Keep the rail and boards in the foreground when the academy is at low detail.
     f.box(-16.2, 0.29, 9.5, 2.54, 0.58, 7.82, TEAK)
     railing(f.at(-14.93, 7.36, pi / 2), 3.52, 0.58)
     railing(f.at(-14.93, 12.6, pi / 2), 1.62, 0.58)
     if f.detail:
+        rng = Random(812)
         for i in range(35):
-            f.tile(-16.2, 0.594, 5.71 + 0.224 * i, 2.54, 0.208, ("#a15336", "#945335", "#a76239")[i % 3])
+            z = 5.71 + 0.224 * i
+            f.tile(-16.2, 0.594, z, 2.54, 0.208, ("#a15336", "#945335", "#a76239")[i % 3])
+            for x in (-17.32, -15.08):
+                f.tile(x, 0.6, z, 0.035, 0.035, "#472f2b")
+            for _ in range(rng.randrange(1, 5)):
+                x, a = rng.uniform(-17.31, -15.09), rng.uniform(0, tau)
+                edge = f.at(x, z + rng.uniform(-0.051, 0.051), a, lift=0.603)
+                edge.quad(
+                    (-0.037, 0, 0), (0, 0.007, 0.022), (0.023, 0.01, 0), (0, 0.012, -0.021),
+                    rng.choice(("#e78e95", "#efaca2", "#f4d2c0")),
+                )
         for i in range(3):
             f.box(-14.72 + 0.4 * i, 0.25 - 0.07 * i, 10.46, 0.41, 0.5 - 0.14 * i, 2.35, "#c0b9a1")
         for i in range(5):
@@ -1011,6 +1062,15 @@ def falling_water(f, rng, x, y, z, w, u, v, t, width):
                 (rx + 0.085, v + 0.019, rz + 0.062),
                 ("#bbcad3", "#fffdfa", "#e1e7ec"),
             )
+    # A few airborne beads catch the light above the darker stone ledges.
+    spray = Random(f"{x}/{z}")
+    for i in range(74):
+        angle = i * 2.4
+        radius = spray.uniform(0.04, 0.38)
+        h = spray.uniform(0.065, 0.34) * (1 - radius)
+        spot = f.at(u + radius * cos(angle), t + 0.13 + radius * sin(angle), angle, lift=v + h)
+        r = spray.uniform(0.007, 0.029)
+        spot.tri((-r, 0, 0), (r, 0, 0), (0, r * 2.8, 0), ("#c0d2d0", "#e5ebe9", "#fffdf8"))
 
 
 def rock_spire(f, seed, height):
@@ -1179,12 +1239,40 @@ def water_garden(f):
     pond_walk(f)
     if f.detail:
         crevice_plants(f)
+        terrace_path(f)
+
+
+def terrace_path(f):
+    """Continue the pale stepping stones from the east stair to the paved crossing."""
+    rng = Random(532)
+    for i in range(7):
+        z = 9.76 + 0.625 * i
+        paver = f.at(11.38 - 0.069 * i, z, rng.uniform(-0.04, 0.04))
+        w = rng.uniform(1.41, 1.56)
+        paver.box(0, 0.103, 0, w, 0.095, 0.49, "#aaa191")
+        paver.tile(0, 0.155, 0, w - 0.043, 0.46, rng.choice(("#d4cdbb", "#d8cdb9", "#c6bfaf")))
+    for x, z, y in ((12.61, 5.82, 0.1), (10.01, 12.44, 0.06), (6.4, 2.67, 0.29)):
+        path_lamp(f.at(x, z, lift=y))
+    # The pond photograph shows low clipped greenery in front of the red maple.
+    # Follow the falling bank and keep the southern edge of the water open.
+    for cx, cy, cz, r in ((-4.5, 2.26, 3.37, 0.86), (-3.94, 1.65, 3.72, 0.96), (-3.3, 1.27, 4.01, 0.85)):
+        for i in range(26):
+            a = i * 2.4
+            t = (i / 26) ** 0.5
+            x, z = cx + r * t * cos(a), cz + r * t * sin(a) * 0.65
+            h = cy + r * (0.53 - t**2 * 0.36)
+            f.m.crown(*f.p(x, h, z), 0.32, 0.36, rng.choice(("#41662c", "#63813b", "#7e993e")), 5, a)
+            for j in range(8):
+                sprig = f.at(x, z, a + j * tau / 8, lift=h)
+                sprig.tri(
+                    (0.126, 0.04, 0), (0.248, 0.153, 0.09), (0.391, 0.112, 0.044),
+                    ("#31562c", "#819b3d", "#ced46c"),
+                )
 
 
 def academy(m, detail):
-    # The academy's bank meets the hill behind the reading room. The wall
-    # and moon gate turn along the western flank, preserving the pond view.
-    f = Frame(m, detail, 291, 416, 0)
+    # The academy's bank meets the hill behind the reading room.
+    f = Frame(m, detail, *GARDEN_ORIGIN)
     sections = [
         (-23, 0),
         (-16, 4),
@@ -1211,7 +1299,6 @@ def academy(m, detail):
     water_garden(f)
     garden_bust(f.at(5.55, 9.59))
     stone_bank(f)
-    garden_wall(f.at(-18.25, 10.46, -pi / 2))
     for x, z, h in [
         (-20.6, -3, 10),
         (-21, 5, 6),
