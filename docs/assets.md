@@ -19,7 +19,7 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 
 ## Guanshanhu
 
-`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Sixty-three stops](landmark-inventory.md) in five areas share twelve detail files. All eleven student buildings have numbered viewer labels. Only Residence 4 has a physical number plaque in its detail model. The Yaya Lake shoreline, faculty gallery, Residence 4 walkway, Changhong Boya bronze, medical station entrance, supermarket corner, Central Square sculpture, Yiqun passage, three teaching building names, three badminton courtyards, Yucui Hill trail, science centre entrance, concert hall canopy, academy pavilion and cascades, Li Duanfen portrait, library entrance and sculpture, international courtyard inscription, bilingual entrance walkway, Hall 6 stairs, shop and laundry storefronts, main dining stairs, the school flags at Central Square and the main track, gym exterior stairs, east court railing, track flagpoles, west stand from the football pitch and Mofan Gate (Gate 3) have optional close-ups within their stops.
+`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [Sixty-three stops](../frontend/src/scenes/guiyang-campus.ts) in five areas share twelve detail files. See the [coordinate index](landmark-inventory.md) for camera targets. All eleven residences have labels in the viewer. Only Residence 4 has a number plaque on the model.
 
 | File | Overview group | Landmarks |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 | `guiyang-boya.glb` | `zone_boya` | Changhong Boya, the seated bronze and pergola south of Residence 1 |
 | `guiyang-services.glb` | `zone_services` | Medical station, Zhongshan Gate approach, dining stairs and Halls 2 and 3, campus supermarket across from the history wall |
 
-The ridge, trees and curbs stay in the base. The hill detail replaces the simplified trail, science centre, concert hall and library. The academy and its four child stops load the garden detail once. The hall and pavilion view and the bronze portrait reuse that model. Switching either view keeps the selected address. The stone by the pond and the silver sculpture outside the library have different models and addresses. Moving from the library to the lake loads the north detail once. Both lake stops share that file. A visit to the residences, the pergola or the dining halls loads only the corresponding file. The international shop and residences 10 and 11 share the international detail. The three teaching courts and their glass walkway load separately. Returning to the library reuses the cached hill detail.
+The ridge, trees and curbs stay in the base. Stops in the same group reuse one download. For example, moving from the academy to the pavilion reuses `garden`. Moving from the library to the lake loads `north`. Returning to the library reuses `hill`.
 
 The shareable `#zone=` value identifies a visitor area. Only the selected landmark’s `zone` determines the detail file. The simplified versions of Gates 2, 4 and 5 belong to `east-sport`, `services` and `sport` respectively. Their gatehouses and approach markings load with their surroundings. Returning to an area survey restores the simplified group without discarding the decoded detail.
 
@@ -44,9 +44,11 @@ The shareable `#zone=` value identifies a visitor area. Only the selected landma
 
 [Chrome Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/get-started) covers responsiveness and loading priorities. Following [web.dev’s performance budget guidance](https://web.dev/articles/performance-budgets-101), we pair file and geometry limits with measurements of requests, load time and frame intervals. These are project-specific limits for both campuses.
 
-| Per GLB | Triangles | Primitives | Uncompressed KiB | Transfer KiB |
-| --- | ---: | ---: | ---: | ---: |
-| Overview | 90,000 | 40 | 1,984 | 768 |
-| Detail | 90,000 | 24 | 1,616 | 768 |
+| Limit per GLB | Overview | Detail |
+| --- | ---: | ---: |
+| Triangles | 90,000 | 90,000 |
+| Primitives | 40 | 24 |
+| Uncompressed (KiB) | 1,984 | 1,616 |
+| Transfer (KiB) | 768 | 768 |
 
-[Shared configuration](../3d-render/budgets.json) sets the same triangle and compressed file limits for overview and detail models. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. The 96 KiB increase in transfer allowance costs up to 78.6 ms of extra payload time at 10 Mbit/s per file. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.
+[Shared configuration](../3d-render/budgets.json) sets the same triangle and compressed file limits for overview and detail models. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.

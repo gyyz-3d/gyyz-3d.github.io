@@ -1,6 +1,6 @@
-# 观山湖校区地标与设施清点
+# 观山湖地标与坐标索引
 
-以提交 `747e94f` 的 5 区 22 站为基线，记录扩充前已有的模型、镜头和证据缺口。当前站点和顺序以[场景数据](../frontend/src/scenes/guiyang-campus.ts)为准。表内每行对应一个原站，关联设施可单独取景，同物异名共用目的地。近景列对应[资源映射](assets.md)中的文件后缀。
+当前导览共有 **5 区 63 站**，名称、顺序与相机以[场景数据](../frontend/src/scenes/guiyang-campus.ts)为准。下表按最初 22 站的历史基线组织，另列[其余 41 站](#其余-41-站)的 ID。近景列对应[资源文件后缀](assets.md)。
 
 按[建模坐标约定](../3d-render/README.md)，圆括号为平面位置 (x, z)，来自模型局部原点变换或标签投影。方括号为原镜头目标 [x, y, z]，不是相机位置。坐标采用模型单位，不能换算为实地距离。已检查中文桌面和英文手机模拟视角，尚未实地核验。
 
@@ -76,11 +76,9 @@
 
 见 [international.py](../3d-render/guanshanhu/international.py) 与[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。外教楼 `intl-services` 位于五食堂北侧、宿舍西侧 (599, 306)，面向底层柱廊时左侧为洗衣房，右侧为超市，模型门面宽度比为 1∶2。生活区的教师宿舍 `faculty-residence` 在湖北岸。
 
-## 新增目的地
+## 其余 41 站
 
-共复用 22 个原站和 41 个独立视角，覆盖 63 个可搜索地标。
-
-| 分区 | 原站 + 新增 | 新增 ID |
+| 分区 | 原站 + 其余站点 | 其余站点 ID |
 | --- | --- | --- |
 | 生活区 | 4 + 18 | `faculty-residence`、`clinic`、`changhong-boya`、`campus-supermarket`、`hall-3`、`hall-2`、`history-wall`、`mofan`、`zhongshan-gate`、`dorm-1` 至 `dorm-9` |
 | 西运动区 | 2 + 6 | `gym`、`pool`、`daxia-gym`、`west-flags`、`west-football`、`shiyuan-gate` |
