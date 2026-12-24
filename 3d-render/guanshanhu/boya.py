@@ -9,8 +9,33 @@ from mesh import ring, tint
 from .boya_statue import statue
 from .garden_gate import branch
 
-STONE, EDGE = "#b8aca0", "#d4c6ba"
+STONE, EDGE = "#caba9c", "#e7d5b5"
 BARK, LIME = "#604135", "#f4ecdf"
+
+
+def _arc(f, x, z=0):
+    """Measure x along the midline. Both rows share the same radial rafters."""
+    radius = 39
+    angle = x / radius
+    return f.at((radius - z) * sin(angle), radius - (radius - z) * cos(angle), angle)
+
+
+def _curved_beam(f, y, z, length, height, depth, color):
+    """Join radial sections without wedges or overlapping end faces at the bends."""
+    count = 28 if f.detail else 6
+    previous = None
+    for i in range(count + 1):
+        section = _arc(f, length * (i / count - 0.5), z)
+        edge = [
+            section.p(0, y + dy * height / 2, dz * depth / 2)
+            for dy, dz in ((-1, -1), (-1, 1), (1, 1), (1, -1))
+        ]
+        if previous:
+            f.m.band(previous, edge, color)
+        else:
+            f.m.quad(*edge, color)
+        previous = edge
+    f.m.quad(*reversed(edge), color)
 
 
 def _column(f):
@@ -33,7 +58,54 @@ def _column(f):
         if last:
             f.m.band(last, rim, shade)
         last = rim
-    f.box(0, 3.139, 0, 0.53, 0.084, 0.53, STONE)
+    f.box(0, 3.119, 0, 0.54, 0.054, 0.54, "#af9577")
+    f.box(0, 3.154, 0, 0.63, 0.053, 0.63, EDGE)
+
+
+def _globe(post, side):
+    """Small opal globe under the overhang, facing into the walk."""
+    post.box(0, 2.87, -side * 0.285, 0.068, 0.07, 0.29, "#735e4b")
+    lamp = post.at(0, -side * 0.405)
+    lamp.m.cyl(*lamp.p(0, 2.81, 0), 0.086, 0.13, "#665444", 8)
+    previous = None
+    for i in range(-2, 3):
+        angle = tau * i / 12
+        rim = ring(*lamp.p(0, 2.616 + 0.151 * sin(angle), 0), 0.146 * cos(angle), 10)
+        if previous:
+            lamp.m.band(previous, rim, "#fff8dc" if i < 2 else "#f8edd0")
+        else:
+            for j in range(10):
+                lamp.m.tri(lamp.p(0, 2.465, 0), rim[j - 1], rim[j], "#eddfbf")
+        previous = rim
+
+
+def _bench(bay, side):
+    """Seat and sloping back, with a dark continuous frame below the slats."""
+    for x in (-0.96, 0.96):
+        bay.box(x, 0.366, 0, 0.135, 0.37, 0.34, "#826a55")
+        bay.box(x, 0.55, 0, 0.116, 0.09, 0.55, "#594533")
+        bay.box(x, 0.806, side * 0.257, 0.08, 0.54, 0.11, "#604531")
+    for i, shade in enumerate(("#935439", "#b26e42", "#a76638", "#c58752", "#a8673f")):
+        bay.box(0, 0.62, side * (i - 2) * 0.096, 2.73, 0.064, 0.085, shade)
+        y = 0.717 + i * 0.097
+        z = side * (0.185 + 0.021 * i)
+        bay.box(0, y, z, 2.73, 0.085, 0.049, shade)
+
+
+def _paving(f, rng):
+    # Pale coursed paving with two narrow brick-red borders.
+    for i in range(-20, 20):
+        a = _arc(f, i * 0.627 + 0.009)
+        b = _arc(f, (i + 1) * 0.627 - 0.009)
+        for low, high in [(-1.435, -0.91), (-0.78, 0.78), (0.91, 1.435)]:
+            f.m.quad(
+                a.p(0, 0.182, high), b.p(0, 0.182, high), b.p(0, 0.182, low), a.p(0, 0.182, low),
+                rng.choice(("#ebce99", "#e6c795", "#dec095", "#ebce9e")),
+            )
+    for side in (-1, 1):
+        _curved_beam(f, 0.175, side * 0.845, 25.09, 0.019, 0.12, "#ad6346")
+        _curved_beam(f, 0.199, side * 1.51, 25.12, 0.049, 0.15, "#c6ae8a")
+        f.box(0, 0.053, side * 1.734, 4.2, 0.112, 0.258, "#b5ab9e")
 
 
 def _vine(f, rng, side):
@@ -72,21 +144,24 @@ def _vine(f, rng, side):
 
 def _pergola(f):
     rng = Random(4026)
-    f.box(0, 0.065, 0, 25.1, 0.22, 3.21, "#907f72")
+    _curved_beam(f, 0.065, 0, 25.1, 0.22, 3.21, "#907f72")
     for side in (-1, 1):
         z = 1.17 * side
-        f.box(0, 3.32, z, 25.53, 0.32, 0.38, "#958878")
+        _curved_beam(f, 3.32, z, 25.53, 0.32, 0.38, "#d8bb90")
         if not f.detail:
             for i in range(-4, 4):
-                f.box(3.36 * (i + 0.5), 1.66, z, 0.34, 3, 0.34, STONE, cap_top=False, cap_bottom=False)
+                post = _arc(f, 3.36 * (i + 0.5), z)
+                post.box(0, 1.66, 0, 0.34, 3, 0.34, STONE, cap_top=False, cap_bottom=False)
             for i in [-10.08, 10.08]:
-                f.box(i, 0.57, z, 2.36, 0.14, 0.45, EDGE)
+                _arc(f, i, z).tile(0, 0.64, 0, 2.36, 0.45, "#aa6744")
             continue
-        f.box(0, 3.186, z, 25.54, 0.07, 0.415, "#695448")
-        f.box(0, 3.46, z, 25.59, 0.06, 0.43, STONE)
+        _curved_beam(f, 3.186, z, 25.54, 0.07, 0.415, "#a98d67")
+        _curved_beam(f, 3.46, z, 25.59, 0.06, 0.43, EDGE)
         for i in range(-4, 4):
-            post = f.at(3.36 * (i + 0.5), z)
+            post = _arc(f, 3.36 * (i + 0.5), z)
             _column(post)
+            if i % 2 == 0:
+                _globe(post, side)
             if i in (-4, -1, 3):
                 branch(
                     post,
@@ -102,29 +177,21 @@ def _pergola(f):
                     4,
                 )
         for i in range(-3, 4):
-            x = i * 3.36
-            _vine(f.at(x, z), rng, side)
-            if i == 0:
-                # The open middle bay meets the path from the dormitories.
-                continue
-            f.box(x, 0.609, z, 2.64, 0.107, 0.472, "#c8bdb7")
-            for dx in (-0.84, 0.84):
-                f.box(x + dx, 0.365, z, 0.198, 0.38, 0.38, "#ac9e95")
-        f.box(0, 0.199, side * 1.51, 25.12, 0.049, 0.15, "#b5a395")
+            bay = _arc(f, i * 3.36, z)
+            _vine(bay, rng, side)
+            if i != 0:  # Leave the middle bay open for the path from the dormitories.
+                _bench(bay, side)
     # Exposed rafters bridge the two beams. Each projects past both faces.
     for j in range(-20, 21, 1 if f.detail else 2):
-        x = j * 0.62
+        rafter = _arc(f, j * 0.62)
         if f.detail:
-            f.box(x, 3.58, 0, 0.17, 0.188, 3.66, rng.choice(("#a49686", "#8b7e70", "#97887c")))
+            rafter.box(0, 3.58, 0, 0.17, 0.188, 3.66, rng.choice(("#d7c19f", "#c4ac86", "#d9b987")))
             for s in (-1, 1):
-                f.box(x, 3.415, s * 1.465, 0.149, 0.143, 0.188, "#786b59")
+                rafter.box(0, 3.415, s * 1.465, 0.149, 0.143, 0.188, "#aa906d")
         else:
-            f.tile(x, 3.49, 0, 0.234, 3.69, "#958878")
+            rafter.tile(0, 3.49, 0, 0.234, 3.69, "#d2b484")
     if f.detail:
-        for i in range(-12, 13):
-            f.tile(i, 0.178, 0, 0.987, 2.87, rng.choice(("#c9bdb0", "#bcb6aa", "#bab2ab")))
-        for s in (-1, 1):
-            f.box(0, 0.053, s * 1.734, 4.2, 0.112, 0.258, "#b5ab9e")
+        _paving(f, rng)
 
 
 def _trunk(f, height):

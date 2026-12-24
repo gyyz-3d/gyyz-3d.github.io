@@ -5,10 +5,10 @@ from math import atan2, cos, hypot, sin, tau
 from random import Random
 
 from facade import FRAME, GLASS, Frame
-from mesh import ring
+from mesh import ring, tint
 
 from .architecture import roof, window
-from .garden_gate import branch
+from .garden_gate import bloom, branch
 from .pool import cycad
 
 STONE = "#f2e8d9"
@@ -164,6 +164,82 @@ def north_block(m, detail):
         front.box(14.5 * s, 11.52, 2.8, 4.2, 1.92, 3, STONE)
 
 
+def reflected_shore(m, beach, channel, rail_start, rail_end):
+    """Rippled reflection of the pale rail and trees within the four-unit shallows."""
+    rng = Random(519)
+    # A shared water mesh avoids stacking coplanar reflections. The first and
+    # last rows stay flat to meet the retaining wall and the open water.
+    palette = (
+        "#254943", "#426051", "#739170", "#4e795e", "#7caa8c", "#548b77",
+        "#639d83", "#53937d", "#398479", "#297c74",
+    )
+    first = previous = None
+    for i in range(len(beach)):
+        j = (i + 1) % len(beach)
+        railing = i < rail_end or i >= rail_start
+        for k in range(8):
+            u = k / 8
+            start, end = [
+                tuple((1 - u) * a + u * b for a, b in zip(edge[i], edge[j]))
+                for edge in (beach, channel)
+            ]
+            row = []
+            for r, base in enumerate(palette):
+                t = r / (len(palette) - 1)
+                wave = sin((i + u) * tau * 23 / len(beach) + 0.61 * r)
+                fleck = rng.random()
+                y, color = start[1], base
+                if 0 < t < 1:
+                    t += 0.029 * wave + 0.026 * (fleck - 0.5)
+                    y += 0.012 * wave + 0.013 * (fleck - 0.5)
+                    color = tint(base, "#153c37", (wave + 1) * 0.15)
+                    if railing and r in (2, 4) and fleck > 0.36:
+                        color = tint(color, "#eee5c9", 0.48 * fleck)
+                    elif railing and k in (0, 7) and r < 6:
+                        color = tint(color, "#cbd3b2", 0.36 * fleck)
+                    elif r >= 5 and fleck > 0.91:
+                        color = tint(color, "#c6e6d7", 0.34)
+                x = (1 - t) * start[0] + t * end[0]
+                z = (1 - t) * start[2] + t * end[2]
+                row.append(((x, y, z), color))
+            if previous is None:
+                first = row
+            else:
+                _water_strip(m, previous, row)
+            previous = row
+    _water_strip(m, previous, first)
+
+
+def _water_strip(m, left, right):
+    for ((a, ca), (b, cb)), ((c, cc), (d, cd)) in zip(pairwise(left), pairwise(right)):
+        m.quad(a, c, d, b, (ca, cc, cd, cb))
+
+
+def _inset_panel(front, width):
+    """A raised bevel framing pale limestone, shaded under its upper lip."""
+    outer = width / 2 - 0.245
+    inner = outer - 0.065
+
+    def edge(z):
+        return [
+            front.p(-outer, 0.69, z), front.p(-outer, 1.238, z),
+            front.p(outer, 1.238, z), front.p(outer, 0.69, z),
+        ]
+
+    front.m.band(edge(0.083), edge(0.115), "#baac9c")
+    front.face(0, 0.964, 0.094, 2 * inner, 0.43, ("#eee2d2", "#eee2d2", "#c8b8a6", "#c8b8a6"))
+    for side in (-1, 1):
+        front.quad(
+            (side * inner, 0.749, 0.094), (side * outer, 0.69, 0.115),
+            (side * outer, 1.238, 0.115), (side * inner, 1.179, 0.094), "#c8b9a6",
+        )
+    for a, b, color in [(0.69, 0.749, "#faefd9"), (1.238, 1.179, "#a59988")]:
+        front.quad(
+            (-outer, a, 0.115), (outer, a, 0.115),
+            (inner, b, 0.094), (-inner, b, 0.094), color,
+        )
+
+
 def balustrade(m, rim, detail):
     """Close the limestone posts with stepped caps and inset panels on both faces."""
 
@@ -192,9 +268,8 @@ def balustrade(m, rim, detail):
             w = length / sections
             mid = (j + 0.5) * w
             f.box(mid, 1.416, 0, 0.101, 0.17, 0.14, STONE)
-            for side in (-1, 1):
-                f.face(mid, 0.98, side * 0.099, w - 0.52, 0.5, "#ac9d90")
-                f.face(mid, 0.96, side * 0.115, w - 0.6, 0.45, "#eee3d4")
+            for angle in (0, tau / 2):
+                _inset_panel(f.at(mid, 0, angle), w)
     if detail:
         post(rim[-1][0], rim[-1][2])
 
@@ -202,6 +277,7 @@ def balustrade(m, rim, detail):
 def blossom_tree(f, h, seed):
     """Sunlit tufts over a branching crown, clear below the blossom line."""
     rng = Random(seed)
+    flowers = Random(seed + 13)
     f.m.cyl(*f.p(0, 0.66, 0), 0.16, 1.32, STONE, 7)
     branch(f, [(0, 1.3, 0, 0.155), (-0.13, h * 0.38, 0, 0.139), (0, h * 0.68, 0, 0.055)], 7)
     for j in range(9):
@@ -221,6 +297,18 @@ def blossom_tree(f, h, seed):
                 b.m.crown(
                     *p, rng.uniform(0.25, 0.53), 0.57, rng.choice(("#ffd5c5", "#fff0da", "#ffbfbd")), 4, i
                 )
+        # Fine flowering shoots droop below the larger masses of blossom.
+        for side in (-1, 1):
+            spray = b.at(reach, 0, side * 0.68, lift=y)
+            length = flowers.uniform(0.92, 1.48)
+            branch(
+                spray,
+                [(0, 0.21, 0, 0.036), (0.56, 0.04, 0.16, 0.027), (length, -0.625, 0, 0.011)],
+                4,
+            )
+            for i in range(4):
+                t = i / 3
+                bloom(spray, flowers, 0.56 + (length - 0.56) * t, 0.04 - 0.665 * t, (1 - t) * 0.16)
 
 
 def sculpture(f):
@@ -270,7 +358,7 @@ def sculpture(f):
             step = (0.29 if x > 0 else -0.36) + s * 0.17
             bend = -0.085 if x > 0 else 0.11
             sections = [
-                (step + 0.08, 0.01, 0.78, 0.225),
+                (step + 0.08, -0.02, 0.78, 0.225),
                 (step + 0.08, 0.14, 0.78, 0.255),
                 (step, 0.26, 0.78, 0.193),
                 (step * 0.73, 0.44, 0.77, 0.181),
@@ -281,6 +369,10 @@ def sculpture(f):
                 (0, y + 0.26, 0.4, r * 0.54),
             ]
             rims = [ring(*f.p(x + dx, h, s * z), rad, 12) for dx, h, z, rad in sections]
+            # The turf is 0.02 below the sculpture's frame.
+            contact = ring(x + step + 0.08, -0.015, s * 0.78, 0.61, 12)
+            for i, edge in enumerate(contact):
+                f.tri(edge, contact[i - 1], (x + step, -0.015, s * 0.78), ("#71934e", "#71934e", "#343d29"))
             for i, (a, b) in enumerate(pairwise(rims)):
                 m.band(a, b, "#92714c" if i < 2 else "#737c50" if i < 5 else "#8e9261")
             for i in (-1, 0, 1):

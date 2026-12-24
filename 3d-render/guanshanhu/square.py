@@ -138,6 +138,14 @@ def flag_platform(f):
             rail = f.at(s * 3.6, s * 1.44, -s * pi / 2)
             # The corner posts are shared with the long front panel.
             balustrade(rail, 2, s)
+    else:
+        # Keep the pale silhouette against the pool from the sculpture camera.
+        f.box(0, 0.99, 1.44, 7.2, 0.62, 0.16, "#d9d6cc")
+        for side in (-1, 1):
+            f.box(side * 3.6, 0.99, 0, 0.16, 0.62, 2.88, "#d9d6cc")
+        for row in range(3):
+            for i in (range(6) if row == 0 else (0, 5)):
+                f.box(1.44 * i - 3.6, 1.14, 1.44 * (1 - row), 0.24, 0.92, 0.24, "#f3efe4")
     for s in (-1, 0, 1):
         pole = f.at(s * 2.15, 0)
         top = 15.96 if s else 17.23

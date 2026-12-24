@@ -1,6 +1,7 @@
 """Bi Garden's moon gate, viewed from the timber walk on the east."""
 
-from math import atan2, cos, sin, tau
+from itertools import pairwise
+from math import atan2, cos, sin, sqrt, tau
 from random import Random
 
 from facade import strokes
@@ -92,13 +93,157 @@ def plaque(f):
             strokes(f, glyph, x, 4.685, 0.398, 0.41, 0.477, "#ffc07c", "#251519")
 
 
-def opening(f, moon):
+def porcelain(f):
+    """Blue-and-white vase visible in the left opening of the garden photograph."""
+    profile = (
+        (0, 0.19, "#284276"),
+        (0.05, 0.19, "#264378"),
+        (0.07, 0.16, "#d6e3ea"),
+        (0.18, 0.211, "#aac8df"),
+        (0.24, 0.235, "#365387"),
+        (0.53, 0.295, "#cfdaea"),
+        (0.74, 0.303, "#e4ecf8"),
+        (0.78, 0.298, "#284978"),
+        (0.84, 0.285, "#b9cedd"),
+        (0.9, 0.252, "#405f94"),
+        (0.97, 0.166, "#a9c2da"),
+        (1.03, 0.136, "#2a4c8a"),
+        (1.13, 0.128, "#c8d5e2"),
+        (1.27, 0.166, "#eff3f8"),
+        (1.29, 0.201, "#39599b"),
+        (1.32, 0.201, "#e3ebf6"),
+        (1.32, 0.164, "#5272ae"),
+        (1.26, 0.135, "#254776"),
+    )
+    previous = None
+    for y, radius, glaze in profile:
+        row = [f.p(radius * cos(i * tau / 24), y, radius * sin(i * tau / 24)) for i in range(24)]
+        if previous:
+            f.m.band(previous, row, glaze)
+        previous = row
+    # Broken cobalt accents on the belly, without reconstructing an unreadable motif.
+    for i in range(14):
+        a = i * tau / 14
+        for j in range(4):
+            t = a + 0.09 * j
+            y = 0.31 + 0.088 * ((j + i) % 4)
+            r = 0.24 + 0.21 * (y - 0.24)
+            f.tri(
+                (r * cos(t), y, r * sin(t)),
+                (0.308 * cos(t + 0.18), 0.657, 0.308 * sin(t + 0.18)),
+                (0.307 * cos(t + 0.23), 0.718, 0.307 * sin(t + 0.23)),
+                "#35558d",
+            )
+
+
+def side_window(f, left):
+    """Six-sided opening in the whitewashed wall, with a dark, deep sill."""
+
+    def outline(w, h, z):
+        return [
+            f.p(x * w, 2.47 + y * h, z)
+            for x, y in ((1, 0), (0.5, 1), (-0.5, 1), (-1, 0), (-0.5, -1), (0.5, -1))
+        ]
+
+    w = HALF_BAY
+    corners = ((w, 2.47), (w, EAVE), (-w, EAVE), (-w, 2.47), (-w, 0), (w, 0))
+    for z in (-0.24, 0.24):
+        wall = [f.p(x, y, z) for x, y in corners]
+        rim = outline(0.654, 0.888, z)
+        f.m.band(wall, rim, ("#f6f2ec", "#fffcf7", "#fffcf7", "#f6f2ec"))
+        f.m.band(rim, outline(0.59, 0.82, z), INK)
+    f.m.band(outline(0.59, 0.82, -0.24), outline(0.59, 0.82, 0.24), "#242531")
+    if f.detail and left:
+        porcelain(f.at(0, 0, lift=1.65))
+
+
+def lattice_doors(f):
+    """Two red leaves with irregular pierced lattice, open down the middle."""
+    radius, inner = 1.67, 0.84
+
+    def edge(y):
+        return sqrt(max(0, radius**2 - (y - 2.25) ** 2))
+
+    def slat(a, b):
+        x, y = a
+        u, v = b
+        angle = atan2(v - y, u - x)
+        dx, dy = -0.019 * sin(angle), 0.019 * cos(angle)
+        f.quad(
+            (x - dx, y - dy, -0.058),
+            (u - dx, v - dy, -0.058),
+            (u + dx, v + dy, -0.058),
+            (x + dx, y + dy, -0.058),
+            ("#90241d", "#aa3224", "#ee7144", "#d85a37"),
+        )
+        f.quad(
+            (x - dx, y - dy, -0.058),
+            (u - dx, v - dy, -0.058),
+            (u - dx, v - dy, -0.11),
+            (x - dx, y - dy, -0.11),
+            "#6c211d",
+        )
+
+    for side in (-1, 1):
+        # Keep the jambs outside the path and clip the panels to the circular reveal.
+        reach = sqrt(radius**2 - inner**2)
+        f.box(side * inner, 2.25, -0.069, 0.082, reach * 2, 0.13, "#ad3020")
+        f.face(side * (inner - 0.028), 2.25, 0.004, 0.019, reach * 2, "#ed6334")
+        for start, end in ((2.25 - reach, 1.51), (3.43, 2.25 + reach)):
+            for i in range(8):
+                a = start + (end - start) * i / 8
+                b = start + (end - start) * (i + 1) / 8
+                p, q = (side * inner, a, -0.103), (side * edge(a), a, -0.103)
+                r, s = (side * edge(b), b, -0.103), (side * inner, b, -0.103)
+                if edge(a) > inner + 0.001:
+                    f.tri(p, q, r, ("#c83925", "#8c2119", "#8c2119"))
+                if edge(b) > inner + 0.001:
+                    f.tri(p, r, s, ("#c83925", "#8c2119", "#c83925"))
+        for y in (1.51, 3.43):
+            w = edge(y) - inner
+            f.beam(side * (inner + w / 2), y, -0.12, w, 0.089, 0.098, "#a32f22")
+            f.face(side * (inner + w / 2), y + 0.025, -0.015, w, 0.02, "#ed6440")
+
+        rng = Random(605 + side)
+        grid = []
+        for i in range(10):
+            y = 1.51 + 1.92 * i / 9
+            row = []
+            for j in range(4):
+                h = y + (rng.uniform(-0.085, 0.085) if 0 < i < 9 else 0)
+                t = (j + (rng.uniform(-0.29, 0.29) if j in (1, 2) else 0)) / 3
+                row.append((side * (inner + (edge(h) - inner) * t), h))
+            grid.append(row)
+        for row, next_row in pairwise(grid):
+            for j in range(3):
+                if row is not grid[0]:
+                    slat(row[j], row[j + 1])
+                if j:
+                    slat(row[j], next_row[j])
+                if rng.random() > 0.5:
+                    slat(row[j], next_row[j + 1])
+                else:
+                    slat(row[j + 1], next_row[j])
+
+    # Only the upper arc spans both panels. Nothing crosses the open passage.
+    for i in range(12):
+        a, b = inner * (i / 6 - 1), inner * ((i + 1) / 6 - 1)
+        f.quad(
+            (a, 3.55, -0.105),
+            (b, 3.55, -0.105),
+            (b, 2.25 + sqrt(radius**2 - b**2), -0.105),
+            (a, 2.25 + sqrt(radius**2 - a**2), -0.105),
+            ("#bd3c23", "#a63624", "#611d1b", "#611d1b"),
+        )
+
+
+def opening(f):
     """Continuous plaster either side of a real opening with a deep reveal."""
-    n = (64 if f.detail else 16) if moon else 8
-    y, radius, trim = (2.25, 1.67, 1.93) if moon else (2.47, 0.77, 0.9)
+    n = 64 if f.detail else 16
+    y, radius, trim = 2.25, 1.67, 1.93
 
     def ring(r, z):
-        angles = (tau * (i if moon else i + 0.5) / n for i in range(n))
+        angles = (tau * i / n for i in range(n))
         return [f.p(r * cos(a), y + r * sin(a), z) for a in angles]
 
     for z in (-0.24, 0.24):
@@ -108,17 +253,13 @@ def opening(f, moon):
             s = 1 / max(abs(u), abs(v))
             corners.append(f.p(HALF_BAY * u * s, y + v * s * ((EAVE - y) if v > 0 else y), z))
         f.m.band(corners, ring(trim, z), ("#f6f2ec", "#fffcf7", "#fffcf7", "#f6f2ec"))
-        f.m.band(ring(trim, z), ring(radius, z), "#535256" if moon else INK)
+        f.m.band(ring(trim, z), ring(radius, z), "#535256")
     f.m.band(ring(radius, -0.24), ring(radius, 0.24), "#443834")
-    if not moon:
-        for i in range(-2, 3):
-            length = 1.44 if abs(i) < 2 else 1.09
-            f.face(0, y + i * 0.22, 0, length, 0.056, INK)
-            if f.detail:
-                f.face(i * 0.22, y, 0.019, 0.056, length, INK)
-        return
     if not f.detail:
+        for side in (-1, 1):
+            f.face(side * 0.87, 2.25, 0, 0.084, 2.87, "#ab3828")
         return
+    lattice_doors(f)
 
     # Project the two lips forward of the pale recessed ground for the fret.
     f.m.band(ring(radius, 0.24), ring(radius, 0.32), "#3a3734")
@@ -268,7 +409,10 @@ def bloom(f, rng, x, y, z):
         a = phase + i * tau / 5
         l, r = petal(a - 0.59, 0.66, 0.02), petal(a + 0.59, 0.66, 0.02)
         f.tri((x, y, z), l, r, ("#ca3554", tint, tint))
-        f.quad(l, petal(a - 0.34, 1, 0.04), petal(a + 0.34, 1, 0.04), r, tint)
+        left, right = petal(a - 0.37, 0.96, 0.04), petal(a + 0.37, 0.96, 0.04)
+        tip = petal(a, 1.082, 0.049)
+        f.quad(l, left, right, r, (tint, "#ffe5e3", tint, tint))
+        f.tri(left, tip, right, ("#ffe5e3", "#fff3ef", tint))
         f.tri((x, y, z + 0.024), petal(a, 0.26, 0.03), petal(a + tau / 5, 0.26, 0.03), "#ffc858")
 
 
@@ -276,10 +420,6 @@ def flowering_tree(f, rng, side):
     # Stay within the strip beside the boardwalk. Only the upper twigs lean
     # over the path, framing the plaque and leaving both characters clear.
     base = 3.33 * side
-    f.box(base, 0.32, 0.5, 0.98, 0.64, 0.42, "#766a5c")
-    if f.detail:
-        f.box(base, 0.66, 0.5, 1.03, 0.09, 0.45, "#ad9f89")
-        f.tile(base, 0.72, 0.5, 0.91, 0.36, "#504239")
     path = [
         (base, 0.65, 0.51, 0.14),
         (side * 3.04, 1.58, 0.5, 0.109),
@@ -335,6 +475,81 @@ def flowering_tree(f, rng, side):
             branch(f, sprig, 4)
 
 
+def flower_border(f, side):
+    """Low scarlet flowers beside the timber deck, leaving a gap at the threshold."""
+    middle = side * 3.66
+    f.box(middle, 0.344, 0.524, 5.84, 0.688, 0.479, "#847566")
+    if not f.detail:
+        f.face(middle, 0.782, 0.74, 5.84, 0.226, ("#3d562a", "#44652f", "#d33844", "#cc3245"))
+        return
+    f.tile(middle, 0.697, 0.512, 5.84, 0.405, "#433029")
+    for i in range(10):
+        f.box(side * (1.032 + 0.584 * i), 0.683, 0.73, 0.57, 0.095, 0.064, "#d6baa1")
+    rng = Random(58 + side)
+    for i in range(63):
+        position = side * (0.85 + 5.58 * (i + rng.random()) / 63)
+        h = rng.uniform(0.79, 0.937) + 0.078 * sin(i * 0.49)
+        z = rng.uniform(0.444, 0.648)
+        f.m.crown(*f.p(position, h - 0.038, z), 0.212, 0.329, rng.choice(("#34522b", "#51742b", "#658b3d")))
+        for j in range(6):
+            a = tau * j / 6 + rng.uniform(-0.42, 0.42)
+            x, y, depth = position + 0.132 * cos(a), h + rng.uniform(0.07, 0.216), z + 0.146 * sin(a)
+            # A pair of folded leaves below each head.
+            for sign in (-1, 1):
+                tip = (x + sign * 0.093, y - 0.04, depth + 0.089)
+                f.quad(
+                    (x, y - 0.17, depth),
+                    (x, y - 0.072, depth + 0.033),
+                    tip,
+                    (x + sign * 0.073, y - 0.11, depth + 0.078),
+                    ("#193e23", "#7a9a39", "#b2c554", "#526e29"),
+                )
+            if rng.random() < 0.18:
+                continue
+            colour = rng.choice(("#ee212e", "#c70921", "#e82049", "#f24346", "#cf1744", "#fc6287"))
+            r = rng.uniform(0.054, 0.102)
+            y += 0.038
+            for k in range(5):
+                angle = a + k * tau / 5
+                u, v = r * cos(angle), r * sin(angle)
+                f.quad(
+                    (x, y, depth),
+                    (x + u * 0.62 - v * 0.45, y + v * 0.51 + u * 0.37, depth - v * 0.31 + 0.016),
+                    (x + u, y + v * 0.78 + 0.021, depth - v * 0.58 + 0.02),
+                    (x + u * 0.62 + v * 0.45, y + v * 0.51 - u * 0.37, depth - v * 0.31 + 0.016),
+                    ("#8e1232", colour, "#ff8a82", colour),
+                )
+
+
+def grove(f):
+    """Layer the bamboo behind the eaves and the two side openings."""
+    rng = Random(275)
+    for sign in (-1, 1):
+        for i in range(23):
+            x, z = sign * rng.uniform(2.5, 6.2), rng.uniform(-10, -2.8)
+            h, lean = rng.uniform(6.3, 11.2), rng.uniform(-0.94, 0.94)
+            shade = rng.choice(("#4e6631", "#3d6038", "#455a2b"))
+            branch(f, [(x, 0, z, 0.084), (x + lean, h, z, 0.029)], 4)
+            for j in range(5):
+                t = 0.44 + j * 0.14
+                u, y = x + t * lean, h * t
+                twig = f.at(u, z, rng.uniform(0, tau), lift=y)
+                twig.tri((0, -0.055, 0), (0, 0, 0.034), (1.38, 0.47, 0), shade)
+                for k in range(8):
+                    a = k * 0.16
+                    b = 1 if k % 2 else -1
+                    tip = rng.uniform(0.39, 0.79)
+                    twig.tri(
+                        (a, a * 0.34, 0),
+                        (a + tip / 2, a * 0.34 + 0.079, b * 0.19),
+                        (a + tip, a * 0.34 - rng.uniform(0.13, 0.48), b * 0.27),
+                        ("#23442c", shade, "#97aa4e"),
+                    )
+            if i % 2:
+                f.m.crown(*f.p(x, 1.34, z), 1.06, 2.8, shade, 6, lean)
+                f.m.crown(*f.p(x + lean, h - 0.63, z), 1.49, 2.36, "#3e6b39", 7, h)
+
+
 def framed_walk(f):
     """A suggested garden path beyond the opening, descending to the lawn."""
     for i in range(3):
@@ -342,6 +557,7 @@ def framed_walk(f):
         f.box(0, h / 2, -0.54 - 0.41 * i, 1.41 + i * 0.16, h, 0.41, "#a49b8b")
     if not f.detail:
         return
+    grove(f)
     rng = Random(26)
     for i in range(16):
         # Turn each flagstone across the path, with staggered planting clear
@@ -416,13 +632,26 @@ def framed_walk(f):
                     5,
                     angle,
                 )
+                for k in range(7):
+                    yaw = k * 2.4
+                    u, v = 0.68 * cos(yaw), 0.6 * sin(yaw)
+                    f.m.crown(
+                        center[0] + u,
+                        center[1] + rng.uniform(-0.11, 0.24),
+                        center[2] + v,
+                        rng.uniform(0.19, 0.37),
+                        0.363,
+                        rng.choice(("#31664a", "#608649", "#729942")),
+                        4,
+                        yaw,
+                    )
 
 
 def garden_wall(f):
     """One continuous wall, centred on the opening between two lattice windows."""
-    opening(f, True)
+    opening(f)
     for s in (-1, 1):
-        opening(f.at(s * HALF_BAY * 2, 0), False)
+        side_window(f.at(s * HALF_BAY * 2, 0), s < 0)
         end = s * HALF_BAY * 3
         f.quad((end, 0, -0.24), (end, 0, 0.24), (end, EAVE, 0.24), (end, EAVE, -0.24), "#ece3d1")
     f.box(0, 0.25, 0, HALF_BAY * 6, 0.5, 0.56, "#6d6660")
@@ -433,4 +662,5 @@ def garden_wall(f):
     plaque(f)
     rng = Random(184)
     for s in (-1, 1):
+        flower_border(f, s)
         flowering_tree(f, rng, s)

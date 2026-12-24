@@ -214,6 +214,12 @@ def offices(f, x, y, z, w, h, panes, variant):
     colors = ("#256074", "#31919c", "#305e71", "#278b91", "#4a9099")
     window(f, x, y, z, w, h, panes, colors[variant % 5], True)
     if not f.detail:
+        # The front of Yiqun is also the backdrop of the separate fountain view.
+        if f.c > 0:
+            for i in range(1, panes):
+                f.face(x - w / 2 + w * i / panes, y, z + 0.13, 0.09, h, FRAME)
+            f.face(x, y + 0.26 * h, z + 0.11, w, 0.08, FRAME)
+            f.face(x, y - h / 2, z + 0.09, w + 0.14, 0.13, TRIM)
         return
     if h > 2:
         # The short transom and paired lights sit inside a continuous pale frame.
@@ -341,14 +347,11 @@ def facade_letters(f):
     for i, paths in enumerate(MOTTO):
         x = -14.12 if i < 4 else 14.12
         y = 14.05 - 2.43 * (i % 4)
-        if f.detail:
-            glyph = [
-                [(int(a), int(b), 1.12) for a, b in (p.split(",") for p in path.split())]
-                for path in paths
-            ]
-            strokes(f, glyph, x, y, 10.097, 1.58, 1.84, "#ffcf79", "#754327")
-        else:
-            f.face(x, y, 10.073, 0.8, 1.21, "#efbb72")
+        glyph = [
+            [(int(a), int(b), 1.12) for a, b in (p.split(",") for p in path.split())]
+            for path in paths
+        ]
+        strokes(f, glyph, x, y, 10.097, 1.58, 1.84, "#ffcf79", "#754327")
 
 
 def monument(f):
@@ -623,6 +626,17 @@ def lamp(f, x, z):
         f.m.cyl(*f.p(x, y, z), r, h, c, 6)
 
 
+def _square_frame(m, detail):
+    return Frame(m, detail, 291, 458, 0.035)
+
+
+def spring_fruit(m, detail):
+    """Keep the pool, both bridge landings and all their water in one swappable layer."""
+    pool = _square_frame(m, detail).at(0, 76.45)
+    fountain(pool)
+    sculpture(pool)
+
+
 def plaza(f):
     paving(f)
     for s in (-1, 1):
@@ -657,9 +671,6 @@ def plaza(f):
     approach(f)
     # The flag terrace sits between the paving inset and the north bank.
     flag_platform(f.at(0, 69.61, lift=NORTH_RISE))
-    pool = f.at(0, 76.45)
-    fountain(pool)
-    sculpture(pool)
     monument(f.at(0, 94.35))
     main_building(f)
 
@@ -1122,7 +1133,7 @@ def admin_joint(m, detail):
 
 def build(m, zone, detail):
     if zone == "plaza":
-        plaza(Frame(m, detail, 291, 458, 0.035))
+        plaza(_square_frame(m, detail))
     elif zone == "courts":
         courts = [Frame(m, detail, x, z, 0.075) for x, z in ((226, 489), (354, 498), (452, 506))]
         for i, f in enumerate(courts):

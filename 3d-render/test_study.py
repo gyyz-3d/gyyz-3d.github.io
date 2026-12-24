@@ -5,7 +5,7 @@ from collections import Counter
 
 from facade import Frame
 from fruit import sculpture
-from guanshanhu.architecture import passage, plaza
+from guanshanhu.architecture import passage, plaza, spring_fruit
 from mesh import Mesh
 
 
@@ -25,10 +25,13 @@ class StudyTests(unittest.TestCase):
                 ]
                 self.assertEqual(heights, [1.53, 1.53])
 
-    def test_plaza_keeps_full_sculpture_and_water_at_original_anchor(self):
+    def test_sculpture_and_pool_leave_the_plaza_at_the_original_anchor(self):
         for detail in (False, True):
             expected, actual = Mesh(), Mesh()
             sculpture(Frame(expected, detail, 291, 458, 0.035).at(0, 76.45))
-            plaza(Frame(actual, detail, 291, 458, 0.035))
+            spring_fruit(actual, detail)
+            square = Mesh()
+            plaza(Frame(square, detail, 291, 458, 0.035))
+            self.assertFalse(set(actual.triangles) & set(square.triangles))
             self.assertTrue(expected.triangles)
             self.assertTrue(Counter(expected.triangles) <= Counter(actual.triangles))

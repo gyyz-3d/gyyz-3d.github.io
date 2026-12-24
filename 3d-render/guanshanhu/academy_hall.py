@@ -60,6 +60,12 @@ def tablet(f):
     if f.detail:
         f.shade(0, 8.58, 0.064, 4.02, 0.12, "#9b5134")
         f.face(0, 9.18, 0.468, 4.02, 1.15, ("#31191e", "#301b21", "#543036", "#48262c"))
+        # A recessed wooden field leaves the gilded strokes proud of the moulding.
+        for sign in (-1, 1):
+            f.beam(0, 9.18 + sign * 0.556, 0.462, 4.04, 0.066, 0.055, "#713d2c")
+            f.beam(sign * 1.985, 9.18, 0.462, 0.07, 1.046, 0.055, "#713d2c")
+            f.face(0, 9.18 + sign * 0.53, 0.525, 3.94, 0.019, "#d9985e")
+            f.face(sign * 1.96, 9.18, 0.525, 0.018, 1.04, "#c98d5d")
         f.face(-1.84, 8.92, 0.49, 0.146, 0.166, "#d4513f")
         f.face(-1.84, 8.92, 0.506, 0.093, 0.117, "#8a2b2a")
     for i, glyph in enumerate(TABLET):
@@ -68,6 +74,28 @@ def tablet(f):
 
 def roof(x):
     return 11.38 - abs(x) * 0.56
+
+
+def tile_roll(f, x, z):
+    """Courses overlap down the pitch. The last roll ends just beyond the fascia."""
+    profile = [(-0.113, 0.0), (-0.071, 0.068), (0, 0.093), (0.071, 0.068), (0.113, 0)]
+    shades = ("#525258", "#858389", "#a4a2a1", "#696970")
+    for i in range(8):
+        near, far = x * i / 8, x * (i + 1) / 8
+        # The projecting edge casts a narrow dark line across the next tile.
+        for j, shade in enumerate(shades):
+            a, h = profile[j]
+            b, k = profile[j + 1]
+            f.quad(
+                (near, roof(near) + h, z + a),
+                (near, roof(near) + k, z + b),
+                (far, roof(far) + k * 1.28, z + b),
+                (far, roof(far) + h * 1.28, z + a),
+                ("#474651", "#474651", shade, shade),
+            )
+    rim = [(x, roof(x) + 1.28 * h, z + offset) for offset, h in profile]
+    for j in range(1, len(rim) - 1):
+        f.tri(rim[0], rim[j], rim[j + 1], "#484755")
 
 
 def pitched_roof(f):
@@ -82,17 +110,22 @@ def pitched_roof(f):
         for z, color in ((front, "#f6f1e0"), (rear, SLATE)):
             f.quad((0, a, z), (x, b, z), (x, b + 0.18, z), (0, a + 0.18, z), color)
         if f.detail:
-            # Raised tiled ribs cast a narrow shadow on the adjoining pan.
+            # A pale verge down each side, edged in the darker wood of the soffit.
+            for lift, drop, depth, tone in (
+                (0.02, 0.07, 0.056, "#fff8e2"),
+                (-0.05, 0.13, 0.03, "#f3dfc5"),
+                (-0.18, 0.07, 0.014, "#73362d"),
+            ):
+                z = front + depth
+                f.quad(
+                    (0, roof(0) + lift, z),
+                    (x, roof(x) + lift, z),
+                    (x, roof(x) + lift - drop, z),
+                    (0, roof(0) + lift - drop, z),
+                    tone,
+                )
             for j in range(36):
-                z = front - j * 0.285
-                for dz, shade in ((0, "#85838a"), (-0.18, "#555460")):
-                    f.quad(
-                        (0, roof(0), z + dz),
-                        (x, roof(x), z + dz),
-                        (x, roof(x) + 0.079, z - 0.09),
-                        (0, roof(0) + 0.079, z - 0.09),
-                        shade,
-                    )
+                tile_roll(f, x, front - (j + 0.5) * 0.285)
     f.box(0, 11.42, -4.17, 0.19, 0.16, 10.44, "#615e62")
 
 
@@ -118,11 +151,25 @@ def gable(f):
         f.beam(x, (top + bottom) / 2, 0, 0.288, top - bottom, 0.26, RED)
         if f.detail:
             # Round purlins are visible beneath the deep overhang from either side.
-            rim = [(x + 0.183 * cos(j * tau / 10), top + 0.183 * sin(j * tau / 10)) for j in range(10)]
-            ends = [f.p(u, v, 0.91) for u, v in rim]
-            f.m.band([f.p(u, v, 0) for u, v in rim], ends, "#7c2b28")
+            # Chamfer the round ends and recess the painted core under the verge.
+            ends = None
+            for radius, z, shade in (
+                (0.183, 0, None),
+                (0.183, 0.85, "#7c2b28"),
+                (0.18, 0.9, "#b74933"),
+                (0.159, 0.923, "#ee885e"),
+                (0.131, 0.923, "#932d25"),
+                (0.116, 0.91, "#722523"),
+            ):
+                rim = [
+                    f.p(x + radius * cos(j * tau / 16), top + radius * sin(j * tau / 16), z)
+                    for j in range(16)
+                ]
+                if ends:
+                    f.m.band(ends, rim, shade)
+                ends = rim
             for j in range(2, len(ends)):
-                f.m.tri(ends[0], ends[j - 1], ends[j], "#ec6754")
+                f.m.tri(ends[0], ends[j - 1], ends[j], "#dc5845")
     tablet(f)
 
 
@@ -137,6 +184,7 @@ def lantern(f):
         for sign in (-1, 1):
             side.face(sign * 0.191, 0, 0.226, 0.044, 0.49, "#42241c")
             side.face(sign * 0.112, 0, 0.226, 0.017, 0.49, "#85522e")
+            side.face(0, sign * 0.188, 0.225, 0.36, 0.019, "#784626")
 
 
 def doorway(f, lit):
@@ -157,11 +205,26 @@ def doorway(f, lit):
     if lit:
         lantern(f.at(0.23, -0.58, 0.26, lift=6.21))
         lantern(f.at(0.83, -0.69, 0.26, lift=6.39))
+    # Frame the opening without crossing the two sightlines to the lamps.
+    for sign in (-1, 1):
+        f.beam(sign * 1.34, 5.43, 0, 0.12, 2.61, 0.1, "#862c25")
+        f.face(sign * 1.3, 5.43, 0.11, 0.024, 2.61, "#dc734b")
+    f.beam(0, 6.83, 0, 2.87, 0.2, 0.21, "#9f342a")
+    f.face(0, 6.88, 0.22, 2.87, 0.036, "#e46542")
+    f.shade(0, 6.94, 0.02, 2.82, 0.2, "#8b4432")
+    for h in (4.23, 5.23, 6.58):
+        f.beam(-0.68, h, -0.14, 1.2, 0.078, 0.15, "#db5240")
+    for x in (-1.20, -0.16):
+        f.beam(x, 5.43, -0.14, 0.073, 2.53, 0.15, "#c64133")
     f.face(-0.68, 4.69, -0.06, 0.95, 0.73, "#92242b")
     f.face(-0.68, 4.69, -0.04, 0.84, 0.63, "#c33d39")
     f.face(-0.68, 5.15, -0.04, 1.23, 0.067, "#ef6d55")
     for s in (-1, 1):
         x = -0.68 + s * 0.32
+        f.face(-0.68 + s * 0.109, 5.88, -0.038, 0.038, 0.91, "#b7352c")
+        f.face(-0.68, 5.88 + s * 0.153, -0.012, 0.665, 0.041, "#ca4337")
+        f.face(-0.68, 4.69 + s * 0.24, -0.017, 0.73, 0.024, "#e2734d")
+        f.face(-0.68 + s * 0.351, 4.69, -0.017, 0.025, 0.455, "#e2734d")
         f.face(x, 5.88, 0, 0.058, 1.29, "#df5a46")
         f.face(-0.68, 5.88 + s * 0.46, 0.021, 0.97, 0.057, "#df5a46")
         for t in (-1, 1):
