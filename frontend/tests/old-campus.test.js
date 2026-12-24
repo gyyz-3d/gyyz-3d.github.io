@@ -98,7 +98,7 @@ Deno.test("four old campus stops offer two distinct angles, including the lightw
       expect(closeup.label).not.toBe(yard.label);
     }
     const gate = pairs.find(({ id }) => id === "old-gate");
-    expect(gate.description).toContain("貴陽第一中學");
+    expect(gate.description).toContain("贵阳第一中学");
     const block = pairs.find(({ id }) => id === "square-block");
     expect(block.closeup.label).toBe(campus === zh ? "俯看天井" : "Lightwell");
   }
