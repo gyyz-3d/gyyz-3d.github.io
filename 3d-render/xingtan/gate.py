@@ -1,16 +1,15 @@
 """Xingtan Lane entrance facing the bridge.
 
-The frontal photograph (12 in docs/xingtan/references.md) determines the
-canopy, lettering and grille. The river views constrain the gatehouse footprint.
+Photo 12 in docs/xingtan/references.md shows the canopy and grille.
+Photo 15 confirms the simplified lettering. River views constrain the footprint.
 Dimensions, rear elevations, roof, shopfronts and small fixtures are inferred.
 """
 
 from itertools import pairwise
 from math import atan2, cos, hypot, pi, sin, tau
 
-from facade import Frame, Soffit, strokes
+from facade import LETTERS, STONE_NAME, Frame, Soffit, strokes
 from mesh import tint
-from school_name import TRADITIONAL_GLYPHS, TRADITIONAL_NAME
 
 CAP = "#f7dbb0"
 GATE_ANGLE = 0.41
@@ -80,11 +79,12 @@ def name_plaques(f):
     f.box(0, EAVES - 0.13, -3.09, 24, 0.27, 0.32, WALL)
     f.box(0, EAVES - 0.28, -3.14, 24, 0.055, 0.13, "#6c6861")
     ceiling = Soffit(f, EAVES)
-    for i, char in enumerate(TRADITIONAL_NAME):
+    # 贵阳第一中学, one simplified character per plaque.
+    for i, index in enumerate(STONE_NAME):
         x = (i - 2.5) * 1.58
         # Long in depth so that the panels appear square when seen from below.
         f.box(x, EAVES - 0.027, -0.63, 0.86, 0.054, 1.91, "#101518")
-        strokes(ceiling, TRADITIONAL_GLYPHS[char], x, -0.63, 0.18, 0.69, 1.49, "#f9ffff", "#44473f")
+        strokes(ceiling, LETTERS[index], x, -0.63, 0.18, 0.69, 1.49, "#ffe6a3", "#44473f")
 
 
 def gate_pier(f):
