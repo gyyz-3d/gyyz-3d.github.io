@@ -53,7 +53,7 @@ The [old campus](../docs/xingtan/references.md) depicts the peninsula around 200
 | --- | --- |
 | `__init__.py` | River, weir, embankment, promenade, planting, approach and zone assembly |
 | `bridge.py` | Yizhong Bridge arches, deck, railings and lamps |
-| `gate.py` | Flat canopy, six soffit plaques, sliding gate, entrance apron and the angled riverside building |
+| `gate.py` | Flat canopy, six soffit plaques spelling 贵阳第一中学 with the simplified glyphs from `facade.py`, sliding gate, entrance apron and the angled riverside building |
 | `school.py` | Stepped wings, arched windows, motto, office entrance, lightwell, rear buildings and garden |
 | `forecourt.py` | Twin stairways, ribbon sculpture, flagstaff, relief, planting and the diamond pool with a silver version of the fruit from `fruit.py` |
 | `field.py` | Running track, football pitch, forked tree-lined walk and triangular gardens |
@@ -66,7 +66,6 @@ The [old campus](../docs/xingtan/references.md) depicts the peninsula around 200
 | `fruit.py` | Split bronze fruit, seeds, stepped basins and arcing water jets at the centre of the pool |
 | `court.py` | Shared paths, surface markings, football goals and basketball equipment |
 | `facade.py` | Shared coordinate frame, contact shadows, relief lines, upright and soffit lettering and school motto |
-| `school_name.py` | Hand-drawn traditional characters for the Xingtan gate plaques |
 | `flags.py` | Flag cloth and emblems for the old forecourt |
 | `mesh.py` | Indexed geometry, orthographic camera, four-second camera track and GLB encoding |
 | `build.py` | Campus assembly, complexity and size checks, file replacement |
