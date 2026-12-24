@@ -134,8 +134,8 @@ export function oldCampus(
     [57, 8.6, 181],
     { ...street([57, 6.6, 181], [-5.18, -5.1, 11.92], 23.7, 6), maxFov: 91 },
     t(
-      "过一中桥向左，便是杏坛巷 1 号。走到门檐下抬头看，六块黑底字牌写着“貴陽第一中學”。",
-      "Turn left off the bridge to 1 Xingtan Lane. Six black plaques under the canopy spell out the school name in traditional Chinese, “貴陽第一中學”.",
+      "过一中桥向左，便是杏坛巷 1 号。抬头看，门檐下的六块黑底字牌从左到右写着“贵阳第一中学”。",
+      "Turn left off the bridge to 1 Xingtan Lane. Six black plaques under the canopy spell out the school name in simplified Chinese, “贵阳第一中学”.",
     ),
     {
       closeup: {
