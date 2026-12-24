@@ -191,8 +191,12 @@ Deno.test("secondary gates keep the drive clear and replace both piers at the sa
 });
 
 Deno.test("the moon gate stays open and garden sightlines clear the foliage in both models", async () => {
-  for (const name of ["yizhong", "garden"]) {
-    const model = await load(name);
+  const overview = await load("yizhong");
+  for (const name of ["yizhong", "garden", "bi-garden"]) {
+    const model = name === "yizhong" ? overview.children : [
+      ...overview.children.filter((node) => node.name !== "zone_" + name),
+      await load(name),
+    ];
     // A clear passage under the arch, bordered by solid plaster and a lintel.
     for (
       const [z, y, open] of [
@@ -202,6 +206,9 @@ Deno.test("the moon gate stays open and garden sightlines clear the foliage in b
         [424.38, 2.25, false],
         [428.54, 2.25, false],
         [426.46, 4.68, false],
+        ...(name === "bi-garden"
+          ? [[425.62, 2.4, false], [427.30, 2.4, false]]
+          : []),
       ]
     ) {
       const ray = new Raycaster(
@@ -210,7 +217,7 @@ Deno.test("the moon gate stays open and garden sightlines clear the foliage in b
         0,
         1.4,
       );
-      expect(ray.intersectObject(model).length === 0).toBe(open);
+      expect(ray.intersectObjects(model).length === 0).toBe(open);
     }
     // The frontal view must clear the head on the way to the gable.
     // On the detail mesh also check both lanterns through the left door.
@@ -244,8 +251,37 @@ Deno.test("the moon gate stays open and garden sightlines clear the foliage in b
       const eye = new Vector3(...target).add(new Vector3(...offset));
       const point = new Vector3(x, y, z);
       const ray = new Raycaster(eye, point.clone().sub(eye).normalize());
-      const [hit] = ray.intersectObject(model);
+      const [hit] = ray.intersectObjects(model);
       expect(hit.point.distanceTo(point)).toBeLessThan(0.24);
+    }
+  }
+});
+
+Deno.test("the grove and cherry walk keep the pavilion entrance and far steps in view", async () => {
+  const overview = await load("yizhong");
+  for (
+    const [id, points] of [
+      // The plaque and both front posts, behind the trees lining the path.
+      ["yiqi", [[202.94, 3.32, 318], [203.23, 2, 316.92], [203.23, 2, 319.08]]],
+      // The far stair and the bases of two cherry trees beyond the first bed.
+      ["zhuguang", [[553.05, 0.55, 390.3], [557.4, 0.55, 402], [
+        557.4,
+        0.55,
+        397.72,
+      ]]],
+    ]
+  ) {
+    const { target, offset, zone } = stop(id);
+    const eye = new Vector3(...target).add(new Vector3(...offset));
+    const scene = [
+      ...overview.children.filter((node) => node.name !== "zone_" + zone),
+      await load(zone),
+    ];
+    for (const point of points) {
+      const focus = new Vector3(...point);
+      const ray = new Raycaster(eye, focus.clone().sub(eye).normalize());
+      const [hit] = ray.intersectObjects(scene);
+      expect(hit.point.distanceTo(focus)).toBeLessThan(0.32);
     }
   }
 });

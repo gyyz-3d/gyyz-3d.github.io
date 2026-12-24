@@ -127,6 +127,14 @@ async function visit(browser, baseURL, mobile, capture, old = false) {
         ["intl-gate", "国际部门廊"],
         ["dezhong", "德忠楼"],
         ["east", "小田径场"],
+        ["academy", "正本书院"],
+        ["bi-garden", "苾园桃李"],
+        ["spring-fruit", "春华秋实"],
+        ["zhuguang", "筑光早樱"],
+        ["yiqi", "逸栖晓月"],
+        ["changhong-boya", "长虹博雅"],
+        ["lake", "丫丫湖光"],
+        ["centenary", "百年之娇"],
       ]
     ) {
       await click("[data-tour-search]");

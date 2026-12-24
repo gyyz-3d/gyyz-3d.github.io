@@ -69,6 +69,12 @@ Deno.test.each([
   ["百年之根", "centenary-roots"],
   ["bainianzhigen", "centenary-roots"],
   ["苾园", "bi-garden"],
+  ["苾园月门", "bi-garden"],
+  ["biyuantaoli", "bi-garden"],
+  ["zhuguangzaoying", "zhuguang"],
+  ["逸栖亭", "yiqi"],
+  ["yi qi xiao yue", "yiqi"],
+  ["丫丫湖", "lake"],
   ["biyuan", "bi-garden"],
   ["moon gate", "bi-garden"],
   ["li duanfen", "li-duanfen"],
@@ -105,4 +111,21 @@ Deno.test("aliases never duplicate destinations and equal matches keep tour orde
   expect(ids("图书馆")).toEqual(["library"]);
   expect(ids("无此地标")).toEqual([]);
   expect(ids("---")).toEqual([]);
+});
+
+Deno.test("the Eight Views resolve to eight distinct, bilingual destinations", () => {
+  for (const term of ["翠山八景", "cuishanbajing", "Eight Views"]) {
+    for (const index of [chinese, english]) {
+      expect(ids(term, index)).toEqual([
+        "lake",
+        "changhong-boya",
+        "academy",
+        "spring-fruit",
+        "bi-garden",
+        "centenary",
+        "zhuguang",
+        "yiqi",
+      ]);
+    }
+  }
 });
