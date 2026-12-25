@@ -3,6 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import sharp from "sharp";
 const origin = "https://gyyz-3d.github.io";
 const slugs = [
+  "cuishan",
   "nanming-lake",
   "campus-landmarks",
   "xingtan-memory",
@@ -135,5 +136,5 @@ for (const lang of ["", "/en"]) {
   }
 }
 console.log(
-  "Verified 26 static pages, sitemap, local links and preview images",
+  "Verified 28 static pages, sitemap, local links and preview images",
 );

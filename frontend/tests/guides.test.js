@@ -10,7 +10,15 @@ Deno.test("both translations resolve all guide photos and stops to unique campus
     const campuses = [guiyangCampus, oldCampus].map((fn) => fn(lang, (x) => x));
     for (const g of guides) {
       expect(g[lang].intro.length).toBeGreaterThan(25);
-      expect(g.photos.length).toBe(2);
+      expect(g.photos[0]).toBe(g.stops[0]);
+      expect(g.stops.filter((id) => g.photos.includes(id))).toEqual(g.photos);
+      if (g.slug === "cuishan") {
+        expect(g.old).toBe(false);
+        expect(new Set(g.stops).size).toBe(8);
+        expect(g.photos).toEqual(g.stops);
+      } else {
+        expect(g.photos).toHaveLength(2);
+      }
       for (const id of g.photos) expect(g.stops).toContain(id);
       for (const id of g.stops) {
         const matches = campuses.filter(
