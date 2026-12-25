@@ -18,7 +18,11 @@ pixi run build
 pixi run verify-assets
 ```
 
-`check` 依次检查 TypeScript、Deno lint、ESLint、格式及单元测试。单独运行可选 `pixi run lint` 或 `pixi run test`，格式化用 `pixi run fmt`。`verify-assets` 比较静态导出和源目录中的 18 份 GLB 与两张海报。
+`check` 依次检查 TypeScript、Deno lint、ESLint、格式及单元测试。单独运行可选 `pixi run lint` 或 `pixi run test`，格式化用 `pixi run fmt`。
+
+`verify-assets` 比对[校园资源清单](../frontend/tests/campus-assets.mjs)与导出文件，并[检查静态页面](../frontend/tests/seo-export.mjs)的抓取规则、站点地图、双语互链、结构化数据和地标入口。检查只读取本次构建的产物和本地源文件，无法判断外部平台是否已收录或引用。
+
+页面实质更新时，在[页面元数据](../frontend/src/site-metadata.ts)的 `revisions` 中维护中英文共用的修订日期。页面 `dateUpdate` 与站点地图 `lastmod` 共用该日期。无法确认时省略，重新构建时无需改动。
 
 将 `frontend/out/` 的内容部署到域名根路径，保留 `.nojekyll` 与 `_next/`。站点无需后端。Pages 只在 `main` 推送或手动运行且验证成功后部署。发布前核对[站长验证、隐私偏好及曝光口径](measurement.md)。
 

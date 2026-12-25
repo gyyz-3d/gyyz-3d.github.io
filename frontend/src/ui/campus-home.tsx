@@ -4,6 +4,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, type ReactNode, useEffect, useMemo } from "react";
 import { campusHome, campusLabels, homeMetadata, type Locale } from "../locale";
+import { StructuredData } from "./structured-data";
 import { SiteHeader } from "./site-header";
 
 function switchCampus(event: MouseEvent<HTMLAnchorElement>) {
@@ -29,8 +30,15 @@ function syncHomeHead({
   description,
   alternates,
   openGraph,
+  other,
 }: ReturnType<typeof homeMetadata>) {
   document.title = title;
+  if (other.dateUpdate) {
+    document.querySelector('meta[name="dateUpdate"]')?.setAttribute(
+      "content",
+      other.dateUpdate,
+    );
+  }
   document
     .querySelector('link[rel="canonical"]')
     ?.setAttribute("href", alternates.canonical);
@@ -78,17 +86,15 @@ export function CampusHome({
 
   return (
     <div className="landing" data-campus={old ? "xingtan" : "guiyang"}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": !old && zh ? "WebSite" : "WebPage",
-            url: meta.alternates.canonical,
-            name: meta.title,
-            description: meta.description,
-          }).replace(/</g, "\\u003c"),
-        }}
+      <StructuredData
+        locale={locale}
+        type="WebPage"
+        url={meta.alternates.canonical}
+        name={meta.title}
+        description={meta.description}
+        parts={["guides/", "tour/"].map((path) =>
+          meta.alternates.canonical + path
+        )}
       />
       <SiteHeader locale={locale} old={old} page="home" />
       <main>

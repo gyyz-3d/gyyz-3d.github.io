@@ -1,10 +1,11 @@
 import { AstryxRoot } from "./astryx-root";
+import { StructuredData } from "./structured-data";
 import { SiteHeader } from "./site-header";
 import { pageMetadata } from "../site-metadata";
 import Image from "next/image";
 import { cuishanGuide, guides } from "../content/guides";
 import { campusHome, type Locale } from "../locale";
-import { guidePath, localized } from "../site-urls";
+import { guidePath, localized, origin } from "../site-urls";
 import { guiyangCampus } from "../scenes/guiyang-campus";
 import { oldCampus } from "../scenes/old-campus";
 
@@ -45,9 +46,8 @@ export function CampusDiscovery({
   const campus = campusData(locale, old);
   const zh = locale === "zh";
   const meta = directoryMetadata(locale, old);
-  const selected = guides.filter((g) =>
-    g !== cuishanGuide && (g.old === null || g.old === old)
-  );
+  const stories = guides.filter((g) => g.old === null || g.old === old);
+  const selected = stories.filter((g) => g !== cuishanGuide);
   return (
     <AstryxRoot locale={locale}>
       <div className="discovery">
@@ -58,17 +58,13 @@ export function CampusDiscovery({
           alternatePath={campusHome(zh ? "en" : "zh", old) + "guides/"}
         />
         <main className="reading directory">
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "CollectionPage",
-                url: meta.alternates.canonical,
-                name: meta.title,
-                description: meta.description,
-              }),
-            }}
+          <StructuredData
+            locale={locale}
+            type="CollectionPage"
+            url={meta.alternates.canonical}
+            name={meta.title}
+            description={meta.description}
+            parts={stories.map((g) => origin + guidePath(locale, g.slug))}
           />
 
           <p className="folio">

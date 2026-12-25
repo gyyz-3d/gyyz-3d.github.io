@@ -4,6 +4,7 @@ import { guiyangCampus } from "../scenes/guiyang-campus";
 import { oldCampus } from "../scenes/old-campus";
 import { AstryxRoot } from "./astryx-root";
 import { GuiyangViewer } from "./guiyang-viewer";
+import { StructuredData } from "./structured-data";
 import { SiteHeader } from "./site-header";
 import { compatibilityCheck } from "./compatibility";
 
@@ -25,18 +26,12 @@ export function Tour({
   );
   return (
     <AstryxRoot locale={locale}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            name: campus.caption,
-            url: origin + campusHome(locale, old) + "tour/",
-            inLanguage: zh ? "zh-Hans" : "en",
-            description: campus.overview.description,
-          }).replace(/</g, "\\u003c"),
-        }}
+      <StructuredData
+        locale={locale}
+        type="WebApplication"
+        url={origin + campusHome(locale, old) + "tour/"}
+        name={campus.caption}
+        description={campus.overview.description}
       />
       <script
         data-model={campus.model}
