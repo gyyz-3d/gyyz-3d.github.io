@@ -4,6 +4,7 @@ import { campusHome, campusLabels, type Locale } from "../locale";
 import { pageMetadata } from "../site-metadata";
 import { guidePath } from "../site-urls";
 import { AstryxRoot } from "./astryx-root";
+import { StructuredData } from "./structured-data";
 import { SiteHeader } from "./site-header";
 import { campusData, Notes } from "./campus-discovery";
 import { ShareGuide } from "./share-guide";
@@ -42,18 +43,12 @@ export function GuidePage({ locale, slug }: { locale: Locale; slug: string }) {
           alternatePath={guidePath(zh ? "en" : "zh", slug)}
         />
         <main className={cuishan ? "reading essay cuishan" : "reading essay"}>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "WebPage",
-                url: meta.alternates.canonical,
-                name: meta.title,
-                description: g[locale].intro,
-                inLanguage: zh ? "zh-Hans" : "en",
-              }),
-            }}
+          <StructuredData
+            locale={locale}
+            type="WebPage"
+            url={meta.alternates.canonical}
+            name={meta.title}
+            description={g[locale].intro}
           />
           <a className="folio" href={campusHome(locale, old) + "guides/"}>
             ← {zh ? "贵阳一中 · 校园图志" : "Guiyang No. 1 · Field notes"}

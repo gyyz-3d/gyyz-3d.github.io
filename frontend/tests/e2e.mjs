@@ -1142,10 +1142,26 @@ async function campusSwitch(page, expectAssets) {
   const menu = page.locator(".tour-menu");
   const trigger = menu.locator("summary");
   const links = menu.locator("a");
-  const selected = (path) =>
-    page
-      .locator(`.campus-choice [aria-current=page][href="${path}"]`)
+  const selected = async (path) => {
+    await page.locator(`.campus-choice [aria-current=page][href="${path}"]`)
       .waitFor();
+    await page.waitForFunction(
+      (path) =>
+        document.querySelector('link[rel="canonical"]').href ===
+          "https://gyyz-3d.github.io" + path,
+      path,
+    );
+    return await page.evaluate(() => ({
+      title: document.title,
+      metadata: [...document.querySelectorAll(
+        'meta[name="description"],meta[name="dateUpdate"],meta[property^="og:"],meta[name^="twitter:"],link[hreflang]',
+      )].map((tag) => tag.outerHTML).sort(),
+      schema: JSON.parse(
+        document.querySelector('script[type="application/ld+json"]')
+          .textContent,
+      ),
+    }));
+  };
   for (
     const [path, width, height] of [
       ["/", 1440, 900],
@@ -1166,10 +1182,11 @@ async function campusSwitch(page, expectAssets) {
         });
     });
     const initial = await layout();
+    const homeHead = await selected(path);
     const origin = await page.evaluate(() => performance.timeOrigin);
     const old = path + "old/";
     await page.click(`.campus-choice [href="${old}"]`);
-    await selected(old);
+    const oldHead = await selected(old);
     assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
     assert.deepEqual(await layout(), initial);
     assert.equal(
@@ -1187,12 +1204,6 @@ async function campusSwitch(page, expectAssets) {
         window.artTransitions.includes(layer)
       )
     );
-    await page.waitForFunction(
-      (path) =>
-        document.querySelector("link[rel=canonical]").href ===
-          "https://gyyz-3d.github.io" + path,
-      old,
-    );
     assert.equal(
       await page.locator('meta[property="og:url"]').getAttribute("content"),
       "https://gyyz-3d.github.io" + old,
@@ -1202,23 +1213,15 @@ async function campusSwitch(page, expectAssets) {
       old + "guides/",
     );
     assert.equal(await page.locator(".discovery,.privacy-switch").count(), 0);
-    assert.equal(
-      await page.evaluate(
-        () =>
-          JSON.parse(
-            document.querySelector('script[type="application/ld+json"]')
-              .textContent,
-          ).url,
-      ),
-      "https://gyyz-3d.github.io" + old,
-    );
+    assert.equal(oldHead.schema["@id"], "https://gyyz-3d.github.io" + old);
+    assert.deepEqual(oldHead.schema.isPartOf, homeHead.schema.isPartOf);
     await page.click(".campus-choice [aria-current]");
     await page.goBack();
-    await selected(path);
+    assert.deepEqual(await selected(path), homeHead);
     await page.goForward();
-    await selected(old);
+    assert.deepEqual(await selected(old), oldHead);
     await page.reload();
-    await selected(old);
+    assert.deepEqual(await selected(old), oldHead);
     await trigger.hover();
     await links.first().waitFor();
     assert.equal(

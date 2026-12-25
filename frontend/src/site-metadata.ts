@@ -1,8 +1,25 @@
 import type { Locale } from "./locale";
 import { localized, origin } from "./site-urls";
 
-// Date of the bilingual campus content revision, not the build timestamp.
-const contentUpdated = "2026-12-21";
+// Last substantive revision of each bilingual page, independent of build time.
+// Leave unknown dates out of both the HTML and the sitemap.
+const revisions: Readonly<Record<string, string | undefined>> = {
+  "/": "2026-12-22",
+  "/old/": "2026-12-22",
+  "/guides/": "2026-12-25",
+  "/old/guides/": "2026-12-25",
+  "/guides/cuishan/": "2026-12-25",
+  "/guides/nanming-lake/": "2026-12-25",
+  "/guides/campus-landmarks/": "2026-12-22",
+  "/guides/xingtan-memory/": "2026-12-24",
+  "/guides/spring-fruit/": "2026-12-25",
+  "/tour/": "2026-12-24",
+  "/old/tour/": "2026-12-24",
+};
+
+export function lastModified(path: string) {
+  return revisions[path];
+}
 
 export function pageMetadata(
   locale: Locale,
@@ -16,13 +33,7 @@ export function pageMetadata(
   return {
     title,
     description,
-    other: {
-      dateUpdate: path === "/guides/" || path === "/guides/cuishan/"
-        ? "2026-12-24"
-        : /^\/(old\/)?(guides\/)?$/.test(path)
-        ? "2026-12-22"
-        : contentUpdated,
-    },
+    other: { dateUpdate: lastModified(path) },
     alternates: {
       canonical,
       languages: { "zh-Hans": origin + path, en: origin + "/en" + path },
