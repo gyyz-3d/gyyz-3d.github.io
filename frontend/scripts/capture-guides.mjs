@@ -2,6 +2,7 @@
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
+import { guides } from "../src/content/guides.ts";
 import { serve } from "../tests/static-server.mjs";
 const { server, base } = await serve();
 const browser = await chromium.launch();
@@ -16,18 +17,8 @@ try {
   await page.addInitScript(() =>
     localStorage.setItem("campus-statistics", "no")
   );
-  for (
-    const id of [
-      "lake",
-      "dezhong",
-      "yizhong-bridge",
-      "spring-fruit",
-      "old-fountain",
-      "nanming",
-      "old-main",
-      "library",
-    ]
-  ) {
+  const photos = new Set(guides.flatMap((g) => g.photos));
+  for (const id of photos) {
     const old = id.startsWith("old-") || id === "yizhong-bridge";
     await page.goto((old ? "/old/" : "/") + "tour/#landmark=" + id);
     await page

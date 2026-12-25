@@ -1,3 +1,5 @@
+import { cuishanViews } from "../content/cuishan";
+
 // Separate syllables so full spellings and initials stay in sync. Extra terms
 // are maintained by destination ID and never create additional destinations.
 const terms: Record<string, string[]> = {
@@ -277,18 +279,7 @@ numbers.forEach(([han, py], i) => {
   ];
 });
 
-for (
-  const id of [
-    "academy",
-    "bi-garden",
-    "spring-fruit",
-    "zhuguang",
-    "yiqi",
-    "changhong-boya",
-    "lake",
-    "centenary",
-  ]
-) {
+for (const id of cuishanViews) {
   terms[id].push("翠山八景", "cui shan ba jing", "Eight Views of Cuishan");
 }
 
