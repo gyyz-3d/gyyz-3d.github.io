@@ -1273,6 +1273,7 @@ async function guides(page, expectAssets) {
     await page.click(".directory-switch");
     await page.locator(".stories a").first().waitFor();
     assert.equal(await page.locator(".directory > details").count(), 4);
+    assert.equal(await page.locator(".cuishan-feature").count(), 0);
     await page.click(".directory-switch");
     await page.locator(".stories a").first().scrollIntoViewIfNeeded();
     assert.equal(
@@ -1296,6 +1297,33 @@ async function guides(page, expectAssets) {
     assert.equal(
       new URL(page.url()).pathname,
       (width === 320 ? "/" : "/en/") + "guides/nanming-lake/",
+    );
+    const prefix = width === 320 ? "/" : "/en/";
+    await page.click(".essay a.folio");
+    await page.click(".cuishan-feature");
+    await page.locator(".view-index").waitFor();
+    assert.equal(new URL(page.url()).pathname, prefix + "guides/cuishan/");
+    const ids = await page.locator(".view-index a").evaluateAll((links) =>
+      links.map((a) => a.hash.slice(1))
+    );
+    assert.equal(new Set(ids).size, 8);
+    assert.deepEqual(
+      await page.locator(".view-pairs .stop a").evaluateAll(
+        (links) => links.map((a) => a.getAttribute("href")),
+      ),
+      ids.map((id) => prefix + "tour/#landmark=" + id),
+    );
+    assert.equal(await page.locator(".view-pairs img").count(), 8);
+    await page.click('.view-index a[href="#spring-fruit"]');
+    assert.equal(
+      await page.locator("#spring-fruit h2").innerText(),
+      width === 320 ? "春华秋实" : "Spring Blossoms, Autumn Fruit",
+    );
+    assert.ok(
+      await page.locator("#spring-fruit").evaluate((el) =>
+        el.getBoundingClientRect().top < innerHeight &&
+        document.documentElement.scrollWidth <= innerWidth
+      ),
     );
     expectAssets();
   }
@@ -1476,7 +1504,15 @@ async function guideShare(page, expectAssets) {
     (await download).suggestedFilename(),
     "zh-spring-fruit-card.jpg",
   );
+  await page.click('.essay a[href="/guides/cuishan/"]');
+  await page.locator("#yiqi img").scrollIntoViewIfNeeded();
+  await page.locator("#yiqi img").evaluate((img) => img.decode());
   expectAssets();
+  await page.click("#yiqi .stop a");
+  await page.locator(
+    '.viewer-body[data-view="yiqi"][data-detail-status="ready"]',
+  ).waitFor();
+  expectAssets(...overview, "guiyang-yiqi.glb");
 }
 
 async function staticHome(page, expectAssets) {

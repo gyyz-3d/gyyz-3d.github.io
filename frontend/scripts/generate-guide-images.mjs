@@ -6,16 +6,16 @@ import { guides } from "../src/content/guides.ts";
 import { guidePath, origin } from "../src/site-urls.ts";
 const dir = "public/guide-images/";
 await mkdir(dir, { recursive: true });
+for (const id of new Set(guides.flatMap((g) => g.photos))) {
+  const photo = sharp("src/content/photos/" + id + ".webp");
+  if ((await photo.stats()).entropy < 1) throw Error("Empty image: " + id);
+  await photo
+    .clone()
+    .resize(800, 420)
+    .webp({ quality: 82 })
+    .toFile(dir + id + ".webp");
+}
 for (const g of guides) {
-  for (const id of g.photos) {
-    const photo = sharp("src/content/photos/" + id + ".webp");
-    if ((await photo.stats()).entropy < 1) throw Error("Empty image: " + id);
-    await photo
-      .clone()
-      .resize(800, 420)
-      .webp({ quality: 82 })
-      .toFile(dir + id + ".webp");
-  }
   for (const lang of ["zh", "en"]) {
     const name = dir + lang + "-" + g.slug;
     const url = origin + guidePath(lang, g.slug) + "?via=qr";
