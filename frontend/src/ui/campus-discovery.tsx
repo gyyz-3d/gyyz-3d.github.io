@@ -2,7 +2,7 @@ import { AstryxRoot } from "./astryx-root";
 import { SiteHeader } from "./site-header";
 import { pageMetadata } from "../site-metadata";
 import Image from "next/image";
-import { guides } from "../content/guides";
+import { cuishanGuide, guides } from "../content/guides";
 import { campusHome, type Locale } from "../locale";
 import { guidePath, localized } from "../site-urls";
 import { guiyangCampus } from "../scenes/guiyang-campus";
@@ -24,8 +24,8 @@ export function directoryMetadata(locale: Locale, old: boolean) {
       ? "从一中桥到老校门，浏览贵阳一中杏坛巷老校区的照片复原图、专题与分区地标。"
       : "Explore the old campus from Yizhong Bridge to the main building through illustrated guides and a directory of landmarks."
     : zh
-    ? "从中心广场到丫丫湖，通过图文专题和分区地标浏览贵阳一中观山湖校区。"
-    : "Explore Guanshanhu from Central Square to Yaya Lake through illustrated guides and a directory of landmarks.";
+    ? "从正本书院到丫丫湖，浏览贵阳一中观山湖校区的翠山八景、图文专题和分区地标。"
+    : "Discover the Eight Views of Cuishan, illustrated guides and a directory of landmarks on the Guanshanhu campus.";
   return pageMetadata(
     locale,
     campusHome("zh", old) + "guides/",
@@ -45,7 +45,9 @@ export function CampusDiscovery({
   const campus = campusData(locale, old);
   const zh = locale === "zh";
   const meta = directoryMetadata(locale, old);
-  const selected = guides.filter((g) => g.old === null || g.old === old);
+  const selected = guides.filter((g) =>
+    g !== cuishanGuide && (g.old === null || g.old === old)
+  );
   return (
     <AstryxRoot locale={locale}>
       <div className="discovery">
@@ -89,6 +91,33 @@ export function CampusDiscovery({
               ? "浏览杏坛巷老校区"
               : "Explore Xingtan Lane"} →
           </a>
+          {!old && (
+            <a
+              className="cuishan-feature"
+              href={guidePath(locale, cuishanGuide.slug)}
+            >
+              <Image
+                unoptimized
+                loading="eager"
+                width={800}
+                height={420}
+                src={"/guide-images/" + cuishanGuide.photos[0] + ".webp"}
+                alt={zh
+                  ? "正本书院前的红栏、方亭和叠水"
+                  : "Red railings, a pavilion and cascades at Zhengben Academy"}
+              />
+              <div>
+                <span className="folio">
+                  {zh ? "图志专栏" : "Featured guide"} ／ 01–08
+                </span>
+                <h2>{cuishanGuide[locale].title}</h2>
+                <p>{cuishanGuide[locale].intro}</p>
+                <span className="feature-link">
+                  {zh ? "看八景" : "Explore the eight views"} →
+                </span>
+              </div>
+            </a>
+          )}
           <div className="stories">
             {selected.map((g, i) => (
               <a key={g.slug} href={guidePath(locale, g.slug)}>

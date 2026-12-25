@@ -493,6 +493,97 @@
     padding-block: 0.5rem;
     font-size: 0.95rem;
   }
+  .cuishan-feature {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(1.25rem, 4vw, 3.5rem);
+    align-items: center;
+    text-decoration: none;
+    margin-top: 2rem;
+    padding-block: 2rem;
+    border-block: 1px solid light-dark(#183b3430, #fff6dc42);
+  }
+  .directory .cuishan-feature img {
+    margin: 0;
+  }
+  .feature-link {
+    display: inline-block;
+    margin-top: 0.6rem;
+    text-decoration: underline;
+    font-weight: 600;
+  }
+  .essay.cuishan {
+    max-width: 70rem;
+  }
+  .view-index,
+  .view-pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .view-index {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    margin-bottom: 2rem;
+  }
+  .view-index a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    text-decoration: none;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid light-dark(#183b3430, #fff6dc42);
+  }
+  .view-index a:hover {
+    text-decoration: underline;
+  }
+  .view-pairs section {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 1rem;
+  }
+  .view-pairs section:target h2 {
+    color: light-dark(#963818, #ffce95);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .essay .view-pairs figure {
+    margin: 0;
+  }
+  .view-pairs .stop {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    flex: 1;
+    padding-top: 0;
+    border: none;
+  }
+  .view-pairs .stop p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+  .view-pairs .stop a {
+    margin-top: auto;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  @media (max-width: 60rem) {
+    .view-index {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 46rem) {
+    .cuishan-feature,
+    .view-pairs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .view-index {
+      font-size: 0.92rem;
+    }
+    .view-index a {
+      gap: 0.4rem;
+    }
+  }
   .stories {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));

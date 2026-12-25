@@ -1,4 +1,27 @@
+import { cuishanViews } from "./cuishan";
+
+export const cuishanGuide = {
+  slug: "cuishan",
+  photos: cuishanViews,
+  stops: cuishanViews,
+  old: false,
+  zh: {
+    title: "翠山八景",
+    intro:
+      "正本书院旁的石刻是 2021 届毕业生送给母校的礼物。校园鸟瞰图上方，八幅小景一字排开。循着景名，从书院的红栏一路看到丫丫湖畔。",
+  },
+  en: {
+    title: "Eight Views of Cuishan",
+    searchTitle: "Eight Views of Cuishan",
+    searchDescription:
+      "Explore eight scenes on the Guanshanhu campus of Guiyang No. 1 High School in 3D, from Zhengben Academy to Yaya Lake.",
+    intro:
+      "Eight scenes line the top of a stone engraving given to the school by the Class of 2021. Find them across Guanshanhu, from the red railings of Zhengben Academy to the shores of Yaya Lake.",
+  },
+};
+
 export const guides = [
+  cuishanGuide,
   {
     slug: "nanming-lake",
     photos: ["nanming", "lake"],

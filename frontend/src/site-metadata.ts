@@ -17,7 +17,9 @@ export function pageMetadata(
     title,
     description,
     other: {
-      dateUpdate: /^\/(old\/)?(guides\/)?$/.test(path)
+      dateUpdate: path === "/guides/" || path === "/guides/cuishan/"
+        ? "2026-12-24"
+        : /^\/(old\/)?(guides\/)?$/.test(path)
         ? "2026-12-22"
         : contentUpdated,
     },
