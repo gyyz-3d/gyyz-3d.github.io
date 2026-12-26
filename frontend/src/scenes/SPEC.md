@@ -33,16 +33,6 @@ The Xingtan Lane tour follows Riverside (`river`), Classrooms (`class`), Track (
 - **Rendering.** Three.js `WebGPURenderer` uses WebGPU where available and WebGL 2 otherwise. Render on demand for scene, control, visibility and size changes. There is no idle animation. Cap the pixel ratio at 2 and the drawing buffer at 2.5 million pixels. For intermediate frames of automatic Guanshanhu flights, lower the ratio cap to 1.25. Restore the usual resolution before drawing the final frame or handing control back to the user. Use diffuse vertex colours, directional sunlight, hemispheric fill and distance haze. Refit the static shadow map when switching geometry or landmark poses. The authored `Hero_Camera` pose is the Reset pose. Do not play the intro clip.
 - **Fallback.** Revalidate the stable GLB URLs. Verify the selected campus's expected groups on opening and the matching group for each close-up before replacing geometry. The tour page checks required browser APIs including WebAssembly and probes WebGPU with a WebGL 2 fallback. Missing capabilities or renderer initialization failure open `unsupported/` under the current localized campus home, with retry and poster links for that campus. If the overview fails to load or has an incompatible layout, or the device/context is lost, the poster stays with a short localized status and the controls are hidden. A detail failure leaves the overview interactive and offers a manual retry.
 
-## Central Square walk
-
-Both Guanshanhu tours offer a walk from the diamond paving facing Yiqun Building. A short tap on visible, level plaza paving also descends to that point from an aerial or fixed view. The walk reuses the `plaza` detail. Aerial view rises above the last position. The URL identifies Central Square, and a fresh visit to the tour starts at the overview.
-
-The [walkable area](plaza-ground.ts) is a convex rectangle in the square's rotated model coordinates. Every segment between two valid points stays inside the clear paving. The camera stays 1.65 model units above the slab across the inlays. The stairs, stone books, flag platform and pool bank lie outside the boundary. Recheck this clearance if the square geometry changes.
-
-Use WASD or the touch stick to move, drag to look around and tap paving to walk to it. Direct movement cancels a destination. Arrow keys turn and tilt the view. On desktop, Immersive locks the mouse and Esc releases it in place. The map points toward Yiqun. Hiding the page pauses travel and flights and clears held inputs.
-
-Auto adjusts resolution during movement toward 30 fps on touch devices and 60 fps on desktop. The four manual settings keep their resolution caps within the viewer's pixel budget. A sustained slowdown in manual mode prompts once per session.
-
 ## Assets
 
 The [assets](../../../docs/assets.md) live under `public/campus-preview/`. Generate them using [the model generator](../../../3d-render/README.md).
@@ -53,5 +43,17 @@ The [assets](../../../docs/assets.md) live under `public/campus-preview/`. Gener
 - `tests/home-campus.test.js` checks both campuses' zone structures, authored cameras and asset budgets. Release checks compare the exported files with the allowlist and original bytes.
 - `tests/old-campus.test.js` checks localized stops and poses, connectivity, progressive pins, search and preset URLs for Xingtan Lane.
 - `tests/campus-navigation.test.js` checks route connectivity, heading, edge placement and the real Yiqun sightline with both model levels.
-- `tests/plaza-ground.test.js`, `tests/plaza-walk.test.js` and `tests/walk-quality.test.js` check clearance, picking and resolution changes. The full suite exercises walking in both languages with desktop and touch inputs.
 - `pixi run e2e` builds the static export and runs `tests/e2e.mjs` in Chromium using its default renderer selection. It visits all 65 Guanshanhu and 17 Xingtan Lane landmark links in both languages and checks campus switching, bilingual search and sharing, desktop and touch navigation, lazy downloads, cancellation, cross-zone reuse, reset, overview failure, detail retry, localized compatibility redirects, rechecking and static images.
+
+## Free exploration in game
+
+The Guanshanhu home page starts at Nanming Gate. Central Square, Nanming Gate, Library and Yaya Lake also have direct links in the tour. The old campus and all other stops have no game entry. The site never preloads the game. A bilingual dialog shows the destination and decoded file size. Cancel closes it without changing the tour camera, history or active stop and restores focus to the trigger.
+
+After confirmation the site requests the support manifest, compares its version, ordered IDs, decoded bytes and SHA-256 with [the pinned release](game-support.json), then verifies the HTML before caching it. A service worker scoped to `/game/` uses a single-use, one-minute handoff for `?lang=zh` or `?lang=en`. The browser navigates to the normal game URL with the original fragment. Repeat launches still check the manifest but reuse matching bytes. Cache eviction can require another download. HTTPS or localhost and available browser storage are required for this handoff. A failed request, incompatible release, blocked cache or two-minute timeout leaves the tour open for retry or cancellation. Separate game URLs and the offline HTML remain usable without the site.
+
+### Updating and verifying the contract
+
+1. In `frontend/`, run `deno run scripts/export-tour.mjs`. Pin its output as `src/game/tour-v1.json` in the game checkout. Run `python3 scripts/verify.py` there. Copy the resulting `dist/game-support.json` to `frontend/src/scenes/game-support.json` whenever the HTML changes. Neither build fetches another branch. Serve the matching unmodified HTML and manifest together before enabling the site links in production.
+2. Run `pixi run check`, `pixi run e2e` and `pixi run verify-assets` at the website root. The normal suite rejects unsolicited game requests and checks all four tour routes and both campus home pages. The game is a separate deployment, so the site export checks its exact URL rather than a local file.
+3. From `frontend/` run `deno run -A tests/game-bridge.mjs /path/to/game/dist` using the game checkout. It mounts both builds locally, checks both snapshots, first visible positions, actual map clicks and taps, returns, cache reuse, refresh, history, invalid addresses, network and initialization errors and offline HTML. Set `BRIDGE_SHOTS` to an existing external directory for screenshots. Touch emulation does not test physical mobile hardware.
+4. For latency comparisons start at the same ready landmark, measure from confirmation to the game's `data-ready` event in three clean browser contexts, then repeat in one context. Count full HTML responses at the server. Compare post-GC JavaScript heap readings at the same stops separately from native, GPU and WASM memory.

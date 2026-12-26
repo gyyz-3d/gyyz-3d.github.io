@@ -1,5 +1,5 @@
 import { expect } from "@std/expect";
-import { fragment, readView } from "../src/scenes/campus-address";
+import { fragment, gameAddress, readView } from "../src/scenes/campus-address";
 import { guiyangCampus } from "../src/scenes/guiyang-campus";
 
 const zh = guiyangCampus("zh", String);
@@ -53,5 +53,24 @@ Deno.test("shared addresses round trip across locales and distinct areas using t
     ]
   ) {
     expect(readView(hash, zh)).toBe("overview");
+  }
+});
+
+Deno.test("game links only target the four published Guanshanhu stops", () => {
+  const pilots = ["entrance", "nanming", "library", "lake"];
+  for (const [lang, campus] of [["zh", zh], ["en", en]]) {
+    const linked = campus.landmarks.filter(({ id }) =>
+      gameAddress(campus, lang, id)
+    );
+    expect(linked.map((l) => l.id).sort()).toEqual([...pilots].sort());
+    for (const id of pilots) {
+      expect(gameAddress(campus, lang, id)).toBe(
+        `/game/?lang=${lang}#landmark=${id}`,
+      );
+      expect(gameAddress({ ...campus, id: "old" }, lang, id)).toBeUndefined();
+    }
+    for (const id of ["overview", "area-study", "library&next=foo"]) {
+      expect(gameAddress(campus, lang, id)).toBeUndefined();
+    }
   }
 });

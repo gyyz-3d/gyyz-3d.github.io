@@ -1,3 +1,5 @@
+import type { Locale } from "../locale";
+import support from "./game-support.json" with { type: "json" };
 import type { Campus } from "./guiyang-campus";
 
 export function fragment(view: string) {
@@ -15,4 +17,13 @@ export function readView(hash: string, campus: Campus) {
     campus.landmarks.find(({ id }) => hash === "#landmark=" + id)?.id ??
       "overview"
   );
+}
+
+// This is a separate static application. Keep the engine's numeric IDs private.
+export function gameAddress(campus: Campus, locale: Locale, view: string) {
+  if (
+    campus.id !== "guiyang" || support.version !== 1 ||
+    !support.landmarks.includes(view)
+  ) return;
+  return "/game/?lang=" + locale + fragment(view);
 }

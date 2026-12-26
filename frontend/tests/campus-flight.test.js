@@ -15,23 +15,6 @@ function frame(pose) {
   return framing(camera, aim);
 }
 
-Deno.test("a flight resumes at the last visible pose after repeated pauses", () => {
-  const flight = fly(frame(stop("entrance")), frame(stop("admin")), 100);
-  let now = 100;
-  for (const hidden of [3000, 900]) {
-    now += 200;
-    const eye = flight.sample(now, 1.6).position.clone();
-    const pose = flight.current;
-    flight.delay(hidden);
-    now += hidden;
-    expect(flight.sample(now, 1.6).position).toEqual(eye);
-    expect(flight.current).toEqual(pose);
-  }
-  // Only 400 ms of this 650 ms transition were visible.
-  expect(flight.sample(now + 249, 1.6)).toBeDefined();
-  expect(flight.sample(now + 250, 1.6)).toBeUndefined();
-});
-
 Deno.test("campus flights clear nearby roofs and trees before moving sideways", () => {
   for (
     const [aerial, close] of [

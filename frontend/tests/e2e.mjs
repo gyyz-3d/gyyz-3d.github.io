@@ -30,9 +30,11 @@ async function check(browser, baseURL, name, options, run) {
     const page = await context.newPage();
     const errors = [];
     const requests = [];
+    const gameRequests = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
+      if (pathname.startsWith("/game/")) gameRequests.push(pathname);
       if (pathname.startsWith("/campus-preview/")) {
         requests.push(pathname.split("/").pop());
       }
@@ -44,6 +46,7 @@ async function check(browser, baseURL, name, options, run) {
         name + " campus requests",
       );
     await run(page, expectAssets);
+    assert.deepEqual(gameRequests, [], name + " must not preload the game");
     assert.deepEqual(errors, [], name + " uncaught exceptions");
     console.log("Passed", name);
   } finally {
@@ -136,156 +139,6 @@ function tour({
     await page.waitForURL(path);
     await trigger.waitFor();
   };
-}
-
-async function plazaWalk(page, expectAssets, path, mobile) {
-  const activate = (locator, options) =>
-    mobile ? locator.tap(options) : locator.click(options);
-  const stage = page.locator(".viewer-stage");
-  const walking = page.locator(
-    '.viewer-body[data-walking=true] .viewer-stage[data-walk-state="walking"]',
-  );
-  const canvas = walking.locator("canvas");
-  const fromOverview = path === "/tour/";
-  const plaza = "guiyang-plaza.glb";
-  await page.goto(fromOverview ? path : path + "#landmark=entrance");
-  await page.locator(
-    fromOverview
-      ? '[data-status="ready"][data-view="overview"]'
-      : '[data-detail-status="ready"][data-view="entrance"]',
-  ).waitFor();
-  expectAssets(...overview, ...(fromOverview ? [] : [plaza]));
-  await activate(page.locator("[data-walk-start]"));
-  await canvas.waitFor();
-  expectAssets(...overview, plaza);
-  assert.equal(await stage.locator(".viewer-pin:visible").count(), 0);
-  const quality = page.locator("[data-walk-quality]");
-  assert.equal(await quality.inputValue(), "auto");
-  for (const value of ["low", "auto"]) {
-    await quality.selectOption(value);
-    await page.waitForFunction((low) => {
-      const canvas = document.querySelector(".viewer-stage canvas");
-      return (canvas.width < canvas.clientWidth) === low;
-    }, value === "low");
-  }
-  // The initial view faces Yiqun, at the top of the walk map. Wait for
-  // movement on the map and check the rendered scene without its controls.
-  const marker = page.locator("[data-walk-position]");
-  const mapY = () => marker.evaluate((el) => parseFloat(el.style.top));
-  const advance = (previous) =>
-    page.waitForFunction((from) => {
-      const el = document.querySelector("[data-walk-position]");
-      return parseFloat(el.style.top) < from - 0.5;
-    }, previous);
-  const { x, y, width, height } = await canvas.boundingBox();
-  const snapshot = () =>
-    page.screenshot({
-      clip: {
-        x: x + width * 0.3,
-        y: y + height * 0.35,
-        width: width * 0.4,
-        height: height * 0.3,
-      },
-    });
-  const start = await mapY();
-  const first = await snapshot();
-  if (mobile) {
-    const stick = await page.locator("[data-walk-stick]").boundingBox();
-    const thumb = {
-      id: 1,
-      x: stick.x + stick.width / 2,
-      y: stick.y + stick.height / 2,
-    };
-    const session = await page.context().newCDPSession(page);
-    const send = (type, ...touchPoints) =>
-      session.send("Input.dispatchTouchEvent", { type, touchPoints });
-    await send("touchStart", thumb);
-    await send("touchMove", { ...thumb, y: thumb.y - stick.height / 3 });
-    await advance(start);
-    await send("touchMove", thumb);
-    // Leave the thumb on the stick while the second finger rotates the view.
-    const heading = await marker.evaluate((el) => el.style.rotate);
-    const finger = { id: 2, x: x + width * 0.75, y: y + height / 2 };
-    await send("touchStart", thumb, finger);
-    await send("touchMove", thumb, { ...finger, x: finger.x - 45 });
-    await send("touchEnd");
-    await page.waitForFunction(
-      (previous) =>
-        document.querySelector("[data-walk-position]").style.rotate !==
-          previous,
-      heading,
-    );
-  } else {
-    await page.keyboard.down("w");
-    await advance(start);
-    await page.keyboard.up("w");
-  }
-  assert.ok(
-    !first.equals(await snapshot()),
-    "Direct input should move the camera",
-  );
-  const moved = await mapY();
-  await activate(canvas, { position: { x: width / 2, y: height * 0.8 } });
-  await advance(moved);
-
-  if (!mobile) {
-    // Chromium's headless shell rejects native pointer lock. Exercise the
-    // app's lock-change handling and Escape without relying on OS support.
-    await canvas.evaluate((canvas) => {
-      let target = null;
-      const signal = (element) => {
-        target = element;
-        document.dispatchEvent(new Event("pointerlockchange"));
-      };
-      Object.defineProperty(document, "pointerLockElement", {
-        get: () => target,
-      });
-      canvas.requestPointerLock = async () => signal(canvas);
-      document.exitPointerLock = () => signal(null);
-    });
-    const lock = page.locator("[data-walk-lock]");
-    await lock.click();
-    await page.locator('[data-walk-lock][aria-pressed="true"]').waitFor();
-    await page.keyboard.press("Escape");
-    await page.locator('[data-walk-lock][aria-pressed="false"]').waitFor();
-    assert.ok(await walking.isVisible(), "Escape only unlocks the pointer");
-    await canvas.evaluate((canvas) => {
-      canvas.requestPointerLock = () => Promise.reject(new Error("denied"));
-    });
-    await lock.click();
-    await page.locator(".walk-notice").filter({
-      hasText: /锁定鼠标|Mouse lock unavailable/,
-    }).waitFor();
-    assert.equal(await lock.getAttribute("aria-pressed"), "false");
-  }
-  const ground = page.locator(
-    '[data-view="entrance"][data-detail-status="ready"]:not([data-walking=true]) .viewer-stage:not([data-moving]) canvas',
-  );
-  const exit = async () => {
-    await activate(page.locator("[data-walk-exit]"));
-    await ground.waitFor();
-    await page.locator("[data-walk-start]").waitFor();
-  };
-  await exit();
-  // Drag away and release over the original spot. The end points alone
-  // look like a click, but rotating the aerial view must never land.
-  if (!mobile) {
-    const box = await ground.boundingBox();
-    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-    await page.mouse.move(cx, cy);
-    await page.mouse.down();
-    await page.mouse.move(cx + 30, cy);
-    await page.mouse.move(cx, cy);
-    await page.mouse.up();
-    assert.ok(await ground.isVisible(), "Dragging must not enter a walk");
-  }
-  // The centre of the local aerial view is the spot just vacated. It must
-  // still be pickable, and the plaza detail must be reused.
-  await activate(ground);
-  await canvas.waitFor();
-  assert.ok(await mapY() < start, "Re-enter at the plaza spot just vacated");
-  await exit();
-  expectAssets(...overview, plaza);
 }
 
 async function unsupported(page, expectAssets) {
@@ -534,6 +387,19 @@ async function allLandmarks(page, expectAssets, campus, path) {
   for (const { id, url } of campus.landmarks) {
     await visitLandmark(page, id);
     assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    const game = page.locator(".viewer-game");
+    if (
+      campus.id === "guiyang" &&
+      ["entrance", "nanming", "library", "lake"].includes(id)
+    ) {
+      const lang = path.startsWith("/en/") ? "en" : "zh";
+      assert.equal(
+        await game.getAttribute("href"),
+        `/game/?lang=${lang}#landmark=${id}`,
+      );
+    } else {
+      assert.equal(await game.count(), 0);
+    }
     requested.add(url);
     expectAssets(...[...requested].map((file) => file.split("/").pop()));
   }
@@ -1284,7 +1150,7 @@ async function campusSwitch(page, expectAssets) {
   const layout = () =>
     page
       .locator(
-        "header, .campus-choice, h1, .viewer-trigger, .campus-art, footer",
+        "header, .campus-choice, h1, .campus-actions, .campus-art, footer",
       )
       .evaluateAll((elements) =>
         elements.map((element) => element.getBoundingClientRect().toJSON())
@@ -1331,12 +1197,18 @@ async function campusSwitch(page, expectAssets) {
           }
         });
     });
+    await page.locator(".campus-actions .viewer-game").hover();
+    assert.equal(
+      await page.locator(".viewer-game").getAttribute("href"),
+      "/game/?lang=" + (path === "/" ? "zh" : "en"),
+    );
     const initial = await layout();
     const homeHead = await selected(path);
     const origin = await page.evaluate(() => performance.timeOrigin);
     const old = path + "old/";
     await page.click(`.campus-choice [href="${old}"]`);
     const oldHead = await selected(old);
+    assert.equal(await page.locator(".viewer-game").count(), 0);
     assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
     assert.deepEqual(await layout(), initial);
     assert.equal(
@@ -1845,11 +1717,6 @@ export function selectSuite(mode = "full") {
         hasTouch: mobile,
         isMobile: mobile,
       };
-      add(
-        `plaza walk ${path} mobile=${mobile}`,
-        options,
-        (page, expectAssets) => plazaWalk(page, expectAssets, path, mobile),
-      );
       for (
         const [name, route] of [
           ["sports", sportsRoute],

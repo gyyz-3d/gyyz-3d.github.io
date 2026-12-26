@@ -914,3 +914,14 @@
     }
   }
 }
+
+@layer site-app {
+ .campus-actions {inline-size:min(22rem,calc(100vw - 2rem));margin-inline:auto;display:flex;align-items:center;justify-content:center;gap:0.8rem;margin-block-start:clamp(0.5rem,3vh,1.6rem)}
+ .landing .campus-actions .viewer-trigger {margin:0}
+ .campus-actions .viewer-game {display:inline-flex;gap:.4rem;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:2rem;font-weight:600;min-height:3.25rem;padding-inline:1rem;text-decoration:none;color:var(--ink)}
+ .campus-actions .viewer-game:hover {background:var(--color-accent-muted)}
+ @media(max-width:430px){
+ .campus-actions {gap:.45rem;font-size:.88rem}
+ .landing .campus-actions a {padding-inline:.7rem;gap:.25rem;min-block-size:2.8rem}
+ }
+}

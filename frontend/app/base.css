@@ -269,3 +269,20 @@
     }
   }
 }
+
+@layer site-app {
+  .game-confirm {
+    inline-size:min(24rem, 92vw);
+    margin:auto;
+    text-align:start;
+    background:var(--color-background-surface);
+    color:var(--color-text-primary);
+    border:thin solid var(--color-border);
+    border-radius:var(--radius-element);
+    padding:var(--spacing-5);
+    box-shadow:0 1rem 3rem #091e2240;
+  }
+  .game-confirm strong {font-size:1.35rem}
+  .game-confirm [role=status]:empty {display:none}
+  .game-confirm::backdrop {background:#102c3277}
+}

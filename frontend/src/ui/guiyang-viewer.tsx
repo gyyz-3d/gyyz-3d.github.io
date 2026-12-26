@@ -1,5 +1,6 @@
 "use client";
 
+import { GameEntry } from "./game-entry";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
@@ -19,7 +20,6 @@ import {
   GraduationCap,
   MagnifyingGlassMinus,
   MagnifyingGlassPlus,
-  PersonSimpleWalk,
   Racquet,
   SoccerBall,
   TreeEvergreen,
@@ -33,11 +33,7 @@ import {
 } from "react";
 import type { Campus } from "../scenes/guiyang-campus";
 import type { CampusViewer, ViewerProgress } from "../scenes/graphics";
-import { type GroundPoint, plazaStart } from "../scenes/plaza-ground";
-import type { WalkHint } from "../scenes/plaza-walk";
-import type { WalkQuality } from "../scenes/walk-quality";
-import { PlazaControls, WalkNotice } from "./plaza-controls";
-import { fragment, readView } from "../scenes/campus-address";
+import { fragment, gameAddress, readView } from "../scenes/campus-address";
 import { track } from "../analytics";
 import { type AlternateLabels, TourTools } from "./tour-tools";
 import type { Locale } from "../locale";
@@ -72,8 +68,6 @@ const copy = {
     note: "Prototype illustration · not to scale",
     historicNote:
       "Xingtan Lane, c. 2005 · Approximation based on historic photos",
-    walk: "Walk in Central Square",
-    walking: "Central Square walk. WASD or tap to walk, drag to look around.",
     tools: "3D view controls",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
@@ -107,8 +101,6 @@ const copy = {
     keys: "方向键旋转 · + / − 缩放",
     note: "示意图 · 非按比例",
     historicNote: "杏坛巷老校区 · 约 2005 年 · 依据老照片推测复原",
-    walk: "广场步行",
-    walking: "中心广场自由步行。WASD 或点击地面行走，拖动看景。",
     tools: "3D 视图控制",
     zoomIn: "放大",
     zoomOut: "缩小",
@@ -148,21 +140,6 @@ export function GuiyangViewer({
   unsupported: string;
 }) {
   const t = copy[locale === "zh" ? "zh" : "en"];
-  const [walking, setWalking] = useState(false);
-  const [locked, setLocked] = useState(false);
-  const [quality, setQuality] = useState<WalkQuality>("auto");
-  const [notice, setNotice] = useState<WalkHint>();
-  const noticeTimer = useRef<number | undefined>(undefined);
-  function hint(reason: WalkHint) {
-    window.clearTimeout(noticeTimer.current);
-    setNotice(reason);
-    noticeTimer.current = window.setTimeout(() => setNotice(undefined), 2600);
-  }
-  function leaveWalk() {
-    setNotice(undefined);
-    setWalking(false);
-    setLocked(false);
-  }
   const [enabled, setEnabled] = useState(false);
   const [pinsVisible, setPinsVisible] = useState(true);
   const [status, setStatus] = useState<Status>("idle");
@@ -174,6 +151,7 @@ export function GuiyangViewer({
   const [angle, setAngle] = useState<Angle | null>(null);
   const index = campus.landmarks.findIndex((item) => item.id === view);
   const selected = campus.landmarks[index];
+  const game = selected && gameAddress(campus, locale, selected.id);
   const parent = campus.landmarks.find((item) => item.id === selected?.parent);
   const entrance = angle === "gate" ? selected?.gate : undefined;
   const backLabel = parent
@@ -226,7 +204,6 @@ export function GuiyangViewer({
   };
 
   const release = () => {
-    window.clearTimeout(noticeTimer.current);
     const current = session.current;
     session.current = null;
     if (!current) return false;
@@ -237,8 +214,6 @@ export function GuiyangViewer({
 
   const teardown = () => {
     release();
-    leaveWalk();
-    setQuality("auto");
     setStatus("idle");
     setProgress(undefined);
     setDetail("idle");
@@ -268,12 +243,11 @@ export function GuiyangViewer({
     observer.observe(list);
     observer.observe(active);
     return () => observer.disconnect();
-  }, [view, status, walking]);
+  }, [view, status]);
 
-  const visit = async (name: string, landing?: GroundPoint) => {
+  const visit = async (name: string) => {
     const current = session.current;
     if (!current?.viewer) return;
-    leaveWalk();
     const destination = campus.landmarks.find((item) => item.id === name);
     if (!destination) return current.viewer.reset();
 
@@ -291,9 +265,8 @@ export function GuiyangViewer({
     try {
       await current.viewer.focus(destination, (update) => {
         if (active()) setProgress(update);
-      }, !!landing);
+      });
       if (active()) {
-        if (landing) setWalking(current.viewer.startWalk(landing));
         track("landmark_open");
         setDetail("ready");
       }
@@ -321,7 +294,6 @@ export function GuiyangViewer({
     if (!current?.viewer || !destination) return;
     current.request++;
     syncAddress("area-" + area);
-    leaveWalk();
     current.viewer.survey(area, destination.pose);
     setView("area-" + area);
     setDetail("idle");
@@ -410,13 +382,6 @@ export function GuiyangViewer({
             })),
           ],
           campus.id,
-          {
-            land: (point) => {
-              if (session.current === current) void visit("entrance", point);
-            },
-            locked: setLocked,
-            hint,
-          },
         );
       } catch (error) {
         if (abort.signal.aborted) return;
@@ -503,7 +468,6 @@ export function GuiyangViewer({
     <div className="viewer-content">
       <div
         className="viewer-body"
-        data-walking={walking || undefined}
         data-status={status}
         data-view={view}
         data-detail-status={detail}
@@ -513,8 +477,8 @@ export function GuiyangViewer({
           className="viewer-stage"
           tabIndex={0}
           role="group"
-          aria-label={walking ? t.walking : t.stage}
-          aria-describedby={walking ? undefined : `${id("hint")} ${id("keys")}`}
+          aria-label={t.stage}
+          aria-describedby={`${id("hint")} ${id("keys")}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -525,7 +489,7 @@ export function GuiyangViewer({
           />
           <Stack
             className="viewer-pins"
-            hidden={!pinsVisible || walking}
+            hidden={!pinsVisible}
             gap={0}
             role="group"
             aria-label={region ? t.tour : t.areas}
@@ -567,39 +531,7 @@ export function GuiyangViewer({
               />
             ))}
           </Stack>
-          {walking && (
-            <PlazaControls
-              locale={locale}
-              quality={quality}
-              locked={locked}
-              onLock={() => session.current?.viewer?.toggleLock()}
-              onQuality={(q) => {
-                setQuality(q);
-                session.current?.viewer?.setQuality(q);
-                stage.current?.focus({ preventScroll: true });
-              }}
-              onExit={() => {
-                session.current?.viewer?.endWalk();
-                leaveWalk();
-              }}
-            />
-          )}
-          {notice && <WalkNotice locale={locale} reason={notice} />}
-          {!walking && campus.id === "guiyang" && status === "ready" &&
-            !loading &&
-            (view === "overview" || view === "area-study" ||
-              view === "entrance" || view === "admin") &&
-            (
-              <button
-                type="button"
-                data-walk-start=""
-                onClick={() => void visit("entrance", plazaStart)}
-              >
-                <PersonSimpleWalk size={21} weight="bold" aria-hidden="true" />
-                {t.walk}
-              </button>
-            )}
-          {!walking && region && (
+          {region && (
             <Button
               variant="secondary"
               size="lg"
@@ -618,7 +550,7 @@ export function GuiyangViewer({
               <Text>{backLabel}</Text>
             </Button>
           )}
-          {!walking && detail === "ready" &&
+          {detail === "ready" &&
             selected &&
             angles.map((key) => {
               const pose = selected[key];
@@ -649,7 +581,7 @@ export function GuiyangViewer({
               );
             })}
         </div>
-        {!walking && status === "ready" && (
+        {status === "ready" && (
           <div className="tour-overlay">
             <TourTools
               view={view}
@@ -674,7 +606,7 @@ export function GuiyangViewer({
             />
           </Stack>
         )}
-        {!walking && interactive && (
+        {interactive && (
           <>
             <Stack ref={places} className="viewer-places" gap={0}>
               <Stack
@@ -737,9 +669,19 @@ export function GuiyangViewer({
                 </HStack>
               )}
               {region && (
-                <Text className="viewer-title">
-                  {entrance?.title ?? selected?.label ?? region.label}
-                </Text>
+                <div className="viewer-heading">
+                  <Text className="viewer-title">
+                    {entrance?.title ?? selected?.label ?? region.label}
+                  </Text>
+                  {game && (
+                    <GameEntry
+                      key={game}
+                      href={game}
+                      locale={locale}
+                      place={selected.label}
+                    />
+                  )}
+                </div>
               )}
               <Text type="supporting">
                 {entrance?.description ??
@@ -752,7 +694,7 @@ export function GuiyangViewer({
         )}
         <Stack
           className="viewer-controls"
-          hidden={!interactive || walking}
+          hidden={!interactive}
           paddingInline={4}
         >
           <Toolbar
@@ -835,7 +777,7 @@ export function GuiyangViewer({
       </Text>
       <footer className="viewer-foot">
         <span>{campus.id === "xingtan" ? t.historicNote : t.note}</span>
-        <span id={id("keys")} className="viewer-keys" hidden={walking}>
+        <span id={id("keys")} className="viewer-keys">
           {t.keys}
         </span>
       </footer>

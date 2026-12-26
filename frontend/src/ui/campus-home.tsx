@@ -1,5 +1,6 @@
 "use client";
 
+import { GameEntry } from "./game-entry";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, type ReactNode, useEffect, useMemo } from "react";
@@ -126,10 +127,16 @@ export function CampusHome({
               : "Cross Yizhong Bridge to 1 Xingtan Lane."}
           </span>
         </p>
-        <a className="viewer-trigger" href={campusHome(locale, old) + "tour/"}>
-          {zh ? "进入 3D 导览" : "Explore in 3D"}{" "}
-          <ArrowRight size={20} aria-hidden />
-        </a>
+        <div className="campus-actions">
+          <a
+            className="viewer-trigger"
+            href={campusHome(locale, old) + "tour/"}
+          >
+            {zh ? "进入 3D 导览" : "Explore in 3D"}{" "}
+            <ArrowRight size={20} aria-hidden />
+          </a>
+          {!old && <GameEntry locale={locale} href={"/game/?lang=" + locale} />}
+        </div>
       </main>
       <div className="campus-art">
         <p className="reconstruction-note" aria-hidden={!old}>
