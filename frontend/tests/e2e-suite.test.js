@@ -29,6 +29,12 @@ Deno.test("full is the default and includes smoke, all landmarks, routes and ana
     4,
   );
   expect(names.filter((name) => name.includes(" route /"))).toHaveLength(20);
+  expect(names.filter((name) => name.startsWith("plaza walk "))).toEqual([
+    "plaza walk /tour/ mobile=false",
+    "plaza walk /tour/ mobile=true",
+    "plaza walk /en/tour/ mobile=false",
+    "plaza walk /en/tour/ mobile=true",
+  ]);
 });
 
 Deno.test("invalid E2E modes fail before launching a browser", () => {
