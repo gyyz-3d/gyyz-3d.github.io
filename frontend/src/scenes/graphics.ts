@@ -14,14 +14,6 @@ import {
   Vector3,
   WebGPURenderer,
 } from "three/webgpu";
-import {
-  bindPlazaLanding,
-  pickPlaza,
-  plazaWalk,
-  type WalkEvents,
-} from "./plaza-walk";
-import { type GroundPoint, onPlaza, plazaFloor } from "./plaza-ground";
-import { type WalkQuality, walkQuality } from "./walk-quality";
 import { fly, framing } from "./campus-flight";
 import {
   bearing,
@@ -113,22 +105,21 @@ function placePins(
   const arrows: { element: HTMLElement; angle: number }[] = [];
   const shown: { x: number; y: number; element: HTMLElement }[] = [];
   const occupied: PinBox[] = [];
-  let back: PinBox | undefined;
-  for (
-    const control of canvas.parentElement?.querySelectorAll<HTMLElement>(
-      "[data-back], [data-closeup], [data-yard], [data-gate], [data-walk-start]",
-    ) ?? []
-  ) {
-    const w = control.offsetWidth / 2,
-      h = control.offsetHeight / 2;
-    const box = {
-      x: control.offsetLeft - canvas.offsetLeft + w,
-      y: control.offsetTop - canvas.offsetTop + h,
-      w,
-      h,
-    };
-    if (control.hasAttribute("data-back")) back = box;
-    occupied.push(box);
+  if (area) {
+    for (
+      const control of canvas.parentElement?.querySelectorAll<HTMLElement>(
+        "[data-back], [data-closeup], [data-yard], [data-gate]",
+      ) ?? []
+    ) {
+      const w = control.offsetWidth / 2,
+        h = control.offsetHeight / 2;
+      occupied.push({
+        x: control.offsetLeft - canvas.offsetLeft + w,
+        y: control.offsetTop - canvas.offsetTop + h,
+        w,
+        h,
+      });
+    }
   }
   const tools = canvas.parentElement?.parentElement?.querySelector(
     ".tour-tools",
@@ -179,6 +170,7 @@ function placePins(
       ? Math.min(44, Math.max(24, Math.floor(height * 0.21)))
       : 44;
     element.style.setProperty("--pin-size", size + "px");
+    const back = occupied[0];
     if (area && back) {
       // Move dots just clear of Back, keeping them on the building when possible.
       const right = back.x + back.w + 24 - x,
@@ -374,21 +366,13 @@ export class GraphicsUnavailable extends Error {}
 
 export type CampusViewer = {
   survey(area: string, pose: CampusPose): void;
-  focus(
-    view: CampusView,
-    onProgress: Report,
-    waitForDetail?: boolean,
-  ): Promise<void>;
+  focus(view: CampusView, onProgress: Report): Promise<void>;
   /** Reframe the current stop without changing geometry or starting a download. */
   reframe(pose: CampusPose): void;
   /** Orbit around the model by `degrees` (positive = camera moves clockwise seen from above). */
   rotate(degrees: number): void;
   /** Multiply the view magnification by `factor` (clamped). */
   zoom(factor: number): void;
-  startWalk(point: GroundPoint): boolean;
-  endWalk(): void;
-  toggleLock(): void;
-  setQuality(quality: WalkQuality): void;
   /** Restore the authored camera pose. */
   reset(): void;
   dispose(): Promise<void>;
@@ -439,7 +423,6 @@ export async function openCampusViewer(
   onNavigate: (name: string) => void,
   pins: CampusPin[],
   campus: CampusId,
-  events: WalkEvents,
 ): Promise<CampusViewer> {
   signal.throwIfAborted();
   const renderer = new WebGPURenderer({ alpha: true, antialias: true });
@@ -460,23 +443,6 @@ export async function openCampusViewer(
   let view: CampusPose | undefined;
   let area: string | undefined;
   let stop: CampusView | undefined;
-  let walk: ReturnType<typeof plazaWalk> | undefined;
-  let lastWalkFrame: number | undefined;
-  let hiddenAt: number | undefined;
-  const quality = walkQuality(
-    window.matchMedia("(pointer: coarse)").matches,
-    () => events.hint("slow"),
-  );
-  const pauseWalk = () => {
-    lastWalkFrame = undefined;
-    quality.pause();
-  };
-  const clearWalk = () => {
-    if (!walk) return;
-    walk.dispose();
-    walk = undefined;
-    pauseWalk();
-  };
   let flight: ReturnType<typeof fly> | undefined;
   let origin: ReturnType<typeof framing> | undefined;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -506,7 +472,7 @@ export async function openCampusViewer(
     if (!disposed && !signal.aborted) onLoss();
   };
   const updatePins = () => {
-    if (walk || !pins.length || !model || !controls) return;
+    if (!pins.length || !model || !controls) return;
     placePins(
       pins,
       camera,
@@ -535,27 +501,15 @@ export async function openCampusViewer(
     // Use the final layout now, before ResizeObserver would force a redraw.
     if (origin) {
       project();
-      flight = fly(origin, framing(camera, walk?.aim ?? controls!.target), now);
+      flight = fly(origin, framing(camera, controls!.target));
       origin = undefined;
     }
     const next = motion.matches ? undefined : flight?.sample(
       now,
       canvas.clientWidth / Math.max(1, canvas.clientHeight),
     );
-    if (walk && !next) {
-      if (flight) finish();
-      walk.enable();
-      const dt = lastWalkFrame === undefined ? 0 : now - lastWalkFrame;
-      if (dt > 0) quality.sample(dt);
-      const moving = walk.advance(dt / 1000);
-      resize();
-      render(camera, walk.aim);
-      if (moving) {
-        lastWalkFrame = now;
-        schedule();
-      } else pauseWalk();
-      return;
-    }
+    // Only intermediate frames use the flight resolution. The final frame
+    // and interrupted flights return to the normal ratio before rendering.
     resize(!!next);
     if (next) render(next, flight!.current.aim);
     else render(camera);
@@ -575,7 +529,6 @@ export async function openCampusViewer(
   let zoomTimer: number | undefined;
   let focusPoint: { x: number; y: number } | undefined;
   const onWheel = (event: WheelEvent) => {
-    if (walk) return;
     focusPoint = { x: event.clientX, y: event.clientY };
   };
   // The canvas and pins share a gesture surface. Let a tap finish on its
@@ -590,7 +543,7 @@ export async function openCampusViewer(
     }
   };
   const onPinch = ({ touches }: TouchEvent) => {
-    if (walk || touches.length !== 2) return;
+    if (touches.length !== 2) return;
     const [a, b] = touches;
     focusPoint = {
       x: (a.clientX + b.clientX) / 2,
@@ -641,7 +594,7 @@ export async function openCampusViewer(
     window.clearTimeout(zoomTimer);
     zoomTimer = window.setTimeout(() => {
       zoomTimer = undefined;
-      if (disposed || document.hidden || !controls || walk) return;
+      if (disposed || document.hidden || !controls) return;
       const scale = magnification();
       if (inward !== scale > 1) return;
       const name = zoomDestination(
@@ -653,18 +606,7 @@ export async function openCampusViewer(
       if (name) onNavigate(name);
     }, 160);
   };
-  const onVisibility = () => {
-    if (document.hidden) {
-      hiddenAt = performance.now();
-      cancelAnimationFrame(frame);
-      frame = 0;
-      pauseWalk();
-    } else {
-      if (hiddenAt !== undefined) flight?.delay(performance.now() - hiddenAt);
-      hiddenAt = undefined;
-      schedule();
-    }
-  };
+  const onVisibility = () => schedule();
   const sphericalOffset = () => {
     const target = controls!.target;
     return new Spherical().setFromVector3(camera.position.clone().sub(target));
@@ -719,7 +661,7 @@ export async function openCampusViewer(
     onReset();
   };
   const onKey = (event: KeyboardEvent) => {
-    if (walk || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     switch (event.key) {
       case "ArrowLeft":
         orbit(-KEY_YAW, 0);
@@ -753,7 +695,6 @@ export async function openCampusViewer(
   const project = () => {
     const aspect = Math.max(1, canvas.clientWidth) /
       Math.max(1, canvas.clientHeight);
-    if (walk) return walk.project(aspect);
     const span = view?.span ?? (hero.right - hero.left) * 1.06;
     // A short landscape phone needs less sky to separate 44px building pins.
     const minHeight =
@@ -786,11 +727,7 @@ export async function openCampusViewer(
     const height = Math.max(1, canvas.clientHeight);
     const ratio = Math.min(
       devicePixelRatio,
-      walk && !moving
-        ? quality.ratio()
-        : moving && campus === "guiyang"
-        ? 1.25
-        : 2,
+      moving && campus === "guiyang" ? 1.25 : 2,
       Math.sqrt(2_500_000 / (width * height)),
     );
     if (width === lastWidth && height === lastHeight && ratio === lastRatio) {
@@ -812,12 +749,10 @@ export async function openCampusViewer(
     focusPoint = undefined;
     const initial = !controls;
     if (controls && !motion.matches) {
-      origin = origin ?? flight?.current ??
-        framing(camera, walk?.aim ?? controls.target);
+      origin = origin ?? flight?.current ?? framing(camera, controls.target);
       flight = undefined;
       container.setAttribute("data-moving", "");
     } else finish();
-    clearWalk();
     controls?.dispose();
     if (detail) key.shadow.needsUpdate = true;
     view = next;
@@ -892,38 +827,6 @@ export async function openCampusViewer(
     container.toggleAttribute("data-perspective", !!next?.perspective);
   };
 
-  const startWalk = (point: GroundPoint) => {
-    if (
-      !controls || walk || campus !== "guiyang" || stop?.zone !== "plaza" ||
-      !detail || !onPlaza(point)
-    ) return false;
-    window.clearTimeout(zoomTimer);
-    if (!motion.matches) {
-      origin = origin ?? flight?.current ?? framing(camera, controls.target);
-      flight = undefined;
-      container.setAttribute("data-moving", "");
-    } else finish();
-    controls.enabled = false;
-    container.dataset.walkState = "landing";
-    container.setAttribute("data-perspective", "");
-    walk = plazaWalk(container, canvas, point, events, schedule);
-    camera = walk.camera;
-    key.shadow.needsUpdate = true;
-    schedule();
-    return true;
-  };
-  const endWalk = () => {
-    if (!walk) return;
-    const { x, z } = walk.camera.position;
-    setCamera({
-      target: [x, plazaFloor, z],
-      offset: [-1.8, 85, 48],
-      span: 88,
-      minHeight: 64,
-    });
-    container.focus({ preventScroll: true });
-  };
-
   const clearZone = () => {
     pending?.abort.abort();
     pending = undefined;
@@ -941,11 +844,7 @@ export async function openCampusViewer(
     visited.clear();
   };
 
-  const focus = async (
-    next: CampusView,
-    report: Report,
-    waitForDetail = false,
-  ) => {
+  const focus = async (next: CampusView, report: Report) => {
     signal.throwIfAborted();
     if (disposed) throw new DOMException("Viewer closed", "AbortError");
     const base = model?.getObjectByName("zone_" + next.zone);
@@ -1018,16 +917,10 @@ export async function openCampusViewer(
     pending = { zone: next.zone, abort, report, ready: Promise.resolve() };
     try {
       pending.ready = load();
-      // Hold the chosen view during a walk download. Flying to the fountain
-      // first would take a slow connection past the selected landing point.
-      if (waitForDetail) window.clearTimeout(zoomTimer);
-      else setCamera(next);
+      setCamera(next);
       await pending.ready;
     } finally {
-      if (pending?.abort === abort) {
-        pending = undefined;
-        if (waitForDetail && stop === next) setCamera(next);
-      }
+      if (pending?.abort === abort) pending = undefined;
     }
   };
 
@@ -1035,7 +928,6 @@ export async function openCampusViewer(
   const dispose = async () => {
     if (disposed) return;
     disposed = true;
-    clearWalk();
     window.clearTimeout(zoomTimer);
     container.removeEventListener("wheel", onWheel, true);
     container.removeEventListener("touchmove", onPinch);
@@ -1137,14 +1029,6 @@ export async function openCampusViewer(
       "isWebGPUBackend" in renderer.backend && renderer.backend.isWebGPUBackend
         ? "webgpu"
         : "webgl";
-    if (campus === "guiyang") {
-      bindPlazaLanding(container, canvas, signal, (ndc) => {
-        if (disposed || walk || pending || flight || origin) return;
-        const point = pickPlaza(camera, ndc, scene);
-        if (point) events.land(point);
-        else if (stop?.zone === "plaza") events.hint("boundary");
-      });
-    }
     container.addEventListener("keydown", onKey);
     container.addEventListener("wheel", onWheel, {
       capture: true,
@@ -1159,13 +1043,6 @@ export async function openCampusViewer(
     signal.addEventListener("abort", onAbort, { once: true });
     return {
       focus,
-      startWalk,
-      endWalk,
-      toggleLock: () => walk?.toggleLock(),
-      setQuality(q) {
-        quality.select(q);
-        schedule();
-      },
       survey(region, pose) {
         // Always survey the same lightweight geometry, even one level up
         // from a landmark. Detached details remain cached for the return trip.

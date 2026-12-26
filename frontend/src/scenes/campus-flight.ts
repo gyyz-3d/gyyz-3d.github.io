@@ -58,9 +58,6 @@ export function fly(from: Frame, to: Frame, start = performance.now()) {
   let current = from;
 
   return {
-    delay(ms: number) {
-      start += ms;
-    },
     get current() {
       return current;
     },
