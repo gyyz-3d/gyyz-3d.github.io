@@ -1,0 +1,224 @@
+"use client";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, Stack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Footprints } from "@phosphor-icons/react/dist/ssr";
+import { useEffect, useRef, useState } from "react";
+import support from "../scenes/game-support.json" with { type: "json" };
+import type { Locale } from "../locale";
+
+const errors = {
+  missing: ["自由探索尚未上线。", "Free exploration is not available yet."],
+  server: ["游戏服务器暂时不可用。", "The game server is unavailable."],
+  version: [
+    "游戏版本不匹配，请稍后重试。",
+    "Game version mismatch. Try again later.",
+  ],
+  network: [
+    "连接失败或下载中断，请检查网络。",
+    "Connection failed or download interrupted.",
+  ],
+  timeout: [
+    "加载超时，请检查网络。",
+    "Loading timed out. Check your connection.",
+  ],
+  storage: [
+    "请允许浏览器使用本地缓存，并检查剩余空间。",
+    "Allow site storage and check available disk space.",
+  ],
+};
+
+async function prepare(href: string, signal: AbortSignal) {
+  async function request(path: string) {
+    const res = await fetch(path, {
+      signal,
+      cache: "no-store",
+      redirect: "error",
+    });
+    if (!res.ok) throw res.status === 404 ? "missing" : "server";
+    return res;
+  }
+  const info = await (await request("/game/game-support.json")).json();
+  if (
+    info?.version !== support.version || info.sha256 !== support.sha256 ||
+    info.bytes !== support.bytes ||
+    JSON.stringify(info.landmarks) !== JSON.stringify(support.landmarks)
+  ) throw "version";
+
+  // A scoped worker hands the verified file to a normal top-level navigation.
+  // The tour stays mounted until the whole download has succeeded.
+  if (!navigator.serviceWorker || !window.caches) throw "storage";
+  const registration = await navigator.serviceWorker.register(
+    "/roam-worker.js",
+    { scope: "/game/" },
+  );
+  if (registration.active?.state !== "activated") {
+    const worker = registration.installing ?? registration.waiting ??
+      registration.active;
+    if (!worker) throw "storage";
+    await new Promise<void>((resolve, reject) => {
+      const changed = () => {
+        if (worker.state === "activated") resolve();
+        if (worker.state === "redundant") reject("storage");
+      };
+      signal.addEventListener("abort", () => reject(signal.reason), {
+        once: true,
+      });
+      worker.addEventListener("statechange", changed, { signal });
+      changed();
+    });
+  }
+  const cache = await caches.open("campus-roam-v1");
+  const cached = await cache.match("/game/");
+  if (cached?.headers.get("X-Game-Digest") !== support.sha256) {
+    const response = await request("/game/");
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength !== support.bytes) throw "network";
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const hash = Array.from(
+      new Uint8Array(digest),
+      (b) => b.toString(16).padStart(2, "0"),
+    ).join("");
+    if (hash !== support.sha256) throw "version";
+    signal.throwIfAborted();
+    await cache.put(
+      "/game/",
+      new Response(bytes, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "X-Game-Digest": hash,
+        },
+      }),
+    ).catch(() => {
+      throw "storage";
+    });
+  }
+  signal.throwIfAborted();
+  await cache.put(href.split("#")[0], new Response(String(Date.now())));
+}
+
+export function GameEntry(
+  { locale, href, place }: { locale: Locale; href: string; place?: string },
+) {
+  const zh = locale === "zh";
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLAnchorElement>(null);
+  const pending = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<"idle" | "busy" | keyof typeof errors>(
+    "idle",
+  );
+  useEffect(() => {
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) {
+        pending.current = null;
+        setStatus("idle");
+        dialog.current?.close();
+      }
+    }
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      pending.current?.abort();
+    };
+  }, []);
+  const busy = status === "busy";
+  const title = place
+    ? (zh ? "从这里自由探索" : "Explore from here")
+    : (zh ? "自由探索" : "Free roam");
+  function cancel() {
+    pending.current?.abort();
+    pending.current = null;
+    setStatus("idle");
+    dialog.current?.close();
+    trigger.current?.focus({ preventScroll: true });
+  }
+  async function start() {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus("busy");
+    const timer = setTimeout(() => {
+      if (pending.current === controller) {
+        controller.abort();
+        pending.current = null;
+        setStatus("timeout");
+      }
+    }, 120000);
+    try {
+      await prepare(href, controller.signal);
+      if (!controller.signal.aborted) window.location.assign(href);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      pending.current = null;
+      setStatus(
+        typeof error === "string" && Object.hasOwn(errors, error)
+          ? error as keyof typeof errors
+          : "network",
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return (
+    <>
+      <a
+        ref={trigger}
+        href={href}
+        className="viewer-game"
+        aria-haspopup="dialog"
+        onClick={(e) => {
+          e.preventDefault();
+          dialog.current?.showModal();
+        }}
+      >
+        <Footprints size={17} aria-hidden />
+        {title}
+      </a>
+      <dialog
+        ref={dialog}
+        className="game-confirm"
+        aria-label={title}
+        onCancel={(e) => {
+          e.preventDefault();
+          cancel();
+        }}
+      >
+        <Stack gap={3}>
+          <Text type="supporting" color="secondary">{title}</Text>
+          <strong>{place ?? (zh ? "南明门" : "Nanming Gate")}</strong>
+          <Text>
+            {zh
+              ? "首次进入需下载游戏，建议使用 Wi-Fi。"
+              : "The first visit downloads the game. Wi-Fi is recommended."} ·
+            {" "}
+            {(support.bytes / 1048576).toFixed(1)} MiB
+          </Text>
+          <div role="status">
+            {busy
+              ? (zh
+                ? "正在检查版本并加载游戏…"
+                : "Checking and loading the game…")
+              : status !== "idle"
+              ? errors[status][zh ? 0 : 1]
+              : null}
+          </div>
+          <HStack gap={2}>
+            <Button
+              variant="ghost"
+              label={zh ? "取消" : "Cancel"}
+              onClick={cancel}
+            />
+            <Button
+              variant="primary"
+              isDisabled={busy}
+              label={status === "idle" || busy
+                ? (zh ? "进入游戏" : "Enter game")
+                : (zh ? "重试" : "Retry")}
+              onClick={start}
+            />
+          </HStack>
+        </Stack>
+      </dialog>
+    </>
+  );
+}

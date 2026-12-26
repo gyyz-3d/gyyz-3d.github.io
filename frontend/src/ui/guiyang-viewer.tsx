@@ -1,5 +1,6 @@
 "use client";
 
+import { GameEntry } from "./game-entry";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
@@ -15,7 +16,6 @@ import {
   CaretRight,
   CubeFocus,
   DoorOpen,
-  Footprints,
   GlobeHemisphereEast,
   GraduationCap,
   MagnifyingGlassMinus,
@@ -152,13 +152,6 @@ export function GuiyangViewer({
   const index = campus.landmarks.findIndex((item) => item.id === view);
   const selected = campus.landmarks[index];
   const game = selected && gameAddress(campus, locale, selected.id);
-  const [offline, setOffline] = useState(false);
-  useEffect(() => {
-    if (!offline) return;
-    const connected = () => setOffline(false);
-    window.addEventListener("online", connected);
-    return () => window.removeEventListener("online", connected);
-  }, [offline]);
   const parent = campus.landmarks.find((item) => item.id === selected?.parent);
   const entrance = angle === "gate" ? selected?.gate : undefined;
   const backLabel = parent
@@ -681,28 +674,14 @@ export function GuiyangViewer({
                     {entrance?.title ?? selected?.label ?? region.label}
                   </Text>
                   {game && (
-                    <a
-                      className="viewer-game"
+                    <GameEntry
+                      key={game}
                       href={game}
-                      onClick={(event) => {
-                        if (!navigator.onLine) {
-                          event.preventDefault();
-                          setOffline(true);
-                        }
-                      }}
-                    >
-                      <Footprints aria-hidden="true" size={17} />
-                      {locale === "zh" ? "从这里自由探索" : "Explore from here"}
-                    </a>
+                      locale={locale}
+                      place={selected.label}
+                    />
                   )}
                 </div>
-              )}
-              {game && offline && (
-                <Text type="supporting">
-                  {locale === "zh"
-                    ? "网络已断开，联网后可重试。"
-                    : "Offline. Reconnect to try again."}
-                </Text>
               )}
               <Text type="supporting">
                 {entrance?.description ??
