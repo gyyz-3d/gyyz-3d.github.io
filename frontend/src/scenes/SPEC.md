@@ -33,6 +33,16 @@ The Xingtan Lane tour follows Riverside (`river`), Classrooms (`class`), Track (
 - **Rendering.** Three.js `WebGPURenderer` uses WebGPU where available and WebGL 2 otherwise. Render on demand for scene, control, visibility and size changes. There is no idle animation. Cap the pixel ratio at 2 and the drawing buffer at 2.5 million pixels. For intermediate frames of automatic Guanshanhu flights, lower the ratio cap to 1.25. Restore the usual resolution before drawing the final frame or handing control back to the user. Use diffuse vertex colours, directional sunlight, hemispheric fill and distance haze. Refit the static shadow map when switching geometry or landmark poses. The authored `Hero_Camera` pose is the Reset pose. Do not play the intro clip.
 - **Fallback.** Revalidate the stable GLB URLs. Verify the selected campus's expected groups on opening and the matching group for each close-up before replacing geometry. The tour page checks required browser APIs including WebAssembly and probes WebGPU with a WebGL 2 fallback. Missing capabilities or renderer initialization failure open `unsupported/` under the current localized campus home, with retry and poster links for that campus. If the overview fails to load or has an incompatible layout, or the device/context is lost, the poster stays with a short localized status and the controls are hidden. A detail failure leaves the overview interactive and offers a manual retry.
 
+## Central Square walk
+
+Both Guanshanhu tours offer a walk from the diamond paving facing Yiqun Building. A short tap on visible, level plaza paving also descends to that point from an aerial or fixed view. The walk reuses the `plaza` detail. Aerial view rises above the last position. The URL identifies Central Square, and a fresh visit to the tour starts at the overview.
+
+The [walkable area](plaza-ground.ts) is a convex rectangle in the square's rotated model coordinates. Every segment between two valid points stays inside the clear paving. The camera stays 1.65 model units above the slab across the inlays. The stairs, stone books, flag platform and pool bank lie outside the boundary. Recheck this clearance if the square geometry changes.
+
+Use WASD or the touch stick to move, drag to look around and tap paving to walk to it. Direct movement cancels a destination. Arrow keys turn and tilt the view. On desktop, Immersive locks the mouse and Esc releases it in place. The map points toward Yiqun. Hiding the page pauses travel and flights and clears held inputs.
+
+Auto adjusts resolution during movement toward 30 fps on touch devices and 60 fps on desktop. The four manual settings keep their resolution caps within the viewer's pixel budget. A sustained slowdown in manual mode prompts once per session.
+
 ## Assets
 
 The [assets](../../../docs/assets.md) live under `public/campus-preview/`. Generate them using [the model generator](../../../3d-render/README.md).
@@ -43,4 +53,5 @@ The [assets](../../../docs/assets.md) live under `public/campus-preview/`. Gener
 - `tests/home-campus.test.js` checks both campuses' zone structures, authored cameras and asset budgets. Release checks compare the exported files with the allowlist and original bytes.
 - `tests/old-campus.test.js` checks localized stops and poses, connectivity, progressive pins, search and preset URLs for Xingtan Lane.
 - `tests/campus-navigation.test.js` checks route connectivity, heading, edge placement and the real Yiqun sightline with both model levels.
+- `tests/plaza-ground.test.js`, `tests/plaza-walk.test.js` and `tests/walk-quality.test.js` check clearance, picking and resolution changes. The full suite exercises walking in both languages with desktop and touch inputs.
 - `pixi run e2e` builds the static export and runs `tests/e2e.mjs` in Chromium using its default renderer selection. It visits all 65 Guanshanhu and 17 Xingtan Lane landmark links in both languages and checks campus switching, bilingual search and sharing, desktop and touch navigation, lazy downloads, cancellation, cross-zone reuse, reset, overview failure, detail retry, localized compatibility redirects, rechecking and static images.
