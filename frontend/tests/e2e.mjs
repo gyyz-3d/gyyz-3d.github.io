@@ -1150,7 +1150,7 @@ async function campusSwitch(page, expectAssets) {
   const layout = () =>
     page
       .locator(
-        "header, .campus-choice, h1, .viewer-trigger, .campus-art, footer",
+        "header, .campus-choice, h1, .campus-actions, .campus-art, footer",
       )
       .evaluateAll((elements) =>
         elements.map((element) => element.getBoundingClientRect().toJSON())
@@ -1197,12 +1197,18 @@ async function campusSwitch(page, expectAssets) {
           }
         });
     });
+    await page.locator(".campus-actions .viewer-game").hover();
+    assert.equal(
+      await page.locator(".viewer-game").getAttribute("href"),
+      "/game/?lang=" + (path === "/" ? "zh" : "en"),
+    );
     const initial = await layout();
     const homeHead = await selected(path);
     const origin = await page.evaluate(() => performance.timeOrigin);
     const old = path + "old/";
     await page.click(`.campus-choice [href="${old}"]`);
     const oldHead = await selected(old);
+    assert.equal(await page.locator(".viewer-game").count(), 0);
     assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
     assert.deepEqual(await layout(), initial);
     assert.equal(

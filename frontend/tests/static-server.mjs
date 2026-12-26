@@ -25,6 +25,12 @@ export async function serve(mount = "", gameFile) {
       const relative = rooted
         ? decodeURIComponent(path.slice(mount.length))
         : "";
+      if (gameFile && relative === "/game/game-support.json") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end(
+          await readFile(resolve(gameFile, "..", "game-support.json")),
+        );
+      }
       if (gameFile && relative === "/game/") {
         const game = await readFile(gameFile);
         res.writeHead(200, {

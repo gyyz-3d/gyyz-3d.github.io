@@ -12,4 +12,5 @@ for (const locale of ["zh", "en"]) {
     entry[locale] = match.label;
   }
 }
-console.log(JSON.stringify({ version: 1, landmarks }, null, 2));
+export const catalog = { version: 1, landmarks };
+if (import.meta.main) console.log(JSON.stringify(catalog, null, 2));

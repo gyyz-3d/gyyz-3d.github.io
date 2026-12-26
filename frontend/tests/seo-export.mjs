@@ -235,6 +235,12 @@ for (const lang of ["", "/en"]) {
     assert.match(html, /<h1\b[^>]*>[^<]+<\/h1>/, file);
     for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
       const target = new URL(href, origin).pathname;
+      // The game has its own Pages deployment. Check its exact public URL here.
+      if (target === "/game/") {
+        assert.equal(path, "/");
+        assert.equal(href, "/game/?lang=" + (lang ? "en" : "zh"));
+        continue;
+      }
       await access("out" + target + (target.endsWith("/") ? "index.html" : ""));
     }
     if (homes.includes(path)) {
