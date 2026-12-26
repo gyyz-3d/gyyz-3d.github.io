@@ -15,6 +15,7 @@ import {
   CaretRight,
   CubeFocus,
   DoorOpen,
+  Footprints,
   GlobeHemisphereEast,
   GraduationCap,
   MagnifyingGlassMinus,
@@ -32,7 +33,7 @@ import {
 } from "react";
 import type { Campus } from "../scenes/guiyang-campus";
 import type { CampusViewer, ViewerProgress } from "../scenes/graphics";
-import { fragment, readView } from "../scenes/campus-address";
+import { fragment, gameAddress, readView } from "../scenes/campus-address";
 import { track } from "../analytics";
 import { type AlternateLabels, TourTools } from "./tour-tools";
 import type { Locale } from "../locale";
@@ -150,6 +151,14 @@ export function GuiyangViewer({
   const [angle, setAngle] = useState<Angle | null>(null);
   const index = campus.landmarks.findIndex((item) => item.id === view);
   const selected = campus.landmarks[index];
+  const game = selected && gameAddress(campus, locale, selected.id);
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    if (!offline) return;
+    const connected = () => setOffline(false);
+    window.addEventListener("online", connected);
+    return () => window.removeEventListener("online", connected);
+  }, [offline]);
   const parent = campus.landmarks.find((item) => item.id === selected?.parent);
   const entrance = angle === "gate" ? selected?.gate : undefined;
   const backLabel = parent
@@ -667,8 +676,32 @@ export function GuiyangViewer({
                 </HStack>
               )}
               {region && (
-                <Text className="viewer-title">
-                  {entrance?.title ?? selected?.label ?? region.label}
+                <div className="viewer-heading">
+                  <Text className="viewer-title">
+                    {entrance?.title ?? selected?.label ?? region.label}
+                  </Text>
+                  {game && (
+                    <a
+                      className="viewer-game"
+                      href={game}
+                      onClick={(event) => {
+                        if (!navigator.onLine) {
+                          event.preventDefault();
+                          setOffline(true);
+                        }
+                      }}
+                    >
+                      <Footprints aria-hidden="true" size={17} />
+                      {locale === "zh" ? "从这里自由探索" : "Explore from here"}
+                    </a>
+                  )}
+                </div>
+              )}
+              {game && offline && (
+                <Text type="supporting">
+                  {locale === "zh"
+                    ? "网络已断开，联网后可重试。"
+                    : "Offline. Reconnect to try again."}
                 </Text>
               )}
               <Text type="supporting">
