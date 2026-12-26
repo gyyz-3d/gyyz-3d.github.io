@@ -44,3 +44,11 @@ The [assets](../../../docs/assets.md) live under `public/campus-preview/`. Gener
 - `tests/old-campus.test.js` checks localized stops and poses, connectivity, progressive pins, search and preset URLs for Xingtan Lane.
 - `tests/campus-navigation.test.js` checks route connectivity, heading, edge placement and the real Yiqun sightline with both model levels.
 - `pixi run e2e` builds the static export and runs `tests/e2e.mjs` in Chromium using its default renderer selection. It visits all 65 Guanshanhu and 17 Xingtan Lane landmark links in both languages and checks campus switching, bilingual search and sharing, desktop and touch navigation, lazy downloads, cancellation, cross-zone reuse, reset, overview failure, detail retry, localized compatibility redirects, rechecking and static images.
+
+## Free exploration in game
+
+Only Guanshanhu stops in [the pinned game support list](game-support.json) get an ordinary link to `/game/?lang=zh#landmark=entrance` or its English equivalent. No game document or engine is preloaded. The independent game resolves its own map indices. Return links use the same tour fragments as search and sharing. The old campus has no game mapping.
+
+1. Run `deno run scripts/export-tour.mjs` in `frontend/` to export the versioned bilingual pilot catalog. Pin that output as `src/game/tour-v1.json` in the game repository. Verify its engine mappings with `python3 scripts/verify.py` there.
+2. Publish the compatible game before enabling new stops on the public site. Copy the verified release's `dist/game-support.json` to `frontend/src/scenes/game-support.json`. Neither build tracks a moving branch. To withdraw an entry, remove its ID from the site's list and update the expected pilot set in tests.
+3. After building both projects, run `deno run -A tests/game-bridge.mjs /path/to/game/dist` from `frontend/`. The local test server mounts the standalone game at `/game/` for the browser test. It checks the support list, desktop and touch controls, both languages, map transfers and both return destinations.

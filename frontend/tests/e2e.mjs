@@ -30,9 +30,11 @@ async function check(browser, baseURL, name, options, run) {
     const page = await context.newPage();
     const errors = [];
     const requests = [];
+    const gameRequests = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
+      if (pathname.startsWith("/game/")) gameRequests.push(pathname);
       if (pathname.startsWith("/campus-preview/")) {
         requests.push(pathname.split("/").pop());
       }
@@ -44,6 +46,7 @@ async function check(browser, baseURL, name, options, run) {
         name + " campus requests",
       );
     await run(page, expectAssets);
+    assert.deepEqual(gameRequests, [], name + " must not preload the game");
     assert.deepEqual(errors, [], name + " uncaught exceptions");
     console.log("Passed", name);
   } finally {
@@ -384,6 +387,19 @@ async function allLandmarks(page, expectAssets, campus, path) {
   for (const { id, url } of campus.landmarks) {
     await visitLandmark(page, id);
     assert.equal(new URL(page.url()).hash, "#landmark=" + id);
+    const game = page.locator(".viewer-game");
+    if (
+      campus.id === "guiyang" &&
+      ["entrance", "nanming", "library", "lake"].includes(id)
+    ) {
+      const lang = path.startsWith("/en/") ? "en" : "zh";
+      assert.equal(
+        await game.getAttribute("href"),
+        `/game/?lang=${lang}#landmark=${id}`,
+      );
+    } else {
+      assert.equal(await game.count(), 0);
+    }
     requested.add(url);
     expectAssets(...[...requested].map((file) => file.split("/").pop()));
   }
