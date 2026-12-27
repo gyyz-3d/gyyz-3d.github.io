@@ -528,11 +528,10 @@ async function northRoute(page, expectAssets, path) {
   await follow("changhong-boya");
 }
 
-async function viewSchoolFlag(page, path, id) {
-  await visitLandmark(page, id);
+async function checkLocalAngle(page, path, id, zh, en) {
   await page
     .getByRole("button", {
-      name: path === "/tour/" ? "近看校旗" : "View school flag",
+      name: path === "/tour/" ? zh : en,
       exact: true,
     })
     .click();
@@ -540,6 +539,7 @@ async function viewSchoolFlag(page, path, id) {
   assert.equal(new URL(page.url()).hash, "#landmark=" + id);
   await page.click("[data-closeup=true]");
   await page.locator("[data-closeup=false]").waitFor();
+  assert.equal(new URL(page.url()).hash, "#landmark=" + id);
 }
 
 async function studyRoute(page, expectAssets, path) {
@@ -556,7 +556,29 @@ async function studyRoute(page, expectAssets, path) {
     .locator("[data-view=spring-fruit][data-detail-status=ready]")
     .waitFor();
   assert.equal(new URL(page.url()).hash, "#landmark=spring-fruit");
-  await viewSchoolFlag(page, path, "plaza-flags");
+  await checkLocalAngle(
+    page,
+    path,
+    "spring-fruit",
+    "隔桥望方亭",
+    "Pavilion beyond the bridge",
+  );
+  await visitLandmark(page, "yiqun-model");
+  await checkLocalAngle(
+    page,
+    path,
+    "yiqun-model",
+    "楼前望书院",
+    "Academy through Yiqun",
+  );
+  await visitLandmark(page, "plaza-flags");
+  await checkLocalAngle(
+    page,
+    path,
+    "plaza-flags",
+    "近看校旗",
+    "View school flag",
+  );
   expectAssets(...overview, plaza, fruit);
   await visitLandmark(page, "admin");
   await page
@@ -618,7 +640,14 @@ async function westRoute(page, expectAssets, path) {
   const west = "guiyang-sport.glb";
   await page.goto(path + "#landmark=west");
   await page.locator("[data-view=west][data-detail-status=ready]").waitFor();
-  await viewSchoolFlag(page, path, "west-flags");
+  await visitLandmark(page, "west-flags");
+  await checkLocalAngle(
+    page,
+    path,
+    "west-flags",
+    "近看校旗",
+    "View school flag",
+  );
   expectAssets(...overview, west);
   for (const id of ["daxia-gym", "sport", "pool", "gym"]) {
     await visitLandmark(page, id);

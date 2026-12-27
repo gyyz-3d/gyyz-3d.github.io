@@ -23,7 +23,7 @@ The lightweight export contains the campus only. MixC, the buildings across the 
 
 The entrance-aligned plan is 700 × 650 units. Its axes run right (+x), up (+y) and toward the main entrance (+z). The northern residences reach z = −42. A unit is an illustration coordinate, not a surveyed metre.
 
-`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [65 stops](../frontend/src/scenes/guiyang-campus.ts) in five areas share 17 detail files. See the [coordinate index](landmark-inventory.md) for camera targets. All eleven residences have labels in the viewer. Only Residence 4 has a number plaque on the model.
+`/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [81 stops](../frontend/src/scenes/guiyang-campus.ts) in five areas share 17 detail files. See the [coordinate index](landmark-inventory.md) for camera targets. All eleven residences have labels in the viewer. Only Residence 4 has a number plaque on the model.
 
 | File | Overview group | Landmarks |
 | --- | --- | --- |

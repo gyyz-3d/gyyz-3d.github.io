@@ -190,7 +190,48 @@ Deno.test("secondary gates keep the drive clear and replace both piers at the sa
   }
 });
 
-Deno.test("the moon gate faces Yiqun and frames the potted pine in both models", async () => {
+Deno.test("the bridge and Yiqun steps frame different parts of the garden", async () => {
+  const overview = await load("yizhong");
+  const through = (eye, objects, [x, y, z]) => {
+    const subject = new Vector3(x, y, z);
+    const ray = new Raycaster(eye, subject.clone().sub(eye).normalize());
+    const [hit] = ray.intersectObjects(objects);
+    return hit.point.distanceTo(subject) < .25;
+  };
+  const heart = stop("yongxin").target;
+  const gate = stop("bi-garden").target;
+  const sand = stop("yiqun-model").target;
+  expect(gate[0]).toBeLessThan(heart[0]);
+  expect(Math.abs(heart[0] - sand[0] - (sand[2] - heart[2]) * Math.tan(.035)))
+    .toBeLessThan(.25);
+  for (
+    const [id, seeAcademy] of [["spring-fruit", false], ["yiqun-model", true]]
+  ) {
+    const { closeup: { target, offset }, zone } = stop(id);
+    const eye = new Vector3(...target).add(new Vector3(...offset));
+    const visible = [
+      ...overview.children.filter((node) => node.name !== "zone_" + zone),
+      await load(zone),
+    ];
+    // Finial, eave, left door of the academy and the moon-gate plaque.
+    expect(through(eye, visible, [289.38, 8.25, 414.94])).toBe(true);
+    expect(through(eye, visible, [288.5, 6.12, 417.8])).toBe(true);
+    expect(through(eye, visible, [298.18, 6.47, 410.35])).toBe(seeAcademy);
+    expect(through(eye, visible, [gate[0], 4.68, 431.38])).toBe(false);
+  }
+  const exit = new Vector3(291.14, 3.18, 454);
+  for (
+    const point of [[293.4, 1.63, 425.55], [302.86, 9.18, 410.72], [
+      gate[0],
+      4.68,
+      431.38,
+    ]]
+  ) {
+    expect(through(exit, overview.children, point)).toBe(true);
+  }
+});
+
+Deno.test("the moon gate stands left of the Yiqun axis and frames the potted pine in both models", async () => {
   const overview = await load("yizhong");
   for (const name of ["yizhong", "garden", "bi-garden"]) {
     const model = name === "yizhong" ? overview.children : [
@@ -200,14 +241,14 @@ Deno.test("the moon gate faces Yiqun and frames the potted pine in both models",
     // A clear passage under the arch, bordered by solid plaster and a lintel.
     for (
       const [x, y, open] of [
-        [291, 1.1, true],
-        [291.6, 2.4, true],
-        [290.4, 2.4, true],
-        [293.08, 2.25, false],
-        [288.92, 2.25, false],
-        [291, 4.68, false],
+        [276, 1.1, true],
+        [276.6, 2.4, true],
+        [275.4, 2.4, true],
+        [278.08, 2.25, false],
+        [273.92, 2.25, false],
+        [276, 4.68, false],
         ...(name === "bi-garden"
-          ? [[291.84, 2.4, false], [290.16, 2.4, false]]
+          ? [[276.84, 2.4, false], [275.16, 2.4, false]]
           : []),
       ]
     ) {
@@ -220,7 +261,7 @@ Deno.test("the moon gate faces Yiqun and frames the potted pine in both models",
       expect(ray.intersectObjects(model).length === 0).toBe(open);
     }
     const pedestal = new Raycaster(
-      new Vector3(stop("admin").anchor[0], 1.17, 431.75),
+      new Vector3(stop("bi-garden").target[0], 1.17, 431.75),
       new Vector3(0, 0, -1),
     );
     expect(pedestal.intersectObjects(model)[0].distance).toBeCloseTo(2.62, 1);
@@ -232,22 +273,22 @@ Deno.test("the moon gate faces Yiqun and frames the potted pine in both models",
       const [{ target, offset }, x, y, z] of [
         ...(name === "garden"
           ? [
-            [hall.closeup, 308.76, 6.21, 409.85],
-            [hall.closeup, 309.29, 6.39, 409.75],
+            [hall.closeup, 300.76, 6.21, 409.85],
+            [hall.closeup, 301.29, 6.39, 409.75],
           ]
           : []),
-        [stop("bi-garden"), 291, 4.68, 431.38],
+        [stop("bi-garden"), 276, 4.68, 431.38],
         ...[3.03, 2.44, 1.85, 1.26].map((y) => [
           stop("centenary-roots"),
-          292.48,
+          284.48,
           y,
           421.92,
         ]),
-        ...[statue, statue.closeup].map((pose) => [pose, 310.55, 3.85, 426.04]),
-        ...[1.13, 0.83].map((y) => [statue, 310.55, y, 426.25]),
+        ...[statue, statue.closeup].map((pose) => [pose, 295.55, 3.85, 426.04]),
+        ...[1.13, 0.83].map((y) => [statue, 295.55, y, 426.25]),
         ...[hall, hall.closeup, statue].map((pose) => [
           pose,
-          310.86,
+          302.86,
           9.18,
           410.72,
         ]),
