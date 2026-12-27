@@ -28,3 +28,8 @@ e2e = { depends-on = ["build", "_test-e2e"] }
 e2e-smoke = { depends-on = ["build", { task = "_test-e2e", args = ["smoke"] }] }
 benchmark = { cmd = "deno run -A scripts/benchmark-campus.mjs", cwd = "frontend", depends-on = ["build"] }
 benchmark-flights = { cmd = "deno run -A scripts/benchmark-flights.mjs", cwd = "frontend", depends-on = ["build"] }
+
+[tasks.game-bridge]
+cwd = "frontend"
+args = ["dist"]
+cmd = 'deno run -A tests/game-bridge.mjs "{{ dist }}" && deno run -A tests/game-performance.mjs "{{ dist }}"'

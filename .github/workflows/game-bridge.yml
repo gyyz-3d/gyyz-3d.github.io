@@ -1,0 +1,55 @@
+name: 跨仓漫游验收
+on:
+  workflow_dispatch:
+    inputs:
+      game_sha:
+        description: game 完整提交 SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GAME_SHA: ${{ inputs.game_sha }}
+    steps:
+      - name: 记录两仓版本
+        run: |
+          [[ "$GAME_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "site=$GITHUB_SHA game=$GAME_SHA"
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: gyyz-3d/game
+          ref: ${{ inputs.game_sha }}
+          path: game
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            frontend
+            scripts
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          locked: true
+      - name: 构建游戏并校验导航数据
+        working-directory: game
+        run: |
+          pixi install --locked
+          pixi run setup
+          pixi run verify
+      - name: 构建主页
+        run: |
+          pixi run setup
+          pixi run browser --with-deps
+          pixi run build
+          pixi run verify-assets
+      - name: 验证互通与连续往返
+        run: |
+          pixi run game-bridge "$GITHUB_WORKSPACE/game/dist"

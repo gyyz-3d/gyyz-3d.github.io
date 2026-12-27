@@ -28,6 +28,10 @@ const errors = {
   ],
 };
 
+function storageError(): never {
+  throw "storage";
+}
+
 async function prepare(href: string, signal: AbortSignal) {
   async function request(path: string) {
     const res = await fetch(path, {
@@ -51,7 +55,7 @@ async function prepare(href: string, signal: AbortSignal) {
   const registration = await navigator.serviceWorker.register(
     "/roam-worker.js",
     { scope: "/game/" },
-  );
+  ).catch(storageError);
   if (registration.active?.state !== "activated") {
     const worker = registration.installing ?? registration.waiting ??
       registration.active;
@@ -68,8 +72,9 @@ async function prepare(href: string, signal: AbortSignal) {
       changed();
     });
   }
-  const cache = await caches.open("campus-roam-v1");
-  const cached = await cache.match("/game/");
+  const cache = await caches.open("campus-roam-v1").catch(storageError);
+  signal.throwIfAborted();
+  const cached = await cache.match("/game/").catch(storageError);
   if (cached?.headers.get("X-Game-Digest") !== support.sha256) {
     const response = await request("/game/");
     const bytes = await response.arrayBuffer();
@@ -89,12 +94,12 @@ async function prepare(href: string, signal: AbortSignal) {
           "X-Game-Digest": hash,
         },
       }),
-    ).catch(() => {
-      throw "storage";
-    });
+    ).catch(storageError);
   }
   signal.throwIfAborted();
-  await cache.put(href.split("#")[0], new Response(String(Date.now())));
+  await cache.put(href.split("#")[0], new Response(String(Date.now()))).catch(
+    storageError,
+  );
 }
 
 export function GameEntry(
@@ -185,13 +190,22 @@ export function GameEntry(
       >
         <Stack gap={3}>
           <Text type="supporting" color="secondary">{title}</Text>
-          <strong>{place ?? (zh ? "南明门" : "Nanming Gate")}</strong>
+          <strong>{place ?? (zh ? "一号门外" : "Outside Gate 1")}</strong>
           <Text>
-            {zh
-              ? "首次进入需下载游戏，建议使用 Wi-Fi。"
-              : "The first visit downloads the game. Wi-Fi is recommended."} ·
-            {" "}
+            {place
+              ? (zh
+                ? "以第一人称从这里出发。游戏中可随时返回此站导览。"
+                : "Start here in first person. You can return to this tour stop from the game.")
+              : (zh
+                ? "以第三人称出发，不记录出发地。如需从南明门以第一人称出发，请从该站导览进入。"
+                : "Start in third person without a saved starting point. For a first-person start at Nanming Gate, enter from its tour stop.")}
+          </Text>
+          <Text type="supporting" color="secondary">
+            {zh ? "游戏文件 " : "Game file "}
             {(support.bytes / 1048576).toFixed(1)} MiB
+            {zh
+              ? "。首次下载建议使用 Wi-Fi。实际流量取决于压缩和缓存。"
+              : ". Wi-Fi is recommended for the first download. Data usage depends on compression and caching."}
           </Text>
           <div role="status">
             {busy
