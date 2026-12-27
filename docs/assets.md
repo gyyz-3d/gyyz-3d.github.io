@@ -1,6 +1,6 @@
 # Campus models
 
-Guiyang No. 1 High School has two illustrated miniatures. The [model generator](../3d-render/README.md) and reference indexes for [Guanshanhu](guanshanhu/references.md) and [Xingtan Lane](xingtan/references.md) live outside the static site. No reference photos or map imagery are embedded in the models.
+Guiyang No. 1 High School has two illustrated miniatures. The private `gyyz-3d/model` project maintains the editable models. The reference indexes for [Guanshanhu](guanshanhu/references.md) and [Xingtan Lane](xingtan/references.md) live outside the static site. No reference photos or map imagery are embedded in the models.
 
 Guanshanhu has 18 GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
 
@@ -18,6 +18,10 @@ All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer d
 | `xingtan-hall.glb` | `zone_hall` | Gymnasium, relief and gallery, basketball courts and outdoor pool |
 
 ## Guanshanhu
+
+The lightweight export contains the campus only. MixC, the buildings across the road and nearby streets belong to the game asset inventory. The game imports the same 18 Guanshanhu files and its own additional layers separately. Model sources and Blender projects stay outside both public repositories.
+
+The entrance-aligned plan is 700 × 650 units. Its axes run right (+x), up (+y) and toward the main entrance (+z). The northern residences reach z = −42. A unit is an illustration coordinate, not a surveyed metre.
 
 `/tour/` and `/en/tour/` open `guiyang-yizhong.glb` and `guiyang-yizhong.webp`. [65 stops](../frontend/src/scenes/guiyang-campus.ts) in five areas share 17 detail files. See the [coordinate index](landmark-inventory.md) for camera targets. All eleven residences have labels in the viewer. Only Residence 4 has a number plaque on the model.
 
@@ -56,4 +60,4 @@ The shareable `#zone=` value identifies a visitor area. Only the selected landma
 | Uncompressed (KiB) | 1,984 | 1,616 |
 | Transfer (KiB) | 768 | 768 |
 
-[Shared configuration](../3d-render/budgets.json) sets the same triangle and compressed file limits for overview and detail models. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.
+[Shared configuration](../frontend/tests/model-budgets.json) sets the same triangle and compressed file limits for overview and detail models. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.

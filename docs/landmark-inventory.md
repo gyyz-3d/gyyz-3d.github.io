@@ -2,7 +2,7 @@
 
 当前导览共有 **5 区 65 站**，名称、顺序与相机以[场景数据](../frontend/src/scenes/guiyang-campus.ts)为准。下表按最初 22 站的历史基线组织，另列[其余 43 站](#其余-43-站)的 ID。近景列对应[资源文件后缀](assets.md)。
 
-按[建模坐标约定](../3d-render/README.md)，圆括号为平面位置 (x, z)，来自模型局部原点变换或标签投影。方括号为原镜头目标 [x, y, z]，不是相机位置。坐标采用模型单位，不能换算为实地距离。桌面和手机的[验收方法](guanshanhu/refinement.md)另列，实地位置尚未逐一核验。
+按[建模坐标约定](assets.md#guanshanhu)，圆括号为平面位置 (x, z)，来自模型局部原点变换或标签投影。方括号为原镜头目标 [x, y, z]，不是相机位置。坐标采用模型单位，不能换算为实地距离。桌面和手机的[验收方法](guanshanhu/refinement.md)另列，实地位置尚未逐一核验。
 
 ## 生活区 life
 
@@ -15,9 +15,9 @@
 
 楼号沿用场景的 `dorms` 标签，取景时需下移至楼体。1–3 栋依次为 (177, 88)、(174, 47)、(240, 43)，4–6 栋为 (243, 84)、(247, 122)、(297, 136)，7–9 栋为 (353, 145)、(229, 0)、(283, -7)。
 
-- [长虹博雅](../3d-render/guanshanhu/boya.py) `changhong-boya` 使用 `boya` 近景。1 栋南侧椭圆草坪中央为花廊 (181, 120.2) 和坐像 (181, 129)。
-- [校园超市](../3d-render/guanshanhu/dining.py) `campus-supermarket` 位于校史墙对面，店招约 [92.88, 3.3, 153.64]。转角第三食堂 `hall-3` 门牌约 [110.73, 2.28, 143.33]。学生食堂、超市、[医疗站](../3d-render/guanshanhu/clinic.py) (205, 176) 与中山门入口共用 `services`。第二、第三食堂的挂牌仅用于定位入口。
-- [校史墙](../3d-render/guanshanhu/history.py)与[模范门](../3d-render/guanshanhu/mofan.py)共用独立的 `history` 近景。
+- [长虹博雅](assets.md#guanshanhu) `changhong-boya` 使用 `boya` 近景。1 栋南侧椭圆草坪中央为花廊 (181, 120.2) 和坐像 (181, 129)。
+- [校园超市](assets.md#guanshanhu) `campus-supermarket` 位于校史墙对面，店招约 [92.88, 3.3, 153.64]。转角第三食堂 `hall-3` 门牌约 [110.73, 2.28, 143.33]。学生食堂、超市、[医疗站](assets.md#guanshanhu) (205, 176) 与中山门入口共用 `services`。第二、第三食堂的挂牌仅用于定位入口。
+- [校史墙](assets.md#guanshanhu)与[模范门](assets.md#guanshanhu)共用独立的 `history` 近景。
 
 ## 西运动区 west
 
@@ -26,7 +26,7 @@
 | 体育馆与大夏体育馆 `sport` | sport | 大夏体育馆 (122, 384)，椭圆形体育馆与游泳馆共用建筑 (117, 477)，外梯 [118.4, 9.8, 440] |
 | 大田径场 `west` | sport | 场内足球场 (116.5, 273)，南端旗杆 `west-flags` [120.05, 7.8, 341.2]，两侧看台。校旗特写 [117.28, 16.29, 339.93] |
 
-见 [sports.py](../3d-render/guanshanhu/sports.py) 的 `field_house`、`oval_hall`、`build` 和 `track`。按[参考资料](guanshanhu/references.md)的合馆说明，游泳馆可从北侧、体育馆从南侧看外观，室内分界及入口未知。
+西侧场地及合馆共用 `sport`。按[参考资料](guanshanhu/references.md)的合馆说明，游泳馆可从北侧、体育馆从南侧看外观，室内分界及入口未知。
 
 ## 教学文艺 study
 
@@ -58,7 +58,7 @@
 | 李端棻雕像 `li-duanfen` | 正面看斜持卷册的铜像和基座 [310.55, 2.64, 425.59]。点「近看铜像」转向侧前方 [310.51, 3.36, 425.78]，分享地址不变 |
 | 方亭 `pavilion` | 从书院沿栈道望向 [297.5, 5.3, 415.1] |
 
-[architecture.py](../3d-render/guanshanhu/architecture.py) 的 `plaza` 和 `spring_fruit` 共用原点 (291, 458)，旋转 0.035 弧度。[west.py](../3d-render/guanshanhu/west.py) 的 `library` 将雕塑放在图书馆立面局部 (0, 20.35)。楼名、年级与院内场地的证据强度见[参考资料](guanshanhu/references.md)的教学组团及北院说明。
+`plaza` 和 `spring_fruit` 共用原点 (291, 458)，旋转 0.035 弧度。图书馆近景 将雕塑放在图书馆立面局部 (0, 20.35)。楼名、年级与院内场地的证据强度见[参考资料](guanshanhu/references.md)的教学组团及北院说明。
 
 ## 东运动区 east
 
@@ -68,7 +68,7 @@
 | 篮球场 `basketball` | east-sport | 下沉球场、台阶及栏杆，栏杆镜头 [594, -0.35, 465] |
 | 网球场 `south-courts` | east-sport | 南弯道外侧球场组 [538.49, 1.05, 562.78] |
 
-见 [landscape.py](../3d-render/guanshanhu/landscape.py) 的 `EAST_TRACK` 与 [sports.py](../3d-render/guanshanhu/sports.py) 的 `east_grounds`。球场排布为模型示意，不据此给单片场地编号。
+东侧运动区共用 `east-sport`。球场排布为模型示意，不据此给单片场地编号。
 
 ## 国际部 intl
 
@@ -78,7 +78,7 @@
 | 五、六食堂 `international-dining` | intl | 第五食堂可看建筑外观 [568, 8, 355]，第六食堂可看二楼外梯 [582.2, 3, 367.71] |
 | 国际部宿舍 `international-life` | intl | 10 栋 (643, 298)，11 栋 (653, 256)，取自楼号标签 |
 
-见 [international.py](../3d-render/guanshanhu/international.py) 与[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。外教楼 `intl-services` 位于五食堂北侧、宿舍西侧 (599, 306)，面向底层柱廊时左侧为洗衣房，右侧为超市，模型门面宽度比为 1∶2。生活区的教师宿舍 `faculty-residence` 在湖北岸。
+见[参考资料](guanshanhu/references.md)的国际部说明。门廊题字与内院题字位于不同位置。外教楼 `intl-services` 位于五食堂北侧、宿舍西侧 (599, 306)，面向底层柱廊时左侧为洗衣房，右侧为超市，模型门面宽度比为 1∶2。生活区的教师宿舍 `faculty-residence` 在湖北岸。
 
 ## 其余 43 站
 
@@ -92,7 +92,7 @@
 
 ## 校门及待核事项
 
-[gates.py](../3d-render/guanshanhu/gates.py) 在 `east-sport`、`services` 和 `sport` 中分别生成以下三座示意门楼的远近景。[校门编号资料](guanshanhu/references.md)给出相对位置，路端只用于布置入口示意。补建写实门楼前需核对正面、侧面、题字与尺度。
+在 `east-sport`、`services` 和 `sport` 中分别生成以下三座示意门楼的远近景。[校门编号资料](guanshanhu/references.md)给出相对位置，路端只用于布置入口示意。补建写实门楼前需核对正面、侧面、题字与尺度。
 
 | 校门 | 模型门楼中心 (x, z) | 证据边界 |
 | --- | --- | --- |

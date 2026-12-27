@@ -4,7 +4,7 @@
 
 ## 环境与依赖
 
-`pixi.lock` 锁定 Apple Silicon macOS 和 Linux x64 上的 Python 3.13 与 Deno 2.9。前端任务见 [deno.json](../frontend/deno.json)，无需全局安装 Node.js 或 Deno。
+`pixi.lock` 锁定 Apple Silicon macOS 和 Linux x64 上的 Deno 2.9。前端任务见 [deno.json](../frontend/deno.json)，无需全局安装 Node.js 或 Deno。
 
 - `pixi run setup` 按 `frontend/deno.lock` 冻结安装 npm 和 JSR 依赖。更新依赖时先进入 `pixi shell`，在 `frontend/` 执行 `deno install`，清单与锁文件一起提交。
 - 仅开发前端时，在上述环境的 `frontend/` 里运行 `deno install --frozen` 和 `deno task dev`。Deno 运行 Next.js 工具链和测试，`sloppy-imports` 允许省略模块扩展名。
@@ -41,7 +41,7 @@ pixi run verify-assets
 
 ## 模型与图片
 
-- **模型。** 按[建模指南](../3d-render/README.md)修改生成器。用 `pixi run render --output /tmp/gyyz-preview` 试导出，正式更新用 `pixi run render`。全景变化时运行 `pixi run poster`，按初始相机与导览光照生成两张 1200 × 800 透明 WebP。生成器与对应资源一起提交。
+- **模型更新**由 `gyyz-3d/model` 维护者在建模仓库中执行 `pixi run check` 和 `pixi run sync-tour /绝对路径/gyyz-3d.github.io`，同步校内 23 份 GLB 与预算文件。全景变化时在主页运行 `pixi run poster`，按初始相机与导览光照生成两张 1200 × 800 透明 WebP。用本仓的 `check`、`build`、`verify-assets` 验证。建模工程、游戏增强模型和街区文件均不进入站点。
 - **校园图志。** [双语内容清单](../frontend/src/content/guides.ts)控制专题。新增专题时检查语言、图源、地标 ID 和导出测试。模型变更后先构建，进入 Pixi 环境，在 `frontend/` 运行 `deno run -A scripts/capture-guides.mjs`，检查 `src/content/photos/` 的取景，再从根目录重新构建。普通构建生成预览图和二维码卡片，不会重新取景。
 - **微信名片。** 将[微信链接](../frontend/scripts/wechat-url.txt)换成新名片解码出的完整公开地址。开发和构建会自动生成二维码，也可运行 `pixi run generate-wechat-qr`。脚本嵌入 [Simple Icons 微信标志](https://simpleicons.org/?q=wechat)并校验 SVG 与 PNG 的扫码结果。再用微信核对联系人，生成的 `frontend/public/contact/` 无需提交。
 

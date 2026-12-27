@@ -5,14 +5,12 @@ channels = ["https://prefix.dev/github-releases", "conda-forge"]
 platforms = ["osx-arm64", "linux-64"]
 
 [dependencies]
-python = "3.13.*"
 deno = ">=2.9.8,<2.10"
 
 [tasks]
 setup = { cmd = "deno install --frozen", cwd = "frontend" }
 generate-wechat-qr = { cmd = "deno task generate-wechat-qr", cwd = "frontend" }
 dev = { cmd = "deno task dev", cwd = "frontend" }
-render = "python -B 3d-render/build.py"
 poster = { cmd = "deno task poster", cwd = "frontend" }
 build = { cmd = "deno task build", cwd = "frontend" }
 test = { cmd = "deno task test", cwd = "frontend" }

@@ -109,8 +109,9 @@ dist
 # TernJS port file
 .tern-port
 
-# Pixi, model generation and static export
+# Pixi and static export
 .pixi/
+*.blend*
 __pycache__/
 *.py[cod]
 frontend/out/

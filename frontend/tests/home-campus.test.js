@@ -253,7 +253,7 @@ await MeshoptDecoder.ready;
 
 const budgets = JSON.parse(
   readFileSync(
-    new URL("../../3d-render/budgets.json", import.meta.url),
+    new URL("./model-budgets.json", import.meta.url),
     "utf8",
   ),
 );
