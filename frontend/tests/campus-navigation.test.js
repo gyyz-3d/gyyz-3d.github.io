@@ -190,7 +190,7 @@ Deno.test("secondary gates keep the drive clear and replace both piers at the sa
   }
 });
 
-Deno.test("the moon gate stays open and garden sightlines clear the foliage in both models", async () => {
+Deno.test("the moon gate faces Yiqun and frames the potted pine in both models", async () => {
   const overview = await load("yizhong");
   for (const name of ["yizhong", "garden", "bi-garden"]) {
     const model = name === "yizhong" ? overview.children : [
@@ -199,26 +199,31 @@ Deno.test("the moon gate stays open and garden sightlines clear the foliage in b
     ];
     // A clear passage under the arch, bordered by solid plaster and a lintel.
     for (
-      const [z, y, open] of [
-        [426.46, 1.1, true],
-        [425.86, 2.4, true],
-        [427.06, 2.4, true],
-        [424.38, 2.25, false],
-        [428.54, 2.25, false],
-        [426.46, 4.68, false],
+      const [x, y, open] of [
+        [291, 1.1, true],
+        [291.6, 2.4, true],
+        [290.4, 2.4, true],
+        [293.08, 2.25, false],
+        [288.92, 2.25, false],
+        [291, 4.68, false],
         ...(name === "bi-garden"
-          ? [[425.62, 2.4, false], [427.30, 2.4, false]]
+          ? [[291.84, 2.4, false], [290.16, 2.4, false]]
           : []),
       ]
     ) {
       const ray = new Raycaster(
-        new Vector3(273.5, y, z),
-        new Vector3(-1, 0, 0),
+        new Vector3(x, y, 431.75),
+        new Vector3(0, 0, -1),
         0,
         1.4,
       );
       expect(ray.intersectObjects(model).length === 0).toBe(open);
     }
+    const pedestal = new Raycaster(
+      new Vector3(stop("admin").anchor[0], 1.17, 431.75),
+      new Vector3(0, 0, -1),
+    );
+    expect(pedestal.intersectObjects(model)[0].distance).toBeCloseTo(2.62, 1);
     // The frontal view must clear the head on the way to the gable.
     // On the detail mesh also check both lanterns through the left door.
     const statue = stop("li-duanfen");
@@ -227,22 +232,22 @@ Deno.test("the moon gate stays open and garden sightlines clear the foliage in b
       const [{ target, offset }, x, y, z] of [
         ...(name === "garden"
           ? [
-            [hall.closeup, 294.76, 6.21, 409.85],
-            [hall.closeup, 295.29, 6.39, 409.75],
+            [hall.closeup, 308.76, 6.21, 409.85],
+            [hall.closeup, 309.29, 6.39, 409.75],
           ]
           : []),
-        [stop("bi-garden"), 273.13, 4.68, 426.46],
+        [stop("bi-garden"), 291, 4.68, 431.38],
         ...[3.03, 2.44, 1.85, 1.26].map((y) => [
           stop("centenary-roots"),
-          278.48,
+          292.48,
           y,
           421.92,
         ]),
-        ...[statue, statue.closeup].map((pose) => [pose, 296.55, 3.85, 426.04]),
-        ...[1.13, 0.83].map((y) => [statue, 296.55, y, 426.25]),
+        ...[statue, statue.closeup].map((pose) => [pose, 310.55, 3.85, 426.04]),
+        ...[1.13, 0.83].map((y) => [statue, 310.55, y, 426.25]),
         ...[hall, hall.closeup, statue].map((pose) => [
           pose,
-          296.86,
+          310.86,
           9.18,
           410.72,
         ]),

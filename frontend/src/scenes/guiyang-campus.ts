@@ -423,14 +423,14 @@ export function guiyangCampus(
     {
       id: "academy",
       area: "study",
-      anchor: [297, 11, 409],
+      anchor: [311, 11, 409],
       zone: "garden",
-      target: [289.1, 5.32, 415.6],
+      target: [303.1, 5.32, 415.6],
       offset: [-2.11, -0.09, 27.8],
       span: 36.8,
       pinClearance: [
-        [295.26, 4.53, 425.59],
-        [297.84, 1.64, 425.59],
+        [309.26, 4.53, 425.59],
+        [311.84, 1.64, 425.59],
       ],
       minHeight: 14.8,
       shortHeight: 13.4,
@@ -443,11 +443,11 @@ export function guiyangCampus(
       closeup: {
         label: zh ? "近看方亭" : "View pavilion",
         pinClearance: [
-          [299.03, 8.52, 410.72],
-          [283.36, 10.35, 414.91],
+          [313.03, 8.52, 410.72],
+          [297.36, 10.35, 414.91],
         ],
-        target: [289.03, 6.11, 414.2],
-        offset: [-6.61, -0.38, 17.7],
+        target: [303.03, 6.11, 414.2],
+        offset: [-3.3, -0.38, 16],
         span: 19.8,
         minHeight: 11.23,
         shortHeight: 10.7,
@@ -958,8 +958,8 @@ export function guiyangCampus(
     "苾园桃李",
     "Blossoms at Bi Garden",
     {
-      target: [273.08, 3.39, 426.46],
-      offset: [6.9, -0.6, 0.48],
+      target: [291, 3.39, 431.33],
+      offset: [-0.48, -0.6, 6.9],
       span: 7.2,
       minHeight: 6.48,
       shortHeight: 6.48,
@@ -967,8 +967,8 @@ export function guiyangCampus(
       yawLimit: 16,
     },
     [
-      "苾园月门两侧花枝探出白墙。回纹绕过圆洞，红色格扇旁的六角窗里摆着一只青花瓷瓶。",
-      "Blossoms frame the Bi Garden moon gate. Look past the red lattice doors for a blue-and-white vase in the hexagonal window.",
+      "从逸群楼中央通道出来，隔着校道便是苾园月门。回纹圈住石台上的盆景，右手边的红栏栈道通往方亭和正本书院。",
+      "Across the road from the central passage of Yiqun Building, the moon gate frames a bonsai on a stone plinth. Follow the red railings to the right for the pavilion and Zhengben Academy.",
     ],
     6.5,
     "bi-garden",
@@ -979,8 +979,8 @@ export function guiyangCampus(
     "百年之根",
     "Roots of a Century",
     {
-      target: [280.38, 3.32, 421.45],
-      offset: [1.21, 1.11, 7.95],
+      target: [294.38, 3.32, 421.45],
+      offset: [2.34, 1.11, 5.45],
       span: 13.16,
       minHeight: 9.52,
       shortHeight: 8.5,
@@ -999,7 +999,7 @@ export function guiyangCampus(
     "李端棻雕像",
     "Li Duanfen statue",
     {
-      target: [296.55, 2.64, 425.59],
+      target: [310.55, 2.64, 425.59],
       offset: [-0.04, 0.54, 6.38],
       span: 6.21,
       minHeight: 6.36,
@@ -1017,7 +1017,7 @@ export function guiyangCampus(
   );
   stop("li-duanfen").closeup = {
     label: zh ? "近看铜像" : "View portrait",
-    target: [296.51, 3.36, 425.78],
+    target: [310.51, 3.36, 425.78],
     offset: [1.78, -0.17, 4.13],
     span: 3.73,
     minHeight: 2.56,
@@ -1031,7 +1031,7 @@ export function guiyangCampus(
     "方亭",
     "Garden pavilion",
     {
-      target: [283.5, 5.3, 415.1],
+      target: [297.5, 5.3, 415.1],
       offset: [8.73, 0.31, -2.61],
       span: 12.7,
       minHeight: 10.7,
