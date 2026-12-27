@@ -327,10 +327,16 @@ for (const [prefix, details] of campuses) {
       const groups = [`detail_${zone}`];
       // The tour keeps the bicycles parked. The game replaces them with playable vehicles.
       if (prefix === "guiyang" && zone === "plaza") {
-        groups.push("tour_bikes", "brass_motto", "fittings_palms", "tabletop");
+        groups.push(
+          "tour_bikes",
+          "brass_motto",
+          "fittings_palms",
+          "fittings_signs",
+          "tabletop",
+        );
       }
       if (prefix === "guiyang" && zone === "history") {
-        groups.push("brass_history");
+        groups.push("brass_history", "bronze_base");
       }
       expect(model.nodes.map((node) => node.name)).toEqual(groups);
     },

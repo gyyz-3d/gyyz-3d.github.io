@@ -35,10 +35,11 @@ export async function loadModel(
     .parseAsync(bytes, "");
   try {
     signal.throwIfAborted();
-    // Only lettering has moving highlights. Masonry and foliage still
+    // Only metal has moving highlights. Masonry and foliage still
     // share the same diffuse material, with no extra image requests.
     let paint: MeshLambertMaterial | undefined;
     let brass: MeshPhongMaterial | undefined;
+    let bronze: MeshPhongMaterial | undefined;
     decoded.scene.traverse((object) => {
       if (object instanceof Mesh) {
         if (object.name.startsWith("brass_")) {
@@ -50,6 +51,15 @@ export async function loadModel(
             shininess: 18,
           });
           object.material = brass;
+        } else if (object.name.startsWith("bronze_")) {
+          bronze ??= new MeshPhongMaterial({
+            vertexColors: true,
+            flatShading: true,
+            side: DoubleSide,
+            specular: 0x815132,
+            shininess: 8,
+          });
+          object.material = bronze;
         } else {
           paint ??= new MeshLambertMaterial({
             vertexColors: true,
