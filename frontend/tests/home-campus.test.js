@@ -327,7 +327,7 @@ for (const [prefix, details] of campuses) {
       const groups = [`detail_${zone}`];
       // The tour keeps the bicycles parked. The game replaces them with playable vehicles.
       if (prefix === "guiyang" && zone === "plaza") {
-        groups.push("tour_bikes", "brass_motto");
+        groups.push("tour_bikes", "brass_motto", "fittings_palms", "tabletop");
       }
       if (prefix === "guiyang" && zone === "history") {
         groups.push("brass_history");
