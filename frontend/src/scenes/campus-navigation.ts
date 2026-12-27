@@ -102,7 +102,14 @@ const paths = [
     "east",
   ],
   ["nanming", "plaza-flags"],
+  ["plaza-flags", "west-bike-shed", "nanming", "east-bike-shed", "plaza-flags"],
+  ["admin", "yiqun-model", "yongxin", "academy"],
+  ["yiqun-model", "bi-garden"],
+  ["dezhong", "dezhong-arcade", "dezhong-study", "dezhong-lab", "dezhong"],
+  ["courts", "qiyi-arcade", "badminton", "qiyi-study", "qiyi-lab", "courts"],
+  ["senxun", "senxun-arcade", "senxun-study", "senxun-lab", "senxun"],
   ["academy", "bi-garden", "centenary-roots", "li-duanfen", "academy"],
+  ["li-duanfen", "yongxin", "pavilion"],
   ["academy", "pavilion", "library", "centenary", "clinic", "lake"],
   [
     "international",
@@ -118,6 +125,7 @@ const paths = [
   ["sport", "daxia-gym", "west"],
   ["pool", "shiyuan-gate", "gym"],
   ["east-football", "basketball"],
+  ["east", "east-extension", "basketball"],
   [
     "residences",
     "dorm-1",
@@ -130,6 +138,7 @@ const paths = [
     "lake",
   ],
   ["lake", "faculty-residence", "residences"],
+  ["lake", "lakeside-sculpture", "faculty-residence"],
   ["dorm-4", "dorm-8", "dorm-9", "residences"],
   ["international-life", "dorm-10", "dorm-11", "international-life"],
 ];
@@ -176,8 +185,8 @@ const sights: Record<string, Anchor[]> = {
     [474, 18, 467],
   ],
   academy: [
-    [297, 8, 411],
-    [285, 7, 416],
+    [289, 8, 411],
+    [277, 7, 416],
   ],
   science: [
     [318, 23, 399],

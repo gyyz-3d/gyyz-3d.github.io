@@ -678,7 +678,7 @@ export function GuiyangViewer({
                       key={game}
                       href={game}
                       locale={locale}
-                      place={selected.label}
+                      place={selected}
                     />
                   )}
                 </div>

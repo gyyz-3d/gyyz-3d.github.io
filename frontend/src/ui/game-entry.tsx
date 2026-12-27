@@ -4,8 +4,14 @@ import { HStack, Stack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Footprints } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useRef, useState } from "react";
-import support from "../scenes/game-support.json" with { type: "json" };
+import release from "../scenes/game-support.json" with { type: "json" };
 import type { Locale } from "../locale";
+
+// A v1 release embeds everything. In v2 the verified HTML names its own
+// scene files. Only the game fetches those files, after the visitor enters.
+const support: typeof release & { startupBytes?: Record<string, number> } =
+  release;
+const mib = (bytes: number) => (bytes / 1048576).toFixed(1) + " MiB";
 
 const errors = {
   missing: ["自由探索尚未上线。", "Free exploration is not available yet."],
@@ -46,11 +52,14 @@ async function prepare(href: string, signal: AbortSignal) {
   if (
     info?.version !== support.version || info.sha256 !== support.sha256 ||
     info.bytes !== support.bytes ||
-    JSON.stringify(info.landmarks) !== JSON.stringify(support.landmarks)
+    JSON.stringify(info.landmarks) !== JSON.stringify(support.landmarks) ||
+    Object.entries(support.startupBytes ?? {}).some(([id, size]) =>
+      info.startupBytes?.[id] !== size
+    )
   ) throw "version";
 
   // A scoped worker hands the verified file to a normal top-level navigation.
-  // The tour stays mounted until the whole download has succeeded.
+  // The tour stays mounted until the verified entry page is ready.
   if (!navigator.serviceWorker || !window.caches) throw "storage";
   const registration = await navigator.serviceWorker.register(
     "/roam-worker.js",
@@ -103,9 +112,15 @@ async function prepare(href: string, signal: AbortSignal) {
 }
 
 export function GameEntry(
-  { locale, href, place }: { locale: Locale; href: string; place?: string },
+  { locale, href, place }: {
+    locale: Locale;
+    href: string;
+    place?: { id: string; label: string };
+  },
 ) {
   const zh = locale === "zh";
+  const startup = support.startupBytes?.[place?.id ?? "default"];
+  const file = mib(support.bytes);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLAnchorElement>(null);
   const pending = useRef<AbortController | null>(null);
@@ -190,7 +205,9 @@ export function GameEntry(
       >
         <Stack gap={3}>
           <Text type="supporting" color="secondary">{title}</Text>
-          <strong>{place ?? (zh ? "一号门外" : "Outside Gate 1")}</strong>
+          <Text as="h2" size="xl" weight="semibold">
+            {place?.label ?? (zh ? "一号门外" : "Outside Gate 1")}
+          </Text>
           <Text>
             {place
               ? (zh
@@ -200,14 +217,24 @@ export function GameEntry(
                 ? "以第三人称出发，不记录出发地。如需从南明门以第一人称出发，请从该站导览进入。"
                 : "Start in third person without a saved starting point. For a first-person start at Nanming Gate, enter from its tour stop.")}
           </Text>
-          <Text type="supporting" color="secondary">
-            {zh ? "游戏文件 " : "Game file "}
-            {(support.bytes / 1048576).toFixed(1)} MiB
-            {zh
-              ? "。首次下载建议使用 Wi-Fi。实际流量取决于压缩和缓存。"
-              : ". Wi-Fi is recommended for the first download. Data usage depends on compression and caching."}
-          </Text>
-          <div role="status">
+          <Stack gap={1}>
+            <Text type="label">
+              {startup
+                ? (zh
+                  ? `启动共 ${mib(startup)}，含 ${file} 入口文件`
+                  : `${mib(startup)} to start, including the ${file} game page`)
+                : (zh ? `游戏文件 ${file}` : `Game file ${file}`)}
+            </Text>
+            <Text type="supporting" color="secondary">
+              {startup && (zh
+                ? "其他场景随移动按需加载。"
+                : "Other scenes load as you move. ")}
+              {zh
+                ? "首次进入建议使用 Wi-Fi。实际流量取决于压缩和缓存。"
+                : "Use Wi-Fi on your first visit. Data usage depends on compression and caching."}
+            </Text>
+          </Stack>
+          <output role="status">
             {busy
               ? (zh
                 ? "正在检查版本并加载游戏…"
@@ -215,14 +242,16 @@ export function GameEntry(
               : status !== "idle"
               ? errors[status][zh ? 0 : 1]
               : null}
-          </div>
-          <HStack gap={2}>
+          </output>
+          <HStack gap={2} hAlign="end">
             <Button
+              size="lg"
               variant="ghost"
               label={zh ? "取消" : "Cancel"}
               onClick={cancel}
             />
             <Button
+              size="lg"
               variant="primary"
               isDisabled={busy}
               label={status === "idle" || busy

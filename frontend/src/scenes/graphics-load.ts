@@ -1,4 +1,10 @@
-import { DoubleSide, Group, Mesh, MeshLambertMaterial } from "three/webgpu";
+import {
+  DoubleSide,
+  Group,
+  Mesh,
+  MeshLambertMaterial,
+  MeshPhongMaterial,
+} from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { downloadModel, type ViewerProgress } from "./campus-download";
@@ -29,17 +35,39 @@ export async function loadModel(
     .parseAsync(bytes, "");
   try {
     signal.throwIfAborted();
-    // Reflections and colour gradients are painted into the vertices. All
-    // primitives in a file share one diffuse shader and have no textures.
+    // Only metal has moving highlights. Masonry and foliage still
+    // share the same diffuse material, with no extra image requests.
     let paint: MeshLambertMaterial | undefined;
+    let brass: MeshPhongMaterial | undefined;
+    let bronze: MeshPhongMaterial | undefined;
     decoded.scene.traverse((object) => {
       if (object instanceof Mesh) {
-        paint ??= new MeshLambertMaterial({
-          vertexColors: true,
-          flatShading: true,
-          side: DoubleSide,
-        });
-        object.material = paint;
+        if (object.name.startsWith("brass_")) {
+          brass ??= new MeshPhongMaterial({
+            vertexColors: true,
+            flatShading: true,
+            side: DoubleSide,
+            specular: 0xffdc90,
+            shininess: 18,
+          });
+          object.material = brass;
+        } else if (object.name.startsWith("bronze_")) {
+          bronze ??= new MeshPhongMaterial({
+            vertexColors: true,
+            flatShading: true,
+            side: DoubleSide,
+            specular: 0x815132,
+            shininess: 8,
+          });
+          object.material = bronze;
+        } else {
+          paint ??= new MeshLambertMaterial({
+            vertexColors: true,
+            flatShading: true,
+            side: DoubleSide,
+          });
+          object.material = paint;
+        }
         // Let the buildings occlude the large terrain triangles before shading them.
         if (object.name === "base") object.renderOrder = 1;
         object.castShadow = true;

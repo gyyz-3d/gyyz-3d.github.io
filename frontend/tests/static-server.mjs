@@ -2,7 +2,6 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 
-const output = resolve("out");
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
@@ -13,10 +12,18 @@ const mime = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".glb": "model/gltf-binary",
+  ".json": "application/json",
+  ".mp3": "audio/mpeg",
+  ".wasm": "application/wasm",
   ".svg": "image/svg+xml",
 };
 
-export async function serve(mount = "", gameFile, gameResponse) {
+export async function serve(
+  mount = "",
+  gameRoot,
+  gameResponse,
+  output = resolve("out"),
+) {
   const missing = await readFile(resolve(output, "404.html"));
   const server = createServer(async (req, res) => {
     try {
@@ -25,37 +32,28 @@ export async function serve(mount = "", gameFile, gameResponse) {
       const relative = rooted
         ? decodeURIComponent(path.slice(mount.length))
         : "";
-      if (gameFile && relative === "/game/game-support.json") {
-        res.writeHead(200, { "Content-Type": "application/json" });
-        return res.end(
-          await readFile(resolve(gameFile, "..", "game-support.json")),
-        );
-      }
-      if (gameFile && relative === "/game/") {
-        const game = await readFile(gameFile);
-        res.writeHead(200, {
-          "Content-Type": mime[".html"],
-          "Content-Length": game.byteLength,
-        });
-        if (gameResponse) return gameResponse(res, game);
-        return res.end(game);
-      }
+      const game = gameRoot && relative.startsWith("/game/");
+      const root = game ? gameRoot : output;
+      const name = game ? relative.slice("/game".length) : relative;
       const filename = resolve(
-        output,
-        `.${relative}${relative.endsWith("/") ? "index.html" : ""}`,
+        root,
+        `.${name}${name.endsWith("/") ? "index.html" : ""}`,
       );
-      if (rooted && filename.startsWith(`${output}${sep}`)) {
+      if (rooted && filename.startsWith(`${root}${sep}`)) {
         const data = await readFile(filename).catch((error) => {
           if (!["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) {
             throw error;
           }
         });
         if (data) {
-          res.writeHead(200, {
-            "Content-Type": mime[extname(filename)] ??
-              "application/octet-stream",
-            "Content-Length": data.byteLength,
-          });
+          res.setHeader(
+            "Content-Type",
+            mime[extname(filename)] ?? "application/octet-stream",
+          );
+          res.setHeader("Content-Length", data.byteLength);
+          if (gameResponse && relative === "/game/") {
+            return gameResponse(res, data);
+          }
           return res.end(data);
         }
         if (!relative.endsWith("/") && !extname(relative)) {

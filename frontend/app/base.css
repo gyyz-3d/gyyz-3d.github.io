@@ -282,7 +282,6 @@
     padding:var(--spacing-5);
     box-shadow:0 1rem 3rem #091e2240;
   }
-  .game-confirm strong {font-size:1.35rem}
   .game-confirm [role=status]:empty {display:none}
   .game-confirm::backdrop {background:#102c3277}
 }

@@ -5,7 +5,7 @@
 从南明门走到丫丫湖畔，或过一中桥，回到南明河畔的杏坛巷 1 号。
 打开[校园导览](https://gyyz-3d.github.io/)，点击黄点或放大地图进入分区。在观山湖漫游页搜索「翠山八景」，可逐一查看八处景观，复制链接分享当前地标。
 
-| 观山湖校区 · 5 区 65 站 | 杏坛巷老校区 · 4 区 17 站 |
+| 观山湖校区 · 5 区 81 站 | 杏坛巷老校区 · 4 区 17 站 |
 | --- | --- |
 | [![中心广场上的校旗、春华秋实与逸群楼](docs/showcase/guanshanhu.webp)](https://gyyz-3d.github.io/tour/#landmark=plaza-flags) | [![站在一中桥上望向老校门和主楼](docs/showcase/xingtan.webp)](https://gyyz-3d.github.io/old/tour/#landmark=bridge-deck) |
 | [中文漫游](https://gyyz-3d.github.io/tour/) · [English](https://gyyz-3d.github.io/en/tour/) · [建模依据](docs/guanshanhu/references.md) | [中文漫游](https://gyyz-3d.github.io/old/tour/) · [English](https://gyyz-3d.github.io/en/old/tour/) · [复原依据](docs/xingtan/references.md) |
@@ -22,7 +22,7 @@ pixi run setup
 pixi run dev
 ```
 
-仓库已包含模型和海报。日常前端开发可直接启动，无需重建模型。
+仓库自带校内轻量模型与海报，可以独立构建。建模工程由私有仓库 `gyyz-3d/model` 维护，第一人称漫游和校外街景由 [game](https://github.com/gyyz-3d/game) 提供。
 
 ## 常用命令
 
@@ -31,7 +31,7 @@ pixi run dev
 | 类型、静态检查、格式与单元测试 | `pixi run check` |
 | 导出静态站点到 `frontend/out/` | `pixi run build` |
 | 比对导出后的模型与海报 | `pixi run verify-assets` |
-| 重建模型 / 更新全景海报 | `pixi run render` / `pixi run poster` |
+| 更新全景海报 | `pixi run poster` |
 
 ### 端到端测试
 
@@ -41,7 +41,7 @@ pixi run dev
 ## 文档导航
 
 - [开发与发布](docs/development.md) · [交互规范](frontend/src/scenes/SPEC.md) · [体验复核](docs/site-review.md)
-- [建模指南](3d-render/README.md) · [资源映射与预算](docs/assets.md) · [观山湖验收](docs/guanshanhu/refinement.md)
+- [资源映射与预算](docs/assets.md) · [观山湖验收](docs/guanshanhu/refinement.md)
 - [站点统计与发布验收](docs/measurement.md) · [技术测量基线](docs/growth-baseline.md)
 
 ## 许可与致谢

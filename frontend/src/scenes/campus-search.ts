@@ -67,20 +67,65 @@ const terms: Record<string, string[]> = {
     "行政办公楼",
     "administration",
   ],
+  "yiqun-model": [
+    "yi qun lou sha pan",
+    "校园沙盘",
+    "sha pan",
+    "行政楼架空层",
+    "浮雕墙",
+    "scale model",
+  ],
+  "west-bike-shed": [
+    "xi ce zi xing che peng",
+    "西车棚",
+    "西侧车棚",
+    "west bike shed",
+  ],
+  "east-bike-shed": [
+    "dong ce zi xing che peng",
+    "东车棚",
+    "东侧车棚",
+    "east bike shed",
+  ],
   dezhong: [
+    "de zhong lou",
     "gao san zu tuan de zhong lou",
     "gao san de zhong lou",
     "高三",
     "德忠楼",
+    "西教学楼",
+    "德忠楼教室",
+    "Dezhong classroom",
   ],
-  courts: ["gao er zu tuan qi yi lou", "gao er qi yi lou", "高二", "其毅楼"],
+  courts: [
+    "qi yi lou",
+    "gao er zu tuan qi yi lou",
+    "gao er qi yi lou",
+    "高二",
+    "其毅楼",
+    "中教学楼",
+    "教学楼内庭",
+    "教学楼内院",
+    "jiao xue lou nei ting",
+    "teaching courtyard",
+  ],
   senxun: [
+    "sen xun lou",
     "gao yi zu tuan sen xun lou",
     "gao yi sen xun lou",
     "高一",
     "森璕楼",
+    "东教学楼",
   ],
-  skybridge: ["bo li lian lang", "天桥", "tian qiao", "skybridge"],
+  badminton: ["yu mao qiu chang", "其毅楼北院", "教学楼北中庭", "badminton"],
+  skybridge: [
+    "bo li lian lang",
+    "天桥",
+    "tian qiao",
+    "skybridge",
+    "空中连廊",
+    "kong zhong lian lang",
+  ],
   yucui: ["yu cui shan", "后山", "山径", "forest trail"],
   science: [
     "ke ji yi shu guan",
@@ -88,12 +133,32 @@ const terms: Record<string, string[]> = {
     "ke ji guan",
     "科艺馆",
     "ke yi guan",
+    "科技楼",
+    "ke ji lou",
+    "科创教室",
+    "美术教室",
     "science and arts center",
+    "science building",
   ],
   music: ["yin yue ting", "music hall"],
   academy: ["zheng ben shu yuan"],
-  library: ["tu shu guan"],
-  international: ["guo ji bu nei yuan", "国际部", "international department"],
+  library: [
+    "tu shu guan",
+    "校史馆",
+    "xiao shi guan",
+    "阅览室",
+    "yue lan shi",
+    "school history museum",
+    "reading room",
+  ],
+  international: [
+    "guo ji bu nei yuan",
+    "南中庭",
+    "nan zhong ting",
+    "国际部南中庭",
+    "两排金字",
+    "south courtyard",
+  ],
   "international-dining": [
     "wu liu shi tang",
     "国际部食堂",
@@ -113,6 +178,13 @@ const terms: Record<string, string[]> = {
   ],
   "international-life": ["guo ji bu su she", "international dorms"],
   east: ["xiao tian jing chang", "小操场", "xiao cao chang"],
+  "east-extension": [
+    "dong qu kuo jian",
+    "东区新楼",
+    "球场外廊",
+    "东区阅览室",
+    "east reading room",
+  ],
   basketball: ["lan qiu chang"],
   "south-courts": ["wang qiu chang"],
   "faculty-residence": [
@@ -123,6 +195,12 @@ const terms: Record<string, string[]> = {
     "staff housing",
   ],
   lake: ["ya ya hu", "ya ya hu guang", "丫丫湖", "Yaya Lake"],
+  "lakeside-sculpture": [
+    "hu pan diao su",
+    "恐龙雕塑",
+    "kong long diao su",
+    "dinosaur sculpture",
+  ],
   zhuguang: ["zhu guang zao ying", "樱花", "ying hua", "cherry blossoms"],
   yiqi: ["yi qi xiao yue", "yi qi ting", "逸栖亭", "yi xi xiao yue"],
   "changhong-boya": [
@@ -136,24 +214,38 @@ const terms: Record<string, string[]> = {
   "campus-supermarket": [
     "xiao yuan chao shi",
     "贵阳一中校园超市",
+    "学生超市",
+    "xue sheng chao shi",
     "三号门超市",
     "3号门超市",
     "校史墙对面",
     "gate 3 shop",
     "campus store",
   ],
-  residences: ["xue sheng su she", "宿舍区", "dorms", "dormitories"],
+  residences: [
+    "xue sheng su she",
+    "学生公寓",
+    "xue sheng gong yu",
+    "宿舍区",
+    "dorms",
+    "dormitories",
+    "student residence",
+  ],
   dining: ["xue sheng shi tang", "canteen", "cafeteria"],
   sport: ["ti yu guan yu da xia ti yu guan"],
   west: ["da tian jing chang", "大操场", "da cao chang"],
   history: ["xiao shi qiang yu mo fan men"],
-  nanming: ["nan ming men", "正门", "zheng men", "main gate"],
+  nanming: ["nan ming men", "正门", "zheng men", "main gate", "校名石"],
   "spring-fruit": ["chun hua qiu shi", "雕塑", "diao su"],
   "bi-garden": [
     "bi yuan",
     "bi yuan tao li",
     "bi yuan yue men",
     "苾园月门",
+    "芯园",
+    "芯园桃李",
+    "芯园月门",
+    "xin yuan tao li",
     "月洞门",
     "Bi Garden moon gate",
     "moon gate",
@@ -166,6 +258,13 @@ const terms: Record<string, string[]> = {
     "bronze bust",
   ],
   pavilion: ["fang ting"],
+  yongxin: [
+    "yong xin diao su",
+    "心形雕塑",
+    "爱心雕塑",
+    "xin xing diao su",
+    "heart sculpture",
+  ],
   centenary: ["bai nian zhi jiao"],
   clinic: [
     "yi liao zhan",
@@ -176,6 +275,9 @@ const terms: Record<string, string[]> = {
     "infirmary",
   ],
   "intl-gate": [
+    "guo ji bu",
+    "国际部",
+    "international department",
     "guo ji bu men lang",
     "国际部门廊",
     "guo ji bu ru kou lian lang",
@@ -184,7 +286,13 @@ const terms: Record<string, string[]> = {
   mofan: ["mo fan men"],
   "daxia-gym": ["da xia ti yu guan"],
   pool: ["you yong guan", "游泳池", "you yong chi"],
-  gym: ["ti yu guan"],
+  gym: [
+    "ti yu guan",
+    "原体育馆",
+    "yuan ti yu guan",
+    "银色体育馆",
+    "original gymnasium",
+  ],
   "west-flags": [
     "da tian jing chang qi gan",
     "西场旗杆",
@@ -219,6 +327,32 @@ const terms: Record<string, string[]> = {
   "zhongshan-gate": ["zhong shan men"],
   "shiyuan-gate": ["shi yuan men"],
 };
+
+for (
+  const [id, py] of [
+    ["dezhong", "de zhong lou"],
+    ["qiyi", "qi yi lou"],
+    ["senxun", "sen xun lou"],
+  ]
+) {
+  terms[id + "-arcade"] = [
+    py + " bei lou jia kong ceng",
+    "bei lou jia kong ceng",
+    "north wing arcade",
+  ];
+  terms[id + "-study"] = [
+    py + " zhong lou zi xi shi",
+    "zhong lou zi xi shi",
+    "study hall",
+  ];
+  terms[id + "-lab"] = [py + " nan lou shi yan shi", "south wing lab"];
+}
+// The unqualified lab marker in the original campus map belongs to Qiyi.
+terms["qiyi-lab"].push(
+  "南楼实验室",
+  "nan lou shi yan shi",
+  "south wing laboratory",
+);
 
 const numbers = [
   ["一", "yi"],

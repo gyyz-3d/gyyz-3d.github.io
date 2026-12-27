@@ -82,8 +82,8 @@ export function guiyangCampus(
       id: "east",
       label: zh ? "东运动区" : "East sports",
       summary: zh
-        ? "小田径场、篮球场和网球场"
-        : "Track, football pitch, basketball and tennis courts",
+        ? "小田径场、篮球场、网球场和东区扩建"
+        : "Track, football pitch, basketball and tennis courts, east extension",
       anchor: [561, 2, 506],
       pose: {
         target: [590, 0, 499],
@@ -423,14 +423,14 @@ export function guiyangCampus(
     {
       id: "academy",
       area: "study",
-      anchor: [297, 11, 409],
+      anchor: [303, 11, 409],
       zone: "garden",
-      target: [289.1, 5.32, 415.6],
-      offset: [-2.11, -0.09, 27.8],
+      target: [295.1, 5.32, 415.6],
+      offset: [-2.11, -0.09, 28.75],
       span: 36.8,
       pinClearance: [
-        [295.26, 4.53, 425.59],
-        [297.84, 1.64, 425.59],
+        [294.26, 4.53, 425.59],
+        [296.84, 1.64, 425.59],
       ],
       minHeight: 14.8,
       shortHeight: 13.4,
@@ -443,11 +443,11 @@ export function guiyangCampus(
       closeup: {
         label: zh ? "近看方亭" : "View pavilion",
         pinClearance: [
-          [299.03, 8.52, 410.72],
-          [283.36, 10.35, 414.91],
+          [305.03, 8.52, 410.72],
+          [289.36, 8.63, 414.91],
         ],
-        target: [289.03, 6.11, 414.2],
-        offset: [-6.61, -0.38, 17.7],
+        target: [295.03, 5.67, 414.2],
+        offset: [-3.3, -0.38, 16],
         span: 19.8,
         minHeight: 11.23,
         shortHeight: 10.7,
@@ -923,6 +923,21 @@ export function guiyangCampus(
     6.8,
     "spring-fruit",
   );
+  // Two sightlines through the same opening. Stay on the loaded plaza
+  // and overview meshes, even with a telephoto field of view.
+  stop("spring-fruit").closeup = {
+    label: zh ? "隔桥望方亭" : "Pavilion beyond the bridge",
+    target: [290.7, 5.18, 466.59],
+    offset: [8.89, -3.5, 100.48],
+    span: 15.2,
+    minHeight: 9.8,
+    shortHeight: 9.4,
+    maxFov: 10.8,
+    pinClearance: [[286, 7.44, 467], [296, 1.56, 467]],
+    perspective: true,
+    yawLimit: 2,
+    pitchLimit: 2,
+  };
   add(
     "entrance",
     "plaza-flags",
@@ -952,14 +967,168 @@ export function guiyangCampus(
     maxFov: 62,
     yawLimit: 22,
   };
+  for (
+    const [side, cn, en, x, z] of [
+      ["west", "西", "West", 253, 550],
+      ["east", "东", "East", 323, 555],
+    ] as const
+  ) {
+    add(
+      "entrance",
+      `${side}-bike-shed`,
+      `${cn}侧自行车棚`,
+      `${en} bicycle shelter`,
+      {
+        target: [x, 1.46, z],
+        offset: [side === "west" ? 5.6 : -5.6, .88, -9.4],
+        span: 16.3,
+        minHeight: 7.4,
+        maxFov: 85,
+        yawLimit: 20,
+        perspective: true,
+      },
+      [
+        `从南明门沿横路向${cn}走，在车棚前回望成排的自行车。棚位和车辆布置参考原版漫游，实际位置待核实。`,
+        `Follow the road ${side} from Nanming Gate to the rows of bicycles. The shelter and bikes follow the original virtual tour. Their exact positions are unconfirmed.`,
+      ],
+      3,
+    );
+  }
+  add(
+    "admin",
+    "yiqun-model",
+    "逸群楼沙盘",
+    "Yiqun campus model",
+    {
+      target: [291, 2.6, 458],
+      offset: [-.24, .91, 7],
+      span: 9.8,
+      minHeight: 4.7,
+      maxFov: 74,
+      perspective: true,
+      yawLimit: 12,
+      pitchLimit: 14,
+    },
+    [
+      "逸群楼中央通道的浮雕之间摆着校园沙盘。站在沙盘旁朝山侧看，前方是红白相间的用心雕塑和正本书院，左边是苾园月门。",
+      "Stand beside the campus model between the reliefs in Yiqun’s central passage. Looking toward the hill, the red and white heart and Zhengben Academy are ahead. The moon gate is to the left.",
+    ],
+  );
+  stop("yiqun-model").closeup = {
+    label: zh ? "楼前望书院" : "Academy through Yiqun",
+    target: [290.7, 4.13, 466.59],
+    offset: [-1.31, -2.33, 37.38],
+    span: 14.8,
+    minHeight: 9.8,
+    shortHeight: 9.4,
+    // On tall phones, frame the passage below the toolbar and cropped name.
+    maxFov: 22,
+    pinClearance: [[286, 7.44, 467], [296, 1.56, 467]],
+    perspective: true,
+    yawLimit: 6,
+    pitchLimit: 3,
+  };
+  // The nine teaching-wing choices in the original tour are exterior
+  // viewpoints here. Use the same local frame as the existing court views.
+  for (
+    const [parent, key, cn, en, x, z] of [
+      ["dezhong", "dezhong", "德忠楼", "Dezhong", 226, 489],
+      ["courts", "qiyi", "其毅楼", "Qiyi", 354, 498],
+      ["senxun", "senxun", "森璕楼", "Senxun", 452, 506],
+    ] as const
+  ) {
+    const north = key === "senxun" ? 14 : -14;
+    for (
+      const [wing, name, title, pin, east, south, across, eye, view, scene] of [
+        [
+          "arcade",
+          "北楼架空层",
+          "north arcade",
+          ["北楼", "North wing"],
+          north,
+          -27.6,
+          north < 0 ? 9 : -9,
+          -17.7,
+          "从羽毛球场望向北楼，栏杆和绿植沿着各层走廊展开。",
+          "Look from the badminton courts toward the galleries and trailing plants of the north wing.",
+        ],
+        [
+          "study",
+          "中楼自习室",
+          "middle study room",
+          ["中楼", "Middle wing"],
+          -2.7,
+          6.85,
+          -9,
+          15.8,
+          "从南院望向中楼，成排的教室窗户正对着庭院。",
+          "Rows of classroom windows overlook the south courtyard from the middle wing.",
+        ],
+        [
+          "lab",
+          "南楼实验室",
+          "south laboratory",
+          ["南楼", "South wing"],
+          -2.7,
+          27.6,
+          12,
+          17.6,
+          "隔着南院看南楼一层，长廊沿楼身向两侧楼梯延伸。",
+          "From the south courtyard, follow the ground-floor gallery toward the stairs on either side.",
+        ],
+      ] as const
+    ) {
+      const id = `${key}-${wing}`;
+      add(
+        parent,
+        id,
+        `${cn} · ${name}`,
+        `${en} ${title}`,
+        {
+          target: courtPoint(x, z, east, 2.73, south),
+          offset: courtPoint(0, 0, across, -.74, eye - south),
+          span: 22.5,
+          minHeight: 12.5,
+          maxFov: 92,
+          yawLimit: 21,
+          perspective: true,
+        },
+        [
+          view + "此处展示外观，首层用途沿用原版漫游的标注。",
+          scene + " This exterior view uses the original tour’s room labels.",
+        ],
+        6.6,
+      );
+      stop(id).pinLabel = pin[zh ? 0 : 1];
+    }
+  }
+  add(
+    "courts",
+    "badminton",
+    "羽毛球场",
+    "Badminton courts",
+    {
+      target: courtPoint(354, 498, 0, 1.2, -17.5),
+      offset: [10.7, 3.15, 6.45],
+      span: 23,
+      minHeight: 10.6,
+      maxFov: 91,
+      perspective: true,
+      yawLimit: 19,
+    },
+    [
+      "其毅楼北院里，蓝色球场夹在两排教学楼之间。球网和场地分布为示意。",
+      "Blue courts lie between the two classroom wings in Qiyi’s north courtyard. The arrangement of the courts and nets is illustrative.",
+    ],
+  );
   add(
     "academy",
     "bi-garden",
     "苾园桃李",
     "Blossoms at Bi Garden",
     {
-      target: [273.08, 3.39, 426.46],
-      offset: [6.9, -0.6, 0.48],
+      target: [276, 3.39, 431.33],
+      offset: [-0.48, -0.6, 6.9],
       span: 7.2,
       minHeight: 6.48,
       shortHeight: 6.48,
@@ -967,8 +1136,8 @@ export function guiyangCampus(
       yawLimit: 16,
     },
     [
-      "苾园月门两侧花枝探出白墙。回纹绕过圆洞，红色格扇旁的六角窗里摆着一只青花瓷瓶。",
-      "Blossoms frame the Bi Garden moon gate. Look past the red lattice doors for a blue-and-white vase in the hexagonal window.",
+      "从逸群楼沙盘朝正本书院望去，苾园月门在左侧。过校道左行，透过回纹门圈能看见石台上的盆景。门外红栏栈道通往方亭和书院。",
+      "Look toward Zhengben Academy from the model in Yiqun Building. Cross the road and turn left for the moon gate, which frames a bonsai on a stone plinth. The boardwalk outside leads to the pavilion and academy.",
     ],
     6.5,
     "bi-garden",
@@ -979,8 +1148,8 @@ export function guiyangCampus(
     "百年之根",
     "Roots of a Century",
     {
-      target: [280.38, 3.32, 421.45],
-      offset: [1.21, 1.11, 7.95],
+      target: [286.38, 3.32, 421.45],
+      offset: [2.34, 1.11, 5.45],
       span: 13.16,
       minHeight: 9.52,
       shortHeight: 8.5,
@@ -999,7 +1168,7 @@ export function guiyangCampus(
     "李端棻雕像",
     "Li Duanfen statue",
     {
-      target: [296.55, 2.64, 425.59],
+      target: [295.55, 2.64, 425.59],
       offset: [-0.04, 0.54, 6.38],
       span: 6.21,
       minHeight: 6.36,
@@ -1017,7 +1186,7 @@ export function guiyangCampus(
   );
   stop("li-duanfen").closeup = {
     label: zh ? "近看铜像" : "View portrait",
-    target: [296.51, 3.36, 425.78],
+    target: [295.51, 3.36, 425.78],
     offset: [1.78, -0.17, 4.13],
     span: 3.73,
     minHeight: 2.56,
@@ -1031,7 +1200,7 @@ export function guiyangCampus(
     "方亭",
     "Garden pavilion",
     {
-      target: [283.5, 5.3, 415.1],
+      target: [289.5, 4.86, 415.1],
       offset: [8.73, 0.31, -2.61],
       span: 12.7,
       minHeight: 10.7,
@@ -1043,6 +1212,25 @@ export function guiyangCampus(
     [
       "从书院一侧沿红栏木栈道望向方亭。",
       "Look along the red-railed boardwalk from the academy toward the pavilion.",
+    ],
+  );
+  add(
+    "academy",
+    "yongxin",
+    "用心雕塑",
+    "Yongxin heart sculpture",
+    {
+      target: [292.25, 1.2, 425.55],
+      offset: [-.25, .87, 5.45],
+      span: 7.3,
+      minHeight: 4.75,
+      maxFov: 75,
+      perspective: true,
+      yawLimit: 16,
+    },
+    [
+      "面向正本书院，李端棻雕像左侧是红白相间的心形雕塑。透过心形轮廓可以望见池边的叠石。",
+      "Facing Zhengben Academy, look left of the Li Duanfen statue for the red and white heart. Its outline frames the rocks beside the pond.",
     ],
   );
   add(
@@ -1062,6 +1250,46 @@ export function guiyangCampus(
       "迎着图书馆正门望去，「百年之娇」的银带托起金珠。",
       "Silver ribbons cradle gold beads against the backdrop of the library entrance.",
     ],
+  );
+  add(
+    "lake",
+    "lakeside-sculpture",
+    "湖畔雕塑",
+    "Lakeside sculpture",
+    {
+      target: [303.8, 3.35, 55.8],
+      offset: [-4.8, -.63, 9.2],
+      span: 12.5,
+      minHeight: 9,
+      maxFov: 72,
+      perspective: true,
+      yawLimit: 14,
+    },
+    [
+      "丫丫湖西岸的步道在这里拓宽。沿花坛往上看，恐龙雕塑的长颈从树梢间探出。",
+      "The path widens on the west bank of Yaya Lake. Look above the flower beds for the long neck of the dinosaur sculpture.",
+    ],
+    4.3,
+  );
+  add(
+    "east",
+    "east-extension",
+    "东区扩建",
+    "East extension",
+    {
+      target: [650, 8, 472],
+      offset: [-22, -4.6, 8],
+      span: 38,
+      minHeight: 21.8,
+      maxFov: 86,
+      perspective: true,
+      yawLimit: 17,
+    },
+    [
+      "从篮球场一侧向东看，台阶通往北楼外廊。楼体、外廊和阅览室方位参考原版漫游，均为推估。",
+      "Look east from the basketball courts toward the steps and open gallery of the north block. The building, gallery and reading-room location are inferred from the original virtual tour.",
+    ],
+    8,
   );
   add(
     { area: "life", zone: "services" },
