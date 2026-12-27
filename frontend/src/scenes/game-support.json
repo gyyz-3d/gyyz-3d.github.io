@@ -1,11 +1,18 @@
 {
-  "version": 1,
+  "version": 2,
   "landmarks": [
     "entrance",
     "nanming",
     "library",
     "lake"
   ],
-  "bytes": 97799081,
-  "sha256": "2a0c7fe99097aac6f687f7db222b7bb1ebff68f4e56b087a8b09d29765c49bfc"
+  "bytes": 703648,
+  "sha256": "39a9b6b9ecaa4644397f0e1827fbbd850f6265198734cbcfb8098c87695d7e04",
+  "startupBytes": {
+    "default": 7957531,
+    "entrance": 7957531,
+    "nanming": 7957531,
+    "library": 7636091,
+    "lake": 7942747
+  }
 }

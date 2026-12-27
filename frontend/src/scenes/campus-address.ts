@@ -22,7 +22,7 @@ export function readView(hash: string, campus: Campus) {
 // This is a separate static application. Keep the engine's numeric IDs private.
 export function gameAddress(campus: Campus, locale: Locale, view: string) {
   if (
-    campus.id !== "guiyang" || support.version !== 1 ||
+    campus.id !== "guiyang" || ![1, 2].includes(support.version) ||
     !support.landmarks.includes(view)
   ) return;
   return "/game/?lang=" + locale + fragment(view);
