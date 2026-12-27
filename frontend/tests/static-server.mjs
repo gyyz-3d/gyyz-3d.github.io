@@ -16,7 +16,7 @@ const mime = {
   ".svg": "image/svg+xml",
 };
 
-export async function serve(mount = "", gameFile) {
+export async function serve(mount = "", gameFile, gameResponse) {
   const missing = await readFile(resolve(output, "404.html"));
   const server = createServer(async (req, res) => {
     try {
@@ -37,6 +37,7 @@ export async function serve(mount = "", gameFile) {
           "Content-Type": mime[".html"],
           "Content-Length": game.byteLength,
         });
+        if (gameResponse) return gameResponse(res, game);
         return res.end(game);
       }
       const filename = resolve(

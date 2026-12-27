@@ -2,6 +2,7 @@
 // build needs the other repository, or the 90+ MiB game document.
 import { pathToFileURL } from "node:url";
 import { catalog } from "../scripts/export-tour.mjs";
+import { Buffer } from "node:buffer";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
@@ -20,12 +21,71 @@ assert.deepEqual(
   ),
   catalog,
 );
-const { server, base } = await serve("", resolve(dist, "index.html"));
+for (const name of ["siteTheme.ts", "site.css"]) {
+  const file = "src/themes/site/" + name;
+  assert.equal(
+    await Deno.readTextFile(resolve(dist, "../frontend", file)),
+    await Deno.readTextFile(file),
+    file,
+  );
+}
+const html = await Deno.readFile(resolve(dist, "index.html"));
+assert.equal(html.length, support.bytes);
+assert.equal(
+  Buffer.from(await crypto.subtle.digest("SHA-256", html)).toString("hex"),
+  support.sha256,
+);
+let fault;
+const { server, base } = await serve(
+  "",
+  resolve(dist, "index.html"),
+  (res, bytes) => {
+    if (fault === "partial") return res.write(bytes.subarray(0, 65536));
+    if (fault === "digest") bytes[0] ^= 1;
+    res.end(bytes);
+  },
+);
 let downloads = 0;
 server.on("request", (req) => {
   if (req.url.split("?")[0] === "/game/") downloads++;
 });
 const browser = await chromium.launch({ channel: "chromium" });
+async function home(lang) {
+  const en = lang === "en";
+  const page = await browser.newPage({
+    baseURL: base,
+    reducedMotion: "reduce",
+  });
+  await page.addInitScript(() =>
+    localStorage.setItem("campus-statistics", "no")
+  );
+  const path = en ? "/en/" : "/";
+  await page.goto(path);
+  await page.locator(".campus-actions .viewer-game").click();
+  const dialog = page.locator(".game-confirm");
+  assert.match(await dialog.innerText(), en ? /Outside Gate 1/ : /一号门外/);
+  if (Deno.env.get("BRIDGE_SHOTS")) {
+    await page.screenshot({
+      path: Deno.env.get("BRIDGE_SHOTS") + "/home-" + lang + ".png",
+    });
+  }
+  await dialog.locator("button").last().click();
+  await page.locator("html[data-ready=yes]").waitFor();
+  const { origin, player } = await page.evaluate(() => roam());
+  assert.equal(origin, undefined);
+  assert.equal(player.firstPerson, 0);
+  assert.ok(Math.hypot(player.x + 65.92, player.y + 283.27) < 0.1);
+  await page.locator("#where").click();
+  assert.equal(
+    await page.getByText(en ? "Back to start" : "回到出发地").count(),
+    0,
+  );
+  await page.locator(".tour-links a").last().click();
+  await page.waitForURL(path + "tour/");
+  await page.locator("[data-view=overview][data-status=ready]").waitFor();
+  await page.close();
+  console.log("Home round trip", lang, "OK");
+}
 async function recovery() {
   const page = await browser.newPage({
     baseURL: base,
@@ -44,6 +104,11 @@ async function recovery() {
   const ready = () => page.locator("html[data-ready=yes]").waitFor();
   await page.goto(origin);
   await page.locator("[data-detail-status=ready]").waitFor();
+  const camera = async () => await page.locator("canvas").first().screenshot();
+  const view = await camera();
+  const history = await page.evaluate(
+    () => [window.history.length, window.history.state],
+  );
   await page.locator(".viewer-game").click();
   const status = page.locator(".game-confirm [role=status]");
   const metadata = "**/game/game-support.json";
@@ -67,8 +132,56 @@ async function recovery() {
   await page.evaluate(() => window.testTimeout = true);
   await fail(metadata, () => {}, "超时");
   await page.evaluate(() => window.testTimeout = false);
+  await fail("**/game/", (r) => r.fulfill({ status: 404 }), "尚未上线");
+  await fail("**/game/", (r) => r.fulfill({ status: 502 }), "不可用");
   await fail("**/game/", (r) => r.abort("connectionreset"), "中断");
   await fail("**/game/", (r) => r.fulfill({ body: "truncated" }), "中断");
+  const retryError = async (text) => {
+    await enter.click();
+    await status.filter({ hasText: text }).waitFor({ timeout: 10000 });
+  };
+  await page.evaluate(() => {
+    const open = caches.open;
+    caches.open = () => {
+      caches.open = open;
+      return Promise.reject(new DOMException("blocked"));
+    };
+  });
+  await retryError("本地缓存");
+  fault = "digest";
+  await retryError("版本不匹配");
+  fault = undefined;
+  await page.evaluate(() => {
+    const put = Cache.prototype.put;
+    Cache.prototype.put = () => {
+      Cache.prototype.put = put;
+      return Promise.reject(new DOMException("quota"));
+    };
+  });
+  await retryError("本地缓存");
+  fault = "partial";
+  const started = page.waitForResponse((r) => r.url() === base + "/game/");
+  const stopped = page.waitForEvent(
+    "requestfailed",
+    (r) => r.url() === base + "/game/",
+  );
+  await enter.click();
+  await started;
+  await page.locator(".game-confirm button").first().click();
+  await stopped;
+  fault = undefined;
+  assert.equal(page.url(), base + origin);
+  assert.deepEqual(
+    await page.evaluate(() => [window.history.length, window.history.state]),
+    history,
+  );
+  assert.ok(await page.locator(".viewer-game:focus").count());
+  assert.ok(view.equals(await camera()), "camera moved on cancellation");
+  assert.equal(
+    await page.evaluate(async () => !!await caches.match("/game/")),
+    false,
+  );
+  await page.locator(".viewer-game").click();
   await enter.click();
   await ready();
   assert.equal(
@@ -101,14 +214,14 @@ async function recovery() {
   await ready();
   await page.evaluate(() => location.hash = "");
   await page.waitForFunction(() =>
-    typeof campusTour !== "undefined" && !campusTour.request.origin &&
+    typeof roam !== "undefined" && !roam().origin &&
     document.documentElement.dataset.ready
   );
   await page.locator("#where").click();
   assert.equal(await page.getByText("回到出发地").count(), 0);
   await page.goto("/game/?lang=en#landmark=bad");
   await ready();
-  assert.ok(await page.evaluate(() => !!campusTour.warning));
+  assert.ok(await page.evaluate(() => !!roam().warning));
   await page.context().setOffline(true);
   await page.goto(pathToFileURL(resolve(dist, "index.html")).href);
   await ready();
@@ -128,6 +241,8 @@ async function recovery() {
 }
 try {
   await recovery();
+  await home("zh");
+  await home("en");
   for (const mobile of [false, true]) {
     for (const lang of ["zh", "en"]) {
       const path = lang === "zh" ? "/tour/" : "/en/tour/";
@@ -155,8 +270,7 @@ try {
         await page.addInitScript(() => {
           new MutationObserver(() => {
             if (document.documentElement?.dataset.ready && !window.firstSpawn) {
-              const d = frame();
-              window.firstSpawn = [d[128], d[129], d[74]];
+              window.firstSpawn = roam().player;
             }
           }).observe(document, {
             attributes: true,
@@ -165,10 +279,20 @@ try {
           });
         });
         const origin = path + "#landmark=" + id;
+        await page.addInitScript(
+          (theme) => localStorage.setItem("campus-theme", theme),
+          mobile ? "dark" : "light",
+        );
         await page.goto(origin);
         await page.locator("[data-detail-status=ready]").waitFor();
         await activate(page.locator(".viewer-game"));
         const dialog = page.locator(".game-confirm");
+        if (id === "nanming") {
+          assert.match(
+            await dialog.innerText(),
+            lang === "zh" ? /第一人称/ : /first person/,
+          );
+        }
         await activate(dialog.locator("button").first());
         assert.equal(requests, 0);
         assert.equal(page.url(), base + origin);
@@ -186,17 +310,48 @@ try {
         await activate(dialog.locator("button").last());
         await page.waitForURL("/game/?lang=" + lang + "#landmark=" + id);
         await page.locator("html[data-ready=yes]").waitFor();
+        assert.equal(
+          await page.evaluate(() =>
+            getComputedStyle(document.documentElement).colorScheme
+          ),
+          mobile ? "dark" : "light",
+        );
         assert.ok(
           await page.evaluate((id) => {
-            const [x, y, first] = window.firstSpawn;
-            const { marker } = campusTour.stops.find((s) => s.id === id);
+            const { x, y, firstPerson: first } = window.firstSpawn;
+            const marker = roam().stops.find((s) => s.id === id);
             return first === 1 && Math.hypot(x - marker.x, y - marker.y) < 1;
           }, id),
         );
+        const state = () =>
+          page.evaluate(() => {
+            const {
+              player: { x, y, z, yaw, firstPerson },
+              keys,
+              steer,
+              looking,
+              origin,
+            } = roam();
+            return { x, y, z, yaw, firstPerson, keys, steer, looking, origin };
+          });
+        const beforePanel = await state();
         await activate(page.locator("#where"));
         const links = page.locator(".tour-links a");
         assert.equal(await links.first().getAttribute("href"), origin);
-        await activate(page.locator("#body .wide"));
+        if (!mobile && id === "entrance") {
+          await page.keyboard.down("w");
+          await page.keyboard.press("v");
+          for (const key of ["Tab", "Shift+Tab"]) {
+            for (let i = 0; i < 6; i++) {
+              await page.keyboard.press(key);
+              assert.ok(await page.locator("#sheet :focus").count());
+            }
+          }
+          await page.keyboard.up("w");
+        }
+        await activate(page.locator("#body .wide button"));
+        assert.ok(await page.locator("#game:focus").count());
+        assert.deepEqual(await state(), beforePanel);
         await activate(page.locator("#compass"));
         await activate(page.locator("#mapTour"));
         assert.equal(await links.first().getAttribute("href"), origin);
@@ -204,11 +359,7 @@ try {
         await activate(page.locator("#compass"));
         const other = id === "lake" ? "entrance" : "lake";
         const position = await page.evaluate((target) => {
-          const point = campusTour.stops.find((s) => s.id === target);
-          const { x, y } = ui.atlas.markers.find((m) =>
-            m.p.id === point.marker.id
-          );
-          return { x, y };
+          return roam().stops.find((s) => s.id === target).pin;
         }, other);
         const chart = page.locator("#chart");
         if (mobile) {
@@ -217,9 +368,9 @@ try {
           await chart.tap({ position });
         } else await chart.click({ position });
         await page.waitForFunction((target) => {
-          const { marker } = campusTour.stops.find((s) => s.id === target);
-          const d = frame();
-          return Math.hypot(d[128] - marker.x, d[129] - marker.y) < 1;
+          const marker = roam().stops.find((s) => s.id === target);
+          const d = roam().player;
+          return Math.hypot(d.x - marker.x, d.y - marker.y) < 1;
         }, other);
         await activate(page.locator("#where"));
         if (id === "entrance" && Deno.env.get("BRIDGE_SHOTS")) {
