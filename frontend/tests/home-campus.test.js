@@ -326,7 +326,12 @@ for (const [prefix, details] of campuses) {
       const { model } = readModel(prefix, zone);
       const groups = [`detail_${zone}`];
       // The tour keeps the bicycles parked. The game replaces them with playable vehicles.
-      if (prefix === "guiyang" && zone === "plaza") groups.push("tour_bikes");
+      if (prefix === "guiyang" && zone === "plaza") {
+        groups.push("tour_bikes", "brass_motto");
+      }
+      if (prefix === "guiyang" && zone === "history") {
+        groups.push("brass_history");
+      }
       expect(model.nodes.map((node) => node.name)).toEqual(groups);
     },
   );
