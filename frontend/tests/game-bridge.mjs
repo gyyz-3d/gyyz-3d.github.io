@@ -1,7 +1,7 @@
-// Optional integration run with a sibling game build. Neither CI nor the site
-// build needs the other repository, or the 90+ MiB game document.
+// Optional integration run. The ordinary site build never reads the game repo.
 import { pathToFileURL } from "node:url";
 import { catalog } from "../scripts/export-tour.mjs";
+import { models, world } from "../scripts/export-world.mjs";
 import { Buffer } from "node:buffer";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -11,16 +11,58 @@ import { serve } from "./static-server.mjs";
 
 const [dist] = Deno.args;
 if (!dist) throw new Error("Pass the path to the game dist directory");
+const streamed = support.version === 2;
+const online = streamed ? resolve(dist, "online") : resolve(dist);
+const offline = resolve(dist, streamed ? "offline.html" : "index.html");
+const plane = streamed ? "z" : "y";
+const readJson = async (path) => JSON.parse(await Deno.readTextFile(path));
+const sha256 = async (bytes) =>
+  Buffer.from(await crypto.subtle.digest("SHA-256", bytes)).toString("hex");
 assert.deepEqual(
-  JSON.parse(await Deno.readTextFile(resolve(dist, "game-support.json"))),
+  await readJson(resolve(online, "game-support.json")),
   support,
 );
 assert.deepEqual(
-  JSON.parse(
-    await Deno.readTextFile(resolve(dist, "../src/game/tour-v1.json")),
-  ),
+  await readJson(resolve(dist, "../src/game/tour-v1.json")),
   catalog,
 );
+const html = await Deno.readFile(resolve(online, "index.html"));
+assert.equal(html.length, support.bytes);
+assert.equal(await sha256(html), support.sha256);
+const startupZones = {};
+if (streamed) {
+  const source = resolve(dist, "../src/world");
+  assert.deepEqual(await readJson(resolve(source, "landmarks.json")), world);
+  const expected = await models();
+  assert.deepEqual(await readJson(resolve(source, "models.json")), expected);
+  const data = new TextDecoder().decode(html).match(
+    /<script id="catalog" type="application\/json">(.+?)<\/script>/s,
+  );
+  const { assets, initial, landmarks } = JSON.parse(data[1]);
+  assert.deepEqual(landmarks, world.landmarks);
+  const runtime = await Deno.readFile(resolve(online, assets.runtime.path));
+  assert.equal(assets.runtime.bytes, runtime.length);
+  assert.equal(assets.runtime.sha256, await sha256(runtime));
+  for (const { path, bytes, sha256: digest } of expected.models) {
+    const zone = path.match(/guiyang-(.*)\.glb$/)[1];
+    const model = assets[zone === "yizhong" ? "base" : zone];
+    const file = resolve(online, model.path);
+    assert.equal(model.sha256, digest, path);
+    assert.equal(model.bytes, bytes, path);
+    assert.equal(await sha256(await Deno.readFile(file)), digest, path);
+  }
+  const startupBytes = {};
+  for (const id of ["default", ...support.landmarks]) {
+    const zone = id === "default"
+      ? "plaza"
+      : landmarks.find((s) => s.id === id).zone;
+    startupZones[id] = zone;
+    startupBytes[id] = html.length + assets.runtime.bytes + assets.base.bytes +
+      assets[zone].bytes;
+  }
+  assert.deepEqual(initial, startupZones);
+  assert.deepEqual(support.startupBytes, startupBytes);
+}
 for (const name of ["siteTheme.ts", "site.css"]) {
   const file = "src/themes/site/" + name;
   assert.equal(
@@ -29,16 +71,10 @@ for (const name of ["siteTheme.ts", "site.css"]) {
     file,
   );
 }
-const html = await Deno.readFile(resolve(dist, "index.html"));
-assert.equal(html.length, support.bytes);
-assert.equal(
-  Buffer.from(await crypto.subtle.digest("SHA-256", html)).toString("hex"),
-  support.sha256,
-);
 let fault;
 const { server, base } = await serve(
   "",
-  resolve(dist, "index.html"),
+  online,
   (res, bytes) => {
     if (fault === "partial") return res.write(bytes.subarray(0, 65536));
     if (fault === "digest") bytes[0] ^= 1;
@@ -49,7 +85,18 @@ let downloads = 0;
 server.on("request", (req) => {
   if (req.url.split("?")[0] === "/game/") downloads++;
 });
-const browser = await chromium.launch({ channel: "chromium" });
+const browser = await chromium.launch(
+  Deno.env.get("CI") ? {} : { channel: "chromium" },
+);
+async function checkSizes(dialog, id) {
+  const text = await dialog.innerText();
+  const mib = (bytes) => (bytes / 1048576).toFixed(1) + " MiB";
+  assert.ok(text.includes(mib(support.bytes)), "entry file size");
+  if (streamed) {
+    assert.ok(text.includes(mib(support.startupBytes[id])), id);
+    assert.match(text, /按需加载|load as you move/);
+  }
+}
 async function home(lang) {
   const en = lang === "en";
   const page = await browser.newPage({
@@ -64,6 +111,7 @@ async function home(lang) {
   await page.locator(".campus-actions .viewer-game").click();
   const dialog = page.locator(".game-confirm");
   assert.match(await dialog.innerText(), en ? /Outside Gate 1/ : /一号门外/);
+  await checkSizes(dialog, "default");
   if (Deno.env.get("BRIDGE_SHOTS")) {
     await page.screenshot({
       path: Deno.env.get("BRIDGE_SHOTS") + "/home-" + lang + ".png",
@@ -74,7 +122,8 @@ async function home(lang) {
   const { origin, player } = await page.evaluate(() => roam());
   assert.equal(origin, undefined);
   assert.equal(player.firstPerson, 0);
-  assert.ok(Math.hypot(player.x + 65.92, player.y + 283.27) < 0.1);
+  const [x, z] = streamed ? [297.3, 570] : [-65.92, -283.27];
+  assert.ok(Math.hypot(player.x - x, player[plane] - z) < 0.1);
   await page.locator("#where").click();
   assert.equal(
     await page.getByText(en ? "Back to start" : "回到出发地").count(),
@@ -104,8 +153,27 @@ async function recovery() {
   const ready = () => page.locator("html[data-ready=yes]").waitFor();
   await page.goto(origin);
   await page.locator("[data-detail-status=ready]").waitFor();
-  const camera = async () => await page.locator("canvas").first().screenshot();
+  // Exercise a user-adjusted view. Compare the projected positions exactly:
+  // WebGPU may dither a few pixels even when the camera has not moved.
+  const camera = () =>
+    page.locator(".viewer-pin:visible").evaluateAll((pins) =>
+      pins.map(({ dataset, style }) => [
+        dataset.landmark,
+        style.left,
+        style.top,
+        style.getPropertyValue("--bearing"),
+      ])
+    );
+  const yiqun = page.locator("[data-landmark=admin]");
+  await yiqun.waitFor();
+  const start = await yiqun.evaluate((pin) => pin.style.left);
+  await page.locator(".viewer-stage").press("ArrowRight");
+  await page.waitForFunction(
+    (x) => document.querySelector("[data-landmark=admin]").style.left !== x,
+    start,
+  );
   const view = await camera();
+  assert.ok(view.length >= 4);
   const history = await page.evaluate(
     () => [window.history.length, window.history.state],
   );
@@ -129,6 +197,13 @@ async function recovery() {
     (r) => r.fulfill({ json: { ...support, version: 0 } }),
     "版本不匹配",
   );
+  if (streamed) {
+    await fail(
+      metadata,
+      (r) => r.fulfill({ json: { ...support, startupBytes: {} } }),
+      "版本不匹配",
+    );
+  }
   await page.evaluate(() => window.testTimeout = true);
   await fail(metadata, () => {}, "超时");
   await page.evaluate(() => window.testTimeout = false);
@@ -176,7 +251,7 @@ async function recovery() {
     history,
   );
   assert.ok(await page.locator(".viewer-game:focus").count());
-  assert.ok(view.equals(await camera()), "camera moved on cancellation");
+  assert.deepEqual(await camera(), view, "camera moved on cancellation");
   assert.equal(
     await page.evaluate(async () => !!await caches.match("/game/")),
     false,
@@ -223,7 +298,7 @@ async function recovery() {
   await ready();
   assert.ok(await page.evaluate(() => !!roam().warning));
   await page.context().setOffline(true);
-  await page.goto(pathToFileURL(resolve(dist, "index.html")).href);
+  await page.goto(pathToFileURL(offline).href);
   await ready();
   assert.ok(await page.locator("#guideLabel").isHidden());
   await page.context().setOffline(false);
@@ -239,8 +314,28 @@ async function recovery() {
   await page.close();
   console.log("Recovery, history, standalone and initialization fallback OK");
 }
+
+async function damagedModel() {
+  const page = await browser.newPage({ baseURL: base });
+  await page.route("**/game/assets/guiyang-yizhong.*.glb", async (route) => {
+    const body = await (await route.fetch()).body();
+    body[body.length - 1] ^= 1;
+    await route.fulfill({ body });
+  }, { times: 1 });
+  await page.goto("/game/?lang=zh#landmark=entrance");
+  await page.locator("html[data-error]").waitFor();
+  assert.equal(await page.locator("html[data-ready=yes]").count(), 0);
+  assert.ok(await page.locator("#guideFallback").isVisible());
+  await page.locator("#reload").click();
+  await page.locator("html[data-ready=yes]").waitFor();
+  assert.equal(await page.evaluate(() => roam().origin), "entrance");
+  await page.close();
+  console.log("Damaged model rejected and fresh retry OK");
+}
+
 try {
   await recovery();
+  if (streamed) await damagedModel();
   await home("zh");
   await home("en");
   for (const mobile of [false, true]) {
@@ -270,7 +365,9 @@ try {
         await page.addInitScript(() => {
           new MutationObserver(() => {
             if (document.documentElement?.dataset.ready && !window.firstSpawn) {
-              window.firstSpawn = roam().player;
+              const frame = roam();
+              window.firstSpawn = { ...frame.player };
+              window.firstLoaded = frame.assets?.loaded?.slice();
             }
           }).observe(document, {
             attributes: true,
@@ -287,6 +384,7 @@ try {
         await page.locator("[data-detail-status=ready]").waitFor();
         await activate(page.locator(".viewer-game"));
         const dialog = page.locator(".game-confirm");
+        await checkSizes(dialog, id);
         if (id === "nanming") {
           assert.match(
             await dialog.innerText(),
@@ -310,6 +408,12 @@ try {
         await activate(dialog.locator("button").last());
         await page.waitForURL("/game/?lang=" + lang + "#landmark=" + id);
         await page.locator("html[data-ready=yes]").waitFor();
+        if (streamed) {
+          assert.deepEqual(
+            (await page.evaluate(() => window.firstLoaded)).sort(),
+            ["base", startupZones[id]].sort(),
+          );
+        }
         assert.equal(
           await page.evaluate(() =>
             getComputedStyle(document.documentElement).colorScheme
@@ -317,11 +421,12 @@ try {
           mobile ? "dark" : "light",
         );
         assert.ok(
-          await page.evaluate((id) => {
-            const { x, y, firstPerson: first } = window.firstSpawn;
+          await page.evaluate(({ id, plane }) => {
+            const first = window.firstSpawn;
             const marker = roam().stops.find((s) => s.id === id);
-            return first === 1 && Math.hypot(x - marker.x, y - marker.y) < 1;
-          }, id),
+            return first.firstPerson === 1 &&
+              Math.hypot(first.x - marker.x, first[plane] - marker[plane]) < 1;
+          }, { id, plane }),
         );
         const state = () =>
           page.evaluate(() => {
@@ -362,16 +467,21 @@ try {
           return roam().stops.find((s) => s.id === target).pin;
         }, other);
         const chart = page.locator("#chart");
+        if (streamed && id === "entrance" && Deno.env.get("BRIDGE_SHOTS")) {
+          await page.screenshot({
+            path: `${Deno.env.get("BRIDGE_SHOTS")}/map-${lang}-${mobile}.png`,
+          });
+        }
         if (mobile) {
           await chart.tap({ position });
           await page.locator("#pin").waitFor();
           await chart.tap({ position });
         } else await chart.click({ position });
-        await page.waitForFunction((target) => {
+        await page.waitForFunction(({ target, plane }) => {
           const marker = roam().stops.find((s) => s.id === target);
           const d = roam().player;
-          return Math.hypot(d.x - marker.x, d.y - marker.y) < 1;
-        }, other);
+          return Math.hypot(d.x - marker.x, d[plane] - marker[plane]) < 1;
+        }, { target: other, plane });
         await activate(page.locator("#where"));
         if (id === "entrance" && Deno.env.get("BRIDGE_SHOTS")) {
           await page.screenshot({
