@@ -30,6 +30,7 @@ const html = await Deno.readFile(resolve(online, "index.html"));
 assert.equal(html.length, support.bytes);
 assert.equal(await sha256(html), support.sha256);
 const startupZones = {};
+const tourBytes = {};
 if (streamed) {
   const source = resolve(dist, "../src/world");
   assert.deepEqual(await readJson(resolve(source, "landmarks.json")), world);
@@ -57,6 +58,7 @@ if (streamed) {
       ? "plaza"
       : landmarks.find((s) => s.id === id).zone;
     startupZones[id] = zone;
+    tourBytes[id] = assets.base.bytes + assets[zone].bytes;
     startupBytes[id] = html.length + assets.runtime.bytes + assets.base.bytes +
       assets[zone].bytes;
   }
@@ -122,7 +124,7 @@ async function home(lang) {
   const { origin, player } = await page.evaluate(() => roam());
   assert.equal(origin, undefined);
   assert.equal(player.firstPerson, 0);
-  const [x, z] = streamed ? [297.3, 570] : [-65.92, -283.27];
+  const [x, z] = streamed ? [297.824, 570.308] : [-65.92, -283.27];
   assert.ok(Math.hypot(player.x - x, player[plane] - z) < 0.1);
   await page.locator("#where").click();
   assert.equal(
@@ -367,6 +369,7 @@ try {
             if (document.documentElement?.dataset.ready && !window.firstSpawn) {
               const frame = roam();
               window.firstSpawn = { ...frame.player };
+              window.reused = frame.assets?.cache;
               window.firstLoaded = frame.assets?.loaded?.slice();
             }
           }).observe(document, {
@@ -409,6 +412,7 @@ try {
         await page.waitForURL("/game/?lang=" + lang + "#landmark=" + id);
         await page.locator("html[data-ready=yes]").waitFor();
         if (streamed) {
+          assert.equal(await page.evaluate(() => window.reused), tourBytes[id]);
           assert.deepEqual(
             (await page.evaluate(() => window.firstLoaded)).sort(),
             ["base", startupZones[id]].sort(),

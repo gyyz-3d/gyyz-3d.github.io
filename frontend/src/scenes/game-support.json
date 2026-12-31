@@ -6,13 +6,13 @@
     "library",
     "lake"
   ],
-  "bytes": 704906,
-  "sha256": "bc5ab87df395e1a8262121c643913384e744b15d65fdb6a5914f034349a0a828",
+  "bytes": 714728,
+  "sha256": "e695afeb35c62985db62969778f939f0e906dc266b094d10d9eb123f2cc07ba1",
   "startupBytes": {
-    "default": 8069685,
-    "entrance": 8069685,
-    "nanming": 8069685,
-    "library": 7675049,
-    "lake": 7981705
+    "default": 4452753,
+    "entrance": 4452753,
+    "nanming": 4452753,
+    "library": 3977869,
+    "lake": 4293217
   }
 }

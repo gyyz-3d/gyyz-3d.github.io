@@ -332,7 +332,11 @@ export function sightline(camera: Camera, solids: Object3D[]) {
         if (!blockers.length) {
           for (const object of solids) {
             object.traverseVisible((child) => {
-              if (child instanceof Mesh) blockers.push(occluder(child));
+              // The solid crowns already occlude pins. Their flexible tips
+              // must not make destinations flicker between dots and arrows.
+              if (child instanceof Mesh && child.name !== "canopy_tips") {
+                blockers.push(occluder(child));
+              }
             });
           }
         }
