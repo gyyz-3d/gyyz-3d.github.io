@@ -63,6 +63,7 @@ async function measure(label, output, game, release) {
         );
         // Keep the exact ready boundary. Playwright may resume after the
         // streamer has already fetched its first neighbouring detail.
+        window.reusedBytes = window.campus?.source.stats.cache ?? 0;
         window.startupPaths = performance.getEntriesByType("resource")
           .map((entry) => new URL(entry.name).pathname)
           .filter((path) => path.startsWith("/game/assets/"));
@@ -146,14 +147,29 @@ async function measure(label, output, game, release) {
           const required = ["runtime", "base", "plaza"].map((id) =>
             "/game/" + catalog[id].path
           );
-          assert.deepEqual(startup.sort(), required.sort());
-          assert.equal(coldBytes, release.startupBytes.entrance);
-          const nearby = new Set(["plaza", "spring-fruit", "courts"]);
+          const reused = await page.evaluate(() => window.reusedBytes);
+          // A saved baseline may already support shared tour GLBs.
+          if (label === "current" || reused > 0) {
+            assert.deepEqual(startup, [required[0]]);
+            assert.equal(reused, catalog.base.bytes + catalog.plaza.bytes);
+          } else assert.deepEqual(startup.sort(), required.sort());
+          assert.equal(coldBytes + reused, release.startupBytes.entrance);
+          // After readiness the plaza streams pedestrians and terrain shading.
+          // These are never part of the startup set checked above.
+          const allowedIds = new Set([
+            "runtime",
+            ...(reused ? [] : ["base", "plaza"]),
+            "thread",
+            "walker",
+            "shade",
+            "spring-fruit",
+            "courts",
+            "details-plaza",
+            "details-spring-fruit",
+            "details-courts",
+          ]);
           for (const [id, asset] of Object.entries(catalog)) {
-            if (
-              id === "runtime" || id === "base" ||
-              nearby.has(id.replace(/^details-/, ""))
-            ) {
+            if (allowedIds.has(id)) {
               allowed.set("/game/" + asset.path, asset.bytes);
             }
           }
@@ -216,18 +232,25 @@ async function measure(label, output, game, release) {
   }
 }
 
-const before = oldSite && await measure(
-  "baseline",
-  resolve(oldSite),
-  resolve(oldGame),
-  JSON.parse(await Deno.readTextFile(resolve(oldGame, "game-support.json"))),
-);
-const after = await measure(
-  "current",
-  resolve("out"),
-  support.version === 2 ? resolve(dist, "online") : resolve(dist),
-  support,
-);
+const baseline = async () =>
+  oldSite && await measure(
+    "baseline",
+    resolve(oldSite),
+    resolve(oldGame),
+    JSON.parse(await Deno.readTextFile(resolve(oldGame, "game-support.json"))),
+  );
+const current = () =>
+  measure(
+    "current",
+    resolve("out"),
+    support.version === 2 ? resolve(dist, "online") : resolve(dist),
+    support,
+  );
+// Alternate order across runs without measuring two browsers concurrently.
+const reverse = Deno.env.get("BRIDGE_CURRENT_FIRST") === "1";
+const { before, after } = reverse
+  ? { after: await current(), before: await baseline() }
+  : { before: await baseline(), after: await current() };
 console.log("Current", after);
 if (before) {
   const ratios = Object.entries(before).filter(([key]) => after[key] > 0).map((

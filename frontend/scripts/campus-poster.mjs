@@ -2,6 +2,18 @@
 // camera, lighting, decoder and renderer without running a dev server.
 import { chromium } from "playwright";
 import { writeFile } from "node:fs/promises";
+import budgets from "../tests/model-budgets.json" with { type: "json" };
+
+function posterBudget(prefix) {
+  const dir = "public/campus-preview";
+  let remaining = budgets.campusBytes;
+  for (const { name } of Deno.readDirSync(dir)) {
+    if (name.startsWith(prefix + "-") && name.endsWith(".glb")) {
+      remaining -= Deno.statSync(dir + "/" + name).size;
+    }
+  }
+  return remaining;
+}
 
 const { outputFiles } = await Deno.bundle({
   entrypoints: ["src/scenes/graphics.ts"],
@@ -36,7 +48,7 @@ try {
   });
   for (const prefix of ["guiyang", "xingtan"]) {
     await page.goto("http://localhost/");
-    const data = await page.evaluate(async (prefix) => {
+    const data = await page.evaluate(async ({ prefix, remaining }) => {
       const { openCampusViewer } = await import("/graphics.js");
       const noop = () => {};
       const viewer = await openCampusViewer(
@@ -60,13 +72,13 @@ try {
           if (bytes < 10000) {
             throw new Error("Unexpectedly small campus render");
           }
-          if (bytes <= 160 * 1024) return payload;
+          if (bytes <= remaining) return payload;
         }
         throw new Error("Unable to encode a WebP within the poster budget");
       } finally {
         await viewer.dispose();
       }
-    }, prefix);
+    }, { prefix, remaining: posterBudget(prefix) });
     const webp = Buffer.from(data, "base64");
     await writeFile(`public/campus-preview/${prefix}-yizhong.webp`, webp);
     console.log(`Saved a 1200 × 800 ${prefix} poster (${webp.length} bytes).`);

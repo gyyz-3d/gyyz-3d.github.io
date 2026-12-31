@@ -403,6 +403,11 @@ async function allLandmarks(page, expectAssets, campus, path) {
     requested.add(url);
     expectAssets(...[...requested].map((file) => file.split("/").pop()));
   }
+  // Revisit an older zone after it has lost its decoded geometry.
+  const recent = new Set();
+  const cold = campus.landmarks.findLast(({ url }) => recent.add(url).size > 2);
+  await visitLandmark(page, cold.id);
+  expectAssets(...[...requested].map((file) => file.split("/").pop()));
 }
 
 async function hillRoute(page, expectAssets, path) {

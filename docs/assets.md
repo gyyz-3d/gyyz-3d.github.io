@@ -4,7 +4,11 @@ Guiyang No. 1 High School has two illustrated miniatures. The private `gyyz-3d/m
 
 Guanshanhu has 18 GLBs and Xingtan Lane has five. Each has a transparent WebP under `frontend/public/campus-preview/`. The homepage uses its own SVG illustration. Opening a tour requests only that campus's overview and poster. Selecting a stop downloads a detail file that replaces the matching overview group at the same world coordinates. Both overview models embed an orthographic `Hero_Camera` and a four-second `Hero_Orbit_4s` clip. Reset uses the first pose without playing the clip.
 
-All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. The transfer limits are 768 KiB per GLB and 160 KiB per poster. After `pixi run build`, run `pixi run verify-assets` to check all 25 exported files against the originals.
+All GLBs use `KHR_mesh_quantization` and `EXT_meshopt_compression`. The viewer decodes them locally with the Meshopt decoder bundled with Three.js. The WebP remains available without WebAssembly. Each campus has a 10 MB transfer budget for its overview, poster and all detail models combined. Each compressed GLB has a 768 KB transfer limit. Limits use 1 MB = 1,000,000 bytes and 1 KB = 1,000 bytes. Posters count toward the campus total. After `pixi run build`, run `pixi run verify-assets` to check all 25 exported files against the originals.
+
+Detailed zones store occlusion from 16 directions in vertex colours. Glazing uses a separate highlight and preserves its tint. The shadow camera follows the selected landmark. These details approximate the surrounding light and do not establish the identity or dimensions of a building.
+
+The viewer builds [folded leaves and grass](../frontend/src/scenes/grove-sprays.ts) from centimetre anchors in the Yiqi and Xingtan field models. The [teaching courtyards](../frontend/src/scenes/teaching-yards.ts) retain the northern badminton courts and add four paved parking spaces with wheel stops and a club noticeboard to each southern courtyard. These details are illustrative. They share the lifetime of the selected detail file and require no additional requests. The tour does not load game vehicles or district assets.
 
 ## Xingtan Lane
 
@@ -51,13 +55,6 @@ The shareable `#zone=` value identifies a visitor area. Only the selected landma
 
 ## Performance budgets
 
-[Chrome Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/get-started) covers responsiveness and loading priorities. Following [web.dev’s performance budget guidance](https://web.dev/articles/performance-budgets-101), we pair file and geometry limits with measurements of requests, load time and frame intervals. These are project-specific limits for both campuses.
+[Shared limits](../frontend/tests/model-budgets.json) apply to compressed model files and each complete campus. Triangle counts, primitive counts, decoded sizes and cold loads are performance measurements. The loader still validates each indexed triangle mesh and its compressed buffers. It defers detail until a landmark is selected and reuses loaded zones.
 
-| Limit per GLB | Overview | Detail |
-| --- | ---: | ---: |
-| Triangles | 90,000 | 90,000 |
-| Primitives | 40 | 24 |
-| Uncompressed (KiB) | 1,984 | 1,616 |
-| Transfer (KiB) | 768 | 768 |
-
-[Shared configuration](../frontend/tests/model-budgets.json) sets the same triangle and compressed file limits for overview and detail models. The generator checks the entire uncompressed file. Tests also check the decoded buffer against the same limit. Keep posters at 160 KiB or less, defer detail until a landmark is selected and reuse each loaded zone. Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.
+Compare cold loads and repeat visits with `SLOW_GLB=1 pixi run benchmark` and camera movement with `pixi run benchmark-flights`. These lab measurements do not measure field INP.

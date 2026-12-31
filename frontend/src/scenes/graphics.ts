@@ -23,6 +23,8 @@ import {
   sightline,
   zoomDestination,
 } from "./campus-navigation";
+import { swayCanopy } from "./canopy-wind";
+import { DetailCache } from "./detail-cache";
 import { loadModel, releaseModel, type ViewerProgress } from "./graphics-load";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -391,7 +393,7 @@ function frameShadows(
   pose?: CampusPose,
 ) {
   const extent = pose
-    ? Math.min(490, Math.max(105, pose.span * 1.8))
+    ? Math.min(490, Math.max(56, pose.span * 1.65))
     : Math.min(490, overview.span * 0.6);
   key.target.position.set(...(pose ?? overview).target);
   key.position.set(-890, 830, 605).add(key.target.position);
@@ -411,7 +413,7 @@ function frameShadows(
 
 /**
  * Open the interactive campus viewer inside `container` (the focusable stage).
- * Renders only on demand: after control changes, resizes and when the tab becomes visible.
+ * Render on demand, with bounded transitions for the camera and leaves.
  */
 export async function openCampusViewer(
   container: HTMLElement,
@@ -425,6 +427,20 @@ export async function openCampusViewer(
   campus: CampusId,
 ): Promise<CampusViewer> {
   signal.throwIfAborted();
+  // One replaceable entry per shared zone. The game checks its own digest
+  // before accepting a copy, so either project can ship independently.
+  async function share(zone: string, bytes: ArrayBuffer) {
+    if (campus !== "guiyang") return;
+    try {
+      const cache = await caches.open("campus-preview-v1");
+      await cache.put(
+        `/campus-preview/guiyang-${zone}.glb`,
+        new Response(bytes),
+      );
+    } catch {
+      // Viewing the campus never requires persistent storage.
+    }
+  }
   const renderer = new WebGPURenderer({ alpha: true, antialias: true });
   const canvas = renderer.domElement as HTMLCanvasElement;
   const scene = new Scene();
@@ -454,8 +470,7 @@ export async function openCampusViewer(
   let position: Vector3;
   let target: Vector3;
   let shadowFrame: Pick<CampusPose, "target" | "span">;
-  // One entry per visited asset, owned by this viewer alone.
-  const visited = new Map<CampusView["zone"], Group>();
+  const visited = new DetailCache(releaseModel);
   let detail: { base: Object3D; model: Group } | undefined;
   let pending:
     | {
@@ -484,6 +499,7 @@ export async function openCampusViewer(
       view,
     );
   };
+  let gustStart = 0, breezeTimer: number | undefined;
   const render = (lens: typeof camera, aim = controls!.target) => {
     if (key.shadow.needsUpdate) {
       frameShadows(key, shadowFrame, detail && stop ? view : undefined);
@@ -492,6 +508,19 @@ export async function openCampusViewer(
     const distance = lens.position.distanceTo(aim);
     haze.near = distance + 10;
     haze.far = haze.near + Math.max(520, distance * 1.8);
+    window.clearTimeout(breezeTimer);
+    if (detail) {
+      const elapsed = motion.matches
+        ? undefined
+        : performance.now() - gustStart;
+      if (swayCanopy(detail.model, elapsed)) {
+        // Use the flight's own frames while moving. Once stationary only
+        // draw the leaves' brief settling motion, with no pin raycasts.
+        breezeTimer = window.setTimeout(() => {
+          if (!frame && !disposed && !document.hidden && detail) render(camera);
+        }, 72);
+      }
+    }
     renderer.render(scene, lens);
   };
   const draw = (now: number) => {
@@ -754,7 +783,10 @@ export async function openCampusViewer(
       container.setAttribute("data-moving", "");
     } else finish();
     controls?.dispose();
-    if (detail) key.shadow.needsUpdate = true;
+    if (detail) {
+      key.shadow.needsUpdate = true;
+      gustStart = performance.now();
+    }
     view = next;
     camera = next?.perspective ? closeup : overview;
     const aim = next ? new Vector3(...next.target) : target;
@@ -840,7 +872,6 @@ export async function openCampusViewer(
 
   const releaseDetails = () => {
     clearZone();
-    for (const group of visited.values()) releaseModel(group);
     visited.clear();
   };
 
@@ -863,6 +894,7 @@ export async function openCampusViewer(
     clearZone();
     const show = (group: Group) => {
       detail = { base, model: group };
+      gustStart = performance.now();
       base.visible = false;
       scene.add(group);
       key.shadow.needsUpdate = true;
@@ -882,14 +914,14 @@ export async function openCampusViewer(
           pinFrame = requestAnimationFrame(updatePins);
         }
       } catch (error) {
-        visited.delete(next.zone);
+        visited.forget(next.zone);
         clearZone();
         releaseModel(group);
         schedule();
         throw error;
       }
     };
-    const cached = visited.get(next.zone);
+    const cached = visited.model(next.zone);
     if (cached) {
       setCamera(next);
       show(cached);
@@ -897,9 +929,11 @@ export async function openCampusViewer(
     }
     const abort = new AbortController();
     const load = async () => {
-      const progress: Report = (p) => pending?.report(p);
-      const { scene: group } = await loadModel(
-        next.url,
+      const progress: Report = (p) => {
+        if (pending?.abort === abort) pending.report(p);
+      };
+      const { scene: group, bytes } = await loadModel(
+        visited.bytes(next.zone) ?? next.url,
         abort.signal,
         progress,
       );
@@ -912,13 +946,17 @@ export async function openCampusViewer(
         throw new Error("Unexpected campus detail");
       }
       show(group);
-      visited.set(next.zone, group);
+      if (!visited.bytes(next.zone)) void share(next.zone, bytes);
+      visited.remember(next.zone, bytes, group);
     };
     pending = { zone: next.zone, abort, report, ready: Promise.resolve() };
     try {
       pending.ready = load();
       setCamera(next);
       await pending.ready;
+    } catch (error) {
+      if (!abort.signal.aborted) visited.forget(next.zone);
+      throw error;
     } finally {
       if (pending?.abort === abort) pending = undefined;
     }
@@ -928,6 +966,7 @@ export async function openCampusViewer(
   const dispose = async () => {
     if (disposed) return;
     disposed = true;
+    window.clearTimeout(breezeTimer);
     window.clearTimeout(zoomTimer);
     container.removeEventListener("wheel", onWheel, true);
     container.removeEventListener("touchmove", onPinch);
@@ -982,6 +1021,7 @@ export async function openCampusViewer(
     if (!(authored instanceof OrthographicCamera)) {
       throw new Error("Missing authored camera");
     }
+    void share("yizhong", decoded.bytes);
     hero = authored;
     // The clip starts and ends on the poster pose; sample it for the Reset pose.
     const clip = decoded.animations.find(

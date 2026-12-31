@@ -1059,7 +1059,8 @@ export function guiyangCampus(
           ["中楼", "Middle wing"],
           -2.7,
           6.85,
-          -9,
+          // The eye is on the paved walk, clear of the west notice board.
+          -4.95,
           15.8,
           "从南院望向中楼，成排的教室窗户正对着庭院。",
           "Rows of classroom windows overlook the south courtyard from the middle wing.",
@@ -1071,7 +1072,7 @@ export function guiyangCampus(
           ["南楼", "South wing"],
           -2.7,
           27.6,
-          12,
+          10.55,
           17.6,
           "隔着南院看南楼一层，长廊沿楼身向两侧楼梯延伸。",
           "From the south courtyard, follow the ground-floor gallery toward the stairs on either side.",
